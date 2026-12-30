@@ -29,6 +29,7 @@ export const EARTH_MAP_IDS = [
   "tectonicPlates",
   "countryBorders",
   "cityLabels",
+  "shippingLanes",
 ] as const;
 export type EarthMapId = (typeof EARTH_MAP_IDS)[number];
 

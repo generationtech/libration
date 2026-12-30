@@ -17,6 +17,7 @@
     "earth:plates": "tsx tools/earth/prepareTectonicPlates.ts",
     "earth:cities": "tsx tools/earth/prepareCities.ts",
     "earth:currents": "tsx tools/earth/prepareOceanCurrents.ts",
+    "earth:lanes": "tsx tools/earth/prepareShippingLanes.ts",
     "eclipse:prep": "tsx tools/eclipse/generateSolarEclipseAuthority.ts && tsx tools/eclipse/generateLunarEclipseAuthority.ts",
     "preview": "vite preview",
     "tauri": "tauri"

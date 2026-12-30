@@ -57,3 +57,19 @@ The file is made from the data, not a copy of it: the flow is smoothed, and trac
 ```bash
 ./dev npm run earth:currents -- path/to/folder
 ```
+
+## `shipping-lanes.bin`
+
+| | |
+|---|---|
+| Source | `ne_10m_land` of [Natural Earth](https://www.naturalearthdata.com/) 5.1.2, for the coasts. Ports, trades, straits, and canals are ours (`tools/earth/shippingTrades.ts`) |
+| SHA-256 | `1ac90796408bc6ad6911d69448485d3c4dbf2190370080368a09976e1c9f7416` |
+| Licence | Public domain |
+
+The lanes are computed, not recorded. Each is the shortest way by sea between two ports that trade much with each other, over a grid of 0.25 degrees in which a cell with any land is land. Straits and canals narrower than that are given by hand, as are the approaches to some ports. Kinds are `main`, `middle`, and `small`, by how many of the 144 listed trades go along a lane: not by ships or cargo. Real ships also keep to traffic schemes and around weather, ice, and danger.
+
+A strait that the grid closes sends a lane the long way round. After a change of the list, compare the lengths with those on a finer grid (`CELL_DEG`): on one of 0.15 degrees, none is now more than 8 % shorter.
+
+```bash
+./dev npm run earth:lanes -- path/to/ne_10m_land.geojson
+```

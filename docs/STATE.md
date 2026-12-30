@@ -5,7 +5,7 @@ Status: ACTIVE
 
 ## Active work item
 
-[LIB-148](work/LIB-148-shipping-lanes.md) — Shipping lanes. Status: ACTIVE. Next action: the tool that computes the lanes.
+[LIB-149](work/LIB-149-flight-routes.md) — flight routes. Status: ACTIVE. Next action: write the tool that packs the GAIA pairs of 2019 with airport positions.
 
 ## Queue
 
@@ -23,11 +23,13 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-147](work/LIB-147-opposite-points.md) — Opposite points: an optional layer with a ring at the place straight through the Earth from each pin.
+[LIB-148](work/LIB-148-shipping-lanes.md) — shipping lanes: shortest ways by sea between 42 ports, computed from public-domain coasts
 
-Previous: [LIB-146](work/LIB-146-own-routes.md) — Own routes: Config → Pins → Routes joins pins by the shortest way, drawn with their names and lengths.
+Previous: [LIB-147](work/LIB-147-opposite-points.md) — Opposite points: an optional layer with a ring at the place straight through the Earth from each pin.
 
-Before that: [LIB-145](work/LIB-145-pins-from-the-map.md) — Pins from the map. The card of a clicked place names the city there, or how far away the nearest is, and its Add pin button puts a pin there.
+Before that: [LIB-146](work/LIB-146-own-routes.md) — Own routes: Config → Pins → Routes joins pins by the shortest way, drawn with their names and lengths.
+
+Then: [LIB-145](work/LIB-145-pins-from-the-map.md) — Pins from the map. The card of a clicked place names the city there, or how far away the nearest is, and its Add pin button puts a pin there.
 
 Then: [LIB-144](work/LIB-144-city-labels.md) — City labels: an optional layer with the names of the cities of the world, more of them the closer the camera is.
 
@@ -40,8 +42,6 @@ Then: [LIB-141](work/LIB-141-climate-bands.md) — the map can show the tropical
 Then: [LIB-140](work/LIB-140-country-borders.md) — the map can show country borders, dashed where they are disputed
 
 Then: [LIB-139](work/LIB-139-solar-noon-and-midnight.md) — the map can show where it is noon and midnight by the Sun; the Time layers are complete
-
-Then: [LIB-138](work/LIB-138-dates-and-date-line.md) — the map can show the date line, midnight by the clock, and the date on each side
 
 ## Blockers
 

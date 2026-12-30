@@ -52,6 +52,8 @@ import {
   applyCityLabelsPresentationToScene,
   applyOppositesPresentationToScene,
   applyRoutesPresentationToScene,
+  applyShippingLanesPresentationToScene,
+  shippingLanesPresentationFromScene,
   oppositesPresentationFromScene,
   routesPresentationFromScene,
   cityLabelsPresentationFromScene,
@@ -149,7 +151,7 @@ describe("SceneConfig (Phase 1)", () => {
     } as LibrationConfigV2);
     expect(v2.scene?.orderingMode).toBe("user");
     expect(v2.scene?.baseMap.opacity).toBe(1);
-    expect(v2.scene?.layers).toHaveLength(27);
+    expect(v2.scene?.layers).toHaveLength(28);
     expect(v2.scene?.layers.some((l) => l.id === "lunarEclipse")).toBe(true);
     expect(v2.scene?.layers.some((l) => l.id === "planetaryObjects")).toBe(true);
     expect(v2.scene?.layers.some((l) => l.id === "milkyWay")).toBe(true);
@@ -1115,6 +1117,31 @@ describe("SceneConfig (Phase 1)", () => {
     expect(oppositesPresentationFromScene(repaired.scene)).toEqual({
       color: "#b9a5ff",
       showLabels: true,
+    });
+  });
+
+  it("adds shipping lanes off to a scene saved before it existed, and repairs its values", () => {
+    const base = defaultLibrationConfigV2();
+    const added = normalizeLibrationConfig({
+      ...base,
+      scene: {
+        ...base.scene,
+        layers: base.scene.layers.filter((row) => row.id !== "shippingLanes"),
+      },
+    });
+    expect(isSceneLayerEnabled(added.scene, "shippingLanes")).toBe(false);
+    const repaired = normalizeLibrationConfig({
+      ...base,
+      scene: applyShippingLanesPresentationToScene(base.scene, {
+        strokeColor: 7,
+        strokeThickness: "huge",
+        showNames: "yes",
+      }),
+    });
+    expect(shippingLanesPresentationFromScene(repaired.scene)).toEqual({
+      strokeColor: "#ffd58a",
+      strokeThickness: "normal",
+      showNames: true,
     });
   });
 

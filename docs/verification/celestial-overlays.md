@@ -138,6 +138,14 @@ Scenario `opposite-points`; switch it on under Config → Layers → Show or hid
 - Rings are open and pins are filled. A ring at the edge of the map shows on both sides.
 - Switching the pins layer off leaves the rings.
 
+## Shipping lanes (LIB-148)
+
+Scenario `shipping-lanes`; switch it on under Config → Layers → Show or hide.
+
+- Lanes keep to the sea except at the two canals. Close in they may touch islets and the approaches to ports, as the coasts they were made from are coarse.
+- Ports have names from closer in, and names keep clear of each other and of pins.
+- Check the Strait of Gibraltar, the Aegean, Sunda, and the River Plate up close.
+
 ## Climate bands (LIB-141)
 
 Scenario `climate-bands`; switch it on under Config → Layers → Show or hide.

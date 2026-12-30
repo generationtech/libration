@@ -29,6 +29,7 @@ import { isOceanCurrentsPayload } from "../layers/oceanCurrentsPayload";
 import { isCityLabelsPayload } from "../layers/cityLabelsPayload";
 import { isRoutesPayload } from "../layers/routesPayload";
 import { isOppositesPayload } from "../layers/oppositesPayload";
+import { isShippingLanesPayload } from "../layers/shippingLanesPayload";
 import { isTimeZonesPayload } from "../layers/timeZonesPayload";
 import { isLunarHorizonPayload } from "../layers/lunarHorizonPayload";
 import { isLunarLocusPayload } from "../layers/lunarLocusPayload";
@@ -56,6 +57,7 @@ import { buildOceanCurrentsRenderPlan } from "./renderPlan/oceanCurrentsPlan";
 import { buildCityLabelsRenderPlan } from "./renderPlan/cityLabelsPlan";
 import { buildRoutesRenderPlan } from "./renderPlan/routesPlan";
 import { buildOppositesRenderPlan } from "./renderPlan/oppositesPlan";
+import { buildShippingLanesRenderPlan } from "./renderPlan/shippingLanesPlan";
 import { buildTimeZonesRenderPlan } from "./renderPlan/timeZonesPlan";
 import { buildLunarHorizonRenderPlan } from "./renderPlan/lunarHorizonPlan";
 import { buildLunarLocusRenderPlan } from "./renderPlan/lunarLocusPlan";
@@ -613,6 +615,16 @@ export class CanvasRenderBackend implements RenderBackend {
     }
     if (isOppositesPayload(layer.data)) {
       return buildOppositesRenderPlan({
+        viewportWidthPx: w,
+        viewportHeightPx: h,
+        camera,
+        frame,
+        layerOpacity: layer.opacity,
+        payload: layer.data,
+      });
+    }
+    if (isShippingLanesPayload(layer.data)) {
+      return buildShippingLanesRenderPlan({
         viewportWidthPx: w,
         viewportHeightPx: h,
         camera,

@@ -94,6 +94,7 @@ export const VISUAL_SCENARIO_IDS = [
   "city-labels",
   "own-routes",
   "opposite-points",
+  "shipping-lanes",
   "full-top-band",
   "moon-libration",
   "iss-presentation",
@@ -139,6 +140,7 @@ export const VISUAL_SCENARIO_UTC = {
   "city-labels": "2026-04-10T12:00:00.000Z",
   "own-routes": "2026-04-10T12:00:00.000Z",
   "opposite-points": "2026-04-10T12:00:00.000Z",
+  "shipping-lanes": "2026-04-10T08:00:00.000Z",
   /** Needle between two hours. */
   "full-top-band": "2026-10-20T14:37:00.000Z",
   "moon-libration": "2021-12-10T00:00:00.000Z",
@@ -596,6 +598,20 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
         draft.pins.custom = [
           { id: "h", label: "Hamilton", latitude: -37.8, longitude: 175.3, enabled: true },
         ];
+      }),
+  },
+  "shipping-lanes": {
+    id: "shipping-lanes",
+    startIsoUtc: VISUAL_SCENARIO_UTC["shipping-lanes"],
+    purpose: "Shipping lanes in three widths, with the names of straits and canals.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC["shipping-lanes"], (draft) => {
+        draft.scene = applyLayerEnablementToScene(draft.scene, {
+          solarShading: true,
+          grid: false,
+          shippingLanes: true,
+          cityPins: false,
+        });
       }),
   },
   "own-routes": {

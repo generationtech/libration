@@ -42,6 +42,7 @@ import {
   cityLabelsPresentationFromScene,
   routesPresentationFromScene,
   oppositesPresentationFromScene,
+  shippingLanesPresentationFromScene,
   timeZonesPresentationFromScene,
   civilDatesPresentationFromScene,
   solarMeridiansPresentationFromScene,
@@ -501,6 +502,16 @@ function resolveDerivedOverlaySpec(
           presentation: oppositesPresentationFromScene(config.scene),
           pinNames: drawnPinNames(config),
           pins: resolveShownPins(config),
+        },
+      };
+    case "shippingLanes":
+      return {
+        kind: "shippingLanes",
+        input: {
+          zIndex,
+          opacity,
+          presentation: shippingLanesPresentationFromScene(config.scene),
+          pinNames: drawnPinNames(config),
         },
       };
     case "lunarHorizon":

@@ -11,6 +11,7 @@ Country borders, plates, and ocean currents do not change while Libration runs. 
 - Bundle them as lines, in one compact format for all (`src/core/earthMap.ts`), one file for each layer. Each is loaded when its layer is first switched on.
 - Work out everything the source allows beforehand, in tools under `tools/earth/`: joining, smoothing, sorting into kinds, and the places of names. The app only draws.
 - Take only sources in the public domain or under a licence that asks for no more than credit. Where credit is asked for, the layer draws it on the map.
+- Where no source has usable terms, compute the map from ones that do, and say that it is computed. The shipping lanes are shortest ways by sea along public-domain coasts, not records of ships.
 - Keep to what the source says. Borders show who holds the land, as Natural Earth has it, and disputed ones are drawn apart. Libration does not judge claims.
 
 ## Consequences

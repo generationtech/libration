@@ -16,9 +16,11 @@ import {
   applyCityLabelsPresentationToScene,
   applyOppositesPresentationToScene,
   applyRoutesPresentationToScene,
+  applyShippingLanesPresentationToScene,
   cityLabelsPresentationFromScene,
   oppositesPresentationFromScene,
   routesPresentationFromScene,
+  shippingLanesPresentationFromScene,
   type SceneConfig,
 } from "../../../config/v2/sceneConfig";
 import { ASTRONOMY_PATH_THICKNESS_IDS } from "../../../core/astronomyOverlayStrokeAppearance";
@@ -38,6 +40,7 @@ export function PlacesTopic(props: { scene: SceneConfig; edit?: EditScene }): Re
   const { scene, edit } = props;
   const routes = routesPresentationFromScene(scene);
   const opposites = oppositesPresentationFromScene(scene);
+  const lanes = shippingLanesPresentationFromScene(scene);
   const cities = cityLabelsPresentationFromScene(scene);
   return (
     <>
@@ -103,6 +106,32 @@ export function PlacesTopic(props: { scene: SceneConfig; edit?: EditScene }): Re
         onChange={
           edit &&
           ((showLabels) => edit((s) => applyOppositesPresentationToScene(s, { showLabels })))
+        }
+      />
+      <ConfigColorRow
+        label="Shipping lane color"
+        value={lanes.strokeColor}
+        onChange={
+          edit &&
+          ((strokeColor) => edit((s) => applyShippingLanesPresentationToScene(s, { strokeColor })))
+        }
+      />
+      <ConfigSelectRow
+        label="Shipping lane thickness"
+        value={lanes.strokeThickness}
+        options={capitalizedOptions(ASTRONOMY_PATH_THICKNESS_IDS)}
+        onChange={
+          edit &&
+          ((strokeThickness) =>
+            edit((s) => applyShippingLanesPresentationToScene(s, { strokeThickness })))
+        }
+      />
+      <ConfigCheckboxRow
+        label="Strait and port names"
+        checked={lanes.showNames}
+        onChange={
+          edit &&
+          ((showNames) => edit((s) => applyShippingLanesPresentationToScene(s, { showNames })))
         }
       />
     </>

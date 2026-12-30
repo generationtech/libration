@@ -37,6 +37,7 @@ import { normalizeOceanCurrentsPresentation } from "../../../core/oceanCurrentsP
 import { normalizeCityLabelsPresentation } from "../../../core/cityLabelsPresentation";
 import { normalizeRoutesPresentation } from "../../../core/routesPresentation";
 import { normalizeOppositesPresentation } from "../../../core/oppositesPresentation";
+import { normalizeShippingLanesPresentation } from "../../../core/shippingLanesPresentation";
 import { normalizeTimeZonesPresentation } from "../../../core/timeZonesPresentation";
 import {
   DEFAULT_LUNAR_LOCUS_STROKE_RGB,
@@ -102,6 +103,7 @@ const DERIVED_PARAMETER_NORMALIZERS: ReadonlyMap<string, (p: Parameters) => Para
   ["cityLabels", (p) => ({ ...p, ...normalizeCityLabelsPresentation(p) })],
   ["routes", (p) => ({ ...p, ...normalizeRoutesPresentation(p) })],
   ["opposites", (p) => ({ ...p, ...normalizeOppositesPresentation(p) })],
+  ["shippingLanes", (p) => ({ ...p, ...normalizeShippingLanesPresentation(p) })],
   ["timeZones", (p) => ({ ...p, ...normalizeTimeZonesPresentation(p) })],
   ["civilDates", (p) => ({ ...p, ...normalizeCivilDatesPresentation(p) })],
   ["solarMeridians", (p) => ({ ...p, ...normalizeSolarMeridiansPresentation(p) })],

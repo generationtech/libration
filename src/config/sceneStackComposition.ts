@@ -68,6 +68,7 @@ const COMPOSITION_ELIGIBLE_DERIVED_PRODUCTS = new Set<string>([
   "cityLabels",
   "routes",
   "opposites",
+  "shippingLanes",
   "timeZones",
   "civilDates",
   "solarMeridians",

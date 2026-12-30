@@ -73,6 +73,7 @@ import { normalizeOceanCurrentsPresentation } from "../../../core/oceanCurrentsP
 import { normalizeCityLabelsPresentation } from "../../../core/cityLabelsPresentation";
 import { normalizeRoutesPresentation } from "../../../core/routesPresentation";
 import { normalizeOppositesPresentation } from "../../../core/oppositesPresentation";
+import { normalizeShippingLanesPresentation } from "../../../core/shippingLanesPresentation";
 import { normalizeTimeZonesPresentation } from "../../../core/timeZonesPresentation";
 import { DEFAULT_LUNAR_LOCUS_STROKE_RGB } from "../../../core/lunarLocus";
 import {
@@ -422,6 +423,19 @@ const OPPOSITES: SceneLayerInstance = {
   },
 };
 
+const SHIPPING_LANES: SceneLayerInstance = {
+  id: "shippingLanes",
+  family: "reference",
+  type: "referenceGrid",
+  enabled: false,
+  order: 2.78,
+  source: {
+    kind: "derived",
+    product: "shippingLanes",
+    parameters: { ...normalizeShippingLanesPresentation(undefined) },
+  },
+};
+
 const LUNAR_HORIZON: SceneLayerInstance = {
   id: "lunarHorizon",
   family: "astronomy",
@@ -510,6 +524,7 @@ const DEFAULT_STACK: readonly SceneLayerInstance[] = [
   CITY_LABELS,
   ROUTES,
   OPPOSITES,
+  SHIPPING_LANES,
   CIVIL_DATES,
   SOLAR_MERIDIANS,
   CLIMATE_BANDS,
