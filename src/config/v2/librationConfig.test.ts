@@ -113,21 +113,17 @@ describe("librationConfig v2 (Phase 1)", () => {
     });
   });
 
-  it("gives setups saved before the slim top band the slim one, and keeps a chosen style and size", () => {
+  it("gives setups saved before the slim top band the slim one, and keeps a chosen style", () => {
     const config = defaultLibrationConfigV2();
     const older = JSON.parse(JSON.stringify(config));
     delete older.chrome.layout.topBandStyle;
-    delete older.chrome.layout.slimTopBandSizeMultiplier;
     expect(normalizeLibrationConfig(older).chrome.layout).toMatchObject({
       topBandStyle: "slim",
-      slimTopBandSizeMultiplier: 1,
     });
 
     config.chrome.layout.topBandStyle = "full";
-    config.chrome.layout.slimTopBandSizeMultiplier = 9;
     expect(normalizeLibrationConfig(JSON.parse(JSON.stringify(config))).chrome.layout).toMatchObject({
       topBandStyle: "full",
-      slimTopBandSizeMultiplier: 2,
     });
   });
 

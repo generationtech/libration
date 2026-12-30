@@ -28,3 +28,16 @@ export function measureRenderTextWidthPx(item: RenderTextItem): number {
   const trackingWidth = item.text.length > 1 ? letterSpacingPx * (item.text.length - 1) : 0;
   return Math.max(0, textWidth + trackingWidth);
 }
+
+/** Middle of a line of capitals or digits as drawn, which is not where its baseline setting puts the font's middle. */
+export function measureRenderTextInkMiddleYPx(item: RenderTextItem): number {
+  const ctx = tryCreateOffscreenCanvas2dContext();
+  if (ctx === undefined) {
+    return item.y;
+  }
+  ctx.font = canvasFontStringFromRenderTextItem(item);
+  ctx.textBaseline = item.textBaseline;
+  const { actualBoundingBoxAscent: ascent, actualBoundingBoxDescent: descent } = ctx.measureText("0");
+  const middle = item.y + (descent - ascent) / 2;
+  return Number.isFinite(middle) ? middle : item.y;
+}

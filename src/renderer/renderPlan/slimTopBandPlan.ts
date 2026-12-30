@@ -12,11 +12,10 @@
  */
 
 /**
- * The slim top band: one ruler whose lower edge is the top edge of the map.
+ * What the slim top band adds to the hour row, which is the full band's own.
  *
- * It says what the full band says in about a third of the height. Hour numbers slide over the ruler as they do there,
- * brighter by day than by night. Midnight carries the date that starts there. The finest ticks are drawn only around
- * the needle, where the ruler is read. The zone letters reserve no height: they label the columns from inside the map.
+ * The ticks stand in the hour row, in the gaps its markers leave. The present-time tick crosses the whole row, in front
+ * of the hours. The zone letters reserve no height: they label the columns from inside the map.
  */
 
 import { createTopBandTextGlyph } from "../../glyphs/topBandTextGlyphFromPolicy.ts";
@@ -24,40 +23,13 @@ import { emitGlyphToRenderPlan, type GlyphRenderContext } from "../../glyphs/gly
 import { resolveTimezoneStripLetterPolicy } from "../../config/topBandVisualPolicy.ts";
 import { TOP_CHROME_STYLE } from "../../config/topChromeStyle.ts";
 import { paletteRgba } from "../../config/visualPalette.ts";
-import { tapeHourToX } from "../../core/tapeRegistration.ts";
-import { readWallClockPartsInZone } from "../../core/wallTimeInZone.ts";
 import type { FontAssetId } from "../../typography/fontAssetTypes.ts";
-import { alignCrispLineX, alignCrispLineY } from "../crispLines.ts";
-import { adjacentHourLabelsClear, hourLabelStep, type HourLabelItems } from "../topBandHourLabelThinning.ts";
+import { alignCrispLineX } from "../crispLines.ts";
+import { measureRenderTextWidthPx } from "../renderTextWidth.ts";
 import { topBandWrapOffsetsForCenteredExtent } from "../topBandWrapOffsets.ts";
 import type { RenderPlan, RenderPlanItem } from "./renderPlanTypes.ts";
 
-const HOURS = 24;
-const MS_PER_DAY = 86_400_000;
-
-/** Height of the whole band at size 1, as a fraction of the viewport height, within readable and tasteful limits. */
-const HEIGHT_FRAC = 0.03;
-const HEIGHT_MIN_PX = 26;
-const HEIGHT_MAX_PX = 72;
-
-/** Below these spacings ticks run together, and are left out. */
-const MIN_QUARTER_TICK_SPACING_PX = 5;
-const MIN_FINE_TICK_SPACING_PX = 3.5;
-
-/** Hours either side of the needle over which the finest ticks fade out. */
-const FINE_TICK_REACH_HOURS = 1.5;
-
-const NIGHT_NUMBER_ALPHA = 0.44;
-const DAY_NUMBER_ALPHA = 0.98;
-
 export type SlimTopBandLayout = {
-  readonly heightPx: number;
-  readonly numbersVisible: boolean;
-  readonly ticksVisible: boolean;
-  readonly lettersVisible: boolean;
-  readonly numberCenterYPx: number;
-  readonly numberSizePx: number;
-  readonly hourTickPx: number;
   readonly letterSizePx: number;
   /** How far the zone letters reach into the map, below the band. */
   readonly letterDepthPx: number;
@@ -65,228 +37,150 @@ export type SlimTopBandLayout = {
 
 export function resolveSlimTopBandLayout(options: {
   viewportHeightPx: number;
-  sizeMultiplier: number;
-  numbersVisible: boolean;
-  ticksVisible: boolean;
   lettersVisible: boolean;
 }): SlimTopBandLayout {
-  const { numbersVisible, ticksVisible, lettersVisible } = options;
-  const unit =
-    Math.min(HEIGHT_MAX_PX, Math.max(HEIGHT_MIN_PX, options.viewportHeightPx * HEIGHT_FRAC)) *
-    options.sizeMultiplier;
-  const numbersH = numbersVisible ? unit * 0.74 : 0;
-  const ticksH = ticksVisible ? unit * 0.26 : 0;
+  const unit = Math.min(72, Math.max(26, options.viewportHeightPx * 0.03));
   return {
-    heightPx: Math.round(numbersH + ticksH),
-    numbersVisible,
-    ticksVisible,
-    lettersVisible,
-    numberCenterYPx: numbersH * 0.52,
-    numberSizePx: unit * 0.5,
-    hourTickPx: unit * 0.2,
     letterSizePx: Math.max(9.5, unit * 0.33),
-    letterDepthPx: lettersVisible ? Math.round(unit * 0.8) : 0,
+    letterDepthPx: options.lettersVisible ? Math.round(unit * 0.8) : 0,
   };
 }
 
-/** 0 at midnight, 1 at noon. */
-function dayness(hour: number): number {
-  return 0.5 - 0.5 * Math.cos((hour / HOURS) * 2 * Math.PI);
+/** Tick lengths as fractions of the row height. */
+const HOUR_TICK_FRAC = 0.5;
+const HALF_HOUR_TICK_FRAC = 0.42;
+const QUARTER_TICK_FRAC = 0.3;
+const MINOR_TICK_FRAC = 0.16;
+
+/** Below these spacings ticks run together, and are left out. */
+const MIN_QUARTER_TICK_SPACING_PX = 5;
+const MIN_MINOR_TICK_SPACING_PX = 3.5;
+
+/** Clear space between a marker and the nearest tick, as a fraction of the row height. */
+const MARKER_CLEARANCE_FRAC = 0.1;
+
+export type HourMarkerSpan = { readonly minX: number; readonly maxX: number };
+
+/**
+ * What the drawn hour markers cover from left to right. Text and boxes are measured. Pictures (clock faces, the noon
+ * sun) are not measurable from their paths, so the caller gives their centers and half width.
+ */
+export function hourMarkerSpans(
+  items: readonly RenderPlanItem[],
+  widthPx: number,
+  pictures: { readonly centerXs: readonly number[]; readonly halfWidthPx: number },
+): HourMarkerSpan[] {
+  const spans: HourMarkerSpan[] = [];
+  for (const item of items) {
+    if (item.kind === "text") {
+      const half = measureRenderTextWidthPx(item) / 2;
+      spans.push({ minX: item.x - half, maxX: item.x + half });
+    } else if (item.kind === "rect" && item.width < widthPx) {
+      spans.push({ minX: item.x, maxX: item.x + item.width });
+    }
+  }
+  const half = pictures.halfWidthPx;
+  for (const x of pictures.centerXs) {
+    for (const wrap of topBandWrapOffsetsForCenteredExtent(x, half, widthPx)) {
+      spans.push({ minX: x + wrap * widthPx - half, maxX: x + wrap * widthPx + half });
+    }
+  }
+  return spans;
 }
 
-const midnightDateFormat = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  timeZone: "UTC",
-});
-
-/** The date that starts at the midnight on the ruler, such as "Jun 16". A weekday would read as the Sun once a week. */
-export function slimTopBandMidnightLabel(nowMs: number, timeZone: string, midnightIsAhead: boolean): string {
-  const { y, mo, d } = readWallClockPartsInZone(nowMs, timeZone);
-  return midnightDateFormat.format(Date.UTC(y, mo - 1, d) + (midnightIsAhead ? MS_PER_DAY : 0));
+/** Large boxed hours are taller than the row. The tick row covers the excess in the full band; here it would lie on the map. */
+export function keepBoxesInsideRow(
+  items: readonly RenderPlanItem[],
+  widthPx: number,
+  rowTopPx: number,
+  rowHeightPx: number,
+): RenderPlanItem[] {
+  const top = rowTopPx + 1;
+  const bottom = rowTopPx + rowHeightPx - 1;
+  return items.map((item) => {
+    if (item.kind !== "rect" || item.width >= widthPx) {
+      return item;
+    }
+    const y = Math.max(top, item.y);
+    return { ...item, y, height: Math.max(0, Math.min(bottom, item.y + item.height) - y) };
+  });
 }
 
-export type SlimTopBandPlanOptions = {
-  layout: SlimTopBandLayout;
+/** Ticks standing in the hour row wherever no hour marker is drawn. */
+export function buildHourRowTicksRenderPlan(options: {
   widthPx: number;
-  nowMs: number;
-  /** Zone whose hours the ruler counts: the reference zone, or UTC. */
-  timeZone: string;
-  /** Hour of day in {@link timeZone}, which the needle reads. */
-  fractionalHour: number;
-  /** Where the needle stands: x of the reference meridian. */
-  readPointXPx: number;
-  hourLabel: (hour0To23: number) => string;
-  letters: readonly { readonly letter: string; readonly centerX: number; readonly active: boolean }[];
-  fontAssetId: FontAssetId;
-  glyphRenderContext: GlyphRenderContext;
-};
-
-export function buildSlimTopBandRenderPlan(options: SlimTopBandPlanOptions): RenderPlan {
-  const { layout, widthPx: width } = options;
+  rowHeightPx: number;
+  /** Middle of the hour markers, on which the ticks are centered. */
+  middleYPx: number;
+  markerSpans: readonly HourMarkerSpan[];
+  hourXs: readonly number[];
+  /** Quarter past, half past and quarter to each hour, in that order. */
+  quarterXs: readonly number[];
+  minorXs: readonly number[];
+  hourStroke: string;
+  quarterStroke: string;
+  minorStroke: string;
+  strokeWidthPx: number;
+}): RenderPlan {
+  const { widthPx: width, rowHeightPx, middleYPx: middle, markerSpans, strokeWidthPx } = options;
   const items: RenderPlanItem[] = [];
-  if (!(width > 0)) {
+  if (!(width > 0) || !(rowHeightPx > 0)) {
     return { items };
   }
-  const bottom = layout.heightPx;
-  if (bottom > 0) {
-    items.push({
-      kind: "rect",
-      x: 0,
-      y: 0,
-      width,
-      height: bottom,
-      fill: TOP_CHROME_STYLE.instrument.stripBackground,
+  const clearance = rowHeightPx * MARKER_CLEARANCE_FRAC + strokeWidthPx / 2;
+  const tick = (tapeX: number, lengthFrac: number, stroke: string): void => {
+    const half = (rowHeightPx * lengthFrac) / 2;
+    for (const wrap of topBandWrapOffsetsForCenteredExtent(tapeX, 1, width)) {
+      const x = tapeX + wrap * width;
+      if (markerSpans.some((span) => x > span.minX - clearance && x < span.maxX + clearance)) {
+        continue;
+      }
+      const crispX = alignCrispLineX(x);
+      items.push({
+        kind: "line",
+        x1: crispX,
+        y1: Math.round(middle - half),
+        x2: crispX,
+        y2: Math.round(middle + half),
+        stroke,
+        strokeWidthPx,
+        lineCap: "butt",
+      });
+    }
+  };
+  const column = width / 24;
+  if (column / 12 >= MIN_MINOR_TICK_SPACING_PX) {
+    for (const x of options.minorXs) {
+      tick(x, MINOR_TICK_FRAC, options.minorStroke);
+    }
+  }
+  if (column / 4 >= MIN_QUARTER_TICK_SPACING_PX) {
+    options.quarterXs.forEach((x, index) => {
+      tick(x, index % 3 === 1 ? HALF_HOUR_TICK_FRAC : QUARTER_TICK_FRAC, options.quarterStroke);
     });
   }
-  if (layout.lettersVisible) {
-    pushLetters(items, options);
-  }
-  if (layout.ticksVisible) {
-    pushTicks(items, options);
-  }
-  if (layout.numbersVisible) {
-    pushNumbers(items, options);
-  }
-  if (bottom > 0) {
-    pushNeedle(items, options);
+  // The list ends with hour 24, which is hour 0 again.
+  for (const x of options.hourXs.slice(0, 24)) {
+    tick(x, HOUR_TICK_FRAC, options.hourStroke);
   }
   return { items };
 }
 
-function pushVertical(
-  items: RenderPlanItem[],
-  x: number,
-  y1: number,
-  y2: number,
-  stroke: string,
-  strokeWidthPx: number,
-): void {
-  items.push({ kind: "line", x1: x, y1, x2: x, y2, stroke, strokeWidthPx, lineCap: "butt" });
-}
-
-function pushTicks(items: RenderPlanItem[], options: SlimTopBandPlanOptions): void {
-  const { layout, widthPx: width, fractionalHour, readPointXPx } = options;
-  const bottom = layout.heightPx;
-  const column = width / HOURS;
-  const y = alignCrispLineY(bottom - 1);
-  items.push({
-    kind: "line",
-    x1: 0,
-    y1: y,
-    x2: width,
-    y2: y,
-    stroke: paletteRgba("ivory", 0.2),
-    strokeWidthPx: 1,
-    lineCap: "butt",
-  });
-  const tick = (hour: number, lengthPx: number, alpha: number): void => {
-    const x = tapeHourToX(hour, fractionalHour, width, readPointXPx / width);
-    for (const wrap of topBandWrapOffsetsForCenteredExtent(x, 1, width)) {
-      pushVertical(
-        items,
-        alignCrispLineX(x + wrap * width),
-        bottom - lengthPx,
-        bottom,
-        paletteRgba("ivory", Number(alpha.toFixed(3))),
-        1,
-      );
-    }
-  };
-  const quarters = column / 4 >= MIN_QUARTER_TICK_SPACING_PX;
-  for (let hour = 0; hour < HOURS; hour += 1) {
-    tick(hour, layout.hourTickPx, 0.35 + 0.4 * dayness(hour));
-    if (quarters) {
-      for (const quarter of [0.25, 0.5, 0.75]) {
-        tick(hour + quarter, layout.hourTickPx * 0.55, 0.28);
-      }
-    }
-  }
-  if (column / 12 < MIN_FINE_TICK_SPACING_PX) {
-    return;
-  }
-  const first = Math.ceil((fractionalHour - FINE_TICK_REACH_HOURS) * 12);
-  const last = Math.floor((fractionalHour + FINE_TICK_REACH_HOURS) * 12);
-  for (let i = first; i <= last; i += 1) {
-    if (i % 3 !== 0) {
-      const nearness = 1 - Math.abs(i / 12 - fractionalHour) / FINE_TICK_REACH_HOURS;
-      tick(i / 12, layout.hourTickPx * 0.42, 0.55 * nearness);
-    }
-  }
-}
-
-function pushNumbers(items: RenderPlanItem[], options: SlimTopBandPlanOptions): void {
-  const { layout, widthPx: width, fractionalHour, readPointXPx, glyphRenderContext } = options;
-  const column = width / HOURS;
-  const policy = resolveTimezoneStripLetterPolicy(TOP_CHROME_STYLE, options.fontAssetId);
-  const label = (hour: number, text: string, alpha: number): HourLabelItems => {
-    const labelItems: RenderPlanItem[] = [];
-    emitGlyphToRenderPlan(
-      createTopBandTextGlyph(text, {
-        ...policy,
-        fill: paletteRgba("ivory", Number(alpha.toFixed(3))),
-        typographyOverrides: { ...policy.typographyOverrides, fontWeight: 400 },
-      }),
-      {
-        cx: tapeHourToX(hour, fractionalHour, width, readPointXPx / width),
-        cy: layout.numberCenterYPx,
-        size: layout.numberSizePx,
-      },
-      glyphRenderContext,
-      labelItems,
-    );
-    return { structuralHour0To23: hour, sizePx: layout.numberSizePx, items: labelItems };
-  };
-  const labels = Array.from({ length: HOURS }, (_, hour) =>
-    label(
-      hour,
-      options.hourLabel(hour),
-      NIGHT_NUMBER_ALPHA + (DAY_NUMBER_ALPHA - NIGHT_NUMBER_ALPHA) * dayness(hour),
-    ),
-  );
-  const step = hourLabelStep(labels, column);
-
-  const midnightX = tapeHourToX(0, fractionalHour, width, readPointXPx / width);
-  const date = label(
-    0,
-    slimTopBandMidnightLabel(options.nowMs, options.timeZone, midnightX - readPointXPx > 1e-6),
-    0.8,
-  );
-  const neighbours = [labels[step % HOURS]!, labels[HOURS - step]!];
-  if (neighbours.every((neighbour) => adjacentHourLabelsClear(date, neighbour, step * column))) {
-    labels[0] = date;
-  }
-
-  for (let hour = 0; hour < HOURS; hour += step) {
-    for (const item of labels[hour]!.items) {
-      if (item.kind !== "text") {
-        continue;
-      }
-      const halfWidth = item.text.length * layout.numberSizePx * 0.5;
-      for (const wrap of topBandWrapOffsetsForCenteredExtent(item.x, halfWidth, width)) {
-        items.push({ ...item, x: item.x + wrap * width });
-      }
-    }
-  }
-}
-
-/** Below the numbers, so an hour passing it stays readable. */
-function pushNeedle(items: RenderPlanItem[], options: SlimTopBandPlanOptions): void {
-  const { layout, widthPx: width, readPointXPx: x } = options;
-  const bottom = layout.heightPx;
-  const top = layout.ticksVisible ? bottom - layout.hourTickPx * 1.6 : bottom - layout.hourTickPx * 0.6;
-  const core = Math.max(2, layout.hourTickPx * 0.36);
-  for (const wrap of topBandWrapOffsetsForCenteredExtent(x, core * 1.5, width)) {
-    const cx = x + wrap * width;
-    pushVertical(items, cx, top, bottom, TOP_CHROME_STYLE.ticks.presentTimeHaloStroke, core * 2.4);
-    pushVertical(items, cx, top, bottom, TOP_CHROME_STYLE.ticks.presentTimeStroke, core);
-  }
-}
-
-function pushLetters(items: RenderPlanItem[], options: SlimTopBandPlanOptions): void {
-  const { layout, widthPx: width } = options;
-  const top = layout.heightPx;
+export function buildSlimTopBandLettersRenderPlan(options: {
+  layout: SlimTopBandLayout;
+  widthPx: number;
+  /** Bottom edge of the band, where the map starts. */
+  topPx: number;
+  letters: readonly { readonly letter: string; readonly centerX: number; readonly active: boolean }[];
+  fontAssetId: FontAssetId;
+  glyphRenderContext: GlyphRenderContext;
+}): RenderPlan {
+  const items: RenderPlanItem[] = [];
+  const { layout, widthPx: width, topPx: top } = options;
   const depth = layout.letterDepthPx;
+  if (!(width > 0) || !(depth > 0)) {
+    return { items };
+  }
   items.push({
     kind: "linearGradientRect",
     x: 0,
@@ -323,4 +217,5 @@ function pushLetters(items: RenderPlanItem[], options: SlimTopBandPlanOptions): 
       );
     }
   }
+  return { items };
 }

@@ -115,7 +115,7 @@ The backend is mechanical. It decodes images, registers fonts, manages surfaces 
 
 **This section describes the single most misleading part of the codebase. Read it before touching `src/renderer/displayChrome.ts` (roughly 1,900 lines).**
 
-The top band has two styles, chosen by `chrome.layout.topBandStyle` (ADR 0047): **slim**, the default, and **full**. Both use the two coordinate models below; they differ in what is drawn and how much height it takes.
+The top band has two styles, chosen by `chrome.layout.topBandStyle` (ADR 0048): **slim**, the default, and **full**. Both use the two coordinate models below; they differ in what is drawn and how much height it takes.
 
 The top band renders several horizontal rows that look like they belong to one ruler. They do not. Two different coordinate models are interleaved, deliberately.
 
@@ -156,14 +156,15 @@ Because the phased tape moves continuously and the strip is periodic with period
 
 ### Vertical layout: the slim band
 
-`resolveSlimTopBandLayout` (`renderPlan/slimTopBandPlan.ts`) gives a height of 3% of the viewport, between 26 and 72 px, times `slimTopBandSizeMultiplier`. Hidden numbers or ticks give their share back. `buildSlimTopBandRenderPlan` draws the hours, the ticks standing on the edge of the map, and a needle that stays below the numbers.
+The slim band is the full band's hour row alone, from the same solver and with the same markers, colors, and fonts. The tick and letter rows get no height. `drawSlimTopBandAdditions` in `displayChrome.ts` then draws over it, using `renderPlan/slimTopBandPlan.ts`:
 
-- Hours fade from noon to midnight, which stands in for AM and PM. Midnight is labelled with the date that starts there, when it fits between its neighbours.
-- Five-minute ticks are drawn only within an hour and a half of the needle.
-- The zone letters are drawn over the top of the map and reserve no height. Their depth is `letterDepthPx`, which `--map-top` includes so that panels start below them.
-- In UTC mode the tape is laid out in UTC itself, so the needle reads UTC and the date is the UTC date.
+- **Ticks**, only in the gaps. `hourMarkerSpans` measures what the hour row plan drew, and any tick that would touch it is left out, so larger markers hide more ticks. An hour with no marker gets a tick. Ticks are centered on the drawn digits. Quarter and five-minute ticks are left out where they would run together.
+- **The present-time tick**, over the whole row and in front of the hours.
+- **The zone letters**, over the top of the map. They reserve no height. Their depth is `letterDepthPx`, which `--map-top` includes so that panels start below them.
 
-Colors, fonts, marker styles and paddings under `chrome.layout` apply to the full band only. The visibility settings apply to both.
+Boxes around large hours are taller than the row. `keepBoxesInsideRow` trims them, because there is no tick row below to cover the excess.
+
+With the hours hidden, the band is the full band's tick row instead. The height comes from the hour marker size and padding. Settings for the tick row's background and the letter cells apply to the full band only.
 
 ### Vertical layout: the full band
 

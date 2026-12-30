@@ -19,18 +19,11 @@ import { displayTimeModeFromTopBandTimeMode } from "../../core/displayTimeMode.t
 import { resolveEffectiveTopBandHourMarkers } from "../../config/topBandHourMarkersResolver.ts";
 import type { TopBandTimeMode } from "../../config/appConfig";
 import {
-  defaultLibrationConfigV2 as factoryLibrationConfigV2,
+  defaultLibrationConfigV2,
   normalizeLibrationConfig,
   type LibrationConfigV2,
 } from "../../config/v2/librationConfig";
 import { HourMarkersEditor } from "./HourMarkersEditor";
-
-/** Styling controls belong to the full top band. */
-function defaultLibrationConfigV2(): LibrationConfigV2 {
-  const config = factoryLibrationConfigV2();
-  config.chrome.layout.topBandStyle = "full";
-  return config;
-}
 
 function HourMarkersHarness({
   initial,

@@ -47,6 +47,21 @@ export type EffectiveTickTapeArea = {
   tapeBaselineStroke: string;
 };
 
+/** Tick ink for ticks standing on an hour row: the usual ivory on dark, black on light. */
+export function tickInkOnBackground(backgroundCss: string): { tick: string; quarter: string; minor: string } {
+  const { stroke, quarterStroke, minorStroke } = TOP_CHROME_STYLE.ticks;
+  const foreground = blackOrWhiteForegroundForBackgroundCss(backgroundCss);
+  if (foreground === "#ffffff") {
+    return { tick: stroke, quarter: quarterStroke, minor: minorStroke };
+  }
+  const alphas = TOP_CHROME_TICK_TAPE_CONTRAST_INK_ALPHAS;
+  return {
+    tick: rgbaForegroundWithAlpha(foreground, alphas.tickStroke),
+    quarter: rgbaForegroundWithAlpha(foreground, alphas.quarterTickStroke),
+    minor: rgbaForegroundWithAlpha(foreground, alphas.minorTickStroke),
+  };
+}
+
 /**
  * Resolves tape band fill and generic tick-rail ink from {@link DisplayChromeLayoutConfig}.
  * When no tape background override is authored, tick/baseline strokes match {@link TOP_CHROME_STYLE.ticks} exactly

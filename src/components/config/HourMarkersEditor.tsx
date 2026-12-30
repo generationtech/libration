@@ -38,7 +38,6 @@ import {
 } from "../../config/topBandHourMarkerContentRowVerticalMetrics";
 import { hourMarkersRealizationConfigForKind } from "../../config/topBandUtcRealizationCoercion";
 import { ConfigControlRow } from "./ConfigControlRow";
-import { FullTopBandOnly } from "./FullTopBandOnly";
 
 const HOUR_MARKER_REALIZATION_KINDS = [
   "text",
@@ -1087,7 +1086,6 @@ export function HourMarkersEditor({ config, updateConfig }: HourMarkersEditorPro
           />
         </ConfigControlRow>
       </fieldset>
-      <FullTopBandOnly layout={lay}>
       <fieldset className="config-fieldset config-fieldset--plain">
         <legend className="config-fieldset__legend">Background</legend>
         <ConfigControlRow label="Background color">
@@ -1157,7 +1155,6 @@ export function HourMarkersEditor({ config, updateConfig }: HourMarkersEditorPro
         <legend className="config-fieldset__legend">Layout</legend>
         <LayoutSection {...baseProps} />
       </fieldset>
-      </FullTopBandOnly>
     </>
   );
 }

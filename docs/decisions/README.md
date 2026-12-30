@@ -52,7 +52,8 @@ An ADR belongs here when a future developer could plausibly reconsider the decis
 | [0044](0044-time-navigation-is-runtime-state.md) | Moving the shown time is runtime state, not configuration | Accepted |
 | [0045](0045-archives-followed-by-product-time.md) | Live layers follow the shown time through archives | Accepted |
 | [0046](0046-bundled-time-zone-grid.md) | Time zones come from a bundled OpenStreetMap grid | Accepted |
-| [0047](0047-slim-top-band-by-default.md) | The top band is slim by default, and the full one is a setting | Accepted |
+| [0047](0047-slim-top-band-by-default.md) | The top band is slim by default, and the full one is a setting | Superseded by 0048 |
+| [0048](0048-ticks-in-the-hour-row.md) | The slim top band is the hour row with the ticks in it | Accepted |
 
 Format: `NNNN-short-title.md`, with Context, Decision, Consequences, and Status.
 

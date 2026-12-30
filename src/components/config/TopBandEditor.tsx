@@ -12,10 +12,7 @@
  */
 
 import {
-  resolvedSlimTopBandSizeMultiplier,
   resolvedTopBandStyle,
-  TOP_BAND_HOUR_MARKER_SIZE_MULT_MAX,
-  TOP_BAND_HOUR_MARKER_SIZE_MULT_MIN,
   TOP_BAND_STYLES,
   type TopBandStyle,
 } from "../../config/appConfig";
@@ -26,7 +23,7 @@ import { ConfigControlRow } from "./ConfigControlRow";
 const STYLE_LABELS: Record<TopBandStyle, string> = { slim: "Slim", full: "Full" };
 
 const STYLE_HINTS: Record<TopBandStyle, string> = {
-  slim: "One ruler on the edge of the map. Midnight shows the date that starts there, and hours are brighter by day.",
+  slim: "One row: the hour markers, with the ticks standing in the gaps between them. Zone letters lie over the map.",
   full: "Hour markers, tick marks and zone letters in rows of their own, each with its own styling.",
 };
 
@@ -64,28 +61,7 @@ export function TopBandEditor({ config, updateConfig }: TopBandEditorProps) {
         </select>
       </ConfigControlRow>
       <p className="config-section__hint">{STYLE_HINTS[style]}</p>
-      {style === "slim" ? (
-        <ConfigControlRow label="Size">
-          <input
-            type="range"
-            className="config-input"
-            min={TOP_BAND_HOUR_MARKER_SIZE_MULT_MIN}
-            max={TOP_BAND_HOUR_MARKER_SIZE_MULT_MAX}
-            step={0.05}
-            value={resolvedSlimTopBandSizeMultiplier(lay)}
-            disabled={!updateConfig}
-            aria-label="Top band size"
-            onChange={(e) => {
-              const next = Number(e.currentTarget.value);
-              updateConfig?.((draft) => {
-                draft.chrome.layout.slimTopBandSizeMultiplier = next;
-              });
-            }}
-          />
-        </ConfigControlRow>
-      ) : (
-        <p className="config-section__hint">Its height follows the size set under Hour markers.</p>
-      )}
+      <p className="config-section__hint">The size set under Hour markers sets the height of the band.</p>
     </div>
   );
 }

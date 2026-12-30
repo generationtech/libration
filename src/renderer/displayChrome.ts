@@ -17,7 +17,6 @@ import {
   effectiveTopBandHourMarkerSelection,
   resolvedBottomTimeStackSizeMultiplier,
   resolvedHourMarkerLayoutSizeMultiplier,
-  resolvedSlimTopBandSizeMultiplier,
   resolvedTopBandStyle,
   type DisplayChromeLayoutConfig,
   type DisplayTimeConfig,
@@ -35,6 +34,7 @@ import {
 } from "../config/productTextFont.ts";
 import {
   resolveEffectiveTickTapeArea,
+  tickInkOnBackground,
   type EffectiveTickTapeArea,
 } from "../config/topBandTickTapeResolver.ts";
 import {
@@ -47,7 +47,10 @@ import type {
 } from "../config/topBandHourMarkersTypes.ts";
 import { CANONICAL_MILITARY_ZONE_LETTERS_WEST_TO_EAST } from "../config/structuralZoneLetters";
 import {
-  buildSlimTopBandRenderPlan,
+  buildHourRowTicksRenderPlan,
+  buildSlimTopBandLettersRenderPlan,
+  hourMarkerSpans,
+  keepBoxesInsideRow,
   resolveSlimTopBandLayout,
   type SlimTopBandLayout,
 } from "./renderPlan/slimTopBandPlan.ts";
@@ -114,6 +117,8 @@ import {
   buildTopBandInterBandSeamLinesRenderPlan,
   buildTopBandVerticalEdgeBezelRenderPlan,
 } from "./renderPlan/topBandFixedFramingPlan";
+import type { RenderPlan, RenderTextItem } from "./renderPlan/renderPlanTypes";
+import { measureRenderTextInkMiddleYPx } from "./renderTextWidth";
 import { buildChromeMapTransitionRenderPlan } from "./renderPlan/chromeMapTransitionPlan";
 import { buildBottomHudMapFadeRenderPlan } from "./renderPlan/bottomHudMapFadePlan";
 import { LON_PER_UTC_STRUCTURAL_HOUR, structuralHourIndexFromReferenceLongitudeDeg } from "./structuralLongitudeGrid";
@@ -1445,9 +1450,6 @@ export function buildDisplayChromeState(options: {
     resolvedTopBandStyle(layout) === "slim"
       ? resolveSlimTopBandLayout({
           viewportHeightPx: h,
-          sizeMultiplier: resolvedSlimTopBandSizeMultiplier(layout),
-          numbersVisible: effectiveTopBandHourMarkers.areaVisible,
-          ticksVisible: layout.tickTapeVisible !== false,
           lettersVisible: layout.timezoneLetterRowVisible !== false,
         })
       : null;
@@ -1458,7 +1460,7 @@ export function buildDisplayChromeState(options: {
     referenceTimeZoneId: resolved.referenceTimeZone,
   };
   const canonicalSolve =
-    w > 0 && effectiveTopBandHourMarkers.areaVisible && slimTopBand === null
+    w > 0 && effectiveTopBandHourMarkers.areaVisible
       ? solveCanonicalHourMarkerDiskBandHeightPx({
           viewportWidthPx: w,
           hourDiskLabelTokens: stForRows.hourDiskLabel,
@@ -1474,26 +1476,27 @@ export function buildDisplayChromeState(options: {
   const canonicalDiskBandH = canonicalSolve.diskBandHeightPx;
   const circleStackForChrome = computeTopBandCircleStackMetricsForCanonicalDiskRow(canonicalDiskBandH);
   const circleBandH = sumTopBandCircleStackHeightPx(circleStackForChrome);
+  // The slim band is the hour row alone. Without hours it is the tick row, so that the ticks have somewhere to stand.
+  const tickBandH = slimTopBand && circleBandH > 0 ? 0 : baseRows.tickBandH;
+  const timezoneBandH = slimTopBand ? 0 : baseRows.timezoneBandH;
   const rowMetrics: UtcTopScaleRowMetrics = {
-    topBandHeightPx: circleBandH + baseRows.tickBandH + baseRows.timezoneBandH,
+    topBandHeightPx: circleBandH + tickBandH + timezoneBandH,
     circleBandH,
-    tickBandH: baseRows.tickBandH,
-    timezoneBandH: baseRows.timezoneBandH,
+    tickBandH,
+    timezoneBandH,
   };
-  const top = slimTopBand ? slimTopBand.heightPx : rowMetrics.topBandHeightPx;
-  const utcTopScale = slimTopBand
-    ? buildUtcTopScaleLayout(time.now, w, top, resolved, options.geography, layout)
-    : buildUtcTopScaleLayout(
-        time.now,
-        w,
-        top,
-        resolved,
-        options.geography,
-        layout,
-        rowMetrics,
-        circleStackForChrome,
-        canonicalSolve.intrinsicContentHeightPx,
-      );
+  const top = rowMetrics.topBandHeightPx;
+  const utcTopScale = buildUtcTopScaleLayout(
+    time.now,
+    w,
+    top,
+    resolved,
+    options.geography,
+    layout,
+    rowMetrics,
+    circleStackForChrome,
+    canonicalSolve.intrinsicContentHeightPx,
+  );
   const bottomBand: DisplayChromeBandRect = {
     x: 0,
     y: Math.max(0, h - bottomOverlayMarginPx - bottom),
@@ -1589,42 +1592,78 @@ export function lowerLeftReadoutTopPx(chrome: DisplayChromeState): number {
   );
 }
 
-function drawSlimTopBand(
+/** What the slim band adds to its hour row: ticks between the markers, the present-time tick, and the zone letters. */
+function drawSlimTopBandAdditions(
   ctx: CanvasRenderingContext2D,
   chrome: DisplayChromeState,
   slimTopBand: SlimTopBandLayout,
-  widthPx: number,
+  hourRow: { items: RenderPlan["items"]; heightPx: number; markerSizePx: number },
+  presentTimeTickStroke: Omit<Parameters<typeof buildTopBandPresentTimeTickRenderPlan>[0], "verticalSpans">,
 ): void {
-  const { displayChromeLayout: layout, utcTopScale: scale } = chrome;
-  const isUtc = scale.topBandMode === "utc24";
-  const timeZone = isUtc ? "UTC" : scale.referenceTimeZone;
+  const { utcTopScale: scale, topBand, effectiveTopBandHourMarkers: hourMarkers } = chrome;
+  const widthPx = scale.widthPx;
+  if (hourRow.heightPx > 0) {
+    if (chrome.displayChromeLayout.tickTapeVisible !== false) {
+      const hourXs = scale.circleMarkers.map((marker) => marker.centerX);
+      const pictures =
+        hourMarkers.realization.kind !== "text"
+          ? {
+              centerXs:
+                hourMarkers.behavior === "civilColumnAnchored" ? scale.segments.map((s) => s.centerX) : hourXs,
+              halfWidthPx: hourRow.markerSizePx / 2,
+            }
+          : {
+              centerXs: hourRow.items.some((item) => item.kind === "path2d") ? [hourXs[0]!, hourXs[12]!] : [],
+              halfWidthPx: hourRow.markerSizePx * 0.76,
+            };
+      const firstText = hourRow.items.find((item): item is RenderTextItem => item.kind === "text");
+      const ink = tickInkOnBackground(hourMarkers.indicatorEntriesArea.effectiveBackgroundColor);
+      executeRenderPlanOnCanvas(
+        ctx,
+        buildHourRowTicksRenderPlan({
+          widthPx,
+          rowHeightPx: hourRow.heightPx,
+          middleYPx: firstText ? measureRenderTextInkMiddleYPx(firstText) : topBand.y + hourRow.heightPx / 2,
+          markerSpans: hourMarkerSpans(hourRow.items, widthPx, pictures),
+          hourXs: scale.majorBoundaryXs,
+          quarterXs: scale.quarterMajorTickXs,
+          minorXs: scale.quarterMinorTickXs,
+          hourStroke: ink.tick,
+          quarterStroke: ink.quarter,
+          minorStroke: ink.minor,
+          strokeWidthPx: TOP_CHROME_STYLE.ticks.lineWidth,
+        }),
+      );
+    }
+    executeRenderPlanOnCanvas(
+      ctx,
+      buildTopBandPresentTimeTickRenderPlan({
+        ...presentTimeTickStroke,
+        // A thin edge, so that an hour behind it can still be read.
+        haloLineWidthPx: presentTimeTickStroke.coreLineWidthPx + 2,
+        verticalSpans: [{ yTop: topBand.y, yBottom: topBand.y + hourRow.heightPx }],
+      }),
+    );
+  }
   const activeSegment = structuralHourIndexFromReferenceLongitudeDeg(scale.topBandAnchor.referenceLongitudeDeg);
   executeRenderPlanOnCanvas(
     ctx,
-    buildSlimTopBandRenderPlan({
+    buildSlimTopBandLettersRenderPlan({
       layout: slimTopBand,
       widthPx,
-      nowMs: scale.referenceNowMs,
-      timeZone,
-      fractionalHour: referenceFractionalHourOfDay(scale.referenceNowMs, timeZone),
-      readPointXPx: scale.nowX,
-      hourLabel: (hour) =>
-        topBandCircleLabel(hour, scale.topBandMode, {
-          nowUtcInstant: scale.referenceNowMs,
-          referenceTimeZoneId: timeZone,
-        }),
+      topPx: topBand.y + topBand.height,
       letters: scale.segments.map((segment, index) => ({
         letter: segment.timezoneLetter,
         centerX: segment.centerX,
         active: index === activeSegment,
       })),
-      fontAssetId: resolveEffectiveProductTextFontAssetId(layout),
+      fontAssetId: resolveEffectiveProductTextFontAssetId(chrome.displayChromeLayout),
       glyphRenderContext: { fontRegistry: defaultFontAssetRegistry },
     }),
   );
 }
 
-function drawFullTopBand(ctx: CanvasRenderingContext2D, chrome: DisplayChromeState, viewport: Viewport): void {
+function drawTopBand(ctx: CanvasRenderingContext2D, chrome: DisplayChromeState, viewport: Viewport): void {
   const { topBand, utcTopScale } = chrome;
   const scale = utcTopScale;
   const tb = topBand;
@@ -1820,44 +1859,54 @@ function drawFullTopBand(ctx: CanvasRenderingContext2D, chrome: DisplayChromeSta
           })
         : [];
 
+  const hourRowPlan = buildTopBandCircleBandHourStackRenderPlan({
+    viewportWidthPx: vw,
+    topBandOriginXPx: tb.x,
+    topBandYPx: y0,
+    circleBandHeightPx: circleH,
+    circleStack,
+    markers: markers.map((m) => ({
+      centerX: m.centerX,
+      radiusPx: m.radiusPx,
+      nextHourLabel: m.nextHourLabel,
+      currentHourLabel: m.currentHourLabel,
+      annotationKind: m.annotationKind,
+      annotationLabel: m.annotationLabel,
+      structuralHour0To23: m.utcHour,
+    })),
+    diskLabelSizePx,
+    markerDiskContentSizePx,
+    tickBandHeightPx: tickH,
+    chromeStyle: st,
+    effectiveTopBandHourMarkerSelection: effectiveTopBandHourMarkerSelection(
+      chrome.displayChromeLayout,
+    ),
+    effectiveTopBandHourMarkers: chrome.effectiveTopBandHourMarkers,
+    glyphRenderContext: { fontRegistry: defaultFontAssetRegistry },
+    referenceFractionalHour: scale.referenceFractionalHour,
+    structuralZoneCenterXPx:
+      scale.segments.length === 24 ? scale.segments.map((s) => s.centerX) : undefined,
+    presentTimeStructuralHour0To23:
+      scale.segments.length === 24
+        ? structuralHourIndexFromReferenceLongitudeDeg(scale.topBandAnchor.referenceLongitudeDeg)
+        : undefined,
+    topBandMode: scale.topBandMode,
+    readPointX: scale.readPoint.x,
+    nowMs: scale.referenceNowMs,
+  });
   executeRenderPlanOnCanvas(
     ctx,
-    buildTopBandCircleBandHourStackRenderPlan({
-      viewportWidthPx: vw,
-      topBandOriginXPx: tb.x,
-      topBandYPx: y0,
-      circleBandHeightPx: circleH,
-      circleStack,
-      markers: markers.map((m) => ({
-        centerX: m.centerX,
-        radiusPx: m.radiusPx,
-        nextHourLabel: m.nextHourLabel,
-        currentHourLabel: m.currentHourLabel,
-        annotationKind: m.annotationKind,
-        annotationLabel: m.annotationLabel,
-        structuralHour0To23: m.utcHour,
-      })),
-      diskLabelSizePx,
-      markerDiskContentSizePx,
-      tickBandHeightPx: tickH,
-      chromeStyle: st,
-      effectiveTopBandHourMarkerSelection: effectiveTopBandHourMarkerSelection(
-        chrome.displayChromeLayout,
-      ),
-      effectiveTopBandHourMarkers: chrome.effectiveTopBandHourMarkers,
-      glyphRenderContext: { fontRegistry: defaultFontAssetRegistry },
-      referenceFractionalHour: scale.referenceFractionalHour,
-      structuralZoneCenterXPx:
-        scale.segments.length === 24 ? scale.segments.map((s) => s.centerX) : undefined,
-      presentTimeStructuralHour0To23:
-        scale.segments.length === 24
-          ? structuralHourIndexFromReferenceLongitudeDeg(scale.topBandAnchor.referenceLongitudeDeg)
-          : undefined,
-      topBandMode: scale.topBandMode,
-      readPointX: scale.readPoint.x,
-      nowMs: scale.referenceNowMs,
-    }),
+    chrome.slimTopBand ? { items: keepBoxesInsideRow(hourRowPlan.items, vw, y0, circleH) } : hourRowPlan,
   );
+  if (chrome.slimTopBand) {
+    drawSlimTopBandAdditions(
+      ctx,
+      chrome,
+      chrome.slimTopBand,
+      { items: hourRowPlan.items, heightPx: circleH, markerSizePx: markerDiskContentSizePx },
+      presentTimeTickStroke,
+    );
+  }
 
   executeRenderPlanOnCanvas(
     ctx,
@@ -1891,14 +1940,10 @@ export function renderDisplayChrome(
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = "source-over";
 
-  const { topBand, bottomBand, slimTopBand } = chrome;
+  const { topBand, bottomBand } = chrome;
   const vw = viewport.width;
   const st = TOP_CHROME_STYLE;
-  if (slimTopBand) {
-    drawSlimTopBand(ctx, chrome, slimTopBand, vw);
-  } else {
-    drawFullTopBand(ctx, chrome, viewport);
-  }
+  drawTopBand(ctx, chrome, viewport);
 
   const seamY = topBand.y + topBand.height;
   const sideSpan = computeChromeMapSideBezelVerticalSpan({

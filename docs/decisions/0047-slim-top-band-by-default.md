@@ -1,6 +1,6 @@
 # ADR 0047 — The top band is slim by default, and the full one is a setting
 
-Status: accepted (2026-12-30).
+Status: superseded by [0048](0048-ticks-in-the-hour-row.md) (2026-12-30). The slim default and the full style as a setting stand; the ruler design does not.
 
 ## Context
 

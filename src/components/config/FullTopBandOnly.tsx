@@ -27,7 +27,7 @@ export function FullTopBandOnly({
   }
   return (
     <p className="config-section__hint" data-testid="full-top-band-only">
-      The slim top band has no more settings here. Choose the full style under Top band for colors, fonts and layout.
+      The slim top band has no more settings here. The full style, under Top band, draws this as a row of its own.
     </p>
   );
 }

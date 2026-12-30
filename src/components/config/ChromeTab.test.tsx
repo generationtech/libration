@@ -140,22 +140,24 @@ describe("ChromeTab topics", () => {
     ).toBeInTheDocument();
   });
 
-  it("starts with the slim top band, sized as a whole, and offers styling once the full one is chosen", () => {
+  it("starts with the slim top band, and offers a tick row to style once the full one is chosen", () => {
     render(<ChromeTabTestHarness initial={factoryLibrationConfigV2()} />);
     selectChromeTopic("tickTape");
     expect(screen.getByRole("checkbox", { name: /Show tick marks/i })).toBeInTheDocument();
     expect(screen.getByTestId("full-top-band-only")).toBeInTheDocument();
     expect(screen.queryByLabelText("Tick mark row background color")).toBeNull();
 
+    // The hours are the band, in either style.
+    selectChromeTopic("hourIndicators");
+    expect(screen.queryByTestId("full-top-band-only")).toBeNull();
+    expect(screen.getByLabelText("Hour marker size")).toBeInTheDocument();
+
     selectChromeTopic("topBand");
     const style = screen.getByRole("combobox", { name: "Top band style" });
     expect(style).toHaveValue("slim");
-    fireEvent.change(screen.getByRole("slider", { name: "Top band size" }), { target: { value: "1.5" } });
-    expect(screen.getByRole("slider", { name: "Top band size" })).toHaveValue("1.5");
 
     fireEvent.change(style, { target: { value: "full" } });
     expect(screen.getByRole("combobox", { name: "Top band style" })).toHaveValue("full");
-    expect(screen.queryByRole("slider", { name: "Top band size" })).toBeNull();
     selectChromeTopic("tickTape");
     expect(screen.queryByTestId("full-top-band-only")).toBeNull();
     expect(screen.getByLabelText("Tick mark row background color")).toBeInTheDocument();
