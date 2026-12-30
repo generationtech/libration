@@ -13,14 +13,6 @@
 
 /** Time zone borders in equirectangular scene space, with the clock of each zone. */
 
-import { featureLabelSizePx } from "../../config/sceneLabelStyle";
-import { astronomyPathStrokeWidthPx } from "../../core/astronomyOverlayStrokeAppearance";
-import { IDENTITY_SCENE_CAMERA, type SceneCamera } from "../../core/sceneCamera";
-import {
-  EARTH_FIXED_SCENE_REFERENCE_FRAME,
-  type SceneReferenceFrame,
-} from "../../core/sceneReferenceFrame";
-import { effectiveOverlayReadabilityLiftVeil01 } from "../../layers/overlayReadabilityHints";
 import type { MapAreaLabel, TimeZonesPayload } from "../../layers/timeZonesPayload";
 import type { RenderPlan } from "./renderPlanTypes";
 import {
@@ -29,8 +21,9 @@ import {
   mapLineItems,
   mapTextItem,
   MAP_LABEL_CHARACTER_EM,
-} from "./timeZoneMapItems";
-import { createMapScreen, type MapScreen } from "./timeZoneMapPaths";
+} from "./mapItems";
+import { openMapOverlay, type MapOverlayOptions } from "./mapOverlay";
+import type { MapScreen } from "./mapPaths";
 
 const BORDER_ALPHA = 0.7;
 /** Coasts and bands at sea are many and matter less. */
@@ -42,33 +35,14 @@ const SAME_LABEL_GAP_EM = 11;
 /** A band at sea is labelled once from top to bottom of the view, so that the labels make a row. */
 const SEA_LABEL_GAP_OF_HEIGHT = 0.9;
 
-export interface TimeZonesRenderPlanOptions {
-  viewportWidthPx: number;
-  viewportHeightPx: number;
-  camera?: SceneCamera;
-  frame?: SceneReferenceFrame;
-  layerOpacity: number;
-  payload: TimeZonesPayload;
-}
-
-export function buildTimeZonesRenderPlan(options: TimeZonesRenderPlanOptions): RenderPlan {
-  const { viewportWidthPx: w, viewportHeightPx: h, payload } = options;
-  const opacity = Math.max(0, Math.min(1, options.layerOpacity));
-  if (!(w > 0) || !(h > 0) || opacity <= 0) {
+export function buildTimeZonesRenderPlan(options: MapOverlayOptions<TimeZonesPayload>): RenderPlan {
+  const overlay = openMapOverlay(options);
+  if (!overlay) {
     return { items: [] };
   }
-  const screen = createMapScreen(
-    w,
-    h,
-    options.camera ?? IDENTITY_SCENE_CAMERA,
-    options.frame ?? EARTH_FIXED_SCENE_REFERENCE_FRAME,
-  );
+  const { w, h, opacity, screen, widthPx, labelSizePx: sizePx } = overlay;
+  const { payload } = options;
   const ink = createMapInk(payload.presentation.strokeColor, opacity);
-  const veil = effectiveOverlayReadabilityLiftVeil01(
-    payload.readability?.nightVeil01,
-    payload.readability?.overlayReadabilityLiftScale01,
-  );
-  const widthPx = astronomyPathStrokeWidthPx(veil, payload.presentation.strokeThickness);
 
   const items: RenderPlan["items"] = [
     ...mapLineItems(payload.seaEdges, screen, h, {
@@ -79,7 +53,6 @@ export function buildTimeZonesRenderPlan(options: TimeZonesRenderPlanOptions): R
     }),
     ...mapLineItems(payload.borders, screen, h, { ink, alpha: BORDER_ALPHA, widthPx, opacity }),
   ];
-  const sizePx = featureLabelSizePx(w);
   for (const { x, y, text } of placeAreaLabels(payload.labels, screen, w, h, sizePx)) {
     items.push(mapTextItem({ x, y }, text, { fill: ink(LABEL_ALPHA), sizePx, opacity }));
   }

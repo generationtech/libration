@@ -11,17 +11,17 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
-/** What the layers of the Time group have in common: how lines and text look, and the credit. */
+/** What the layers of lines and labels on the map have in common: how lines and text look, and the credit. */
 
 import { parseCssColorToRgba8888 } from "../../color/contrastForegroundOnCssBackground";
 import { PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID } from "../../config/productTextFont";
 import { sceneLabelEdge } from "../../config/sceneLabelStyle";
-import type { TimeZoneMapLine } from "../../core/timeZoneMap";
+import type { MapLine } from "../../core/mapLine";
 import { createPathBuilder } from "./pathBuilder";
 import { createDescriptorPathItem } from "./pathItemFactories";
 import type { RenderPathDescriptor } from "./pathTypes";
 import type { RenderPath2DItem, RenderTextItem } from "./renderPlanTypes";
-import { addMapLines, type MapScreen } from "./timeZoneMapPaths";
+import { addMapLines, type MapScreen } from "./mapPaths";
 
 /** A dark edge keeps the lines apart from pale ground. */
 const CASING_WIDTH_PX = 1.8;
@@ -44,13 +44,14 @@ export function createMapInk(css: string, opacity: number): MapInk {
 type StrokeStyle = { ink: MapInk; alpha: number; widthPx: number; opacity: number };
 
 export function mapLineItems(
-  lines: readonly TimeZoneMapLine[],
+  lines: readonly MapLine[],
   screen: MapScreen,
   heightPx: number,
-  style: StrokeStyle,
+  /** With `dashPx`, in dashes of that length. */
+  style: StrokeStyle & { dashPx?: number },
 ): RenderPath2DItem[] {
   const path = createPathBuilder();
-  addMapLines(path, lines, screen, heightPx);
+  addMapLines(path, lines, screen, heightPx, style.dashPx);
   return casedStrokeItems(path.build(), style);
 }
 

@@ -41,6 +41,8 @@ import {
   civilDatesPresentationFromScene,
   applySolarMeridiansPresentationToScene,
   solarMeridiansPresentationFromScene,
+  applyCountryBordersPresentationToScene,
+  countryBordersPresentationFromScene,
   lunarHorizonPresentationFromScene,
   lunarLocusPresentationFromScene,
   applySolarAnalemmaStrokeToScene,
@@ -135,7 +137,7 @@ describe("SceneConfig (Phase 1)", () => {
     } as LibrationConfigV2);
     expect(v2.scene?.orderingMode).toBe("user");
     expect(v2.scene?.baseMap.opacity).toBe(1);
-    expect(v2.scene?.layers).toHaveLength(20);
+    expect(v2.scene?.layers).toHaveLength(21);
     expect(v2.scene?.layers.some((l) => l.id === "lunarEclipse")).toBe(true);
     expect(v2.scene?.layers.some((l) => l.id === "planetaryObjects")).toBe(true);
     expect(v2.scene?.layers.some((l) => l.id === "milkyWay")).toBe(true);
@@ -979,6 +981,23 @@ describe("SceneConfig (Phase 1)", () => {
       strokeColor: "#ffc878",
       strokeThickness: "normal",
       showNames: false,
+    });
+  });
+
+  it("adds countryBorders off to a scene saved before it existed, and repairs its values", () => {
+    const base = defaultLibrationConfigV2();
+    const added = normalizeLibrationConfig({
+      ...base,
+      scene: { ...base.scene, layers: base.scene.layers.filter((row) => row.id !== "countryBorders") },
+    });
+    expect(isSceneLayerEnabled(added.scene, "countryBorders")).toBe(false);
+    const repaired = normalizeLibrationConfig({
+      ...base,
+      scene: applyCountryBordersPresentationToScene(base.scene, { strokeColor: 7, strokeThickness: "thick" }),
+    });
+    expect(countryBordersPresentationFromScene(repaired.scene)).toEqual({
+      strokeColor: "#ffe9b0",
+      strokeThickness: "thick",
     });
   });
 

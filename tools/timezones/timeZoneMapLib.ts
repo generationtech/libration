@@ -16,6 +16,7 @@
 import { seaOffsetHours } from "../../src/core/dateLine";
 import { simplifyLine } from "../../src/core/simplifyLine";
 import type { TimeZoneGrid } from "../../src/core/timeZoneGrid";
+import { createVarintWriter } from "../../src/core/varint";
 import {
   NO_AREA,
   type TimeZoneMapArea,
@@ -269,15 +270,7 @@ export function encodeTimeZoneMap(
   release: string,
 ): Uint8Array {
   const bytes = [...new TextEncoder().encode(`${JSON.stringify({ release, columns, areas, labels })}\n`)];
-  const write = (value: number): void => {
-    let rest = value;
-    while (rest > 127) {
-      bytes.push((rest & 127) | 128);
-      rest >>>= 7;
-    }
-    bytes.push(rest);
-  };
-  const writeSigned = (value: number): void => write(value < 0 ? -2 * value - 1 : 2 * value);
+  const { write, writeSigned } = createVarintWriter(bytes);
   let x = 0;
   let y = 0;
   write(lines.length);

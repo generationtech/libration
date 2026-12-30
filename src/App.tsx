@@ -11,6 +11,7 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 import { clockSpeed, endNavigation, isClockPaused, seekClock } from "./app/timeNavigation";
+import { EARTH_MAP_LOADERS } from "./app/earthMapData";
 import { loadTimeZoneGrid, loadTimeZoneMap } from "./app/timeZoneData";
 import {
   useCallback,
@@ -64,6 +65,7 @@ import {
   resolveStartupWorkingV2,
 } from "./config/v2/workingV2Persistence";
 import { resolveReferenceFrameCivilTimeZone } from "./core/displayTimeReference";
+import { EARTH_MAP_IDS } from "./core/earthMap";
 import { skyEventPlayback } from "./core/skyEvents/skyEvents";
 import { isSameMapPointText, type MapPointText } from "./core/mapPoint";
 import { isIdentitySceneCamera } from "./core/sceneCamera";
@@ -259,6 +261,16 @@ export default function App() {
         },
         (error: unknown) => console.warn("No time zones on the map:", error),
       );
+    }
+    for (const id of EARTH_MAP_IDS) {
+      if (!session.earthMaps[id] && isSceneLayerEnabled(scene, id)) {
+        EARTH_MAP_LOADERS[id]().then(
+          (map) => {
+            session.earthMaps = { ...session.earthMaps, [id]: map };
+          },
+          (error: unknown) => console.warn(`No ${id} on the map:`, error),
+        );
+      }
     }
   }, [clock, derivedAppConfigRef, lifecycleHostRef, scenario, session, workingV2Ref]);
 

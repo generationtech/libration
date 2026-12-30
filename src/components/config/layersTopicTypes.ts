@@ -22,6 +22,7 @@ export type LayersTopicId =
   | "moonAndLibration"
   | "astronomyPaths"
   | "spaceObjects"
+  | "earth"
   | "time"
   | "earthquakes"
   | "weather"
@@ -35,6 +36,7 @@ export const LAYERS_TOPIC_IDS: readonly LayersTopicId[] = [
   "moonAndLibration",
   "astronomyPaths",
   "spaceObjects",
+  "earth",
   "time",
   "earthquakes",
   "weather",
@@ -59,6 +61,8 @@ export function labelForLayersTopic(id: LayersTopicId): string {
       return "Astronomy paths";
     case "spaceObjects":
       return "Space objects";
+    case "earth":
+      return "Earth";
     case "time":
       return "Time";
     case "earthquakes":
@@ -90,6 +94,8 @@ export function descriptionForLayersTopic(id: LayersTopicId): string {
       return "The lunar ground track, the lunar locus, and the solar analemma.";
     case "spaceObjects":
       return "The ISS, the planets, and the Milky Way.";
+    case "earth":
+      return "Country borders.";
     case "time":
       return "Lines where clocks or the date change, and noon and midnight by the Sun.";
     case "earthquakes":

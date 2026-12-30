@@ -13,6 +13,7 @@
 
 import type { OverlayReadabilityFrame } from "../core/overlayReadabilityFrame";
 import type { EclipseFrame } from "../core/eclipse/solarEclipseTypes";
+import type { EarthMaps } from "../core/earthMap";
 import type { TimeZoneMap } from "../core/timeZoneMap";
 import type { DynamicDataLifecycleAttachment } from "../lifecycle/dynamicDataLifecycleHostTypes";
 
@@ -50,6 +51,8 @@ export interface TimeContext {
   dynamicDataLifecycle?: DynamicDataLifecycleAttachment;
   /** Set by the app shell once the bundled map has loaded, which it does when a layer needs it. */
   timeZoneMap?: TimeZoneMap;
+  /** Likewise. */
+  earthMaps?: EarthMaps;
 }
 
 export interface LayerState {

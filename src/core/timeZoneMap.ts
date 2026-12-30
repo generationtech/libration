@@ -21,7 +21,8 @@
  * of the line before.
  */
 
-import { simplifyLine } from "./simplifyLine";
+import { type MapLine, createMapLine } from "./mapLine";
+import { createVarintReader } from "./varint";
 
 /**
  * Zones that claim the area: more than one where it is disputed, none where no clock is kept. At sea, the
@@ -35,26 +36,13 @@ export type TimeZoneMapArea =
 export const NO_AREA = -1;
 
 /**
- * Part of the edge between two areas, unwrapped: longitudes from -180 to 180 and latitudes, in pairs.
- * Lines also run along 180° all the way, at -180, whether or not the areas there differ.
- *
- * `lonLat` has one version for each of {@link TIME_ZONE_MAP_DETAIL_DEG}. A small loop comes to nothing
- * in the coarser ones.
+ * Part of the edge between two areas, with longitudes from -180 to 180. Lines also run along 180° all
+ * the way, at -180, whether or not the areas there differ.
  */
-export type TimeZoneMapLine = {
+export type TimeZoneMapLine = MapLine & {
   readonly left: number;
   readonly right: number;
-  readonly lonLat: readonly Float32Array[];
-  readonly bounds: {
-    readonly west: number;
-    readonly east: number;
-    readonly north: number;
-    readonly south: number;
-  };
 };
-
-/** How far a line may be from the grid in each version of it. */
-export const TIME_ZONE_MAP_DETAIL_DEG = [0.02, 0.06, 0.15] as const;
 
 /** A good place in an area to say something of it, and how far its nearest edge is. */
 export type TimeZoneMapLabel = {
@@ -77,24 +65,7 @@ export function decodeTimeZoneMap(bytes: Uint8Array): TimeZoneMap {
   const { columns, ...rest } = JSON.parse(
     new TextDecoder().decode(bytes.subarray(0, headerEnd)),
   ) as Omit<TimeZoneMap, "lines"> & { columns: number };
-  let at = headerEnd + 1;
-  const read = (): number => {
-    let value = 0;
-    for (let shift = 0; ; shift += 7) {
-      const byte = bytes[at++];
-      if (byte === undefined) {
-        throw new Error("Time zone map ends early");
-      }
-      value |= (byte & 127) << shift;
-      if (byte < 128) {
-        return value;
-      }
-    }
-  };
-  const readSigned = (): number => {
-    const value = read();
-    return value % 2 === 0 ? value / 2 : -(value + 1) / 2;
-  };
+  const { read, readSigned } = createVarintReader(bytes, headerEnd + 1);
   const cellDeg = 360 / columns;
   let x = 0;
   let y = 0;
@@ -108,24 +79,7 @@ export function decodeTimeZoneMap(bytes: Uint8Array): TimeZoneMap {
       lonLat[i] = x * cellDeg - 180;
       lonLat[i + 1] = 90 - y * cellDeg;
     }
-    const coarser = TIME_ZONE_MAP_DETAIL_DEG.slice(1).map((toleranceDeg) => {
-      const points = simplifyLine(lonLat, toleranceDeg);
-      const isLoop =
-        lonLat[0] === lonLat[lonLat.length - 2] && lonLat[1] === lonLat[lonLat.length - 1];
-      return Float32Array.from(isLoop && points.length <= 6 ? [] : points);
-    });
-    return { left, right, lonLat: [lonLat, ...coarser], bounds: boundsOf(lonLat) };
+    return { left, right, ...createMapLine(lonLat) };
   });
   return { ...rest, lines };
-}
-
-function boundsOf(lonLat: Float32Array): TimeZoneMapLine["bounds"] {
-  const bounds = { west: Infinity, east: -Infinity, north: -Infinity, south: Infinity };
-  for (let i = 0; i < lonLat.length; i += 2) {
-    bounds.west = Math.min(bounds.west, lonLat[i]!);
-    bounds.east = Math.max(bounds.east, lonLat[i]!);
-    bounds.south = Math.min(bounds.south, lonLat[i + 1]!);
-    bounds.north = Math.max(bounds.north, lonLat[i + 1]!);
-  }
-  return bounds;
 }

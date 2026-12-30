@@ -32,6 +32,7 @@ import {
   lunarEclipsePresentationFromScene,
   planetaryObjectsPresentationFromScene,
   lunarHorizonPresentationFromScene,
+  countryBordersPresentationFromScene,
   timeZonesPresentationFromScene,
   civilDatesPresentationFromScene,
   solarMeridiansPresentationFromScene,
@@ -383,6 +384,15 @@ function resolveDerivedOverlaySpec(
           zIndex,
           opacity,
           presentation: solarMeridiansPresentationFromScene(config.scene),
+        },
+      };
+    case "countryBorders":
+      return {
+        kind: "countryBorders",
+        input: {
+          zIndex,
+          opacity,
+          presentation: countryBordersPresentationFromScene(config.scene),
         },
       };
     case "lunarHorizon":

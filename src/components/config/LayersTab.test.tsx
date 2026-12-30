@@ -764,6 +764,7 @@ describe("LayersTab topic navigation", () => {
       "moonAndLibration",
       "astronomyPaths",
       "spaceObjects",
+      "earth",
       "time",
       "earthquakes",
       "weather",

@@ -11,7 +11,7 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
-/** Puts lines of the time zone map on screen. */
+/** Puts lines of the bundled maps on screen. */
 
 import {
   sceneXFromIdentityX,
@@ -20,7 +20,7 @@ import {
   type SceneCamera,
 } from "../../core/sceneCamera";
 import { sceneFrameLongitudeDeg, type SceneReferenceFrame } from "../../core/sceneReferenceFrame";
-import { TIME_ZONE_MAP_DETAIL_DEG, type TimeZoneMapLine } from "../../core/timeZoneMap";
+import { MAP_LINE_DETAIL_DEG, type MapLine } from "../../core/mapLine";
 import type { MapOutline } from "../../core/timeZoneMapOutline";
 import { equirectXFromUnwrappedLon } from "./equirectSeamPath";
 import type { PathBuilder } from "./pathBuilder";
@@ -68,7 +68,7 @@ export function createMapScreen(
 /** The coarsest version of the lines that looks the same at this scale. */
 export function mapLineDetail({ pxPerDeg }: MapScreen): number {
   let detail = 0;
-  TIME_ZONE_MAP_DETAIL_DEG.forEach((toleranceDeg, i) => {
+  MAP_LINE_DETAIL_DEG.forEach((toleranceDeg, i) => {
     if (toleranceDeg * pxPerDeg <= 0.85) {
       detail = i;
     }
@@ -79,9 +79,10 @@ export function mapLineDetail({ pxPerDeg }: MapScreen): number {
 /** Adds every part of the lines that may be in view. */
 export function addMapLines(
   path: PathBuilder,
-  lines: readonly TimeZoneMapLine[],
+  lines: readonly MapLine[],
   screen: MapScreen,
   heightPx: number,
+  dashPx = 0,
 ): void {
   const detail = mapLineDetail(screen);
   for (const line of lines) {
@@ -91,13 +92,14 @@ export function addMapLines(
     }
     const points = line.lonLat[detail]!;
     for (const shift of screen.copies(west, east)) {
+      const add = dashPx > 0 ? createDashes(path, dashPx) : path;
       for (let i = 0; i < points.length; i += 2) {
         const x = screen.x(points[i]!) + shift;
         const y = screen.y(points[i + 1]!);
         if (i === 0) {
-          path.moveTo(x, y);
+          add.moveTo(x, y);
         } else {
-          path.lineTo(x, y);
+          add.lineTo(x, y);
         }
       }
     }
@@ -138,4 +140,41 @@ export function addMapOutlines(
       }
     }
   }
+}
+
+/** Draws a line as dashes with gaps as long as they are. The first starts where the line does. */
+function createDashes(
+  path: PathBuilder,
+  dashPx: number,
+): { moveTo: (x: number, y: number) => void; lineTo: (x: number, y: number) => void } {
+  let from = { x: 0, y: 0 };
+  let isDrawn = true;
+  let leftPx = dashPx;
+  return {
+    moveTo: (x, y) => {
+      from = { x, y };
+      path.moveTo(x, y);
+    },
+    lineTo: (x, y) => {
+      const lengthPx = Math.hypot(x - from.x, y - from.y);
+      let donePx = 0;
+      while (lengthPx - donePx > leftPx) {
+        donePx += leftPx;
+        const along = donePx / lengthPx;
+        const at = { x: from.x + (x - from.x) * along, y: from.y + (y - from.y) * along };
+        if (isDrawn) {
+          path.lineTo(at.x, at.y);
+        } else {
+          path.moveTo(at.x, at.y);
+        }
+        isDrawn = !isDrawn;
+        leftPx = dashPx;
+      }
+      leftPx -= lengthPx - donePx;
+      if (isDrawn) {
+        path.lineTo(x, y);
+      }
+      from = { x, y };
+    },
+  };
 }

@@ -87,6 +87,7 @@ export const VISUAL_SCENARIO_IDS = [
   "time-zones",
   "civil-dates",
   "solar-noon-midnight",
+  "country-borders",
   "full-top-band",
   "moon-libration",
   "iss-presentation",
@@ -125,6 +126,7 @@ export const VISUAL_SCENARIO_UTC = {
   "time-zones": "2026-07-15T09:40:00.000Z",
   "civil-dates": "2026-07-15T17:20:00.000Z",
   "solar-noon-midnight": "2026-07-15T09:40:00.000Z",
+  "country-borders": "2026-04-10T12:00:00.000Z",
   /** Needle between two hours. */
   "full-top-band": "2026-10-20T14:37:00.000Z",
   "moon-libration": "2021-12-10T00:00:00.000Z",
@@ -493,6 +495,20 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
           timeZones: true,
           civilDates: true,
           solarMeridians: true,
+          cityPins: false,
+        });
+      }),
+  },
+  "country-borders": {
+    id: "country-borders",
+    startIsoUtc: VISUAL_SCENARIO_UTC["country-borders"],
+    purpose: "Country borders, dashed where disputed, in daylight and at night.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC["country-borders"], (draft) => {
+        draft.scene = applyLayerEnablementToScene(draft.scene, {
+          solarShading: true,
+          grid: false,
+          countryBorders: true,
           cityPins: false,
         });
       }),

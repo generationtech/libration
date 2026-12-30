@@ -58,6 +58,7 @@ Tests are colocated with the modules they cover. Because rendering intent is a d
 ```bash
 ./dev npm run maps:prep -- --help    # onboard a curated base-map family
 ./dev npm run timezones:prep -- <release> <file>  # rebuild the time zone grid
+./dev npm run earth:borders -- <file>  # rebuild the country borders
 ./dev npm run fonts:prep             # regenerate the bundled font manifest
 ```
 
@@ -88,6 +89,6 @@ Libration is licensed under the **GNU Affero General Public License v3.0**.
 
 The AGPL preserves the freedom to inspect, study, modify, share, and benefit from improvements to the software, including when the software is used over a network.
 
-The time zone boundaries in [`src/assets/timezones/`](src/assets/timezones/README.md) are © OpenStreetMap contributors, under the Open Database License (ODbL).
+The time zone boundaries in [`src/assets/timezones/`](src/assets/timezones/README.md) are © OpenStreetMap contributors, under the Open Database License (ODbL). Sources and licences of the other maps of Earth are in [`src/assets/earth/`](src/assets/earth/README.md).
 
 Libration is independently developed and is not affiliated with any existing commercial time-map product.

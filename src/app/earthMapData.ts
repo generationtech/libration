@@ -1,0 +1,22 @@
+/*
+ * Libration
+ * Copyright (C) 2026 Ken McDonald
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published
+ * by the Free Software Foundation, version 3.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
+
+/** Loads the bundled maps of Earth, each when a layer first needs it. */
+
+import countryBordersUrl from "../assets/earth/country-borders.bin?url";
+import { type EarthMap, type EarthMapId, decodeEarthMap } from "../core/earthMap";
+import { onceLoaded } from "./bundledFile";
+
+export const EARTH_MAP_LOADERS: Readonly<Record<EarthMapId, () => Promise<EarthMap>>> = {
+  countryBorders: onceLoaded(countryBordersUrl, decodeEarthMap),
+};

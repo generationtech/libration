@@ -106,3 +106,11 @@ Scenario `solar-noon-midnight`, with all three Time layers on.
 - Both go west 15° an hour. Following the Sun, they stand still.
 - Names stay in view, on the left of a line close to the right edge.
 - The three layers can be told apart by color, and no text of one covers that of another.
+
+## Country borders (LIB-140)
+
+Scenario `country-borders`; switch it on under Config → Layers → Show or hide.
+
+- Borders lie on those of the political base map, and stay thin and sharp when zoomed in.
+- They can be seen on forest, sand, snow, and at night.
+- Disputed ones are dashed, with dashes of one length at every zoom: eastern Egypt–Sudan, Western Sahara, Kashmir.

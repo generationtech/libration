@@ -17,26 +17,7 @@ import gridUrl from "../assets/timezones/time-zone-grid.bin?url";
 import mapUrl from "../assets/timezones/time-zone-map.bin?url";
 import { decodeTimeZoneGrid } from "../core/timeZoneGrid";
 import { decodeTimeZoneMap } from "../core/timeZoneMap";
+import { onceLoaded } from "./bundledFile";
 
 export const loadTimeZoneGrid = onceLoaded(gridUrl, decodeTimeZoneGrid);
 export const loadTimeZoneMap = onceLoaded(mapUrl, decodeTimeZoneMap);
-
-/** Reads a gzipped file once. A failure is not kept, so asking again tries again. */
-function onceLoaded<T>(url: string, decode: (bytes: Uint8Array) => T): () => Promise<T> {
-  let loading: Promise<T> | null = null;
-  const read = async (): Promise<T> => {
-    const response = await fetch(url);
-    if (!response.ok || !response.body) {
-      throw new Error(`${url}: HTTP ${response.status}`);
-    }
-    const unzipped = response.body.pipeThrough(new DecompressionStream("gzip"));
-    return decode(new Uint8Array(await new Response(unzipped).arrayBuffer()));
-  };
-  return () => {
-    loading ??= read().catch((error: unknown) => {
-      loading = null;
-      throw error;
-    });
-    return loading;
-  };
-}

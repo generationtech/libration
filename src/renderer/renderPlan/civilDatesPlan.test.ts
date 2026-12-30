@@ -19,7 +19,7 @@ import type { TimeZoneMapLine } from "../../core/timeZoneMap";
 import type { MapOutline } from "../../core/timeZoneMapOutline";
 import type { CivilDatesPayload } from "../../layers/civilDatesPayload";
 import { buildCivilDatesRenderPlan, crossingsAt, placeDateNames } from "./civilDatesPlan";
-import { createMapScreen } from "./timeZoneMapPaths";
+import { createMapScreen } from "./mapPaths";
 
 const [W, H] = [1800, 900];
 const screen = createMapScreen(W, H, IDENTITY_SCENE_CAMERA, EARTH_FIXED_SCENE_REFERENCE_FRAME);

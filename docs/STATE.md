@@ -1,11 +1,11 @@
 # Development state
 
 Updated: 2026-12-30
-Status: IDLE
+Status: ACTIVE
 
 ## Active work item
 
-None. The three Time layers the owner asked for are built. Next: owner direction, either another group from the map layer backlog or phase 10.
+None. Next: LIB-141 climate bands, then LIB-142 tectonic plates and LIB-143 ocean currents, all asked for by the owner.
 
 ## Queue
 
@@ -22,11 +22,13 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-139](work/LIB-139-solar-noon-and-midnight.md) — the map can show where it is noon and midnight by the Sun; the Time layers are complete
+[LIB-140](work/LIB-140-country-borders.md) — the map can show country borders, dashed where they are disputed
 
-Previous: [LIB-138](work/LIB-138-dates-and-date-line.md) — the map can show the date line, midnight by the clock, and the date on each side
+Previous: [LIB-139](work/LIB-139-solar-noon-and-midnight.md) — the map can show where it is noon and midnight by the Sun; the Time layers are complete
 
-Before that: [LIB-137](work/LIB-137-time-zone-boundaries.md) — the map can show where clocks change, with the offset or local time of each zone
+Before that: [LIB-138](work/LIB-138-dates-and-date-line.md) — the map can show the date line, midnight by the clock, and the date on each side
+
+Then: [LIB-137](work/LIB-137-time-zone-boundaries.md) — the map can show where clocks change, with the offset or local time of each zone
 
 Then: [LIB-136](work/LIB-136-first-run.md) — a first visit starts with the time and hour format of the device, and a short welcome to set them and choose a preset
 
@@ -39,8 +41,6 @@ Then: [LIB-133](work/LIB-133-partial-presets.md) — presets hold chosen parts o
 Then: [LIB-132](work/LIB-132-undo-and-redo.md) — undo and redo for settings, by button and by key.
 
 Then: [LIB-131](work/LIB-131-event-notices.md) — lines above the clock for solstices, equinoxes, supermoons, and conjunctions.
-
-Then: [LIB-130](work/LIB-130-event-browser.md) — a list of the year's events to go to and play.
 
 ## Blockers
 

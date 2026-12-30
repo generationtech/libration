@@ -202,7 +202,7 @@ Sources were called on 2026-12-30. "Open" means it answered without a key and al
 
 ### Fixed overlays
 
-- **Earth:** tectonic plates ([PB2002 as GeoJSON](https://github.com/fraxen/tectonicplates), ODC-By 1.0, credit Hugo Ahlenius, Nordpil, and Peter Bird), ocean currents, climate bands, country borders.
+- **Earth:** tectonic plates ([PB2002 as GeoJSON](https://github.com/fraxen/tectonicplates), ODC-By 1.0, credit Hugo Ahlenius, Nordpil, and Peter Bird), ocean currents, climate bands, country borders (**shipped**, [LIB-140](work/LIB-140-country-borders.md)).
 - **Time:** time zone boundaries (**shipped**, [LIB-137](work/LIB-137-time-zone-boundaries.md)), the date line and dates (**shipped**, [LIB-138](work/LIB-138-dates-and-date-line.md)), noon and midnight lines (**shipped**, [LIB-139](work/LIB-139-solar-noon-and-midnight.md)).
 - **Places and routes:** city labels, own pins and routes, great-circle paths, antipodes, shipping lanes, flight routes.
 
@@ -261,7 +261,6 @@ Families already in the bundled catalog are listed in [`docs/implementation/maps
 
 ### Static overlays
 
-- borders overlay.
 - graticule overlay.
 - city labels.
 - reference cities.

@@ -18,7 +18,7 @@ import type { TimeZoneMapLine } from "../../core/timeZoneMap";
 import { normalizeTimeZonesPresentation } from "../../core/timeZonesPresentation";
 import type { MapAreaLabel, TimeZonesPayload } from "../../layers/timeZonesPayload";
 import type { RenderPath2DItem, RenderTextItem } from "./renderPlanTypes";
-import { createMapScreen, mapLineDetail } from "./timeZoneMapPaths";
+import { createMapScreen, mapLineDetail } from "./mapPaths";
 import { buildTimeZonesRenderPlan, placeAreaLabels } from "./timeZonesPlan";
 
 const [W, H] = [1800, 900];

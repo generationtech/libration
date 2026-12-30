@@ -13,14 +13,6 @@
 
 /** Solar noon and midnight in equirectangular scene space: two lines from pole to pole, with names. */
 
-import { featureLabelSizePx } from "../../config/sceneLabelStyle";
-import { astronomyPathStrokeWidthPx } from "../../core/astronomyOverlayStrokeAppearance";
-import { IDENTITY_SCENE_CAMERA, type SceneCamera } from "../../core/sceneCamera";
-import {
-  EARTH_FIXED_SCENE_REFERENCE_FRAME,
-  type SceneReferenceFrame,
-} from "../../core/sceneReferenceFrame";
-import { effectiveOverlayReadabilityLiftVeil01 } from "../../layers/overlayReadabilityHints";
 import type { SolarMeridiansPayload } from "../../layers/solarMeridiansPayload";
 import { createPathBuilder } from "./pathBuilder";
 import type { RenderPlan } from "./renderPlanTypes";
@@ -29,8 +21,8 @@ import {
   createMapInk,
   mapTextItem,
   MAP_LABEL_CHARACTER_EM,
-} from "./timeZoneMapItems";
-import { createMapScreen } from "./timeZoneMapPaths";
+} from "./mapItems";
+import { openMapOverlay, type MapOverlayOptions } from "./mapOverlay";
 
 const NOON_ALPHA = 0.75;
 const MIDNIGHT_ALPHA = 0.5;
@@ -38,34 +30,14 @@ const NAME_ALPHA = 0.9;
 /** Where the names stand, from the top of the map: above the names of dates and of most places. */
 const NAMES_AT_HEIGHT = 0.07;
 
-export interface SolarMeridiansRenderPlanOptions {
-  viewportWidthPx: number;
-  viewportHeightPx: number;
-  camera?: SceneCamera;
-  frame?: SceneReferenceFrame;
-  layerOpacity: number;
-  payload: SolarMeridiansPayload;
-}
-
-export function buildSolarMeridiansRenderPlan(options: SolarMeridiansRenderPlanOptions): RenderPlan {
-  const { viewportWidthPx: w, viewportHeightPx: h, payload } = options;
-  const opacity = Math.max(0, Math.min(1, options.layerOpacity));
-  if (!(w > 0) || !(h > 0) || opacity <= 0) {
+export function buildSolarMeridiansRenderPlan(options: MapOverlayOptions<SolarMeridiansPayload>): RenderPlan {
+  const overlay = openMapOverlay(options);
+  if (!overlay) {
     return { items: [] };
   }
-  const screen = createMapScreen(
-    w,
-    h,
-    options.camera ?? IDENTITY_SCENE_CAMERA,
-    options.frame ?? EARTH_FIXED_SCENE_REFERENCE_FRAME,
-  );
+  const { w, h, opacity, screen, widthPx, labelSizePx: sizePx } = overlay;
+  const { payload } = options;
   const ink = createMapInk(payload.presentation.strokeColor, opacity);
-  const veil = effectiveOverlayReadabilityLiftVeil01(
-    payload.readability?.nightVeil01,
-    payload.readability?.overlayReadabilityLiftScale01,
-  );
-  const widthPx = astronomyPathStrokeWidthPx(veil, payload.presentation.strokeThickness);
-  const sizePx = featureLabelSizePx(w);
   const gapPx = sizePx * 0.7;
   const top = Math.max(0, screen.y(90));
   const bottom = Math.min(h, screen.y(-90));

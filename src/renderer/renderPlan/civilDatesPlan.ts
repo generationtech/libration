@@ -13,16 +13,8 @@
 
 /** Dates in equirectangular scene space: the date line, midnight by the clock, and a name on each side. */
 
-import { featureLabelSizePx } from "../../config/sceneLabelStyle";
-import { astronomyPathStrokeWidthPx } from "../../core/astronomyOverlayStrokeAppearance";
-import { IDENTITY_SCENE_CAMERA, type SceneCamera } from "../../core/sceneCamera";
-import {
-  EARTH_FIXED_SCENE_REFERENCE_FRAME,
-  type SceneReferenceFrame,
-} from "../../core/sceneReferenceFrame";
 import type { TimeZoneMapLine } from "../../core/timeZoneMap";
 import type { CivilDatesPayload } from "../../layers/civilDatesPayload";
-import { effectiveOverlayReadabilityLiftVeil01 } from "../../layers/overlayReadabilityHints";
 import { createPathBuilder } from "./pathBuilder";
 import { createDescriptorPathItem } from "./pathItemFactories";
 import type { RenderPlan } from "./renderPlanTypes";
@@ -32,8 +24,9 @@ import {
   mapLineItems,
   mapTextItem,
   MAP_LABEL_CHARACTER_EM,
-} from "./timeZoneMapItems";
-import { addMapOutlines, createMapScreen, mapLineDetail, type MapScreen } from "./timeZoneMapPaths";
+} from "./mapItems";
+import { openMapOverlay, type MapOverlayOptions } from "./mapOverlay";
+import { addMapOutlines, mapLineDetail, type MapScreen } from "./mapPaths";
 
 const TINT_ALPHA = 0.1;
 const DATE_LINE_ALPHA = 0.95;
@@ -44,33 +37,14 @@ const NAME_SIZE = 1.1;
 /** Where the names stand, from the top of the map: over open sea at the date line when it is seen whole. */
 const NAMES_AT_HEIGHT = 0.31;
 
-export interface CivilDatesRenderPlanOptions {
-  viewportWidthPx: number;
-  viewportHeightPx: number;
-  camera?: SceneCamera;
-  frame?: SceneReferenceFrame;
-  layerOpacity: number;
-  payload: CivilDatesPayload;
-}
-
-export function buildCivilDatesRenderPlan(options: CivilDatesRenderPlanOptions): RenderPlan {
-  const { viewportWidthPx: w, viewportHeightPx: h, payload } = options;
-  const opacity = Math.max(0, Math.min(1, options.layerOpacity));
-  if (!(w > 0) || !(h > 0) || opacity <= 0) {
+export function buildCivilDatesRenderPlan(options: MapOverlayOptions<CivilDatesPayload>): RenderPlan {
+  const overlay = openMapOverlay(options);
+  if (!overlay) {
     return { items: [] };
   }
-  const screen = createMapScreen(
-    w,
-    h,
-    options.camera ?? IDENTITY_SCENE_CAMERA,
-    options.frame ?? EARTH_FIXED_SCENE_REFERENCE_FRAME,
-  );
+  const { w, h, opacity, screen, widthPx, labelSizePx } = overlay;
+  const { payload } = options;
   const ink = createMapInk(payload.presentation.strokeColor, opacity);
-  const veil = effectiveOverlayReadabilityLiftVeil01(
-    payload.readability?.nightVeil01,
-    payload.readability?.overlayReadabilityLiftScale01,
-  );
-  const widthPx = astronomyPathStrokeWidthPx(veil, payload.presentation.strokeThickness);
   const items: RenderPlan["items"] = [];
 
   const tint = createPathBuilder();
@@ -89,7 +63,6 @@ export function buildCivilDatesRenderPlan(options: CivilDatesRenderPlanOptions):
     }),
   );
 
-  const labelSizePx = featureLabelSizePx(w);
   const sizePx = labelSizePx * NAME_SIZE;
   const y = h * NAMES_AT_HEIGHT;
   const crossings = crossingsAt([...payload.dateLine, ...payload.midnight], screen, w, y);

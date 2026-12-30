@@ -49,6 +49,10 @@ import {
   normalizeSolarMeridiansPresentation,
 } from "../../../core/solarMeridiansPresentation";
 import {
+  type CountryBordersPresentation,
+  normalizeCountryBordersPresentation,
+} from "../../../core/countryBordersPresentation";
+import {
   type TimeZonesPresentation,
   normalizeTimeZonesPresentation,
 } from "../../../core/timeZonesPresentation";
@@ -389,6 +393,21 @@ export function applySolarMeridiansPresentationToScene(
     ...patch,
   });
   return mergeLayerParameters(scene, "solarMeridians", "derived", { ...next });
+}
+
+export function countryBordersPresentationFromScene(scene: SceneConfig): CountryBordersPresentation {
+  return normalizeCountryBordersPresentation(layerParameters(scene, "countryBorders", "derived"));
+}
+
+export function applyCountryBordersPresentationToScene(
+  scene: SceneConfig,
+  patch: { [K in keyof CountryBordersPresentation]?: unknown },
+): SceneConfig {
+  const next = normalizeCountryBordersPresentation({
+    ...countryBordersPresentationFromScene(scene),
+    ...patch,
+  });
+  return mergeLayerParameters(scene, "countryBorders", "derived", { ...next });
 }
 
 export function lunarHorizonPresentationFromScene(scene: SceneConfig): LunarHorizonPresentation {
