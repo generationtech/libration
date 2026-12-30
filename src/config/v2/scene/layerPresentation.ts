@@ -44,7 +44,6 @@ import {
   type LunarHorizonPresentation,
   normalizeLunarHorizonPresentation,
 } from "../../../core/lunarHorizonPresentation";
-import { DEFAULT_LUNAR_LOCUS_STROKE_RGB } from "../../../core/lunarLocus";
 import {
   type MilkyWayPresentation,
   type MilkyWayPresentationPatch,
@@ -77,6 +76,8 @@ import {
   type AstronomyPathStroke,
   layerParameters,
   mergeLayerParameters,
+  type LunarLocusPresentation,
+  normalizeLunarLocusPresentation,
   normalizePathStroke,
 } from "./layerParameters";
 import type { SceneConfig } from "./sceneTypes";
@@ -351,19 +352,16 @@ export function applyLunarHorizonPresentationToScene(
   return mergeLayerParameters(scene, "lunarHorizon", "derived", { ...next });
 }
 
-export function lunarLocusStrokeFromScene(scene: SceneConfig): AstronomyPathStroke {
-  return normalizePathStroke(layerParameters(scene, "lunarLocus", "derived"), DEFAULT_LUNAR_LOCUS_STROKE_RGB);
+export function lunarLocusPresentationFromScene(scene: SceneConfig): LunarLocusPresentation {
+  return normalizeLunarLocusPresentation(layerParameters(scene, "lunarLocus", "derived"));
 }
 
-export function applyLunarLocusStrokeToScene(
+export function applyLunarLocusPresentationToScene(
   scene: SceneConfig,
-  patch: { strokeColor?: unknown; strokeThickness?: unknown },
+  patch: { [K in keyof LunarLocusPresentation]?: unknown },
 ): SceneConfig {
-  const current = lunarLocusStrokeFromScene(scene);
-  return mergeLayerParameters(scene, "lunarLocus", "derived", {
-    strokeColor: patch.strokeColor !== undefined ? patch.strokeColor : current.strokeColor,
-    strokeThickness: patch.strokeThickness !== undefined ? patch.strokeThickness : current.strokeThickness,
-  });
+  const next = normalizeLunarLocusPresentation({ ...lunarLocusPresentationFromScene(scene), ...patch });
+  return mergeLayerParameters(scene, "lunarLocus", "derived", { ...next });
 }
 
 export function solarAnalemmaStrokeFromScene(scene: SceneConfig): AstronomyPathStroke {

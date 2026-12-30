@@ -31,8 +31,8 @@ Strategic pointer: [`docs/ROADMAP.md`](ROADMAP.md) (phase 7 of the plan). Curren
 |------|------|--------|
 | 1 | Preferred remaining direction | [Lunar visibility and moonlight geometry](#lunar-visibility-and-moonlight-geometry), shipped except intensity contours |
 | 2 | High-value follow-on | [Reference-city Moon altitude and azimuth](#reference-city-moon-altitude-and-azimuth), shipped except the always-visible status |
-| 3 | High-value follow-on | [Lunar nodes and eclipse relationships](#lunar-nodes-and-eclipse-relationships) |
-| 4 | Later Moon enhancement | [Earth-Moon distance, perigee, and apogee](#earth-moon-distance-perigee-and-apogee) |
+| 3 | High-value follow-on | [Lunar nodes and eclipse relationships](#lunar-nodes-and-eclipse-relationships), shipped except the 18.6-year cycle |
+| 4 | Later Moon enhancement | [Earth-Moon distance, perigee, and apogee](#earth-moon-distance-perigee-and-apogee), shipped except Supermoon and Micromoon names |
 | 5 | Later Moon enhancement | [Symbolic lunar surface and face orientation](#symbolic-lunar-surface-and-face-orientation) |
 | 6 | Longer-term product direction | [Astronomical Events](#astronomical-events) |
 | 7 | Longer-term product direction | [Accessible versus technical terminology](#accessible-versus-technical-terminology) |
@@ -116,34 +116,19 @@ Still a **candidate**: an optional compact status that is always visible, associ
 
 ### Lunar nodes and eclipse relationships
 
-**Candidate.** High-value follow-on. Nodes should help explain **why** eclipse conditions arise, not merely add orbital trivia.
+**Shipped** ([LIB-123](work/LIB-123-moon-orbit.md)): the lunar locus marks both coming nodes and names the eclipse the Moon makes at each. The sky panel gives their times and how far the Sun is from them.
 
-The explanatory relationship to preserve:
+**Candidate.** Showing the ~18.6-year turning of the nodes. Lunar **standstill envelopes** are a separate unapproved overlay idea, related to the same cycle.
 
-```
-lunar locus
-    → nodal crossing
-    → Sun/Moon phase alignment near a node
-    → eclipse possibility
-```
-
-The lunar locus is a natural candidate surface on which node crossings could eventually be represented. The ~18.6-year nodal regression is already visually apparent through changes in lunar-locus geometry (major versus minor standstill amplitude); node decorations should be able to speak to that cycle.
-
-Potential configurable decorations, without freezing glyphs or rendering: off/on; ascending node; descending node; symbols; labels; node-related annotations; proximity-to-node emphasis; eclipse-relevance emphasis.
-
-Prefer restrained decorations over additional large map-spanning lines. This is explanatory astronomy that may become more prominent when eclipse-relevant.
-
-Lunar **standstill envelopes** remain a separate unapproved derived-overlay idea, related to the same nodal cycle, not absorbed into the Eclipse System.
+Prefer restrained decorations over additional large map-spanning lines.
 
 ### Earth-Moon distance, perigee, and apogee
 
-**Candidate.** Later Moon enhancement.
+**Shipped** ([LIB-123](work/LIB-123-moon-orbit.md)): the sky panel gives the Moon's distance, apparent size, whether it is coming closer, and its next perigee and apogee.
 
-Potential information: current Earth–Moon distance; apparent angular diameter; approaching/receding state; perigee; apogee; timing relative to the nearest perigee/apogee; position within the anomalistic cycle.
+**Candidate.** Naming a **Supermoon** or **Micromoon**. The words have no single accepted threshold; Libration must define and document whatever classification it uses.
 
-**Do not** automatically resize the production Moon glyph according to physical distance. The existing user-selected Moon glyph size is a presentation control with clear semantics. Distance variation should be communicated through information and/or optional event decoration.
-
-Default future product presentation should favor familiar terminology such as **Supermoon** and **Micromoon** where appropriate, while keeping precise astronomical values available. Colloquial labels such as “supermoon” may not have a single universally binding astronomical threshold; Libration must eventually define and document whatever classification it uses rather than treating the term as a fundamental celestial state.
+**Do not** resize the Moon glyph by distance. Its size is the user's choice, with clear semantics.
 
 A product-wide accessible-versus-technical terminology preference, if ever introduced, should apply here; see [Accessible versus technical terminology](#accessible-versus-technical-terminology).
 
@@ -256,8 +241,6 @@ Families already in the bundled catalog are listed in [`docs/implementation/maps
 - **Eclipse System** — see [Eclipse System](#eclipse-system). Replaces the earlier “eclipse path overlays” one-liner. E1–E6 are production. Deferred extras remain unapproved. Architecture in [`docs/specs/scene/eclipse-system.md`](specs/scene/eclipse-system.md).
 - moonlight strength or Moon altitude contours — see [Lunar visibility and moonlight geometry](#lunar-visibility-and-moonlight-geometry).
 - lunar standstill envelopes (related to the nodal cycle already visible as lunar-locus amplitude change; not a production control today). See also [Lunar nodes and eclipse relationships](#lunar-nodes-and-eclipse-relationships).
-- lunar nodes on or near the lunar locus — see [Lunar nodes and eclipse relationships](#lunar-nodes-and-eclipse-relationships).
-- Earth-Moon distance / perigee / apogee presentation — see [Earth-Moon distance, perigee, and apogee](#earth-moon-distance-perigee-and-apogee). Do not auto-resize the Moon glyph.
 - great-circle paths.
 - antipode markers.
 - local noon/midnight curves.

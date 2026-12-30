@@ -13,7 +13,7 @@
 
 /**
  * Compact lunar locus in equirectangular scene space.
- * Line-only: solar-analemma stroke weight with a restrained lunar stroke.
+ * A line of solar-analemma weight with a restrained lunar stroke, and small marks at the nodes.
  * Wrapped copies keep the figure associated with the Moon near ±180°.
  */
 
@@ -40,8 +40,18 @@ import {
 } from "../../layers/lunarLocusPayload";
 import type { RenderLineItem, RenderPlan } from "./renderPlanTypes";
 import { equirectXFromUnwrappedLon } from "./equirectSeamPath";
+import { PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID } from "../../config/productTextFont";
+import { featureLabelSizePx, sceneLabelEdge } from "../../config/sceneLabelStyle";
+import { createPathBuilder } from "./pathBuilder";
+import { createDescriptorPathItem } from "./pathItemFactories";
+import type { RenderPathDescriptor } from "./pathTypes";
 import { astronomyPathStrokeWidthPx } from "../../core/astronomyOverlayStrokeAppearance";
 import { sublunarMarkerRadiusPx } from "../../core/sublunarMarkerAppearance";
+
+const NODE_MARK_RADIUS_EM = 0.42;
+const NODE_LABEL_GAP_PX = 4;
+/** About the width of a letter, to tell whether a name fits. */
+const NODE_LABEL_CHAR_WIDTH_EM = 0.55;
 
 export interface LunarLocusRenderPlanOptions {
   viewportWidthPx: number;
@@ -203,6 +213,85 @@ function pushWrappedOpenPolyline(
   }
 }
 
+/** The way the Moon is going: north through the ascending node, south through the descending one. */
+function trianglePath(x: number, y: number, r: number, up: boolean): RenderPathDescriptor {
+  const tip = up ? -r : r;
+  const path = createPathBuilder();
+  path.moveTo(x, y + tip);
+  path.lineTo(x + r * 0.87, y - tip / 2);
+  path.lineTo(x - r * 0.87, y - tip / 2);
+  path.closePath();
+  return path.build();
+}
+
+function pushNodeMarks(
+  items: RenderPlan["items"],
+  { points, nodes = [], strokeColor = DEFAULT_LUNAR_LOCUS_STROKE_RGB }: LunarLocusPayload,
+  w: number,
+  h: number,
+  opacity: number,
+  moonRadiusPx: number,
+  camera: SceneCamera,
+  frame: SceneReferenceFrame,
+): void {
+  if (nodes.length === 0) {
+    return;
+  }
+  const project = (p: { latDeg: number; lonDeg: number }, offset: number) => ({
+    x: sceneXFromIdentityX(
+      equirectXFromUnwrappedLon(sceneFrameLongitudeDeg(p.lonDeg, frame) + offset, w),
+      w,
+      camera,
+    ),
+    y: sceneYFromIdentityY(identityYFromCanonicalLatitudeDeg(p.latDeg, h, frame), h, camera),
+  });
+  const sizePx = featureLabelSizePx(w);
+  const r = sizePx * NODE_MARK_RADIUS_EM;
+  const easternLonDeg = Math.max(...nodes.map((n) => n.lonDeg));
+  for (const offset of longitudeOffsetsForCameraWorldCopies(camera, w)) {
+    const moon = project(points[0]!, offset);
+    for (const node of nodes) {
+      const { x, y } = project(node, offset);
+      const isUnderMoon = dist2(x, y, moon.x, moon.y) < moonRadiusPx;
+      if (x < -r || x > w + r || y < -r || y > h + r || isUnderMoon) {
+        continue;
+      }
+      items.push(
+        createDescriptorPathItem({
+          pathDescriptor: trianglePath(x, y, r, node.direction === "ascending"),
+          fill: strokeRgba(strokeColor, 0.95 * opacity),
+          stroke: `rgba(8, 12, 20, ${0.7 * opacity})`,
+          strokeWidthPx: 1,
+        }),
+      );
+      const text =
+        (node.direction === "ascending" ? "Ascending node" : "Descending node") +
+        (node.eclipse === null ? "" : ` · ${node.eclipse} eclipse`);
+      // Outward from the figure, unless the name would leave the view.
+      const room = r + NODE_LABEL_GAP_PX + text.length * sizePx * NODE_LABEL_CHAR_WIDTH_EM;
+      const outward = node.lonDeg === easternLonDeg ? 1 : -1;
+      const side = x + outward * room < 0 || x + outward * room > w ? -outward : outward;
+      items.push({
+        kind: "text",
+        x: x + side * (r + NODE_LABEL_GAP_PX),
+        y,
+        text,
+        fill: strokeRgba(strokeColor, 0.9 * opacity),
+        font: {
+          assetId: PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID,
+          displayName: "Renderer default",
+          sizePx,
+          weight: 500,
+          style: "normal",
+        },
+        textAlign: side > 0 ? "left" : "right",
+        textBaseline: "middle",
+        stroke: sceneLabelEdge(sizePx, 0.62 * opacity),
+      });
+    }
+  }
+}
+
 function strokeRgba(css: string, alpha: number): string {
   const px = parseCssColorToRgba8888(css);
   if (!px) {
@@ -212,7 +301,7 @@ function strokeRgba(css: string, alpha: number): string {
 }
 
 /**
- * Builds a {@link RenderPlan} for the lunar locus: open one-cycle line only, no sample markers.
+ * Builds a {@link RenderPlan} for the lunar locus: an open one-cycle line and its node marks.
  * Stroke width matches the solar analemma construction; color is lunar, not solar-warm.
  * The two cycle ends terminate inside the Moon glyph footprint (presentation trim).
  */
@@ -249,5 +338,6 @@ export function buildLunarLocusRenderPlan(options: LunarLocusRenderPlanOptions):
     camera,
     frame,
   );
+  pushNodeMarks(items, options.payload, w, h, op, moonRadiusPx, camera, frame);
   return { items };
 }

@@ -33,10 +33,10 @@ import {
   cloudsLayerOpacityFromScene,
   DEFAULT_CLOUDS_LAYER_OPACITY,
   applyLunarGroundTrackColorToScene,
-  applyLunarLocusStrokeToScene,
+  applyLunarLocusPresentationToScene,
   applyLunarHorizonPresentationToScene,
   lunarHorizonPresentationFromScene,
-  lunarLocusStrokeFromScene,
+  lunarLocusPresentationFromScene,
   applySolarAnalemmaStrokeToScene,
   applyIssOrbitalPresentationToScene,
   issOrbitalPresentationFromScene,
@@ -1055,7 +1055,7 @@ describe("SceneConfig (Phase 1)", () => {
     const painted = {
       ...base,
       scene: applySolarAnalemmaStrokeToScene(
-        applyLunarLocusStrokeToScene(
+        applyLunarLocusPresentationToScene(
           applySublunarMarkerAppearanceToScene(base.scene!, {
             size: "large",
             librationColor: "#aabbcc",
@@ -1140,8 +1140,8 @@ describe("SceneConfig (Phase 1)", () => {
 
   it("replaces the near-black lunar locus color that older saved scenes hold, and keeps a chosen one", () => {
     const loadedColor = (strokeColor: string) => {
-      const saved = applyLunarLocusStrokeToScene(buildDefaultSceneConfig(), { strokeColor });
-      return lunarLocusStrokeFromScene(normalizeSceneConfig(saved)).strokeColor;
+      const saved = applyLunarLocusPresentationToScene(buildDefaultSceneConfig(), { strokeColor });
+      return lunarLocusPresentationFromScene(normalizeSceneConfig(saved)).strokeColor;
     };
     expect(loadedColor("#1c2638")).toBe("#c5d4e8");
     expect(loadedColor("#1c2639")).toBe("#1c2639");

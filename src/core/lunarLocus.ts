@@ -388,3 +388,23 @@ export function interpolateLunarLocusPolyline(geometry: LunarLocusGeometry): Sub
   const cropped = out.slice(0, bestI + 1);
   return cropped.map((p) => ({ latDeg: p.y, lonDeg: lon0 + p.x }));
 }
+
+/** Where the Moon stands on the locus at a coming instant, or null when the drawn cycle ends before it. */
+export function lunarLocusPointAt(
+  polyline: readonly SublunarPointDeg[],
+  geometry: LunarLocusGeometry,
+  utcMs: number,
+): SublunarPointDeg | null {
+  const at =
+    ((utcMs - geometry.referenceUtcMs) / geometry.cadenceMs) * LUNAR_LOCUS_INTERP_SUBDIVISIONS;
+  const before = polyline[Math.floor(at)];
+  const after = polyline[Math.ceil(at)];
+  if (!before || !after) {
+    return null;
+  }
+  const t = at - Math.floor(at);
+  return {
+    latDeg: before.latDeg + t * (after.latDeg - before.latDeg),
+    lonDeg: before.lonDeg + t * (after.lonDeg - before.lonDeg),
+  };
+}

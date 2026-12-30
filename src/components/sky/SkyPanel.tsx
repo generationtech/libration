@@ -23,6 +23,12 @@ import {
   type SkyDayOfBody,
   type SkyPosition,
 } from "../../core/observerSky";
+import {
+  lunarDistance,
+  nextLunarApsides,
+  nextLunarNodes,
+  type LunarNode,
+} from "../../core/lunarOrbit";
 import { formatWallClockInTimeZone } from "../../core/timeFormat";
 import {
   getCalendarYmdInZone,
@@ -72,6 +78,11 @@ export function SkyPanel(props: {
   const { topBandAnchor, topBandMode } = props.displayTime;
   const cityId = topBandAnchor.mode === "fixedCity" ? topBandAnchor.cityId : null;
   const city = REFERENCE_CITIES.find((c) => c.id === cityId);
+  const timeZone = effectiveDemoWallClockZone(
+    topBandMode,
+    resolveReferenceFrameCivilTimeZone(props.displayTime),
+  );
+  const hour12 = topBandMode === "local12";
   return (
     <section className="sky-panel" data-testid="sky-panel" aria-label="Sky over the reference city">
       <header className="sky-panel__header">
@@ -89,16 +100,14 @@ export function SkyPanel(props: {
         <CitySky
           latitudeDeg={city.latitude}
           longitudeDeg={city.longitude}
-          timeZone={effectiveDemoWallClockZone(
-            topBandMode,
-            resolveReferenceFrameCivilTimeZone(props.displayTime),
-          )}
-          hour12={topBandMode === "local12"}
+          timeZone={timeZone}
+          hour12={hour12}
           nowMs={props.productInstantMs}
         />
       ) : (
         <p className="sky-panel__empty">Choose a reference city in Config to see its sky.</p>
       )}
+      <MoonOrbit timeZone={timeZone} hour12={hour12} nowMs={props.productInstantMs} />
     </section>
   );
 }
@@ -177,6 +186,63 @@ function CitySky(props: {
       </table>
     </>
   );
+}
+
+/** The same everywhere on Earth, so it is here with or without a reference city. */
+function MoonOrbit(props: { timeZone: string; hour12: boolean; nowMs: number }): ReactElement {
+  const { timeZone, hour12, nowMs } = props;
+  const distance = lunarDistance(nowMs);
+  const { perigee, apogee, receding } = nextLunarApsides(nowMs);
+  const { ascending, descending } = nextLunarNodes(nowMs);
+  const rows = [
+    { name: "Perigee", utcMs: perigee.utcMs, note: kilometres(perigee.km) },
+    { name: "Apogee", utcMs: apogee.utcMs, note: kilometres(apogee.km) },
+    { name: "Ascending node", utcMs: ascending.utcMs, note: nodeNote(ascending) },
+    { name: "Descending node", utcMs: descending.utcMs, note: nodeNote(descending) },
+  ].sort((a, b) => a.utcMs - b.utcMs);
+  /** To the hour, as almanacs give these: the moment itself is known no better than some minutes. */
+  const when = (utcMs: number): string => {
+    const hourMs = Math.round(utcMs / HOUR_MS) * HOUR_MS;
+    const date = new Date(hourMs).toLocaleDateString("en-US", {
+      timeZone,
+      month: "short",
+      day: "numeric",
+    });
+    const time = formatWallClockInTimeZone(hourMs, timeZone, hour12, { includeSeconds: false });
+    return `${date}, ${time}`;
+  };
+  return (
+    <section aria-label="The Moon's orbit">
+      <h3 className="sky-panel__subtitle">The Moon’s orbit</h3>
+      <p className="sky-panel__distance">
+        {kilometres(distance.km)} away, {receding ? "moving away" : "coming closer"}.{" "}
+        {distance.apparentDiameterDeg.toFixed(2)}° across.
+      </p>
+      <table className="sky-panel__table sky-panel__table--orbit">
+        <tbody>
+          {rows.map(({ name, utcMs, note }) => (
+            <tr key={name}>
+              <th scope="row">{name}</th>
+              <td>{when(utcMs)}</td>
+              <td>{note}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
+function kilometres(km: number): string {
+  return `${(Math.round(km / 100) * 100).toLocaleString("en-US")} km`;
+}
+
+/** What decides whether the Moon makes an eclipse there: how near the Sun is to the line of nodes. */
+function nodeNote({ eclipse, sunDistanceDeg }: LunarNode): string {
+  if (eclipse !== null) {
+    return eclipse === "solar" ? "Solar eclipse" : "Lunar eclipse";
+  }
+  return `Sun ${degrees(sunDistanceDeg)} away`;
 }
 
 /** A day has one rise and one set at most places, but the Moon skips one about once a month. */

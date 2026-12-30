@@ -12,17 +12,22 @@
  */
 
 import { getOverlayReadabilityFrameOrCompute } from "../core/overlayReadabilityFrame";
-import { interpolateLunarLocusPolyline, sampleLunarLocus } from "../core/lunarLocus";
+import { interpolateLunarLocusPolyline, lunarLocusPointAt, sampleLunarLocus } from "../core/lunarLocus";
+import { nextLunarNodes } from "../core/lunarOrbit";
 import { SCENE_LAYER_Z_INDEX_WHEN_UNSCOPED } from "../config/sceneLayerOrder";
 import type { Layer, LayerState, TimeContext, UpdatePolicy } from "./types";
-import { LUNAR_LOCUS_KIND, type LunarLocusPayload } from "./lunarLocusPayload";
+import {
+  LUNAR_LOCUS_KIND,
+  type LunarLocusNodeMark,
+  type LunarLocusPayload,
+} from "./lunarLocusPayload";
 import {
   DEFAULT_ASTRONOMY_PATH_THICKNESS,
   normalizeAstronomyPathColorCss,
   normalizeAstronomyPathThicknessId,
   type AstronomyPathThicknessId,
 } from "../core/astronomyOverlayStrokeAppearance";
-import { DEFAULT_LUNAR_LOCUS_STROKE_RGB } from "../core/lunarLocus";
+import { DEFAULT_LUNAR_LOCUS_STROKE_RGB, type LunarLocusGeometry } from "../core/lunarLocus";
 import {
   DEFAULT_SUBLUNAR_MARKER_SIZE,
   normalizeSublunarMarkerSizeId,
@@ -32,6 +37,18 @@ import {
 export const LUNAR_LOCUS_LAYER_ID = "layer.lunarLocus.sublunar";
 
 const updatePolicy: UpdatePolicy = { type: "perFrame" };
+
+function nodeMarks(
+  points: LunarLocusPayload["points"],
+  geometry: LunarLocusGeometry,
+): LunarLocusNodeMark[] {
+  const nodes = nextLunarNodes(geometry.referenceUtcMs);
+  return (["ascending", "descending"] as const).flatMap((direction) => {
+    const { utcMs, eclipse } = nodes[direction];
+    const at = lunarLocusPointAt(points, geometry, utcMs);
+    return at === null ? [] : [{ ...at, direction, eclipse }];
+  });
+}
 
 /**
  * Compact lunar locus. Sampling uses {@link sampleLunarLocus} and {@link TimeContext.now} only.
@@ -43,6 +60,7 @@ export function createLunarLocusLayer(
     strokeColor?: string;
     strokeThickness?: AstronomyPathThicknessId;
     moonSize?: SublunarMarkerSizeId;
+    nodesVisible?: boolean;
   } = {},
 ): Layer {
   const zIndex = options.zIndex ?? SCENE_LAYER_Z_INDEX_WHEN_UNSCOPED;
@@ -62,9 +80,11 @@ export function createLunarLocusLayer(
     getState(time: TimeContext): LayerState {
       const geom = sampleLunarLocus(time.now);
       const frame = getOverlayReadabilityFrameOrCompute(time);
+      const points = interpolateLunarLocusPolyline(geom);
       const data: LunarLocusPayload = {
         kind: LUNAR_LOCUS_KIND,
-        points: interpolateLunarLocusPolyline(geom),
+        points,
+        nodes: options.nodesVisible === false ? [] : nodeMarks(points, geom),
         strokeColor,
         strokeThickness,
         moonSize,

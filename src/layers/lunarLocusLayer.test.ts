@@ -15,6 +15,7 @@ import { describe, expect, it } from "vitest";
 import { createTimeContext } from "../core/time";
 import { sublunarPoint } from "../core/sublunarPoint";
 import { LUNAR_LOCUS_EPOCH_UTC, resetLunarLocusCacheForTests } from "../core/lunarLocus";
+import { nextLunarNodes } from "../core/lunarOrbit";
 import { createLunarLocusLayer } from "./lunarLocusLayer";
 import { isLunarLocusPayload } from "./lunarLocusPayload";
 
@@ -52,5 +53,26 @@ describe("createLunarLocusLayer", () => {
     }
     expect(pausedA.data.points).toEqual(pausedB.data.points);
     expect(later.data.points).not.toEqual(pausedA.data.points);
+  });
+
+  it("marks both coming nodes where the Moon will stand on the line", () => {
+    const layer = createLunarLocusLayer({});
+    const { data } = layer.getState(createTimeContext(RECENT_MS, 0, true));
+    if (!isLunarLocusPayload(data)) {
+      throw new Error("not a lunar locus");
+    }
+    expect(data.nodes?.map((n) => n.direction)).toEqual(["ascending", "descending"]);
+    const nodes = nextLunarNodes(RECENT_MS);
+    for (const mark of data.nodes!) {
+      // The line joins positions a lunar day apart, so between them it is near the Moon's latitude.
+      const moon = sublunarPoint(nodes[mark.direction].utcMs);
+      expect(Math.abs(mark.latDeg - moon.latDeg)).toBeLessThan(0.5);
+    }
+  });
+
+  it("leaves the nodes out when they are switched off", () => {
+    const layer = createLunarLocusLayer({ nodesVisible: false });
+    const { data } = layer.getState(createTimeContext(RECENT_MS, 0, true));
+    expect(isLunarLocusPayload(data) && data.nodes).toEqual([]);
   });
 });

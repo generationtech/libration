@@ -325,6 +325,7 @@ const LUNAR_LOCUS_ROW: SceneLayerInstance = {
     parameters: {
       strokeColor: DEFAULT_LUNAR_LOCUS_STROKE_RGB,
       strokeThickness: DEFAULT_ASTRONOMY_PATH_THICKNESS,
+      nodesVisible: true,
     },
   },
 };

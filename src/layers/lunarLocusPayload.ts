@@ -26,10 +26,17 @@ import {
 
 export const LUNAR_LOCUS_KIND = "lunarLocus" as const;
 
+export type LunarLocusNodeMark = SublunarPointDeg & {
+  readonly direction: "ascending" | "descending";
+  readonly eclipse: "solar" | "lunar" | null;
+};
+
 export interface LunarLocusPayload {
   kind: typeof LUNAR_LOCUS_KIND;
   /** Open one-cycle polyline in unwrapped geographic degrees (lon0 + residual); seam at the current Moon. */
   readonly points: readonly SublunarPointDeg[];
+  /** Where on the line the Moon next crosses the Earth's orbital plane, in the same degrees. */
+  readonly nodes?: readonly LunarLocusNodeMark[];
   /** Production stroke RGB; plan applies veil alpha. */
   strokeColor?: string;
   strokeThickness?: AstronomyPathThicknessId;
@@ -61,6 +68,9 @@ export function isLunarLocusPayload(data: unknown): data is LunarLocusPayload {
     if (!isPoint(p)) {
       return false;
     }
+  }
+  if (o.nodes !== undefined && !(Array.isArray(o.nodes) && o.nodes.every(isPoint))) {
+    return false;
   }
   if (o.strokeColor !== undefined && typeof o.strokeColor !== "string") {
     return false;

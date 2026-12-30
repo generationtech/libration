@@ -11,6 +11,14 @@ Scenario `lunar-horizon`; switch it on under Config → Layers → Show or hide.
 - With the Moon far north or south the tint runs to that pole with no vertical seam at the map's edge. Check while tracking the Moon and zoomed in.
 - Off, nothing changes on the map.
 
+## Lunar locus nodes (LIB-123)
+
+Scenario `lunar-locus`, also with `&locusEpoch=standstill` and `&locusEpoch=minor`.
+
+- One triangle up (ascending) and one down (descending), each on the line, named away from the figure and never cut off at the edge.
+- `standstill`: the ascending node names a solar eclipse and the descending one a lunar eclipse. `minor`: the two are almost on each other and both names can be read.
+- Off in Config → Layers → Astronomy paths, only the line is left.
+
 ## Lunar locus cycle continuity
 
 The figure must be plain to see at normal viewing size, over ocean, land, and night, without knowing where to look. A baseline that matches does not show this; look at the capture.

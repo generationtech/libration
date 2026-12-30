@@ -21,6 +21,7 @@ import { commitWorkingV2Update, deriveAppConfigFromV2 } from "../../app/workingV
 import { defaultLibrationConfigV2, normalizeLibrationConfig, type LibrationConfigV2 } from "../../config/v2/librationConfig";
 import {
   lunarHorizonPresentationFromScene,
+  lunarLocusPresentationFromScene,
   DEFAULT_EMISSIVE_NIGHT_LIGHTS_ASSET_ID,
   DEFAULT_EMISSIVE_NIGHT_LIGHTS_PRESENTATION,
   applyLayerEnablementToScene,
@@ -340,7 +341,7 @@ describe("LayersTab Moon and astronomy path styling", () => {
     cleanup();
   });
 
-  it("sets the lunar horizon's color, thickness, and moonlit area", () => {
+  it("sets the lunar horizon's color, thickness, and moonlit area, and hides the locus nodes", () => {
     let current = normalizeLibrationConfig(defaultLibrationConfigV2());
     function Harness() {
       const [config, setConfig] = useState(current);
@@ -360,6 +361,8 @@ describe("LayersTab Moon and astronomy path styling", () => {
     fireEvent.change(screen.getByLabelText("Lunar horizon color"), { target: { value: "#112233" } });
     fireEvent.change(screen.getByLabelText("Lunar horizon thickness"), { target: { value: "thick" } });
     fireEvent.click(screen.getByLabelText("Lunar horizon moonlit area"));
+    fireEvent.click(screen.getByLabelText("Lunar locus nodes"));
+    expect(lunarLocusPresentationFromScene(current.scene).nodesVisible).toBe(false);
     expect(lunarHorizonPresentationFromScene(current.scene)).toEqual({
       strokeColor: "#112233",
       strokeThickness: "thick",

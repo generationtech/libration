@@ -90,14 +90,14 @@ const DERIVED_PARAMETER_NORMALIZERS: ReadonlyMap<string, (p: Parameters) => Para
   [
     "sublunarLocus",
     (p) => {
-      const stroke = normalizePathStroke(p, DEFAULT_LUNAR_LOCUS_STROKE_RGB);
+      const presentation = normalizeLunarLocusPresentation(p);
       return {
         ...p,
-        ...stroke,
+        ...presentation,
         strokeColor:
-          stroke.strokeColor === SUPERSEDED_LUNAR_LOCUS_STROKE_RGB
+          presentation.strokeColor === SUPERSEDED_LUNAR_LOCUS_STROKE_RGB
             ? DEFAULT_LUNAR_LOCUS_STROKE_RGB
-            : stroke.strokeColor,
+            : presentation.strokeColor,
       };
     },
   ],
@@ -127,6 +127,20 @@ export function normalizePathStroke(
   return {
     strokeColor: normalizeAstronomyPathColorCss(parameters?.strokeColor, defaultColor),
     strokeThickness: normalizeAstronomyPathThicknessId(parameters?.strokeThickness),
+  };
+}
+
+export type LunarLocusPresentation = AstronomyPathStroke & {
+  /** Marks where the Moon next crosses the Earth's orbital plane. */
+  nodesVisible: boolean;
+};
+
+export function normalizeLunarLocusPresentation(
+  parameters: Parameters | undefined,
+): LunarLocusPresentation {
+  return {
+    ...normalizePathStroke(parameters, DEFAULT_LUNAR_LOCUS_STROKE_RGB),
+    nodesVisible: typeof parameters?.nodesVisible === "boolean" ? parameters.nodesVisible : true,
   };
 }
 

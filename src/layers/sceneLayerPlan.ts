@@ -372,6 +372,7 @@ function resolveDerivedOverlaySpec(
             source.parameters,
             DEFAULT_LUNAR_LOCUS_STROKE_RGB,
           ),
+          nodesVisible: source.parameters?.nodesVisible !== false,
           strokeThickness: astronomyPathThicknessFromOptionalParameters(source.parameters),
           moonSize: sublunarMarkerAppearanceFromScene(config.scene).size,
         },

@@ -244,3 +244,43 @@ describe("buildLunarLocusRenderPlan", () => {
     }
   });
 });
+
+describe("lunar locus nodes", () => {
+  const points = [
+    { latDeg: -20, lonDeg: 0 },
+    { latDeg: 0, lonDeg: 6 },
+    { latDeg: 20, lonDeg: 0 },
+    { latDeg: 0, lonDeg: -6 },
+  ];
+  const plan = (nodes: LunarLocusPayload["nodes"], shiftDeg = 0) =>
+    buildLunarLocusRenderPlan({
+      viewportWidthPx: 1440,
+      viewportHeightPx: 720,
+      layerOpacity: 1,
+      payload: payload({
+        points: points.map((p) => ({ ...p, lonDeg: p.lonDeg + shiftDeg })),
+        nodes: nodes?.map((n) => ({ ...n, lonDeg: n.lonDeg + shiftDeg })),
+      }),
+    }).items;
+  const texts = (items: ReturnType<typeof plan>) =>
+    items.flatMap((i) => (i.kind === "text" ? [{ text: i.text, x: i.x, align: i.textAlign }] : []));
+  const east = { latDeg: 0, lonDeg: 6, direction: "ascending", eclipse: "solar" } as const;
+  const west = { latDeg: 0, lonDeg: -6, direction: "descending", eclipse: null } as const;
+
+  it("names each node outward from the figure, with the eclipse it makes", () => {
+    const [first, second] = texts(plan([east, west]));
+    expect(first).toMatchObject({ text: "Ascending node · solar eclipse", align: "left" });
+    expect(first!.x).toBeGreaterThan(720 + 24);
+    expect(second).toMatchObject({ text: "Descending node", align: "right" });
+    expect(second!.x).toBeLessThan(720 - 24);
+  });
+
+  it("turns a name inward at the edge of the view", () => {
+    const [first] = texts(plan([east, west], 165));
+    expect(first).toMatchObject({ text: "Ascending node · solar eclipse", align: "right" });
+  });
+
+  it("draws nothing under the Moon", () => {
+    expect(texts(plan([{ ...east, ...points[0]! }]))).toEqual([]);
+  });
+});

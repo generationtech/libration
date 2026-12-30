@@ -85,6 +85,26 @@
   color: var(--ivory-faint);
 }
 
+.sky-panel__subtitle {
+  margin: 0.75rem 0 0;
+  padding-top: 0.625rem;
+  border-top: 1px solid var(--hairline);
+  font-size: inherit;
+  font-weight: 600;
+}
+
+.sky-panel__distance {
+  margin: 0.125rem 0 0;
+}
+
+.sky-panel__table--orbit {
+  margin-top: 0.25rem;
+}
+
+.sky-panel__table--orbit th {
+  color: var(--ivory-soft);
+}
+
 .sky-panel__key {
   display: inline-block;
   width: 0.5rem;

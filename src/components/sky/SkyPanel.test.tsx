@@ -43,7 +43,7 @@ describe("SkyPanel", () => {
 
   it("says where the Sun and Moon are, and when they rise and set on the city's clock", () => {
     show("2026-06-21T20:00:00Z");
-    expect(screen.getByRole("heading").textContent).toBe("Sky over New York");
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("Sky over New York");
     expect(row("Sun")).toEqual(["48°", "W 260°", "5:25 AM", "8:31 PM"]);
     expect(row("Moon")).toEqual(["32°", "SE 127°", "12:50 PM", "12:29 AM"]);
   });
@@ -73,7 +73,23 @@ describe("SkyPanel", () => {
   it("asks for a reference city when there is none", () => {
     show("2026-06-21T20:00:00Z", { ...NEW_YORK, topBandAnchor: { mode: "auto" } });
     expect(screen.getByText(/Choose a reference city/)).toBeTruthy();
-    expect(screen.queryByRole("table")).toBeNull();
+    expect(screen.queryByRole("rowheader", { name: "Sun" })).toBeNull();
+    expect(screen.getByRole("rowheader", { name: "Perigee" })).toBeTruthy();
+  });
+
+  it("gives the Moon's distance and its next perigee, apogee, and nodes, soonest first", () => {
+    show("2026-02-10T18:00:00Z");
+    const orbit = screen.getByRole("region", { name: "The Moon's orbit" });
+    expect(orbit.querySelector("p")!.textContent).toBe("404,600 km away, coming closer. 0.49° across.");
+    const rows = [...orbit.querySelectorAll("tr")].map((r) =>
+      [...r.children].map((cell) => cell.textContent!.replace(/\s/g, " ")),
+    );
+    expect(rows).toEqual([
+      ["Ascending node", "Feb 18, 1:00 AM", "Solar eclipse"],
+      ["Perigee", "Feb 24, 6:00 PM", "370,100 km"],
+      ["Descending node", "Mar 3, 12:00 AM", "Lunar eclipse"],
+      ["Apogee", "Mar 10, 10:00 AM", "404,400 km"],
+    ]);
   });
 
   it("can be hidden", () => {

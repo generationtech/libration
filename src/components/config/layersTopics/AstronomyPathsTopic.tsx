@@ -17,12 +17,12 @@ import {
   applyLunarGroundTrackColorToScene,
   applyLunarGroundTrackExtentToScene,
   applyLunarHorizonPresentationToScene,
-  applyLunarLocusStrokeToScene,
+  applyLunarLocusPresentationToScene,
   applySolarAnalemmaStrokeToScene,
   lunarGroundTrackColorsFromScene,
   lunarGroundTrackExtentsFromScene,
   lunarHorizonPresentationFromScene,
-  lunarLocusStrokeFromScene,
+  lunarLocusPresentationFromScene,
   solarAnalemmaStrokeFromScene,
   type SceneConfig,
 } from "../../../config/v2/sceneConfig";
@@ -40,7 +40,7 @@ export function AstronomyPathsTopic(props: { scene: SceneConfig; edit?: EditScen
   const { scene, edit } = props;
   const extents = lunarGroundTrackExtentsFromScene(scene);
   const colors = lunarGroundTrackColorsFromScene(scene);
-  const locus = lunarLocusStrokeFromScene(scene);
+  const locus = lunarLocusPresentationFromScene(scene);
   const horizon = lunarHorizonPresentationFromScene(scene);
   const analemma = solarAnalemmaStrokeFromScene(scene);
   return (
@@ -88,7 +88,7 @@ export function AstronomyPathsTopic(props: { scene: SceneConfig; edit?: EditScen
         title="Stroke color of the Lunar locus. Independent of the Solar analemma."
         value={locus.strokeColor}
         onChange={
-          edit && ((strokeColor) => edit((s) => applyLunarLocusStrokeToScene(s, { strokeColor })))
+          edit && ((strokeColor) => edit((s) => applyLunarLocusPresentationToScene(s, { strokeColor })))
         }
       />
       <ConfigSelectRow
@@ -98,7 +98,17 @@ export function AstronomyPathsTopic(props: { scene: SceneConfig; edit?: EditScen
         options={THICKNESS_OPTIONS}
         onChange={
           edit &&
-          ((strokeThickness) => edit((s) => applyLunarLocusStrokeToScene(s, { strokeThickness })))
+          ((strokeThickness) => edit((s) => applyLunarLocusPresentationToScene(s, { strokeThickness })))
+        }
+      />
+      <ConfigCheckboxRow
+        label="Lunar locus nodes"
+        title="Marks where the Moon next crosses the plane of the Earth's orbit. Eclipses happen near these points."
+        checked={locus.nodesVisible}
+        onChange={
+          edit &&
+          ((nodesVisible) =>
+            edit((s) => applyLunarLocusPresentationToScene(s, { nodesVisible })))
         }
       />
       <ConfigColorRow
