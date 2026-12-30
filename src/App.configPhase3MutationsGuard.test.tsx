@@ -60,14 +60,14 @@ describe("Phase 3 mutations guard (ALLOW_PHASE3_MUTATIONS false)", () => {
     spy.mockRestore();
   });
 
-  it("Chrome tab: More chrome checkboxes do not call commitWorkingV2Update", async () => {
+  it("Instrument tab: the clock readout checkbox does not call commitWorkingV2Update", async () => {
     const user = userEvent.setup();
     const spy = vi.spyOn(workingV2Commit, "commitWorkingV2Update");
     render(<App />);
     await user.click(screen.getByRole("button", { name: "Open configuration panel" }));
-    await user.click(screen.getByRole("tab", { name: "Chrome" }));
+    await user.click(screen.getByRole("tab", { name: "Instrument" }));
     await user.selectOptions(screen.getByTestId("chrome-topic-select"), "bottomHud");
-    await user.click(screen.getByRole("checkbox", { name: "Show bottom HUD reference-city date and time" }));
+    await user.click(screen.getByRole("checkbox", { name: "Show clock readout" }));
     expect(spy).not.toHaveBeenCalled();
     spy.mockRestore();
   });
@@ -78,8 +78,8 @@ describe("Phase 3 mutations guard (ALLOW_PHASE3_MUTATIONS false)", () => {
     render(<App />);
     await user.click(screen.getByRole("button", { name: "Open configuration panel" }));
     await user.click(screen.getByRole("tab", { name: "Data" }));
-    await user.selectOptions(screen.getByRole("combobox", { name: "Data pipeline mode" }), "demo");
-    await user.click(screen.getByRole("checkbox", { name: "Show data annotations when available" }));
+    await user.selectOptions(screen.getByRole("combobox", { name: "Data mode" }), "demo");
+    await user.click(screen.getByRole("checkbox", { name: "Show data annotations" }));
     expect(spy).not.toHaveBeenCalled();
     spy.mockRestore();
   });
@@ -90,7 +90,7 @@ describe("Phase 3 mutations guard (ALLOW_PHASE3_MUTATIONS false)", () => {
     render(<App />);
     await user.click(screen.getByRole("button", { name: "Open configuration panel" }));
     await user.click(screen.getByRole("tab", { name: "Data" }));
-    await user.selectOptions(screen.getByRole("combobox", { name: "Data pipeline mode" }), "demo");
+    await user.selectOptions(screen.getByRole("combobox", { name: "Data mode" }), "demo");
     await user.click(screen.getByRole("checkbox", { name: "Enable demo time" }));
     expect(spy).not.toHaveBeenCalled();
     spy.mockRestore();
