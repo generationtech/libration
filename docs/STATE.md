@@ -19,11 +19,11 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-109](work/LIB-109-map-credit-and-phone-layout.md) — the miscredited map removed and the phone layout cleared, on `claude-era-visual-refinement`.
+[LIB-109](work/LIB-109-map-credit-and-phone-layout.md) — the miscredited map removed and the phone layout cleared.
 
-Previous: [LIB-108](work/LIB-108-visual-refinement-follow-up.md) — hour numbers on narrow screens, plain Config labels, a way back to the factory look, and the map fleck, on `claude-era-visual-refinement`.
+Previous: [LIB-108](work/LIB-108-visual-refinement-follow-up.md) — hour numbers on narrow screens, plain Config labels, a way back to the factory look, and the map fleck.
 
-Before that: [LIB-107](work/LIB-107-visual-refinement.md) — a new look for the map, the instrument, and the controls, on its own branch, `claude-era-visual-refinement`. `claude-era` keeps the old look until the owner decides.
+Before that: [LIB-107](work/LIB-107-visual-refinement.md) — a new look for the map, the instrument, and the controls. Merged into `claude-era` with LIB-108 and LIB-109 on 2026-12-30.
 
 Then: [LIB-106](work/LIB-106-frame-budget.md) — a frame budget, enforced by `./dev check`.
 
@@ -39,7 +39,6 @@ None.
 
 ## Waiting on the human
 
-- **The new look.** Whether `claude-era-visual-refinement` should be merged into `claude-era`.
 - **Direction.** The product themes to work on next ([`docs/ROADMAP.md`](ROADMAP.md)).
 - **Firewall.** `ufw` is active on the development host; if the LAN URL does not load, opening ports 1420 and 4173 needs root.
 - **2.0.0 release.** Tag `v2.0.0` is on the remote (checked 2026-12-29); `main` is 15 commits ahead of it. Whether a GitHub Release was published was not checked.

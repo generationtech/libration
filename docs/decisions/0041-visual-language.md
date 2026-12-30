@@ -1,6 +1,6 @@
 # 0041 — Visual language: an observatory instrument
 
-- **Status:** Accepted on `claude-era-visual-refinement`; the owner decides whether it becomes the product's
+- **Status:** Accepted; merged into `claude-era` by the owner's decision on 2026-12-30
 - **Date:** 2026-12-29
 - **Work item:** [LIB-107](../work/LIB-107-visual-refinement.md)
 
