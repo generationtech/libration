@@ -88,6 +88,7 @@ export const VISUAL_SCENARIO_IDS = [
   "civil-dates",
   "solar-noon-midnight",
   "climate-bands",
+  "tectonic-plates",
   "country-borders",
   "full-top-band",
   "moon-libration",
@@ -127,6 +128,7 @@ export const VISUAL_SCENARIO_UTC = {
   "time-zones": "2026-07-15T09:40:00.000Z",
   "civil-dates": "2026-07-15T17:20:00.000Z",
   "solar-noon-midnight": "2026-07-15T09:40:00.000Z",
+  "tectonic-plates": "2026-04-10T04:00:00.000Z",
   "climate-bands": "2026-06-21T12:00:00.000Z",
   "country-borders": "2026-04-10T12:00:00.000Z",
   /** Needle between two hours. */
@@ -511,6 +513,20 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
           solarShading: true,
           grid: false,
           climateBands: true,
+          cityPins: false,
+        });
+      }),
+  },
+  "tectonic-plates": {
+    id: "tectonic-plates",
+    startIsoUtc: VISUAL_SCENARIO_UTC["tectonic-plates"],
+    purpose: "Tectonic plates with their names, the Pacific and East Asia by day.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC["tectonic-plates"], (draft) => {
+        draft.scene = applyLayerEnablementToScene(draft.scene, {
+          solarShading: true,
+          grid: false,
+          tectonicPlates: true,
           cityPins: false,
         });
       }),

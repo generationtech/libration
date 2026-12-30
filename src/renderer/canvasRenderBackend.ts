@@ -24,6 +24,7 @@ import { isCivilDatesPayload } from "../layers/civilDatesPayload";
 import { isSolarMeridiansPayload } from "../layers/solarMeridiansPayload";
 import { isCountryBordersPayload } from "../layers/countryBordersPayload";
 import { isClimateBandsPayload } from "../layers/climateBandsPayload";
+import { isTectonicPlatesPayload } from "../layers/tectonicPlatesPayload";
 import { isTimeZonesPayload } from "../layers/timeZonesPayload";
 import { isLunarHorizonPayload } from "../layers/lunarHorizonPayload";
 import { isLunarLocusPayload } from "../layers/lunarLocusPayload";
@@ -46,6 +47,7 @@ import { buildCivilDatesRenderPlan } from "./renderPlan/civilDatesPlan";
 import { buildSolarMeridiansRenderPlan } from "./renderPlan/solarMeridiansPlan";
 import { buildCountryBordersRenderPlan } from "./renderPlan/countryBordersPlan";
 import { buildClimateBandsRenderPlan } from "./renderPlan/climateBandsPlan";
+import { buildTectonicPlatesRenderPlan } from "./renderPlan/tectonicPlatesPlan";
 import { buildTimeZonesRenderPlan } from "./renderPlan/timeZonesPlan";
 import { buildLunarHorizonRenderPlan } from "./renderPlan/lunarHorizonPlan";
 import { buildLunarLocusRenderPlan } from "./renderPlan/lunarLocusPlan";
@@ -553,6 +555,16 @@ export class CanvasRenderBackend implements RenderBackend {
     }
     if (isClimateBandsPayload(layer.data)) {
       return buildClimateBandsRenderPlan({
+        viewportWidthPx: w,
+        viewportHeightPx: h,
+        camera,
+        frame,
+        layerOpacity: layer.opacity,
+        payload: layer.data,
+      });
+    }
+    if (isTectonicPlatesPayload(layer.data)) {
+      return buildTectonicPlatesRenderPlan({
         viewportWidthPx: w,
         viewportHeightPx: h,
         camera,

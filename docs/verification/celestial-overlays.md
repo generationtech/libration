@@ -122,3 +122,12 @@ Scenario `climate-bands`; switch it on under Config → Layers → Show or hide.
 - The Sun marker is on the Tropic of Cancer at the June solstice, and on the other in December.
 - Names stand on their lines and clear of the clock, and can be seen with the settings open.
 - The tints end at the lines, and the map reads through them.
+
+## Tectonic plates (LIB-142)
+
+Scenario `tectonic-plates`; switch it on under Config → Layers → Show or hide.
+
+- Teeth point inland along the Andes, toward Japan, and to the inside of the arc at the Marianas.
+- Earthquakes, when on, lie along the boundaries and can be told from them.
+- Teeth keep their size and spacing when zoomed in, and small plates get their names.
+- With a Time layer on as well, the two credits stand one under the other.

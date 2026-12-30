@@ -142,6 +142,64 @@ export function addMapOutlines(
   }
 }
 
+/** A place on a line, and the way it goes there, as a step of one pixel. */
+export type MapLineMark = {
+  readonly x: number;
+  readonly y: number;
+  readonly dx: number;
+  readonly dy: number;
+};
+
+/** Calls `add` along the lines, each `gapPx` on screen. A line shorter than half of that gets none. */
+export function addMapLineMarks(
+  lines: readonly MapLine[],
+  screen: MapScreen,
+  { widthPx, heightPx, gapPx }: { widthPx: number; heightPx: number; gapPx: number },
+  add: (mark: MapLineMark) => void,
+): void {
+  const detail = mapLineDetail(screen);
+  for (const { lonLat, bounds } of lines) {
+    if (screen.y(bounds.north) > heightPx || screen.y(bounds.south) < 0) {
+      continue;
+    }
+    const points = lonLat[detail]!;
+    const xs: number[] = [];
+    const ys: number[] = [];
+    let lengthPx = 0;
+    for (let i = 0; i < points.length; i += 2) {
+      xs.push(screen.x(points[i]!));
+      ys.push(screen.y(points[i + 1]!));
+      if (i > 0) {
+        const k = i / 2;
+        lengthPx += Math.hypot(xs[k]! - xs[k - 1]!, ys[k]! - ys[k - 1]!);
+      }
+    }
+    const count = Math.round(lengthPx / gapPx);
+    const shifts = screen.copies(bounds.west, bounds.east);
+    let donePx = 0;
+    let marked = 0;
+    for (let k = 1; k < xs.length; k++) {
+      const stepPx = Math.hypot(xs[k]! - xs[k - 1]!, ys[k]! - ys[k - 1]!);
+      const dx = (xs[k]! - xs[k - 1]!) / stepPx;
+      const dy = (ys[k]! - ys[k - 1]!) / stepPx;
+      for (; marked < count; marked++) {
+        const alongPx = ((marked + 0.5) * lengthPx) / count - donePx;
+        if (!(alongPx <= stepPx)) {
+          break;
+        }
+        const x = xs[k - 1]! + dx * alongPx;
+        const y = ys[k - 1]! + dy * alongPx;
+        for (const shift of shifts) {
+          if (x + shift > -gapPx && x + shift < widthPx + gapPx && y > -gapPx && y < heightPx + gapPx) {
+            add({ x: x + shift, y, dx, dy });
+          }
+        }
+      }
+      donePx += stepPx;
+    }
+  }
+}
+
 /** Draws a line as dashes with gaps as long as they are. The first starts where the line does. */
 function createDashes(
   path: PathBuilder,

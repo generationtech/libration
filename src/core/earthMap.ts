@@ -24,7 +24,7 @@ import { type MapLabel, type MapLine, createMapLine } from "./mapLine";
 import { createVarintReader } from "./varint";
 
 /** Each is also the id of the scene layer that draws it. */
-export const EARTH_MAP_IDS = ["countryBorders"] as const;
+export const EARTH_MAP_IDS = ["tectonicPlates", "countryBorders"] as const;
 export type EarthMapId = (typeof EARTH_MAP_IDS)[number];
 
 export type EarthMap = {

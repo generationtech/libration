@@ -15,8 +15,10 @@ import type { ReactElement } from "react";
 import {
   applyClimateBandsPresentationToScene,
   applyCountryBordersPresentationToScene,
+  applyTectonicPlatesPresentationToScene,
   climateBandsPresentationFromScene,
   countryBordersPresentationFromScene,
+  tectonicPlatesPresentationFromScene,
   type SceneConfig,
 } from "../../../config/v2/sceneConfig";
 import { ASTRONOMY_PATH_THICKNESS_IDS } from "../../../core/astronomyOverlayStrokeAppearance";
@@ -33,6 +35,7 @@ const THICKNESS_OPTIONS = capitalizedOptions(ASTRONOMY_PATH_THICKNESS_IDS);
 export function EarthTopic(props: { scene: SceneConfig; edit?: EditScene }): ReactElement {
   const { scene, edit } = props;
   const bands = climateBandsPresentationFromScene(scene);
+  const plates = tectonicPlatesPresentationFromScene(scene);
   const borders = countryBordersPresentationFromScene(scene);
   return (
     <>
@@ -73,6 +76,41 @@ export function EarthTopic(props: { scene: SceneConfig; edit?: EditScene }): Rea
         checked={bands.showNames}
         onChange={
           edit && ((showNames) => edit((s) => applyClimateBandsPresentationToScene(s, { showNames })))
+        }
+      />
+      <ConfigColorRow
+        label="Plates parting color"
+        title="Ridges at sea and rifts on land, where new ground is made."
+        value={plates.partingColor}
+        onChange={
+          edit &&
+          ((partingColor) => edit((s) => applyTectonicPlatesPresentationToScene(s, { partingColor })))
+        }
+      />
+      <ConfigColorRow
+        label="Plates meeting color"
+        title="Where plates meet. Teeth point from the one that goes under to the one that stays up."
+        value={plates.meetingColor}
+        onChange={
+          edit &&
+          ((meetingColor) => edit((s) => applyTectonicPlatesPresentationToScene(s, { meetingColor })))
+        }
+      />
+      <ConfigSelectRow
+        label="Plate boundary thickness"
+        value={plates.strokeThickness}
+        options={THICKNESS_OPTIONS}
+        onChange={
+          edit &&
+          ((strokeThickness) =>
+            edit((s) => applyTectonicPlatesPresentationToScene(s, { strokeThickness })))
+        }
+      />
+      <ConfigCheckboxRow
+        label="Name plates"
+        checked={plates.showNames}
+        onChange={
+          edit && ((showNames) => edit((s) => applyTectonicPlatesPresentationToScene(s, { showNames })))
         }
       />
       <ConfigColorRow

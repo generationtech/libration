@@ -14,9 +14,11 @@
 /** Loads the bundled maps of Earth, each when a layer first needs it. */
 
 import countryBordersUrl from "../assets/earth/country-borders.bin?url";
+import tectonicPlatesUrl from "../assets/earth/tectonic-plates.bin?url";
 import { type EarthMap, type EarthMapId, decodeEarthMap } from "../core/earthMap";
 import { onceLoaded } from "./bundledFile";
 
 export const EARTH_MAP_LOADERS: Readonly<Record<EarthMapId, () => Promise<EarthMap>>> = {
+  tectonicPlates: onceLoaded(tectonicPlatesUrl, decodeEarthMap),
   countryBorders: onceLoaded(countryBordersUrl, decodeEarthMap),
 };

@@ -43,6 +43,8 @@ import {
   solarMeridiansPresentationFromScene,
   applyClimateBandsPresentationToScene,
   climateBandsPresentationFromScene,
+  applyTectonicPlatesPresentationToScene,
+  tectonicPlatesPresentationFromScene,
   applyCountryBordersPresentationToScene,
   countryBordersPresentationFromScene,
   lunarHorizonPresentationFromScene,
@@ -139,7 +141,7 @@ describe("SceneConfig (Phase 1)", () => {
     } as LibrationConfigV2);
     expect(v2.scene?.orderingMode).toBe("user");
     expect(v2.scene?.baseMap.opacity).toBe(1);
-    expect(v2.scene?.layers).toHaveLength(22);
+    expect(v2.scene?.layers).toHaveLength(23);
     expect(v2.scene?.layers.some((l) => l.id === "lunarEclipse")).toBe(true);
     expect(v2.scene?.layers.some((l) => l.id === "planetaryObjects")).toBe(true);
     expect(v2.scene?.layers.some((l) => l.id === "milkyWay")).toBe(true);
@@ -1003,6 +1005,31 @@ describe("SceneConfig (Phase 1)", () => {
       strokeThickness: "normal",
       showNames: true,
       showTint: false,
+    });
+  });
+
+  it("adds tectonicPlates off to a scene saved before it existed, and repairs its values", () => {
+    const base = defaultLibrationConfigV2();
+    const added = normalizeLibrationConfig({
+      ...base,
+      scene: {
+        ...base.scene,
+        layers: base.scene.layers.filter((row) => row.id !== "tectonicPlates"),
+      },
+    });
+    expect(isSceneLayerEnabled(added.scene, "tectonicPlates")).toBe(false);
+    const repaired = normalizeLibrationConfig({
+      ...base,
+      scene: applyTectonicPlatesPresentationToScene(base.scene, {
+        meetingColor: "violet",
+        showNames: false,
+      }),
+    });
+    expect(tectonicPlatesPresentationFromScene(repaired.scene)).toEqual({
+      partingColor: "#ff8a5c",
+      meetingColor: "#e3a6ff",
+      strokeThickness: "normal",
+      showNames: false,
     });
   });
 

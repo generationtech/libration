@@ -18,6 +18,7 @@ import { factoryAppConfig, appConfigToV2, normalizeLibrationConfig } from "../co
 import {
   applyEarthquakePresentationToScene,
   applyIssOrbitalPresentationToScene,
+  applyLayerEnablementToScene,
   applyLunarEclipsePresentationToScene,
   applyMilkyWayPresentationToScene,
   applyPlanetaryObjectsPresentationToScene,
@@ -643,5 +644,24 @@ describe("layer construction boundary", () => {
         ),
       );
     expect(offenders).toEqual([]);
+  });
+});
+
+describe("credits on the map", () => {
+  const rowsWith = (enabled: Parameters<typeof applyLayerEnablementToScene>[1]) =>
+    Object.fromEntries(
+      planSceneLayers({
+        ...DEFAULT_APP_CONFIG,
+        scene: applyLayerEnablementToScene(DEFAULT_APP_CONFIG.scene, enabled),
+      }).flatMap(({ kind, input }) =>
+        "creditRow" in input ? [[kind, input.creditRow]] : [],
+      ),
+    );
+
+  it("stand one under the other, without gaps for layers that are off", () => {
+    expect(rowsWith({ tectonicPlates: true })).toEqual({ tectonicPlates: 0 });
+    expect(rowsWith({ tectonicPlates: true, civilDates: true, timeZones: true })).toEqual({
+      tectonicPlates: 1,
+    });
   });
 });

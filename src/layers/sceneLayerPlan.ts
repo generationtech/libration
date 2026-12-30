@@ -13,9 +13,11 @@
 
 import {
   type AppConfig,
+  type SceneConfig,
   resolveCitiesForPins,
   resolveEnabledCustomPinsForMap,
 } from "../config/appConfig";
+import type { SceneContentId } from "../config/v2/scene/sceneTypes";
 import { getBaseMapPresentationForMapId } from "../config/baseMapPresentation";
 import { planSceneStackComposition } from "../config/sceneStackComposition";
 import { displayTimeModeFromTopBandTimeMode } from "../core/displayTimeMode";
@@ -34,6 +36,7 @@ import {
   lunarHorizonPresentationFromScene,
   countryBordersPresentationFromScene,
   climateBandsPresentationFromScene,
+  tectonicPlatesPresentationFromScene,
   timeZonesPresentationFromScene,
   civilDatesPresentationFromScene,
   solarMeridiansPresentationFromScene,
@@ -180,6 +183,20 @@ export function resolveSceneOverlaySpec(
     return resolveDerivedOverlaySpec(s, { zIndex, opacity }, config);
   }
   return null;
+}
+
+/** Layers whose source is credited on the map, from the top row down. Those in one row share a source. */
+const CREDIT_ROWS: readonly (readonly SceneContentId[])[] = [
+  ["timeZones", "civilDates"],
+  ["tectonicPlates"],
+];
+
+/** How many credits stand above that of a layer. */
+function creditRowOf(scene: SceneConfig, id: SceneContentId): number {
+  const own = CREDIT_ROWS.findIndex((row) => row.includes(id));
+  return CREDIT_ROWS.slice(0, own).filter((row) =>
+    row.some((other) => isSceneLayerEnabled(scene, other)),
+  ).length;
 }
 
 function utcHourFromOptionalParameters(
@@ -403,6 +420,16 @@ function resolveDerivedOverlaySpec(
           zIndex,
           opacity,
           presentation: climateBandsPresentationFromScene(config.scene),
+        },
+      };
+    case "tectonicPlates":
+      return {
+        kind: "tectonicPlates",
+        input: {
+          zIndex,
+          opacity,
+          presentation: tectonicPlatesPresentationFromScene(config.scene),
+          creditRow: creditRowOf(config.scene, "tectonicPlates"),
         },
       };
     case "lunarHorizon":

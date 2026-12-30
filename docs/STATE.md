@@ -5,7 +5,7 @@ Status: ACTIVE
 
 ## Active work item
 
-None. Next: LIB-142 tectonic plates, then LIB-143 ocean currents, both asked for by the owner.
+[LIB-143](work/LIB-143-ocean-currents.md) — ocean currents, the last of the four Earth layers.
 
 ## Queue
 
@@ -22,11 +22,13 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-141](work/LIB-141-climate-bands.md) — the map can show the tropical, temperate, and polar bands
+[LIB-142](work/LIB-142-tectonic-plates.md) — the map can show the tectonic plates, what happens at each boundary, and which plate stays up
 
-Previous: [LIB-140](work/LIB-140-country-borders.md) — the map can show country borders, dashed where they are disputed
+Previous: [LIB-141](work/LIB-141-climate-bands.md) — the map can show the tropical, temperate, and polar bands
 
-Before that: [LIB-139](work/LIB-139-solar-noon-and-midnight.md) — the map can show where it is noon and midnight by the Sun; the Time layers are complete
+Before that: [LIB-140](work/LIB-140-country-borders.md) — the map can show country borders, dashed where they are disputed
+
+Then: [LIB-139](work/LIB-139-solar-noon-and-midnight.md) — the map can show where it is noon and midnight by the Sun; the Time layers are complete
 
 Then: [LIB-138](work/LIB-138-dates-and-date-line.md) — the map can show the date line, midnight by the clock, and the date on each side
 
@@ -39,8 +41,6 @@ Then: [LIB-135](work/LIB-135-settings-search.md) — settings can be found by a 
 Then: [LIB-134](work/LIB-134-settings-files.md) — settings and presets can be saved to a file and opened in another browser
 
 Then: [LIB-133](work/LIB-133-partial-presets.md) — presets hold chosen parts of the settings and can be combined; six come with Libration
-
-Then: [LIB-132](work/LIB-132-undo-and-redo.md) — undo and redo for settings, by button and by key.
 
 ## Blockers
 

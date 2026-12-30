@@ -16,10 +16,10 @@ import { IDENTITY_SCENE_CAMERA } from "../../core/sceneCamera";
 import { EARTH_FIXED_SCENE_REFERENCE_FRAME } from "../../core/sceneReferenceFrame";
 import type { TimeZoneMapLine } from "../../core/timeZoneMap";
 import { normalizeTimeZonesPresentation } from "../../core/timeZonesPresentation";
-import type { MapAreaLabel, TimeZonesPayload } from "../../layers/timeZonesPayload";
+import type { TimeZonesPayload } from "../../layers/timeZonesPayload";
 import type { RenderPath2DItem, RenderTextItem } from "./renderPlanTypes";
 import { createMapScreen, mapLineDetail } from "./mapPaths";
-import { buildTimeZonesRenderPlan, placeAreaLabels } from "./timeZonesPlan";
+import { buildTimeZonesRenderPlan } from "./timeZonesPlan";
 
 const [W, H] = [1800, 900];
 const border: TimeZoneMapLine = {
@@ -28,14 +28,6 @@ const border: TimeZoneMapLine = {
   lonLat: [0, 1, 2].map(() => new Float32Array([0, 45, 90, 0])),
   bounds: { west: 0, east: 90, north: 45, south: 0 },
 };
-const label = (lonDeg: number, latDeg: number, text: string, more: Partial<MapAreaLabel> = {}) => ({
-  lonDeg,
-  latDeg,
-  text,
-  radiusDeg: 10,
-  atSea: false,
-  ...more,
-});
 const payload = (more: Partial<TimeZonesPayload>): TimeZonesPayload => ({
   kind: "timeZones",
   borders: [],
@@ -91,31 +83,5 @@ describe("time zones plan", () => {
   it("always shows the credit", () => {
     const texts = build({}).filter((item): item is RenderTextItem => item.kind === "text");
     expect(texts.map(({ text }) => text)).toEqual(["Credit"]);
-  });
-});
-
-describe("placeAreaLabels", () => {
-  const place = (labels: MapAreaLabel[]) =>
-    placeAreaLabels(labels, screenAt(1), W, H, 13).map(({ text, x, y }) => [text, x, y]);
-
-  it("leaves out labels wider than their area", () => {
-    expect(place([label(0, 0, "+5:30", { radiusDeg: 1 }), label(0, 0, "+5:30")])).toHaveLength(1);
-  });
-
-  it("gives way to labels before it, and does not repeat a clock nearby", () => {
-    expect(place([label(0, 0, "+1"), label(1, 0, "+2"), label(20, 0, "+1"), label(40, 0, "+1")])).toEqual([
-      ["+1", 900, 450],
-      ["+1", 1100, 450],
-    ]);
-  });
-
-  it("writes a band at sea once, whatever land nearby says", () => {
-    const sea = { atSea: true };
-    expect(
-      place([label(0, -40, "+1"), label(0, -55, "+1", sea), label(0, 20, "+1", sea)]),
-    ).toEqual([
-      ["+1", 900, 650],
-      ["+1", 900, 725],
-    ]);
   });
 });

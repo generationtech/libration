@@ -68,6 +68,7 @@ import { normalizeCivilDatesPresentation } from "../../../core/civilDatesPresent
 import { normalizeSolarMeridiansPresentation } from "../../../core/solarMeridiansPresentation";
 import { normalizeCountryBordersPresentation } from "../../../core/countryBordersPresentation";
 import { normalizeClimateBandsPresentation } from "../../../core/climateBandsPresentation";
+import { normalizeTectonicPlatesPresentation } from "../../../core/tectonicPlatesPresentation";
 import { normalizeTimeZonesPresentation } from "../../../core/timeZonesPresentation";
 import { DEFAULT_LUNAR_LOCUS_STROKE_RGB } from "../../../core/lunarLocus";
 import {
@@ -352,6 +353,19 @@ const CLIMATE_BANDS: SceneLayerInstance = {
   },
 };
 
+const TECTONIC_PLATES: SceneLayerInstance = {
+  id: "tectonicPlates",
+  family: "reference",
+  type: "referenceGrid",
+  enabled: false,
+  order: 2.56,
+  source: {
+    kind: "derived",
+    product: "tectonicPlates",
+    parameters: { ...normalizeTectonicPlatesPresentation(undefined) },
+  },
+};
+
 const LUNAR_HORIZON: SceneLayerInstance = {
   id: "lunarHorizon",
   family: "astronomy",
@@ -440,6 +454,7 @@ const DEFAULT_STACK: readonly SceneLayerInstance[] = [
   CIVIL_DATES,
   SOLAR_MERIDIANS,
   CLIMATE_BANDS,
+  TECTONIC_PLATES,
   COUNTRY_BORDERS,
   LUNAR_HORIZON,
   SOLAR_ECLIPSE_ROW,
