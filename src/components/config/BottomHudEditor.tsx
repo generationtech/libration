@@ -39,7 +39,7 @@ export function BottomHudEditor({ config, updateConfig }: BottomHudEditorProps) 
       <p className="config-section__hint">
         The date and time at the lower left, in the reference city’s time zone.
       </p>
-      <ConfigControlRow label="Show readout">
+      <ConfigControlRow label="Show clock readout">
         <input
           type="checkbox"
           className="config-input config-input--checkbox"
