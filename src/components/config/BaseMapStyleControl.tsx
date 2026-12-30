@@ -161,14 +161,6 @@ function BaseMapPresentationSliderRow({
     <div className="config-base-map-style__pres-row">
       <label className="config-base-map-style__pres-label" htmlFor={rangeId}>
         {spec.label}
-        {spec.key === "gamma" ? (
-          <span
-            className="config-base-map-style__pres-note"
-            title="sRGB per-channel power curve on the base map; alpha is preserved."
-          >
-            (sRGB power curve; α preserved)
-          </span>
-        ) : null}
       </label>
       <input
         id={rangeId}
@@ -298,8 +290,7 @@ export function BaseMapStyleControl({
       >
         <h3 className="config-base-map-style__presentation-heading">Base map display</h3>
         <p className="config-base-map-style__presentation-hint">
-          Tuning for the selected map family (applies to every month in seasonal maps). Map opacity
-          follows layer visibility; these controls adjust brightness, contrast, and color only.
+          Applies to every month of the selected map.
         </p>
         {PRESENTATION_SLIDERS.map((spec) => (
           <BaseMapPresentationSliderRow

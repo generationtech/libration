@@ -107,8 +107,7 @@ export function PinsTab({ config, updateConfig }: PinsTabProps) {
           Reference pins
         </h2>
         <p className="config-section__hint">
-          Choose which reference cities appear when the City pins layer is on. (If that layer is
-          off, changes here still apply and show when you turn it back on.)
+          Shown while the City pins layer is on.
         </p>
         <fieldset className="config-fieldset config-fieldset--plain">
           <legend className="config-fieldset__legend">Visible reference cities</legend>
@@ -148,8 +147,7 @@ export function PinsTab({ config, updateConfig }: PinsTabProps) {
           Custom pins
         </h2>
         <p className="config-section__hint">
-          Add named markers at latitude and longitude. They are drawn when the City pins layer is on
-          and the pin is enabled.
+          Your own markers, by latitude and longitude.
         </p>
         <div className="config-custom-pins">
           {config.pins.custom.map((pin) => (
@@ -345,9 +343,7 @@ export function PinsTab({ config, updateConfig }: PinsTabProps) {
           Pin labels
         </h2>
         <p className="config-section__hint">
-          Reference cities can show local time next to the name; custom pins use the label only. City name and
-          date/time lines can use different fonts; the secondary line format is chosen below (not font or
-          layout).
+          Reference cities can show local time beside the name. Custom pins show the name only.
         </p>
         <ConfigControlRow label="Show labels">
           <input

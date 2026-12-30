@@ -55,7 +55,7 @@ Capture
   --viewport <WxH>      Default ${CANONICAL_VIEWPORT.width}x${CANONICAL_VIEWPORT.height}
   --dpr <n>             Device scale factor (default 1)
   --canvas              Capture the render canvas only, without DOM overlays
-  --hide-overlays       Hide DEV banner, tracking controls, Reset view, Config launcher
+  --hide-overlays       Hide the DEV banner and the toolbar
   --jobs <n>            Parallel browsers (default 6)
 
 Interaction, applied in order before the final capture; repeatable

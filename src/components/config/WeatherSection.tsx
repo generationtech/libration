@@ -57,16 +57,8 @@ export function WeatherSection(props: {
     <>
       <h3 className="config-section__title config-section__title--sub">Clouds</h3>
       <ConfigControlRow label="Cloud opacity">
-        <div className="config-tab-stack" style={{ gap: "0.35rem" }}>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "0.5rem",
-              flexWrap: "wrap",
-              width: "100%",
-            }}
-          >
+        <div className="config-slider">
+          <div className="config-slider__line">
             <input
               type="range"
               className="config-input"
@@ -87,7 +79,7 @@ export function WeatherSection(props: {
                   : undefined
               }
             />
-            <span className="config-section__hint" style={{ margin: 0 }}>
+            <span className="config-unit">
               {opacity.toFixed(2)}
             </span>
           </div>
@@ -130,7 +122,7 @@ export function WeatherSection(props: {
         <details data-testid="clouds-observation-components">
           <summary className="config-section__hint">Observation times</summary>
           {componentLines.map((line) => (
-            <p key={line} className="config-section__hint" style={{ margin: "0.15rem 0 0" }}>
+            <p key={line} className="config-section__hint">
               {line}
             </p>
           ))}

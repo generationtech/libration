@@ -50,8 +50,8 @@ Use `?scenario=solar-eclipse-2017` (7-day horizon) plus `eclipseStation=`. The 2
 When inspecting:
 
 - Confirm HUD, placard, and map label tell one story with different verbosity. HUD is local/reference-city. Placard distinguishes global vs local. Map label is global identity plus `upcoming` or `active` only.
-- Confirm upcoming (`eclipseStation=upcoming`, 14:51Z / ~10:51 AM Knoxville): HUD `Eclipse · Partial 99.8% · begins 1:04 PM` (not `Partial 100%`, not a vague `in 50m` when C1 is known). Placard: Global event Total solar eclipse; Lifecycle Upcoming; Forecast path; **no** Current shadow row. Knoxville Local type Partial. Map: `Total solar eclipse · upcoming` near the Sun/Moon cluster, on the side opposite the US corridor, not printed on the path.
-- Confirm early central (`earlyCentral`, 16:58Z / 12:58 PM): map `Total solar eclipse · active`; HUD still local Partial 99.8% with `max 2:34 PM`; placard Lifecycle Active with Current shadow appropriate to the live umbra.
+- Confirm upcoming (`eclipseStation=upcoming`, 14:51Z / ~10:51 AM Knoxville): HUD `Eclipse · Partial 99.8% · begins 1:04 PM` (not `Partial 100%`, not a vague `in 50m` when C1 is known). Placard: heading “Total solar eclipse” with the time until it (`In …`) beneath; Forecast path; **no** Current shadow row. Knoxville Local type Partial. Map: `Total solar eclipse · upcoming` near the Sun/Moon cluster, on the side opposite the US corridor, not printed on the path.
+- Confirm early central (`earlyCentral`, 16:58Z / 12:58 PM): map `Total solar eclipse · active`; HUD still local Partial 99.8% with `max 2:34 PM`; placard “Happening now” with Current shadow appropriate to the live umbra.
 - Confirm GE (`ge`, 18:25:29.700Z / 2:25 PM): placard Current shadow Totality (central shadow); Knoxville Local type Partial; HUD `Eclipse · Partial 99.8% · max 2:34 PM`; map `Total solar eclipse · active` next to the Pacific glyph, opposite the corridor.
 - Confirm late central (`lateCentral`, 18:48:44Z / 2:48 PM): HUD `ends 3:58 PM`; map still `· active`; path/marker/beam remain readable.
 - Confirm after (`after`, 21:10Z): geography gone; no `· ended` map label; HUD eclipse row gone.

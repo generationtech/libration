@@ -61,9 +61,8 @@ export function DataTab({ config, updateConfig, demoTransport, eventPlaybackSess
           Data
         </h2>
         <p className="config-section__hint">
-          Local product data and demo time. Live cloud, earthquake, and ISS feeds are optional Layers
-          overlays — off by default. Clouds, earthquakes, and ISS hide when their live sources are
-          unavailable; they never present fixture data as live.
+          Live cloud, earthquake, and ISS feeds are optional Layers overlays, off by default. They
+          hide when their source is unavailable and never present fixture data as live.
         </p>
         <ConfigStickyTopicNav topic={dataTopic} testId="data-topic-nav">
           <DataTopicSelector value={dataTopic} onChange={setDataTopic} />
@@ -93,7 +92,7 @@ export function DataTab({ config, updateConfig, demoTransport, eventPlaybackSess
             }
           >
             <option value="static">Static (built-in / offline)</option>
-            <option value="demo">Demo (illustrative sequences only)</option>
+            <option value="demo">Demo</option>
           </select>
         </ConfigControlRow>
         <ConfigControlRow label="Show data annotations">
@@ -118,8 +117,8 @@ export function DataTab({ config, updateConfig, demoTransport, eventPlaybackSess
           />
         </ConfigControlRow>
         <p className="config-section__hint">
-          Demo time replaces the wall-clock instant only (`nowUtcInstant`); reference zone, meridian read point, and display
-          formatting stay as configured. Local deterministic playback — not live data. Set mode to Demo to configure.
+          Demo time replaces only the current instant; time zones and formatting stay as they are.
+          Set mode to Demo to use it.
         </p>
         <ConfigControlRow label="Enable demo time">
           <input
@@ -183,8 +182,7 @@ export function DataTab({ config, updateConfig, demoTransport, eventPlaybackSess
           />
         </ConfigControlRow>
         <p className="config-section__hint">
-          Local demo playback (this session only): pause, resume, or reset to the configured demo
-          start — does not change saved configuration.
+          For this session only. The saved configuration does not change.
         </p>
         <ConfigControlRow label="Demo playback">
           <div className="config-demo-transport">

@@ -67,9 +67,7 @@ export function EclipseSystemSection(props: {
       <fieldset className="config-fieldset config-fieldset--plain">
         <legend className="config-fieldset__legend">Eclipses</legend>
         <p className="config-section__hint">
-          Global eclipse geography is independent of the reference city. Nothing is drawn on
-          ordinary dates when no event is relevant. Live event details appear in a compact
-          lower-right map panel, not in this list.
+          Nothing is drawn unless an eclipse is near. Event details appear in the panel on the map.
         </p>
         <ConfigControlRow label="Event information">
           <input
@@ -120,10 +118,8 @@ export function EclipseSystemSection(props: {
       <fieldset className="config-fieldset config-fieldset--plain">
         <legend className="config-fieldset__legend">Solar eclipses</legend>
         <p className="config-section__hint">
-          Forecast horizon is how early upcoming solar eclipse geography appears — not the
-          duration of the eclipse. Live only keeps the moving footprint while an eclipse is
-          happening. Active eclipse shading dims daylight from local solar-disc obscuration
-          and follows solar shading even if overlay geography is hidden.
+          The forecast horizon is how far ahead an eclipse appears on the map; Live only shows just
+          the moving footprint. Shading dims the daylight where the Sun is covered.
         </p>
         <ConfigControlRow label="Solar forecast horizon">
           <select
@@ -153,7 +149,7 @@ export function EclipseSystemSection(props: {
           </select>
         </ConfigControlRow>
         <ConfigControlRow label="Show solar types">
-          <div>
+          <div className="config-choices">
             {(
               [
                 ["showTypeTotal", "Total", solar.showTypeTotal],
@@ -162,7 +158,8 @@ export function EclipseSystemSection(props: {
                 ["showTypeHybrid", "Hybrid", solar.showTypeHybrid],
               ] as const
             ).map(([key, label, checked]) => (
-              <label key={key} style={{ marginRight: "0.75rem" }}>
+              <label key={key} className="config-choice">
+                {label}
                 <input
                   type="checkbox"
                   className="config-input config-input--checkbox"
@@ -179,8 +176,7 @@ export function EclipseSystemSection(props: {
                         }
                       : undefined
                   }
-                />{" "}
-                {label}
+                />
               </label>
             ))}
           </div>
@@ -271,11 +267,8 @@ export function EclipseSystemSection(props: {
       <fieldset className="config-fieldset config-fieldset--plain">
         <legend className="config-fieldset__legend">Lunar eclipses</legend>
         <p className="config-section__hint">
-          Forecast horizon is how early an upcoming lunar eclipse appears — not the duration of
-          the eclipse. Lunar eclipses have no solar-style terrestrial path. The visibility
-          footprint outlines every location from which some part of the event is geometrically
-          visible. The event is also shown on the Moon, with physically attenuated moonlight,
-          HUD/placard details, and an optional Earth-shadow cue.
+          The forecast horizon is how far ahead an eclipse appears. The footprint outlines
+          everywhere some part of it can be seen.
         </p>
         <ConfigControlRow label="Lunar forecast horizon">
           <select
@@ -305,7 +298,7 @@ export function EclipseSystemSection(props: {
           </select>
         </ConfigControlRow>
         <ConfigControlRow label="Show lunar types">
-          <div>
+          <div className="config-choices">
             {(
               [
                 ["showTypeTotal", "Total", lunar.showTypeTotal],
@@ -313,7 +306,8 @@ export function EclipseSystemSection(props: {
                 ["showTypePenumbral", "Penumbral", lunar.showTypePenumbral],
               ] as const
             ).map(([key, label, checked]) => (
-              <label key={key} style={{ marginRight: "0.75rem" }}>
+              <label key={key} className="config-choice">
+                {label}
                 <input
                   type="checkbox"
                   className="config-input config-input--checkbox"
@@ -330,8 +324,7 @@ export function EclipseSystemSection(props: {
                         }
                       : undefined
                   }
-                />{" "}
-                {label}
+                />
               </label>
             ))}
           </div>
@@ -480,8 +473,7 @@ export function EclipseSystemSection(props: {
       <fieldset className="config-fieldset config-fieldset--plain">
         <legend className="config-fieldset__legend">Reference city</legend>
         <p className="config-section__hint">
-          Local circumstances never hide a global eclipse. Unavailable when no catalog city is
-          selected.
+          What the eclipse looks like from the reference city. Needs a catalog city.
         </p>
         <ConfigControlRow label="Reference-city eclipse details">
           <input
@@ -532,8 +524,7 @@ export function EclipseSystemSection(props: {
       <fieldset className="config-fieldset config-fieldset--plain">
         <legend className="config-fieldset__legend">Eclipse appearance</legend>
         <p className="config-section__hint">
-          Colors and opacities are independent for solar forecast, solar live, alignment, and
-          the lunar visibility footprint. Defaults preserve the verified eclipse look.
+          Colors and opacities for each part of the eclipse drawing.
         </p>
         <ConfigControlRow label="Solar forecast color">
           <input

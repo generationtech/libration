@@ -164,10 +164,6 @@ export function LayersTab(props: LayersTabProps): ReactElement {
         <h2 id="config-layers-scene-heading" className="config-section__title">
           Scene layers
         </h2>
-        <p className="config-section__hint">
-          Choose a topic to edit. Layer visibility is under Layer masters. Other topics hold
-          presentation for the same layers. Read-only when the panel has no live update handler.
-        </p>
         <ConfigStickyTopicNav topic={topic} testId="layers-topic-nav">
           <LayersTopicSelector value={topic} onChange={setTopic} />
         </ConfigStickyTopicNav>

@@ -107,8 +107,7 @@ export function GeneralTab({ config, updateConfig, userPresetsUi }: GeneralTabPr
           Configuration panel
         </h2>
         <p className="config-section__hint">
-          Font for text in this panel only. The default row inherits the product-wide default font set under
-          Global product defaults. An explicit choice overrides that default for the panel.
+          For the text in this panel only. The default follows the product font above.
         </p>
         <ConfigControlRow label="Panel font">
           <select

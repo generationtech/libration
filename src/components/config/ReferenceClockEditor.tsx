@@ -119,10 +119,8 @@ export function ReferenceClockEditor({ config, updateConfig }: ReferenceClockEdi
         Reference frame &amp; clock display
       </h3>
       <p className="config-section__hint">
-        One instant and one reference frame: civil date and time follow the IANA zone; the top strip read point follows
-        the meridian policy below. Hour label style is formatting only — it does not move tape geometry or change which
-        instant is shown. Civil time zone source picks which IANA wall clock backs the reference frame (bottom readout
-        and tape phase); it is separate from read-point meridian registration and from structural NATO overlays.
+        The time zone sets the civil date and time, and the meridian sets where the top strip reads.
+        Neither changes the instant shown.
       </p>
       <ConfigControlRow label="Hour label format (top band)">
         <select

@@ -38,9 +38,7 @@ export function ChromeTab({ config, updateConfig }: ChromeTabProps) {
           Instrument chrome
         </h2>
         <p className="config-section__hint">
-          Choose a topic to edit. Reference &amp; clock defines the frame through which the rest of the
-          display is interpreted. Other topics edit the bottom HUD and top-strip chrome. Civil-time and
-          meridian semantics stay in Reference &amp; clock.
+          The time reference, and how the top band and the lower-left readout look.
         </p>
         <ConfigStickyTopicNav topic={chromeTopic} testId="chrome-topic-nav">
           <ChromeTopicSelector value={chromeTopic} onChange={setChromeTopic} />

@@ -199,8 +199,7 @@ export function DemoTimeStartFields({
           </button>
         </div>
         <p className="config-demo-start-fields__hint">
-          Date and time follow the same display-time reference as the instrument clock (UTC when the clock shows UTC;
-          otherwise the configured reference timezone). The value is stored as one UTC instant.
+          In the time zone the clock shows.
         </p>
       </div>
     </div>

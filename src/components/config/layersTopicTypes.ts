@@ -73,25 +73,25 @@ export function labelForLayersTopic(id: LayersTopicId): string {
 export function descriptionForLayersTopic(id: LayersTopicId): string {
   switch (id) {
     case "layerMasters":
-      return "Show or hide scene layers. Presentation for each topic lives in the other Layers groups.";
+      return "What the scene shows. The other topics set how each part looks.";
     case "map":
-      return "Base-map family, preview, source and license, and per-family display tuning.";
+      return "The base map, its display tuning, and its source.";
     case "illumination":
-      return "Moonlight and night lights in the planetary illumination raster.";
+      return "Moonlight and city lights on the night side.";
     case "eclipse":
-      return "Solar and lunar eclipse geography, alignment, reference-city information, and appearance.";
+      return "Solar and lunar eclipses on the map and from the reference city.";
     case "moonAndLibration":
-      return "Moon glyph size and optical-libration mark. Independent of eclipse and path overlays.";
+      return "The size of the Moon and its libration mark.";
     case "astronomyPaths":
-      return "Lunar ground track extents and colors, Lunar locus stroke, and Solar analemma stroke.";
+      return "The lunar ground track, the lunar locus, and the solar analemma.";
     case "spaceObjects":
-      return "Presentation for tracked space objects and celestial structure. ISS, planets, and Milky Way. Layer visibility stays under Layer masters.";
+      return "The ISS, the planets, and the Milky Way.";
     case "earthquakes":
       return "Live USGS earthquakes from the past day. Filters are applied locally.";
     case "weather":
-      return "Near-current satellite cloud depiction. Layer visibility stays under Layer masters.";
+      return "Recent clouds from weather satellites.";
     case "advanced":
-      return "Overlay-readability veil and lift, including per-layer pilots. Does not change layer on/off.";
+      return "How overlays stay readable over bright and dark ground.";
     default: {
       const _exhaustive: never = id;
       return _exhaustive;

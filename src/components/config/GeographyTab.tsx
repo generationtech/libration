@@ -35,10 +35,8 @@ export function GeographyTab({ config, updateConfig }: GeographyTabProps) {
           Geography
         </h2>
         <p className="config-section__hint">
-          Map and scene geography. When chrome&apos;s read point meridian is &quot;Auto&quot;, a fixed coordinate here
-          supplies the anchor meridian; explicit read-point modes in the Chrome tab still take precedence. This does not
-          replace the IANA civil zone — it only participates in resolving the reference frame meridian. Use this when you
-          want the strip anchored to a specific longitude without choosing a fixed city or longitude in Chrome.
+          A fixed coordinate here anchors the top strip when the read-point meridian under Chrome is
+          Auto. It does not change the civil time zone.
         </p>
         <ConfigControlRow label="Meridian anchor (when read point is Auto)">
           <select

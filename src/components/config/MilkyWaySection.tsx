@@ -122,11 +122,8 @@ export function MilkyWaySection(props: {
     <>
       <h3 className="config-section__title config-section__title--sub">Milky Way</h3>
       <p className="config-section__hint">
-        The Milky Way ribbon shows where directions along the Galactic plane and its approximate
-        bright band are directly overhead at the selected time. Galactic-center altitude contours
-        show how high the bright central Milky Way is above the geometric horizon from each
-        location. Much larger areas of Earth can see portions of the Milky Way above their
-        horizons.
+        The ribbon marks where the Galactic plane and its bright band are directly overhead. The
+        contours show how high the Galactic center stands above the horizon.
       </p>
       {unsupported ? (
         <p className="config-section__hint" role="status">
@@ -399,14 +396,12 @@ export function MilkyWaySection(props: {
         />
       </ConfigControlRow>
       <p className="config-section__hint">
-        Brighter segments indicate portions of the overhead projection currently on Earth’s night
-        side; this is not an observing-quality forecast.
+        Brighter segments are on Earth’s night side. This is not an observing forecast.
       </p>
 
       <p className="config-section__hint">Visibility</p>
       <p className="config-section__hint">
-        Contours show the Galactic center’s altitude above the geometric horizon. They are not a
-        brightness, seeing, or light-pollution score.
+        The Galactic center’s height above the horizon, not brightness or light pollution.
       </p>
       <ConfigControlRow label="Show Galactic-center altitude contours">
         <input
@@ -777,8 +772,8 @@ export function MilkyWaySection(props: {
             </p>
           ) : (
             <p className="config-section__hint">
-              Map labels use the next selected window within the advance notice. Time navigation is
-              under Data → Event playback.
+              Labels show the next window within the advance notice. To go to one, use Data → Event
+              playback.
             </p>
           )}
         </div>

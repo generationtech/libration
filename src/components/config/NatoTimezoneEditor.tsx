@@ -41,8 +41,8 @@ export function NatoTimezoneEditor({ config, updateConfig }: NatoTimezoneEditorP
       <h3 className="config-section__title config-section__title--sub">NATO / structural zone row</h3>
       <p className="config-section__hint">{descriptionForChromeTopic("natoTimezone")}</p>
       <p className="config-section__hint">
-        This row is a fixed 15° geometric grid with military-style letters — not your reference civil clock. Civil date and
-        time come from the zone and instant above; the highlighted cell only marks the read-point column.
+        A fixed 15° grid of zone letters, separate from the civil clock. The highlighted cell marks
+        the read point.
       </p>
       <ConfigControlRow label="NATO timezone letter row">
         <input

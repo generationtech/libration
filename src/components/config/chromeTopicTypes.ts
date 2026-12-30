@@ -57,11 +57,11 @@ export function descriptionForChromeTopic(id: ChromeTopicId): string {
     case "bottomHud":
       return "Lower-left instrument text (not map layers): civil date in the reference-city timezone; time row follows the global hour-label mode. Size and font apply to this readout.";
     case "hourIndicators":
-      return "Hour disks and entries row — civil-phased at the read point; display mode changes labels only, not tape registration. UTC label mode uses text-only hour-marker realization.";
+      return "The numbers in the top band. The hour format changes only the labels, and UTC labels are always text.";
     case "tickTape":
-      return "Tick rail — same phased band as the hour row; ticks do not shift when you change hour label format.";
+      return "The tick marks under the hour numbers.";
     case "natoTimezone":
-      return "Structural 15° / NATO letter row — geometric sectors independent of the reference civil zone.";
+      return "The row of zone letters below the ticks.";
     default: {
       const _exhaustive: never = id;
       return _exhaustive;

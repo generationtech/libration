@@ -41,24 +41,25 @@ const LIVE_LAYER_KEYS = new Set<SceneContentId>([
   "orbitalTracks",
 ]);
 
-const LAYER_KEYS: SceneContentId[] = [
-  "baseMap",
-  "solarShading",
-  "grid",
-  "staticEquirectOverlay",
-  "globalCloudsIr",
-  "earthquakes",
-  "orbitalTracks",
-  "planetaryObjects",
-  "milkyWay",
-  "cityPins",
-  "subsolarMarker",
-  "sublunarMarker",
-  "lunarGroundTrack",
-  "lunarLocus",
-  "solarEclipse",
-  "lunarEclipse",
-  "solarAnalemma",
+const LAYER_GROUPS: readonly { title: string; keys: readonly SceneContentId[] }[] = [
+  {
+    title: "Map",
+    keys: ["baseMap", "solarShading", "grid", "cityPins", "staticEquirectOverlay"],
+  },
+  {
+    title: "Sun and Moon",
+    keys: [
+      "subsolarMarker",
+      "solarAnalemma",
+      "sublunarMarker",
+      "lunarGroundTrack",
+      "lunarLocus",
+      "solarEclipse",
+      "lunarEclipse",
+    ],
+  },
+  { title: "Planets and stars", keys: ["planetaryObjects", "milkyWay"] },
+  { title: "Live data", keys: ["globalCloudsIr", "earthquakes", "orbitalTracks"] },
 ];
 
 const LAYER_LABELS: Record<SceneContentId, string> = {
@@ -122,6 +123,27 @@ export function LayerMastersTopic({
   const liveHidden = productTimeLiveEnough === false;
   return (
     <>
+      {LAYER_GROUPS.map(({ title, keys }) => (
+        <section key={title}>
+          <h3 className="config-section__title config-section__title--sub">{title}</h3>
+          {keys.map((key) => (
+            <ConfigCheckboxRow
+              key={key}
+              label={LAYER_LABELS[key]}
+              title={
+                liveHidden && LIVE_LAYER_KEYS.has(key)
+                  ? "Live-only — hidden at historical product time"
+                  : LAYER_TITLES[key]
+              }
+              checked={isSceneLayerEnabled(scene, key)}
+              onChange={
+                edit &&
+                ((checked) => edit((s) => applyLayerEnablementToScene(s, { [key]: checked })))
+              }
+            />
+          ))}
+        </section>
+      ))}
       {liveHidden ? (
         <p className="config-section__hint" data-testid="live-only-suppressed-hint">
           Live-only data is hidden while viewing another product time.
@@ -159,21 +181,6 @@ export function LayerMastersTopic({
           )}
         </p>
       ) : null}
-      {LAYER_KEYS.map((key) => (
-        <ConfigCheckboxRow
-          key={key}
-          label={LAYER_LABELS[key]}
-          title={
-            liveHidden && LIVE_LAYER_KEYS.has(key)
-              ? "Live-only — hidden at historical product time"
-              : LAYER_TITLES[key]
-          }
-          checked={isSceneLayerEnabled(scene, key)}
-          onChange={
-            edit && ((checked) => edit((s) => applyLayerEnablementToScene(s, { [key]: checked })))
-          }
-        />
-      ))}
     </>
   );
 }

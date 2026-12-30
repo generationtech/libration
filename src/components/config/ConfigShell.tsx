@@ -46,6 +46,8 @@ export type { DemoTransportUiProps };
 export type ConfigShellProps = {
   /** DOM id for the panel root (dialog labelling / launcher `aria-controls`). */
   panelDomId?: string;
+  /** Adds a Close button to the header. */
+  onClose?: () => void;
   /** Single source of truth for displayed configuration (read via `.current` each render). */
   workingV2Ref: RefObject<LibrationConfigV2 | null>;
   /** Optional guarded updater; inactive while {@link ALLOW_PHASE3_MUTATIONS} is false in App. */
@@ -128,6 +130,7 @@ function renderActiveTabContent(
 
 export function ConfigShell({
   panelDomId = "libration-config-shell",
+  onClose,
   workingV2Ref,
   updateConfig,
   productInstantMs,
@@ -183,6 +186,13 @@ export function ConfigShell({
         <h1 id={titleId} className="config-shell__title">
           Configuration
         </h1>
+        {onClose ? (
+          <button type="button" className="config-shell__close" aria-label="Close" onClick={onClose}>
+            <svg viewBox="0 0 14 14" aria-hidden>
+              <path d="M2 2l10 10M12 2L2 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            </svg>
+          </button>
+        ) : null}
       </header>
       <ConfigTabStrip
         tabs={CONFIG_TAB_DEFS}

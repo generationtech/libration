@@ -13,9 +13,11 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { createAppSession, type AppFrameListener } from "./app/appFrame";
 import { startCanvasSession } from "./app/canvasSession";
+import { followPresentationScale } from "./app/documentScale";
 import { NO_LIVE_DATA_STATUS } from "./app/liveDataStatus";
 import { MapView } from "./app/mapView";
 import { useEventPlayback } from "./app/useEventPlayback";
+import { useIdle } from "./app/useIdle";
 import {
   deletePreset as deleteUserStoredPreset,
   loadPreset as loadUserStoredPresetIntoWorking,
@@ -63,6 +65,9 @@ import {
 import "./App.css";
 
 const CONFIG_PANEL_DOM_ID = "libration-config-shell";
+
+/** How long the controls stay after the last input, so an unattended screen shows only the scene. */
+const CONTROLS_IDLE_MS = 12_000;
 
 /**
  * DEV Clouds diagnostics are installed before `createRoot`. React StrictMode
@@ -262,6 +267,10 @@ export default function App() {
     }
   }, [clock, isConfigOpen]);
 
+  useEffect(() => followPresentationScale(window), []);
+
+  const isIdle = useIdle(CONTROLS_IDLE_MS, isConfigOpen);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent): void => {
       if (e.key === "Escape") {
@@ -345,8 +354,12 @@ export default function App() {
     trackableTargetAvailabilityFromCatalog(targetCatalog, issTrackable),
   );
 
+  const shellClass = ["app-shell", isConfigOpen && "app-shell--config-open", isIdle && "app-shell--idle"]
+    .filter(Boolean)
+    .join(" ");
+
   return (
-    <div className={isConfigOpen ? "app-shell app-shell--config-open" : "app-shell"}>
+    <div className={shellClass}>
       {import.meta.env.DEV && scenarioRuntime.kind === "applied" ? (
         <div
           className="visual-scenario-banner"
@@ -376,11 +389,11 @@ export default function App() {
         productInstantMs={eclipsePanelInstantMs}
         configOpen={isConfigOpen}
       />
-      <div className="scene-tracking-controls">
-        <label className="scene-tracking-control">
-          <span className="scene-tracking-control__label">Target</span>
+      <div className="scene-toolbar">
+        <label className="scene-toolbar__field">
+          <span className="scene-toolbar__label">Target</span>
           <select
-            className="scene-tracking-control__select"
+            className="scene-toolbar__select"
             aria-label="Tracking target"
             data-testid="tracking-target-select"
             value={trackingTargetSelectValue(trackingSelection.target)}
@@ -408,10 +421,10 @@ export default function App() {
             ))}
           </select>
         </label>
-        <label className="scene-tracking-control">
-          <span className="scene-tracking-control__label">Mode</span>
+        <label className="scene-toolbar__field">
+          <span className="scene-toolbar__label">Mode</span>
           <select
-            className="scene-tracking-control__select"
+            className="scene-toolbar__select"
             aria-label="Tracking mode"
             data-testid="tracking-mode-select"
             disabled={!isTrackingModeActive(trackingSelection)}
@@ -428,30 +441,31 @@ export default function App() {
             <option value="position">Position</option>
           </select>
         </label>
+        <span className="scene-toolbar__divider" aria-hidden />
+        <button
+          type="button"
+          className="scene-toolbar__button"
+          aria-label="Reset map view"
+          disabled={cameraIsAtDefault}
+          onClick={() => view.resetCamera()}
+        >
+          Reset view
+        </button>
+        <button
+          type="button"
+          className="scene-toolbar__button"
+          aria-label={
+            isConfigOpen ? "Close configuration panel" : "Open configuration panel"
+          }
+          aria-expanded={isConfigOpen}
+          aria-controls={CONFIG_PANEL_DOM_ID}
+          onClick={() => {
+            setIsConfigOpen((open) => !open);
+          }}
+        >
+          Config
+        </button>
       </div>
-      <button
-        type="button"
-        className="scene-camera-reset"
-        aria-label="Reset map view"
-        disabled={cameraIsAtDefault}
-        onClick={() => view.resetCamera()}
-      >
-        Reset view
-      </button>
-      <button
-        type="button"
-        className="config-launcher"
-        aria-label={
-          isConfigOpen ? "Close configuration panel" : "Open configuration panel"
-        }
-        aria-expanded={isConfigOpen}
-        aria-controls={CONFIG_PANEL_DOM_ID}
-        onClick={() => {
-          setIsConfigOpen((open) => !open);
-        }}
-      >
-        Config
-      </button>
       {isConfigOpen ? (
         <div
           className="config-overlay-host"
@@ -461,6 +475,7 @@ export default function App() {
         >
           <ConfigShell
             panelDomId={CONFIG_PANEL_DOM_ID}
+            onClose={() => setIsConfigOpen(false)}
             workingV2Ref={workingV2Ref}
             updateConfig={updateConfig}
             productInstantMs={configPanelInstantMs}

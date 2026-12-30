@@ -37,9 +37,9 @@ export function labelForDataTopic(id: DataTopicId): string {
 export function descriptionForDataTopic(id: DataTopicId): string {
   switch (id) {
     case "time":
-      return "Generic product-time Demo. Display modes format this instant; they do not own a second clock.";
+      return "Show the scene at another date and time, and play it at any speed.";
     case "eventPlayback":
-      return "Sequence domain events by commanding the shared Demo clock. Layers still own what is rendered.";
+      return "Step through eclipses and Milky Way viewing windows.";
     default: {
       const _exhaustive: never = id;
       return _exhaustive;

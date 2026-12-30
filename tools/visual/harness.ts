@@ -242,8 +242,11 @@ export async function openApp(browser: Browser, baseUrl: string, options: OpenOp
       throw new Error(`Application did not mount at ${url}:\n${JSON.stringify(diagnostics, null, 2)}`);
     }
   }
-  // A blinking caret in a focused field would keep the frame from settling.
-  await page.addStyleTag({ content: "* { caret-color: transparent !important; }" });
+  // A blinking caret in a focused field would keep the frame from settling, and the toolbar fades
+  // away when idle, which would make a capture depend on how long it took.
+  await page.addStyleTag({
+    content: "* { caret-color: transparent !important; } .scene-toolbar { opacity: 1 !important; }",
+  });
   const settled = await settleFrame(page);
   const bannerLocator = page.locator(".visual-scenario-banner").first();
   const banner = (await bannerLocator.count()) > 0 ? ((await bannerLocator.textContent()) ?? "").trim() : null;
@@ -261,7 +264,7 @@ export async function openApp(browser: Browser, baseUrl: string, options: OpenOp
 export interface ShotOptions {
   /** Capture only the render canvas, without DOM overlays. */
   canvasOnly?: boolean;
-  /** Hide the DEV banner, tracking controls, Reset view, and Config launcher. */
+  /** Hide the DEV banner and the toolbar. */
   hideOverlays?: boolean;
   /** Clip rectangle in CSS pixels. Ignored with `canvasOnly`. */
   clip?: { x: number; y: number; width: number; height: number };
@@ -269,9 +272,7 @@ export interface ShotOptions {
 
 const HIDE_OVERLAYS_CSS = `
   .visual-scenario-banner,
-  .scene-tracking-controls,
-  .scene-camera-reset,
-  .config-launcher { visibility: hidden !important; }
+  .scene-toolbar { visibility: hidden !important; }
 `;
 
 export async function capture(page: Page, filePath: string, options: ShotOptions = {}): Promise<void> {

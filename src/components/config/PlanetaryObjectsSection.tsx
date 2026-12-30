@@ -71,8 +71,7 @@ export function PlanetaryObjectsSection(props: {
     <>
       <h3 className="config-section__title config-section__title--sub">Planets</h3>
       <p className="config-section__hint">
-        Eight planets plus Pluto as terrestrial sub-object points. Visibility remains under Layer
-        masters. These are overhead geometry, not naked-eye sky visibility.
+        Where each planet is directly overhead. This is geometry, not naked-eye visibility.
       </p>
       {unsupported ? (
         <p className="config-section__hint" role="status">

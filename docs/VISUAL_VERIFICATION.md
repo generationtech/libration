@@ -98,7 +98,7 @@ The viewport is set before navigation, so the canvas initializes at that size.
 
 ### README and docs PNG capture
 
-Use `--canvas --hide-overlays`: `--canvas` captures the render canvas element alone, and `--hide-overlays` hides the DEV banner, tracking controls, Reset view, and Config launcher (DOM overlays, not canvas content). The canvas fills the viewport, so a 1920×1080 viewport yields a 1920×1080 image.
+Use `--canvas --hide-overlays`: `--canvas` captures the render canvas element alone, and `--hide-overlays` hides the DEV banner and the toolbar (DOM overlays, not canvas content). The canvas fills the viewport, so a 1920×1080 viewport yields a 1920×1080 image.
 
 ## Scenario selection
 

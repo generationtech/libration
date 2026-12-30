@@ -98,7 +98,7 @@ export function ConfigColorRow(
 /** A slider with a number box beside it. Typed values are held to `min`–`max`. */
 export function ConfigRangeRow(
   props: FieldRowProps & {
-    /** Visible caption of the number box, normally naming the range. */
+    /** Caption of the number box for assistive technology, normally naming the range. */
     valueLabel: string;
     valueAriaLabel: string;
     min: number;
@@ -130,39 +130,12 @@ export function ConfigRangeRow(
   };
   return (
     <ConfigControlRow label={label}>
-      <div className="config-tab-stack" style={{ gap: "0.35rem" }}>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "0.5rem",
-            flexWrap: "wrap",
-            width: "100%",
-          }}
-        >
-          <input
-            {...shared}
-            type="range"
-            style={{ flex: "1 1 7rem", minWidth: "6rem" }}
-            aria-label={ariaLabel}
-            title={title}
-          />
-          <label
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "0.35rem",
-              margin: 0,
-              fontSize: "0.85rem",
-            }}
-          >
-            <span>{valueLabel}</span>
-            <input
-              {...shared}
-              type="number"
-              style={{ width: "4.25rem" }}
-              aria-label={valueAriaLabel}
-            />
+      <div className="config-slider">
+        <div className="config-slider__line">
+          <input {...shared} type="range" aria-label={ariaLabel} title={title} />
+          <label>
+            <span className="config-visually-hidden">{valueLabel}</span>
+            <input {...shared} type="number" aria-label={valueAriaLabel} />
           </label>
         </div>
         {children}

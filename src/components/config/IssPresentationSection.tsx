@@ -57,11 +57,10 @@ export function IssPresentationSection(props: {
         International Space Station (ISS)
       </h3>
       <p className="config-section__hint">
-        Presentation for the ISS overlay. Visibility remains under Layer masters. Turning the orbit
-        track off keeps the current ISS glyph.
+        With the orbit track off, the station itself still shows.
       </p>
       <p className="config-section__hint">
-        Orbit &amp; track. Orbit horizons are derived from the current TLE orbital period.
+        Horizons follow the current orbital period.
       </p>
       <ConfigControlRow label="Orbit track">
         <input

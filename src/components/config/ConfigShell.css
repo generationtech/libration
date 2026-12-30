@@ -1,63 +1,10 @@
-/* Configuration shell — layout tokens for the config panel chrome */
+/*
+ * Configuration panel. A dark surface over the scene, in the palette of App.css: one row per
+ * setting, hairlines between rows, brass only for what is selected, on, or focused.
+ */
+
 .config-shell {
-  --config-panel-width: min(22rem, 40vw);
-  --config-shell-border: 1px solid var(--config-shell-border-color, rgba(128, 128, 128, 0.35));
-  --config-shell-surface: var(--config-shell-bg, rgba(246, 246, 246, 0.97));
-  --config-shell-text: var(--config-shell-fg, #0f0f0f);
-  font-family: var(--config-shell-body-font, inherit);
-
-  /*
-   * Shared data-entry controls (inputs, selects, buttons outside demo transport):
-   * elevated opaque surfaces vs the translucent panel so edges and text stay legible.
-   * Limitations (browser/OS):
-   * - <select> open menus are OS-rendered; we style the closed control and <option> where supported.
-   * - Checkboxes use accent-color + focus ring; disabled state still relies on native painting.
-   * - Number inputs: color-scheme matches the panel; stepper glyphs are browser-styled.
-   */
-  --config-control-surface: rgba(255, 255, 255, 0.98);
-  --config-control-fg: #121212;
-  --config-control-border: rgba(55, 55, 68, 0.42);
-  --config-control-border-hover: rgba(100, 108, 255, 0.55);
-  --config-control-focus-ring: rgba(100, 108, 255, 0.42);
-  --config-control-placeholder-fg: rgba(35, 35, 48, 0.5);
-  --config-control-disabled-surface: rgba(236, 236, 240, 0.97);
-  --config-control-disabled-fg: rgba(72, 72, 82, 0.82);
-  --config-control-disabled-border: rgba(118, 118, 130, 0.4);
-  --config-control-accent: rgb(88, 96, 220);
-
-  /* Legacy aliases — keep components on .config-input / .config-button working */
-  --config-input-bg: var(--config-control-surface);
-  --config-input-border: var(--config-control-border);
-
-  /* Native <select> closed state + <option> (dropdown list is OS-controlled) */
-  --config-select-bg: var(--config-control-surface);
-  --config-select-fg: var(--config-control-fg);
-  --config-select-border-strong: var(--config-control-border);
-  --config-option-bg: #ffffff;
-  --config-option-fg: #121212;
-  --config-option-selected-bg: rgba(88, 96, 220, 0.22);
-  --config-option-selected-fg: #0a0a0a;
-  --config-option-hover-bg: rgba(88, 96, 220, 0.14);
-  --config-option-disabled-fg: rgba(55, 55, 55, 0.72);
-  /* Demo playback transport — elevated surface vs panel (mirrors select contrast approach) */
-  --config-demo-transport-btn-bg: rgba(255, 255, 255, 0.94);
-  --config-demo-transport-btn-bg-hover: rgba(255, 255, 255, 1);
-  --config-demo-transport-btn-bg-active: rgba(245, 245, 250, 1);
-  --config-demo-transport-btn-fg: #141414;
-  --config-demo-transport-btn-border: rgba(55, 55, 65, 0.42);
-  --config-demo-transport-btn-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
-  --config-demo-transport-primary-bg: rgba(88, 96, 220, 0.22);
-  --config-demo-transport-primary-bg-hover: rgba(88, 96, 220, 0.3);
-  --config-demo-transport-primary-bg-active: rgba(88, 96, 220, 0.26);
-  --config-demo-transport-primary-fg: #0d0d55;
-  --config-demo-transport-primary-border: rgba(72, 78, 200, 0.55);
-  --config-demo-transport-disabled-fg: rgba(70, 70, 78, 0.72);
-  --config-demo-transport-disabled-bg: rgba(235, 235, 238, 0.92);
-  --config-demo-transport-disabled-border: rgba(110, 110, 120, 0.38);
-  --config-demo-transport-status-fg: rgba(45, 45, 52, 0.82);
-  --config-demo-transport-status-playing-fg: rgba(35, 110, 75, 0.92);
-  --config-demo-transport-status-paused-fg: rgba(120, 85, 35, 0.92);
-  --config-demo-transport-inactive-fg: rgba(55, 55, 62, 0.78);
+  --control-height: 2rem;
 
   box-sizing: border-box;
   width: var(--config-panel-width);
@@ -65,115 +12,107 @@
   min-height: min(100vh, 100%);
   display: flex;
   flex-direction: column;
-  border-left: var(--config-shell-border);
-  background: var(--config-shell-surface);
-  color: var(--config-shell-text);
-  box-shadow: -4px 0 18px rgba(0, 0, 0, 0.12);
+  border-left: 1px solid var(--hairline);
+  background: var(--ink);
+  color: var(--ivory);
+  box-shadow: var(--shadow);
+  font-family: var(--config-shell-body-font, var(--ui-font));
+  font-size: 0.875rem;
+  line-height: 1.45;
   z-index: 1;
-}
-
-@media (prefers-color-scheme: dark) {
-  .config-shell {
-    --config-shell-surface: rgba(47, 47, 47, 0.98);
-    --config-shell-text: #f6f6f6;
-    --config-shell-border-color: rgba(200, 200, 200, 0.2);
-
-    --config-control-surface: rgba(26, 26, 30, 0.98);
-    --config-control-fg: #f0f0f4;
-    --config-control-border: rgba(175, 175, 195, 0.38);
-    --config-control-border-hover: rgba(140, 148, 255, 0.62);
-    --config-control-focus-ring: rgba(130, 138, 255, 0.45);
-    --config-control-placeholder-fg: rgba(200, 200, 215, 0.48);
-    --config-control-disabled-surface: rgba(20, 20, 24, 0.94);
-    --config-control-disabled-fg: rgba(175, 175, 190, 0.78);
-    --config-control-disabled-border: rgba(115, 115, 130, 0.38);
-    --config-control-accent: rgb(140, 148, 255);
-
-    --config-select-bg: var(--config-control-surface);
-    --config-select-fg: var(--config-control-fg);
-    --config-select-border-strong: var(--config-control-border);
-    --config-option-bg: #2a2a2a;
-    --config-option-fg: #f3f3f3;
-    --config-option-selected-bg: rgba(120, 130, 255, 0.35);
-    --config-option-selected-fg: #ffffff;
-    --config-option-hover-bg: rgba(120, 130, 255, 0.22);
-    --config-option-disabled-fg: rgba(200, 200, 200, 0.55);
-    --config-demo-transport-btn-bg: rgba(32, 32, 38, 0.96);
-    --config-demo-transport-btn-bg-hover: rgba(42, 42, 50, 0.98);
-    --config-demo-transport-btn-bg-active: rgba(28, 28, 34, 0.98);
-    --config-demo-transport-btn-fg: #f2f2f8;
-    --config-demo-transport-btn-border: rgba(200, 200, 215, 0.38);
-    --config-demo-transport-btn-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-    --config-demo-transport-primary-bg: rgba(100, 108, 255, 0.32);
-    --config-demo-transport-primary-bg-hover: rgba(110, 118, 255, 0.42);
-    --config-demo-transport-primary-bg-active: rgba(90, 98, 230, 0.36);
-    --config-demo-transport-primary-fg: #f4f5ff;
-    --config-demo-transport-primary-border: rgba(160, 168, 255, 0.55);
-    --config-demo-transport-disabled-fg: rgba(200, 200, 210, 0.72);
-    --config-demo-transport-disabled-bg: rgba(22, 22, 28, 0.88);
-    --config-demo-transport-disabled-border: rgba(130, 130, 145, 0.35);
-    --config-demo-transport-status-fg: rgba(210, 210, 220, 0.78);
-    --config-demo-transport-status-playing-fg: rgba(130, 220, 175, 0.95);
-    --config-demo-transport-status-paused-fg: rgba(255, 200, 120, 0.9);
-    --config-demo-transport-inactive-fg: rgba(185, 185, 198, 0.75);
-  }
 }
 
 .config-shell__header {
   flex-shrink: 0;
-  padding: var(--config-shell-space-md, 0.75rem) var(--config-shell-space-lg, 1rem);
-  border-bottom: var(--config-shell-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1rem 0.5rem 1.375rem;
 }
 
 .config-shell__title {
   margin: 0;
-  font-size: var(--config-shell-title-size, 1rem);
-  font-weight: 600;
+  font-family: var(--config-shell-body-font, var(--display-font));
+  font-size: 1.375rem;
+  font-weight: 400;
   line-height: 1.3;
 }
 
-.config-shell__empty {
-  margin: var(--config-shell-space-lg, 1rem);
-  font-size: 0.875rem;
+.config-shell__close {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0.4rem;
+  color: var(--ivory-soft);
+  background: transparent;
+  cursor: pointer;
 }
 
+.config-shell__close:hover {
+  color: var(--ivory);
+  background: rgba(206, 216, 230, 0.09);
+}
+
+.config-shell__close svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.config-shell__empty {
+  margin: 1.375rem;
+}
+
+/* One focus treatment for everything in the panel. */
+.config-shell :is(button, input, select, textarea, a, summary):focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
+}
+
+/* --- Tabs and topic selector --- */
+
 .config-tab-strip {
+  flex-shrink: 0;
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--config-shell-space-xs, 0.25rem);
-  padding: var(--config-shell-space-sm, 0.5rem) var(--config-shell-space-lg, 1rem);
-  border-bottom: var(--config-shell-border);
-  background: var(--config-shell-tab-bg, transparent);
+  justify-content: space-between;
+  padding: 0 0.875rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--hairline);
 }
 
 .config-tab-strip__tab {
+  flex-shrink: 0;
   margin: 0;
-  padding: 0.35em 0.65em;
+  padding: 0.5rem 0.5rem 0.625rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
   font: inherit;
   font-size: 0.8125rem;
-  line-height: 1.2;
-  border-radius: var(--config-shell-radius, 6px);
-  border: 1px solid transparent;
+  color: var(--ivory-soft);
+  background: transparent;
   cursor: pointer;
-  color: inherit;
-  background: var(--config-shell-tab-inactive, transparent);
 }
 
 .config-tab-strip__tab:hover {
-  border-color: var(--config-shell-tab-hover-border, rgba(100, 108, 255, 0.45));
+  color: var(--ivory);
 }
 
 .config-tab-strip__tab--active {
-  font-weight: 600;
-  background: var(--config-shell-tab-active, rgba(100, 108, 255, 0.15));
-  border-color: var(--config-shell-tab-active-border, rgba(100, 108, 255, 0.35));
+  color: var(--ivory);
+  border-bottom-color: var(--brass);
 }
 
 .config-tab-panel {
   flex: 1;
   min-height: 0;
   overflow: auto;
-  padding: var(--config-shell-space-lg, 1rem);
+  padding: 1.25rem 1.375rem 2rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-edge) transparent;
 }
 
 .config-tab-panel[hidden] {
@@ -183,257 +122,131 @@
 .config-tab-stack {
   display: flex;
   flex-direction: column;
-  gap: var(--config-shell-section-gap, 1.25rem);
+  gap: 2rem;
 }
+
+/*
+ * Sticks inside `.config-tab-panel`, not the viewport. The negative top covers the panel's padding,
+ * which rows would otherwise scroll through above the selector.
+ */
+.config-topic-nav {
+  position: sticky;
+  top: -1.25rem;
+  z-index: 2;
+  margin: 0 -1.375rem 1rem;
+  padding: 0.625rem 1.375rem;
+  background: var(--ink);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.config-shell .config-topic-nav .config-control-row {
+  min-height: 0;
+  padding: 0;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 1rem;
+}
+
+/* --- Sections and rows --- */
 
 .config-section__title {
-  margin: 0 0 var(--config-shell-space-sm, 0.5rem);
-  font-size: 0.9375rem;
-  font-weight: 600;
+  margin: 0 0 0.375rem;
+  font-family: var(--config-shell-body-font, var(--display-font));
+  font-size: 1.125rem;
+  font-weight: 400;
+  line-height: 1.3;
 }
 
-.config-section__title--sub {
-  margin-top: 0;
+.config-section__title--sub,
+.config-fieldset__legend {
+  margin: 0 0 0.125rem;
+  padding: 0;
+  font-family: inherit;
   font-size: 0.875rem;
   font-weight: 600;
+  line-height: 1.4;
+  color: var(--ivory);
+}
+
+/* A new group opens with space above it, whatever comes before. */
+.config-shell * + .config-section__title--sub,
+.config-shell * + .config-fieldset,
+.config-tab-panel section + section:has(> .config-section__title--sub:first-child) {
+  margin-top: 1.5rem;
 }
 
 .config-section__hint {
-  margin: 0 0 var(--config-shell-space-md, 0.75rem);
+  margin: 0 0 0.625rem;
   font-size: 0.8125rem;
-  opacity: 0.85;
+  color: var(--ivory-soft);
 }
 
 .config-control-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-  gap: var(--config-shell-space-sm, 0.5rem);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 12.5rem);
+  column-gap: 1rem;
   align-items: center;
-  margin-bottom: var(--config-shell-space-md, 0.75rem);
-}
-
-/* Compact Layers/Chrome topic selector — sticks inside `.config-tab-panel`, not the viewport. */
-.config-topic-nav {
-  position: sticky;
-  /*
-   * Panel padding is 1rem; sticky `top: 0` otherwise pins at the content edge and
-   * leaves a padding strip where topic controls can scroll into view. Negative top
-   * covers that strip without making the heading sticky.
-   */
-  top: calc(-1 * var(--config-shell-space-lg, 1rem));
-  z-index: 2;
-  flex-shrink: 0;
   box-sizing: border-box;
-  width: 100%;
-  max-width: 100%;
-  overflow: visible;
-  background: var(--config-shell-surface);
-  padding-block: 0.5rem 0.45rem;
-  border-bottom: 1px solid var(--config-shell-border-color, rgba(128, 128, 128, 0.22));
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  min-height: 2.75rem;
+  padding: 0.375rem 0;
 }
 
-.config-topic-nav .config-control-row {
-  margin-bottom: 0;
+/* A tall slot keeps its label level with its first line. */
+.config-control-row:has(
+    > .config-control-row__slot
+      > :is(.config-choices, .config-demo-start-fields, .config-slider)
+  ) {
+  align-items: start;
+  padding: 0.625rem 0;
 }
 
-.config-control-row__label {
-  font-size: 0.8125rem;
-  line-height: 1.3;
+.config-control-row:has(> .config-control-row__slot > .config-slider) > .config-control-row__label {
+  padding-top: 0.375rem;
+}
+
+.config-control-row + .config-section__hint {
+  margin-top: 0.75rem;
+}
+
+.config-control-row + .config-control-row {
+  border-top: 1px solid var(--hairline);
+}
+
+/* A switch, swatch, or short number needs little room; give the rest to the label. */
+.config-control-row:has(
+    > .config-control-row__slot
+      > input:is([type="checkbox"], [type="color"], [type="number"]):only-child
+  ) {
+  grid-template-columns: minmax(0, 1fr) auto;
 }
 
 .config-control-row__slot {
   min-width: 0;
 }
 
-.config-demo-start-fields {
-  width: 100%;
-}
-
-.config-demo-start-fields__stack {
+/* A swatch or switch keeps to the right edge, with its reset button beside it. */
+.config-control-row__slot:has(> input[type="color"]):has(> button) {
   display: flex;
-  flex-direction: column;
-  gap: var(--config-shell-space-sm, 0.5rem);
-  width: 100%;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 0.625rem;
 }
 
-.config-demo-start-fields__row {
+.config-control-row__slot:has(> input[type="color"]):has(> button) > input {
+  flex-shrink: 0;
+  margin-left: 0;
+}
+
+.config-control-row__slot:has(> .config-unit) {
   display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  min-width: 0;
+  align-items: center;
+  gap: 0.5rem;
 }
 
-.config-demo-start-fields__label {
+.config-unit {
+  flex-shrink: 0;
   font-size: 0.75rem;
-  line-height: 1.25;
-  color: var(--config-control-fg-muted, var(--config-control-fg));
-  opacity: 0.9;
-}
-
-.config-demo-start-fields .config-input {
-  width: 100%;
-  max-width: 100%;
-}
-
-.config-demo-start-fields__date {
-  max-width: 12rem;
-}
-
-.config-demo-start-fields__time {
-  max-width: 14rem;
-}
-
-.config-demo-start-fields__row--action {
-  align-items: flex-start;
-}
-
-.config-demo-start-fields__hint {
-  margin: 0;
-  font-size: 0.7rem;
-  line-height: 1.35;
-  color: var(--config-control-fg-muted, var(--config-control-fg));
-  opacity: 0.85;
-}
-
-.config-input {
-  box-sizing: border-box;
-  width: 100%;
-  margin: 0;
-  padding: 0.45em 0.55em;
-  font: inherit;
-  font-size: 0.8125rem;
-  border-radius: var(--config-shell-radius, 6px);
-  border: 1px solid var(--config-input-border);
-  color: var(--config-control-fg);
-  background: var(--config-input-bg);
-}
-
-.config-shell .config-input::placeholder {
-  color: var(--config-control-placeholder-fg);
-  opacity: 1;
-}
-
-.config-shell input.config-input:not([type="checkbox"]):hover:not(:disabled),
-.config-shell textarea.config-input:hover:not(:disabled) {
-  border-color: var(--config-control-border-hover);
-}
-
-.config-shell input.config-input:not([type="checkbox"]):focus-visible,
-.config-shell textarea.config-input:focus-visible {
-  border-color: var(--config-shell-tab-active-border, rgba(100, 108, 255, 0.45));
-  outline: 2px solid var(--config-control-focus-ring);
-  outline-offset: 1px;
-}
-
-.config-shell input.config-input[type="checkbox"] {
-  width: auto;
-  max-width: none;
-  margin: 0;
-  padding: 0;
-  vertical-align: middle;
-  accent-color: var(--config-control-accent);
-  color-scheme: light;
-}
-
-.config-shell input.config-input[type="checkbox"]:hover:not(:disabled) {
-  filter: brightness(1.05);
-}
-
-.config-shell input.config-input[type="checkbox"]:focus-visible {
-  outline: 2px solid var(--config-control-focus-ring);
-  outline-offset: 2px;
-}
-
-.config-shell input.config-input[type="checkbox"]:disabled {
-  cursor: not-allowed;
-  opacity: 0.78;
-  filter: grayscale(0.25);
-}
-
-.config-shell input.config-input:not([type="checkbox"]):disabled,
-.config-shell textarea.config-input:disabled {
-  opacity: 1;
-  cursor: not-allowed;
-  color: var(--config-control-disabled-fg);
-  background: var(--config-control-disabled-surface);
-  border-color: var(--config-control-disabled-border);
-}
-
-select.config-input {
-  background-color: var(--config-select-bg);
-  color: var(--config-select-fg);
-  border-color: var(--config-select-border-strong);
-  color-scheme: light;
-}
-
-select.config-input:hover:not(:disabled) {
-  border-color: var(--config-control-border-hover);
-}
-
-select.config-input:focus-visible {
-  border-color: var(--config-shell-tab-active-border, rgba(100, 108, 255, 0.45));
-  outline: 2px solid var(--config-control-focus-ring);
-  outline-offset: 1px;
-}
-
-select.config-input:disabled {
-  opacity: 1;
-  cursor: not-allowed;
-  color: var(--config-control-disabled-fg);
-  background-color: var(--config-control-disabled-surface);
-  border-color: var(--config-control-disabled-border);
-}
-
-select.config-input option {
-  background-color: var(--config-option-bg);
-  color: var(--config-option-fg);
-}
-
-select.config-input option:checked {
-  background-color: var(--config-option-selected-bg);
-  color: var(--config-option-selected-fg);
-  font-weight: 600;
-}
-
-select.config-input option:hover {
-  background-color: var(--config-option-hover-bg);
-}
-
-select.config-input option:disabled {
-  color: var(--config-option-disabled-fg);
-  opacity: 1;
-}
-
-.config-shell input.config-input:not([type="checkbox"]),
-.config-shell textarea.config-input {
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  .config-shell select.config-input,
-  .config-shell input.config-input:not([type="checkbox"]),
-  .config-shell textarea.config-input {
-    color-scheme: dark;
-  }
-
-  .config-shell input.config-input[type="checkbox"] {
-    color-scheme: dark;
-  }
-
-  .config-shell .config-button {
-    color-scheme: dark;
-  }
-}
-
-.config-input--textarea {
-  resize: vertical;
-  min-height: 3.5rem;
-}
-
-.config-input--checkbox {
-  width: auto;
-  justify-self: start;
+  color: var(--ivory-soft);
+  font-variant-numeric: tabular-nums;
 }
 
 .config-fieldset--plain {
@@ -443,167 +256,360 @@ select.config-input option:disabled {
   min-width: 0;
 }
 
-.config-fieldset__legend {
-  padding: 0;
-  margin: 0 0 var(--config-shell-space-sm, 0.5rem);
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-
-.config-checkbox-grid .config-control-row {
-  margin-bottom: var(--config-shell-space-sm, 0.5rem);
-}
-
-.config-checkbox-grid .config-control-row:last-child {
-  margin-bottom: 0;
-}
-
-.config-custom-pins__row {
-  margin-bottom: var(--config-shell-space-md, 0.75rem);
-  padding-bottom: var(--config-shell-space-md, 0.75rem);
-  border-bottom: 1px solid var(--config-shell-border-color, rgba(128, 128, 128, 0.25));
-}
-
-.config-custom-pins__row:last-of-type {
-  border-bottom: none;
-  margin-bottom: 0;
-  padding-bottom: 0;
-}
-
-.config-custom-pins__actions {
-  margin-top: var(--config-shell-space-sm, 0.5rem);
-}
-
 .config-section__actions {
-  margin: var(--config-shell-space-md, 0.75rem) 0 0;
+  margin: 1rem 0 0;
 }
 
-.config-button {
+/* --- Controls --- */
+
+.config-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--control-height);
   margin: 0;
-  padding: 0.4em 0.65em;
+  padding: 0.25rem 0.625rem;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 0.4rem;
   font: inherit;
   font-size: 0.8125rem;
-  line-height: 1.2;
-  border-radius: var(--config-shell-radius, 6px);
-  border: 1px solid var(--config-control-border);
-  cursor: pointer;
-  color: var(--config-control-fg);
-  background: var(--config-control-surface);
-  color-scheme: light;
+  color: var(--ivory);
+  background-color: var(--ink-raised);
 }
 
-.config-button:hover:not(:disabled) {
-  border-color: var(--config-control-border-hover);
-}
-
-.config-button:focus-visible {
-  outline: 2px solid var(--config-control-focus-ring);
-  outline-offset: 2px;
-}
-
-.config-button:disabled {
-  cursor: not-allowed;
+.config-input::placeholder {
+  color: var(--ivory-faint);
   opacity: 1;
-  color: var(--config-control-disabled-fg);
-  background: var(--config-control-disabled-surface);
-  border-color: var(--config-control-disabled-border);
 }
 
-.config-button--primary {
-  font-weight: 600;
-  border-color: var(--config-shell-tab-active-border, rgba(100, 108, 255, 0.35));
-  background: var(--config-shell-tab-active, rgba(100, 108, 255, 0.15));
+.config-input:hover:not(:disabled) {
+  border-color: rgba(206, 216, 230, 0.45);
 }
 
-.config-button--danger {
-  border-color: rgba(180, 60, 60, 0.45);
+.config-input:disabled {
+  color: var(--ivory-faint);
+  border-color: var(--hairline);
+  cursor: not-allowed;
+}
+
+.config-input--textarea {
+  resize: vertical;
+  min-height: 3.5rem;
+}
+
+select.config-input {
+  appearance: none;
+  padding-right: 1.75rem;
+  background-image: var(--chevron);
+  background-repeat: no-repeat;
+  background-position: right 0.625rem center;
+  background-size: 0.75rem;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.config-input :is(option, optgroup) {
+  color: var(--ivory);
+  background-color: var(--ink-raised);
+}
+
+input[type="number"].config-input {
+  min-width: 5.5rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The value lines up with the other controls; arrow keys still step it. */
+input[type="number"].config-input::-webkit-inner-spin-button {
+  display: none;
+}
+
+input[type="number"].config-input {
+  appearance: textfield;
+}
+
+/* Checkboxes are drawn as switches. */
+input[type="checkbox"].config-input {
+  appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  display: block;
+  width: 2.125rem;
+  min-height: 0;
+  height: 1.1875rem;
+  margin-left: auto;
+  padding: 0;
+  border-radius: 1rem;
+  background-color: var(--ink-edge);
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+
+input[type="checkbox"].config-input::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0.1875rem;
+  width: 0.6875rem;
+  height: 0.6875rem;
+  border-radius: 50%;
+  background: var(--ivory-soft);
+  transform: translateY(-50%);
+  transition:
+    left 0.15s,
+    background-color 0.15s;
+}
+
+input[type="checkbox"].config-input:checked {
+  background-color: var(--brass);
+  border-color: var(--brass);
+}
+
+input[type="checkbox"].config-input:checked::before {
+  left: calc(100% - 0.875rem);
+  background: var(--ink-deep);
+}
+
+input[type="checkbox"].config-input:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Several switches in one row, each with its own label. */
+.config-choices {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.config-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.8125rem;
+  color: var(--ivory-soft);
+}
+
+input[type="color"].config-input {
+  display: block;
+  width: 3rem;
+  min-height: 0;
+  height: 1.625rem;
+  margin-left: auto;
+  padding: 0.1875rem;
+  cursor: pointer;
+}
+
+input[type="color"].config-input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+input[type="color"].config-input::-webkit-color-swatch {
+  border: 0;
+  border-radius: 0.2rem;
+}
+
+input[type="color"].config-input:disabled {
+  opacity: 0.45;
+}
+
+input[type="range"].config-input {
+  appearance: none;
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  height: 1.25rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].config-input::-webkit-slider-runnable-track {
+  height: 2px;
+  border-radius: 1px;
+  background: var(--hairline-strong);
+}
+
+input[type="range"].config-input::-moz-range-track {
+  height: 2px;
+  border-radius: 1px;
+  background: var(--hairline-strong);
+}
+
+input[type="range"].config-input::-webkit-slider-thumb {
+  appearance: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-top: calc(1px - 0.4375rem);
+  border: 0;
+  border-radius: 50%;
+  background: var(--brass);
+}
+
+input[type="range"].config-input::-moz-range-thumb {
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--brass);
+}
+
+input[type="range"].config-input:disabled {
+  opacity: 0.45;
+}
+
+/* A slider with its value beside it, and anything about it underneath. */
+.config-slider {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.config-slider__line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.config-slider__line input[type="number"].config-input {
+  width: 4.25rem;
+  min-width: 0;
+}
+
+.config-slider > button {
+  justify-self: start;
+}
+
+.config-slider .config-section__hint {
+  margin: 0;
+  font-size: 0.75rem;
+}
+
+.config-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.config-button,
+button.config-input {
+  width: auto;
+  min-height: var(--control-height);
+  margin: 0;
+  padding: 0.25rem 0.875rem;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 0.4rem;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--ivory);
+  background: transparent;
+  cursor: pointer;
+}
+
+.config-button:hover:not(:disabled),
+button.config-input:hover:not(:disabled) {
+  border-color: rgba(206, 216, 230, 0.45);
+  background: rgba(206, 216, 230, 0.07);
+}
+
+.config-button:disabled,
+button.config-input:disabled {
+  color: var(--ivory-faint);
+  border-color: var(--hairline);
+  cursor: not-allowed;
+}
+
+.config-button--primary:not(:disabled) {
+  border-color: var(--brass);
+  color: var(--ink-deep);
+  background: var(--brass);
+}
+
+.config-button--primary:hover:not(:disabled) {
+  border-color: #ecc888;
+  background: #ecc888;
+}
+
+.config-button--danger:not(:disabled) {
+  color: #eba08f;
+  border-color: rgba(235, 160, 143, 0.4);
+}
+
+.config-button--danger:hover:not(:disabled) {
+  border-color: #eba08f;
+  background: rgba(235, 160, 143, 0.1);
+}
+
+/* --- Demo time and event playback --- */
+
+.config-demo-start-fields__stack {
+  display: grid;
+  gap: 0.625rem;
+}
+
+.config-demo-start-fields__row {
+  display: grid;
+  gap: 0.25rem;
+  justify-items: start;
+  min-width: 0;
+}
+
+.config-demo-start-fields__label,
+.config-demo-start-fields__hint {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--ivory-soft);
 }
 
 .config-demo-transport {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--config-shell-space-sm, 0.5rem);
+  gap: 0.5rem;
   align-items: center;
-  width: 100%;
-}
-
-.config-demo-transport .config-button {
-  color: var(--config-demo-transport-btn-fg);
-  background: var(--config-demo-transport-btn-bg);
-  border-color: var(--config-demo-transport-btn-border);
-  box-shadow: var(--config-demo-transport-btn-shadow);
-}
-
-.config-demo-transport .config-button:hover:not(:disabled) {
-  background: var(--config-demo-transport-btn-bg-hover);
-  border-color: var(--config-shell-tab-hover-border, rgba(100, 108, 255, 0.55));
-}
-
-.config-demo-transport .config-button:active:not(:disabled) {
-  background: var(--config-demo-transport-btn-bg-active);
-}
-
-.config-demo-transport .config-button:focus-visible {
-  outline: 2px solid var(--config-shell-tab-hover-border, rgba(100, 108, 255, 0.45));
-  outline-offset: 2px;
-}
-
-.config-demo-transport .config-button:disabled {
-  opacity: 1;
-  cursor: not-allowed;
-  color: var(--config-demo-transport-disabled-fg);
-  background: var(--config-demo-transport-disabled-bg);
-  border-color: var(--config-demo-transport-disabled-border);
-  box-shadow: none;
-}
-
-.config-demo-transport .config-button--primary {
-  color: var(--config-demo-transport-primary-fg);
-  background: var(--config-demo-transport-primary-bg);
-  border-color: var(--config-demo-transport-primary-border);
-}
-
-.config-demo-transport .config-button--primary:hover:not(:disabled) {
-  background: var(--config-demo-transport-primary-bg-hover);
-  border-color: var(--config-shell-tab-hover-border, rgba(100, 108, 255, 0.65));
-}
-
-.config-demo-transport .config-button--primary:active:not(:disabled) {
-  background: var(--config-demo-transport-primary-bg-active);
-}
-
-.config-demo-transport .config-button--primary:disabled {
-  color: var(--config-demo-transport-disabled-fg);
-  background: var(--config-demo-transport-disabled-bg);
-  border-color: var(--config-demo-transport-disabled-border);
 }
 
 .config-demo-transport__status {
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  color: var(--config-demo-transport-status-fg);
+  font-size: 0.8125rem;
+  color: var(--ivory-soft);
 }
 
 .config-demo-transport__status--playing {
-  color: var(--config-demo-transport-status-playing-fg);
-}
-
-.config-demo-transport__status--paused {
-  color: var(--config-demo-transport-status-paused-fg);
+  color: var(--brass);
 }
 
 .config-demo-transport__inactive {
-  font-size: 0.75rem;
-  line-height: 1.35;
-  color: var(--config-demo-transport-inactive-fg);
+  font-size: 0.8125rem;
+  color: var(--ivory-soft);
+}
+
+.config-eclipse-tour-status {
+  margin: 0 0 0.75rem;
+}
+
+/* --- Pins and saved configurations --- */
+
+.config-custom-pins__row {
+  padding-bottom: 1rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--hairline-strong);
+}
+
+.config-custom-pins__row:last-of-type {
+  margin-bottom: 0;
+}
+
+.config-custom-pins__actions {
+  margin-top: 0.75rem;
 }
 
 .config-user-presets-save__row {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--config-shell-space-sm, 0.5rem);
-  align-items: center;
+  gap: 0.5rem;
 }
 
 .config-user-presets-save__row .config-input {
@@ -612,242 +618,124 @@ select.config-input option:disabled {
 }
 
 .config-user-presets__error {
-  margin: 0 0 var(--config-shell-space-sm, 0.5rem);
+  margin: 0 0 0.5rem;
   font-size: 0.8125rem;
-  color: #b03030;
-}
-
-@media (prefers-color-scheme: dark) {
-  .config-user-presets__error {
-    color: #ff8a8a;
-  }
+  color: #eba08f;
 }
 
 .config-user-presets-list {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--config-shell-space-md, 0.75rem);
 }
 
 .config-user-presets-list__item {
-  display: flex;
-  flex-direction: column;
-  gap: var(--config-shell-space-xs, 0.25rem);
-  padding-bottom: var(--config-shell-space-md, 0.75rem);
-  border-bottom: 1px solid var(--config-shell-border-color, rgba(128, 128, 128, 0.25));
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem 0;
 }
 
-.config-user-presets-list__item:last-child {
-  border-bottom: none;
-  padding-bottom: 0;
+.config-user-presets-list__item + .config-user-presets-list__item {
+  border-top: 1px solid var(--hairline);
 }
 
 .config-user-presets-list__name {
-  font-size: 0.8125rem;
   font-weight: 500;
 }
 
 .config-user-presets-list__badge {
   font-weight: 400;
-  opacity: 0.85;
+  color: var(--brass);
 }
 
 .config-user-presets-list__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--config-shell-space-xs, 0.25rem);
+  gap: 0.375rem;
 }
 
-/* Base map style selector (Scene layers — multi-base-map UI) */
+/* --- Base map --- */
+
 .config-base-map-style {
-  margin-bottom: var(--config-shell-space-md, 0.75rem);
+  display: grid;
+  gap: 1.5rem;
 }
 
-.config-base-map-style__presentation {
-  margin: 0 0 var(--config-shell-space-md, 0.75rem);
-  padding: 0.5rem 0 0;
-  border-top: 1px solid var(--config-control-border);
-  display: flex;
-  flex-direction: column;
-  gap: var(--config-shell-space-sm, 0.5rem);
+.config-base-map-style__presentation,
+.config-base-map-style__detail {
+  display: grid;
+  gap: 0.5rem;
 }
 
 .config-base-map-style__presentation-heading {
   margin: 0;
   font-size: 0.875rem;
   font-weight: 600;
-  color: var(--config-control-fg);
 }
 
-.config-base-map-style__presentation-hint {
+.config-base-map-style :is(p, ul) {
   margin: 0;
-  font-size: 0.75rem;
-  line-height: 1.4;
-  color: var(--config-control-fg-muted, var(--config-control-fg));
-  opacity: 0.9;
+  font-size: 0.8125rem;
+  color: var(--ivory-soft);
 }
 
 .config-base-map-style__pres-row {
   display: grid;
-  grid-template-columns: minmax(5.5rem, 7.5rem) 1fr 4.75rem;
+  grid-template-columns: 6rem minmax(0, 1fr) 4.25rem;
   align-items: center;
-  gap: 0.4rem 0.5rem;
-}
-
-.config-base-map-style__pres-label {
-  font-size: 0.8125rem;
-  color: var(--config-control-fg);
-}
-
-.config-base-map-style__pres-note {
-  display: block;
-  font-size: 0.6875rem;
-  font-weight: 400;
-  opacity: 0.8;
-  margin-top: 0.1rem;
-}
-
-.config-base-map-style__pres-range {
-  width: 100%;
-  min-width: 0;
-}
-
-.config-base-map-style__pres-number {
-  min-width: 0;
-  width: 100%;
-  max-width: 4.75rem;
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-  color: var(--config-control-fg, var(--config-fg, inherit));
-  padding: 0.2rem 0.35rem;
-  box-sizing: border-box;
-}
-
-.config-base-map-style__pres-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.15rem;
-}
-
-.config-base-map-style__detail {
-  margin: 0 0 var(--config-shell-space-md, 0.75rem);
-  padding: 0.5rem 0 0;
-  border-top: 1px solid var(--config-control-border);
-  display: flex;
-  flex-direction: column;
-  gap: var(--config-shell-space-sm, 0.5rem);
-}
-
-.config-base-map-style__preview {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: flex-start;
   gap: 0.75rem;
 }
 
-.config-base-map-style__preview-img {
-  width: 160px;
-  height: 80px;
-  object-fit: cover;
-  border-radius: var(--config-shell-radius, 6px);
-  border: 1px solid var(--config-control-border);
-  background: var(--config-control-disabled-surface, #f0f0f0);
+.config-base-map-style__pres-row input[type="number"].config-input {
+  min-width: 0;
 }
 
-.config-base-map-style__caption {
-  margin: 0;
-  font-size: 0.8125rem;
+.config-base-map-style__pres-actions {
+  margin-top: 0.25rem;
+}
+
+.config-base-map-style__preview {
+  display: grid;
+  gap: 0.625rem;
+}
+
+.config-base-map-style__preview-img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+  border-radius: 0.4rem;
+  background: var(--ink-raised);
+}
+
+.config-base-map-style .config-base-map-style__caption {
+  font-size: 0.875rem;
   font-weight: 600;
-  line-height: 1.35;
-  max-width: 16rem;
-  color: var(--config-control-fg);
+  color: var(--ivory);
 }
 
 .config-base-map-style__badge {
-  font-weight: 500;
-  font-size: 0.75rem;
-  opacity: 0.85;
-}
-
-.config-base-map-style__desc,
-.config-base-map-style__attr,
-.config-base-map-style__active-month {
-  margin: 0;
-  font-size: 0.75rem;
-  line-height: 1.4;
-  color: var(--config-control-fg-muted, var(--config-control-fg));
-  opacity: 0.9;
-}
-
-.config-base-map-style__active-month {
-  font-weight: 500;
-  opacity: 1;
-}
-
-.config-base-map-style__attr {
-  font-style: italic;
-  opacity: 0.85;
+  font-weight: 400;
 }
 
 .config-base-map-style__source-license {
-  margin: 0;
-  padding: 0.35rem 0 0;
-  border-top: 1px solid var(--config-control-border);
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
 }
 
 .config-base-map-style__source-license-heading {
   margin: 0;
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--config-control-fg-muted, var(--config-control-fg));
-  opacity: 0.9;
-}
-
-.config-base-map-style__license-note {
-  margin: 0;
-  font-size: 0.75rem;
-  line-height: 1.4;
-  color: var(--config-control-fg-muted, var(--config-control-fg));
-  opacity: 0.9;
 }
 
 .config-base-map-style__source-links {
-  margin: 0;
-  padding: 0 0 0 1rem;
-  list-style: disc;
-  font-size: 0.75rem;
-  line-height: 1.4;
+  padding: 0;
+  list-style: none;
 }
 
 .config-base-map-style__source-link {
-  color: var(--config-link-fg, #2563eb);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.config-base-map-style__source-link:hover {
-  text-decoration-thickness: 2px;
-}
-
-.config-eclipse-tour-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--config-shell-space-sm, 0.5rem);
-  align-items: center;
-}
-
-.config-eclipse-tour-status {
-  margin: 0 0 var(--config-shell-space-md, 0.75rem);
+  color: var(--brass);
+  text-underline-offset: 0.2em;
 }

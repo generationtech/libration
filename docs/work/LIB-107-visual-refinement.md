@@ -3,8 +3,9 @@
 | Field | Value |
 |-------|-------|
 | ID | LIB-107 |
-| Status | active |
+| Status | complete |
 | Created | 2026-12-29 |
+| Completed | 2026-12-29 |
 | Branch | `claude-era-visual-refinement` |
 
 ## Objective
@@ -37,3 +38,26 @@ An observatory instrument: a quiet dark surround, one good photograph of the Ear
 - One accent colour, one display face, one text face.
 - `./dev check` passes, including the frame budget. Every changed baseline has been looked at.
 - Stored documents that name an older map or font still show it.
+
+## Completion record
+
+**Summary** — four commits.
+
+- One layout at every screen size: the scene is composed for 1920×1080 and scaled as a whole.
+- Blue Marble with topography is the default map; deep night, blue twilight, and city lights at full resolution.
+- Jost on dark surfaces for the top band and the clock, one brass accent, finer graticule and markers.
+- The controls: one toolbar that fades when left alone, a dark configuration panel with one row style, switches, grouped layers and much shorter notes, an eclipse panel without its repeated rows, and all of it scaling with the screen. The Vite template's styles and icons are gone.
+
+**Verification** — `./dev tsc`, 2956 tests, the production build, 27/27 baselines, and the frame budget. New tests cover the root scale and the idle timer.
+
+**Visual** — all 27 baselines looked at after each step. Every configuration tab and topic at 1920 wide, though the longest topics were not scrolled to the end; an eclipse at 3840×2160; the idle state; and a 390-pixel phone.
+
+**Not verified** — a real wall display, viewing distance, any browser other than Chromium, and a touch screen.
+
+**Discovered**
+
+- NASA's Blue Marble source images have a pale fleck at the top-right corner. Removing it means re-encoding the set.
+- On a phone-width screen the hour numbers overlap. They already did before this work.
+- A stored configuration keeps its old map and top-band settings, and there is no control to return to the factory look.
+- `earthquakeMarkerHover.test.ts` has a 20 ms wall-clock limit and can fail when the machine is busy: it did once with a build running beside it (21.5 ms), and passed alone.
+- Labels in the Chrome topics ("24-hour indicator entries", "Realization") are still developer language.

@@ -1,18 +1,43 @@
-.logo.vite:hover {
-  filter: drop-shadow(0 0 2em #747bff);
+/*
+ * The page around the canvas: palette, type, and the controls that float over the scene. The colors
+ * mirror src/config/visualPalette.ts. Lengths are in rem, and the root size follows the screen
+ * (src/app/documentScale.ts), so the controls keep their size relative to the instrument.
+ */
+
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("./assets/fonts/product/InstrumentSans-Variable.ttf") format("truetype");
+  font-weight: 400 700;
+  font-display: block;
 }
 
-.logo.react:hover {
-  filter: drop-shadow(0 0 2em #61dafb);
-}
 :root {
-  font-family: Inter, Avenir, Helvetica, Arial, sans-serif;
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 400;
+  --ink-deep: rgb(6, 9, 16);
+  --ink: rgb(9, 14, 24);
+  --ink-raised: rgb(14, 21, 34);
+  --ink-edge: rgb(24, 34, 52);
+  --ivory: #f1ebde;
+  --ivory-soft: rgba(241, 235, 222, 0.72);
+  --ivory-faint: rgba(241, 235, 222, 0.5);
+  --brass: #deb46a;
+  --hairline: rgba(206, 216, 230, 0.13);
+  --hairline-strong: rgba(206, 216, 230, 0.26);
+  --surface: rgba(9, 14, 24, 0.9);
+  --shadow: 0 0.75rem 2.5rem rgba(0, 0, 0, 0.45);
 
-  color: #0f0f0f;
-  background-color: #f6f6f6;
+  --ui-font: "Instrument Sans", system-ui, sans-serif;
+  /* Registered on the document by the canvas font loader. */
+  --display-font: "Libration Jost", "Instrument Sans", system-ui, sans-serif;
+
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23deb46a' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+
+  --config-panel-width: min(26rem, 100vw);
+
+  font-family: var(--ui-font);
+  line-height: 1.5;
+  color: var(--ivory);
+  background-color: var(--ink-deep);
+  color-scheme: dark;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -39,80 +64,126 @@ body {
   min-height: 100vh;
 }
 
-/* Phase 3a: invoked config panel — launcher stays above overlay */
-.config-launcher {
-  position: fixed;
-  right: 0.75rem;
-  bottom: 0.75rem;
-  z-index: 30;
-  margin: 0;
-  padding: 0.35rem 0.55rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-  line-height: 1.2;
-  border-radius: 6px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+.render-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+  touch-action: none;
+  cursor: grab;
 }
 
-.scene-camera-reset {
-  position: fixed;
-  right: 4.85rem;
-  bottom: 0.75rem;
-  z-index: 30;
-  margin: 0;
-  padding: 0.35rem 0.55rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-  line-height: 1.2;
-  border-radius: 6px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+.render-canvas.is-panning {
+  cursor: grabbing;
 }
 
-.scene-camera-reset:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.scene-tracking-controls {
+/* One bar for everything that acts on the view. */
+.scene-toolbar {
   position: fixed;
-  right: 15.4rem;
-  bottom: 0.75rem;
+  right: 0.875rem;
+  bottom: 0.875rem;
   z-index: 30;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.4rem;
+  max-width: calc(100vw - 1.75rem);
+  box-sizing: border-box;
+  padding: 0.25rem;
+  border: 1px solid var(--hairline);
+  border-radius: 0.625rem;
+  background: var(--surface);
+  box-shadow: 0 0.25rem 1.25rem rgba(0, 0, 0, 0.35);
+  font-size: 0.8125rem;
+  line-height: 1.25;
+  transition: opacity 0.6s ease;
 }
 
-.scene-tracking-control {
+.app-shell--config-open .scene-toolbar {
+  right: calc(var(--config-panel-width) + 0.875rem);
+}
+
+/* Left alone, the bar and the pointer go away; any input brings them back. */
+.app-shell--idle .scene-toolbar {
+  opacity: 0;
+}
+
+.app-shell--idle .render-canvas {
+  cursor: none;
+}
+
+.scene-toolbar__field {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
-  margin: 0;
-  padding: 0.28rem 0.4rem 0.28rem 0.5rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-  line-height: 1.2;
-  border-radius: 6px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-  background: rgba(248, 248, 248, 0.92);
-  color: #1a1a1a;
+  gap: 0.125rem;
+  padding-left: 0.625rem;
 }
 
-.scene-tracking-control__label {
+.scene-toolbar__label {
+  color: var(--ivory-faint);
   white-space: nowrap;
 }
 
-.scene-tracking-control__select {
+.scene-toolbar__select,
+.scene-toolbar__button {
+  box-sizing: border-box;
+  height: 2rem;
   margin: 0;
-  max-width: 12.5rem;
+  border: 0;
+  border-radius: 0.4rem;
   font: inherit;
-  font-size: 0.75rem;
-  line-height: 1.2;
+  font-weight: 500;
+  color: var(--ivory);
+  background-color: transparent;
+  cursor: pointer;
 }
 
-.scene-tracking-control__select:disabled {
-  opacity: 0.45;
+.scene-toolbar__select {
+  appearance: none;
+  max-width: 12.5rem;
+  padding: 0 1.625rem 0 0.5rem;
+  background-image: var(--chevron);
+  background-repeat: no-repeat;
+  background-position: right 0.5rem center;
+  background-size: 0.75rem;
+  text-overflow: ellipsis;
+}
+
+.scene-toolbar__select option,
+.scene-toolbar__select optgroup {
+  color: var(--ivory);
+  background-color: var(--ink-raised);
+}
+
+.scene-toolbar__button {
+  padding: 0 0.75rem;
+}
+
+.scene-toolbar__divider {
+  width: 1px;
+  height: 1.125rem;
+  margin: 0 0.25rem;
+  background: var(--hairline-strong);
+}
+
+.scene-toolbar :is(select, button):hover:not(:disabled) {
+  background-color: rgba(206, 216, 230, 0.09);
+}
+
+.scene-toolbar :is(select, button):focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 1px;
+}
+
+.scene-toolbar :is(select, button):disabled {
+  color: var(--ivory-faint);
+  opacity: 0.6;
   cursor: default;
+}
+
+.scene-toolbar__button[aria-expanded="true"] {
+  color: var(--brass);
 }
 
 .config-overlay-host {
@@ -131,98 +202,33 @@ body {
   max-height: 100vh;
 }
 
-.render-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  z-index: 0;
-  touch-action: none;
-  cursor: grab;
-}
-
-.render-canvas.is-panning {
-  cursor: grabbing;
-}
-
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: 0.75s;
-}
-
-.logo.tauri:hover {
-  filter: drop-shadow(0 0 2em #24c8db);
-}
-
-.row {
-  display: flex;
-  justify-content: center;
-}
-
-a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
-}
-
-a:hover {
-  color: #535bf2;
-}
-
-input,
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  color: #0f0f0f;
-  background-color: #ffffff;
-  transition: border-color 0.25s;
-  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.2);
-}
-
-button {
-  cursor: pointer;
-}
-
-button:hover {
-  border-color: #396cd8;
-}
-button:active {
-  border-color: #396cd8;
-  background-color: #e8e8e8;
-}
-
-input,
-button {
-  outline: none;
-}
-
-#greet-input {
-  margin-right: 5px;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    color: #f6f6f6;
-    background-color: #2f2f2f;
+/* On a narrow screen the bar is trimmed to fit. The panel covers the view; its Close button leads back. */
+@media (max-width: 48rem) {
+  .scene-toolbar__label,
+  .scene-toolbar__divider {
+    display: none;
   }
 
-  a:hover {
-    color: #24c8db;
+  .scene-toolbar__field {
+    padding-left: 0;
   }
 
-  input,
-  button {
-    color: #ffffff;
-    background-color: #0f0f0f98;
+  .scene-toolbar__select {
+    max-width: 7rem;
+    padding-left: 0.375rem;
   }
-  button:active {
-    background-color: #0f0f0f69;
+
+  .scene-toolbar__button {
+    padding: 0 0.5rem;
+  }
+
+  .app-shell--config-open .scene-toolbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-toolbar {
+    transition: none;
   }
 }

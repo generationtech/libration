@@ -140,7 +140,7 @@ export function IlluminationTopic(props: { scene: SceneConfig; edit?: EditScene 
         fallback={DEFAULT_EMISSIVE_NIGHT_LIGHTS_PRESENTATION.driverExponent}
         onChange={editTuning && ((driverExponent) => editTuning({ driverExponent }))}
       >
-        <p className="config-section__hint" style={{ marginTop: 0, marginBottom: 0 }}>
+        <p className="config-section__hint">
           Lower faint-light lift reveals dimmer lights more strongly.
         </p>
       </ConfigRangeRow>

@@ -99,6 +99,19 @@ export function buildEclipseInfoPanelModel(
   };
 }
 
+/** Rows the header already states: the event type as its title, its state as the line below. */
+const ROWS_IN_HEADER: ReadonlySet<string> = new Set(["Global event", "Lifecycle", "Time until event"]);
+
+function whenLine(view: EclipseEventInformationView): string | null {
+  if (view.lifecycle === "active") {
+    return "Happening now";
+  }
+  if (view.lifecycle !== "upcoming") {
+    return null;
+  }
+  return view.relativeTime ? view.relativeTime.replace(/^in /, "In ") : "Upcoming";
+}
+
 function panelEventKey(view: EclipseEventInformationView): string | null {
   if (view.unsupported) {
     return "unsupported";
@@ -138,6 +151,7 @@ export function EclipseInfoPanel(props: {
   }
 
   const expanded = open && dismissedKey !== eventKey;
+  const when = whenLine(model.view);
 
   return (
     <div
@@ -155,7 +169,20 @@ export function EclipseInfoPanel(props: {
           aria-label="Eclipse information"
         >
           <header className="eclipse-info-panel__header">
-            <h2 className="eclipse-info-panel__title">{model.view.title ?? "Eclipse data"}</h2>
+            <div>
+              <h2 className="eclipse-info-panel__title">{model.view.title ?? "Eclipse data"}</h2>
+              {when ? (
+                <p
+                  className={
+                    model.view.lifecycle === "active"
+                      ? "eclipse-info-panel__when eclipse-info-panel__when--active"
+                      : "eclipse-info-panel__when"
+                  }
+                >
+                  {when}
+                </p>
+              ) : null}
+            </div>
             <button
               type="button"
               className="eclipse-info-panel__close"
@@ -172,7 +199,7 @@ export function EclipseInfoPanel(props: {
             <p className="eclipse-info-panel__unsupported">{model.view.unsupportedCopy}</p>
           ) : (
             <dl className="eclipse-info-panel__rows">
-              {model.view.rows.map((row) => (
+              {model.view.rows.filter((row) => !ROWS_IN_HEADER.has(row.label)).map((row) => (
                 <div key={row.label} className="eclipse-info-panel__row" data-eclipse-info-row={row.label}>
                   <dt>{row.label}</dt>
                   <dd>{row.value}</dd>
@@ -180,7 +207,7 @@ export function EclipseInfoPanel(props: {
               ))}
               {model.view.upcomingCount > 1 ? (
                 <div className="eclipse-info-panel__row" data-eclipse-info-row="Events in horizon">
-                  <dt>Events in horizon</dt>
+                  <dt>Also ahead</dt>
                   <dd>
                     {model.view.kind === "lunar"
                       ? `${model.view.upcomingCount} upcoming lunar eclipses`
@@ -190,7 +217,7 @@ export function EclipseInfoPanel(props: {
               ) : null}
               {model.view.legend.length > 0 ? (
                 <div className="eclipse-info-panel__row" data-eclipse-info-row="Map geography">
-                  <dt>Map geography</dt>
+                  <dt>On the map</dt>
                   <dd>{model.view.legend.map((item) => item.label).join(" · ")}</dd>
                 </div>
               ) : null}

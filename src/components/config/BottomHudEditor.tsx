@@ -37,8 +37,7 @@ export function BottomHudEditor({ config, updateConfig }: BottomHudEditorProps) 
     <div data-testid="chrome-editor-bottom-hud">
       <h3 className="config-section__title config-section__title--sub">Bottom HUD</h3>
       <p className="config-section__hint">
-        Lower-left instrument text (not map layers): civil date in the reference-city timezone; time row follows the
-        global hour-label mode (12-hour, 24-hour reference wall time, or UTC 24-hour). Size and font apply to this readout.
+        Civil date and time at the lower left, in the reference city’s time zone.
       </p>
       <ConfigControlRow label="Bottom HUD (reference city)">
         <input

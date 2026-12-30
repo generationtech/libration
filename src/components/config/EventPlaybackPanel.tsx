@@ -109,18 +109,17 @@ export function EventPlaybackPanel(props: {
     }
     statusLines.push(`Event ${session.currentIndex + 1}`);
   } else if (!blocked && !session?.emptyMessage) {
-    statusLines.push("Start to sequence the selected event types.");
+    statusLines.push("Not started.");
   }
 
   return (
     <div data-testid="event-playback-panel">
       <p className="config-section__hint">
-        Sequences domain events by commanding the existing Demo clock. Layers own rendering.
-        Playback does not require domain overlays to be visible.
+        Moves the demo clock from one event to the next. Turn on the matching layer to see it on the
+        map.
       </p>
       <p className="config-section__hint">
-        Solar and lunar catalogs cover roughly 1900–2100. Milky Way viewing windows cover 1600–2500.
-        Each source reports no events outside its authority.
+        Eclipses cover 1900–2100, and Milky Way viewing windows 1600–2500.
       </p>
 
       <ConfigControlRow label="Starting date">
@@ -281,8 +280,7 @@ export function EventPlaybackPanel(props: {
 
       {pb.milkyWayEnabled ? (
         <p className="config-section__hint">
-          Reference city: {city ?? "none"} (playback uses this observer; it does not change Layers
-          presentation).
+          Reference city: {city ?? "none"} (where viewing windows are worked out for).
         </p>
       ) : null}
 

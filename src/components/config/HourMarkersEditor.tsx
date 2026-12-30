@@ -859,7 +859,7 @@ function LayoutSection({ hourMarkers, wired, updateConfig, entriesAreaEnabled }:
               : undefined
           }
         />
-        <span className="config-section__hint" style={{ marginLeft: "0.5rem" }}>
+        <span className="config-unit">
           {sm.toFixed(2)}×
         </span>
       </ConfigControlRow>
@@ -900,7 +900,7 @@ function LayoutSection({ hourMarkers, wired, updateConfig, entriesAreaEnabled }:
               : undefined
           }
         />
-        <span className="config-section__hint" style={{ marginLeft: "0.5rem" }}>
+        <span className="config-unit">
           px (empty = auto)
         </span>
       </ConfigControlRow>
@@ -941,7 +941,7 @@ function LayoutSection({ hourMarkers, wired, updateConfig, entriesAreaEnabled }:
               : undefined
           }
         />
-        <span className="config-section__hint" style={{ marginLeft: "0.5rem" }}>
+        <span className="config-unit">
           px (empty = auto)
         </span>
       </ConfigControlRow>
@@ -970,36 +970,34 @@ function NoonMidnightSection({ hourMarkers, wired, updateConfig, entriesAreaEnab
   return (
     <>
       <ConfigControlRow label="Customize noon / midnight">
-        <label className="config-control-row__checkbox">
-          <input
-            type="checkbox"
-            disabled={authoringOff}
-            aria-label="Customize noon and midnight indicator entries"
-            checked={enabled}
-            onChange={
-              wired && entriesAreaEnabled && updateConfig
-                ? (e) => {
-                    const on = e.currentTarget.checked;
-                    commitHourMarkers(updateConfig, (hm) => {
-                      if (!on) {
-                        const next = cloneHourMarkersConfig(hm);
-                        delete (next as { noonMidnightCustomization?: unknown }).noonMidnightCustomization;
-                        return next;
-                      }
-                      return {
-                        ...hm,
-                        noonMidnightCustomization: {
-                          enabled: true,
-                          expressionMode: lastExpressionModeRef.current,
-                        },
-                      };
-                    });
-                  }
-                : undefined
-            }
-          />
-          <span>Replace noon and midnight entries with the chosen expression</span>
-        </label>
+        <input
+          type="checkbox"
+          className="config-input config-input--checkbox"
+          disabled={authoringOff}
+          aria-label="Customize noon and midnight indicator entries"
+          checked={enabled}
+          onChange={
+            wired && entriesAreaEnabled && updateConfig
+              ? (e) => {
+                  const on = e.currentTarget.checked;
+                  commitHourMarkers(updateConfig, (hm) => {
+                    if (!on) {
+                      const next = cloneHourMarkersConfig(hm);
+                      delete (next as { noonMidnightCustomization?: unknown }).noonMidnightCustomization;
+                      return next;
+                    }
+                    return {
+                      ...hm,
+                      noonMidnightCustomization: {
+                        enabled: true,
+                        expressionMode: lastExpressionModeRef.current,
+                      },
+                    };
+                  });
+                }
+              : undefined
+          }
+        />
       </ConfigControlRow>
       {enabled ? (
         <ConfigControlRow label="Noon / midnight expression">
@@ -1068,26 +1066,24 @@ export function HourMarkersEditor({ config, updateConfig }: HourMarkersEditorPro
       <fieldset className="config-fieldset config-fieldset--plain">
         <legend className="config-fieldset__legend">Area visibility</legend>
         <ConfigControlRow label="24-hour indicator entries">
-          <label className="config-control-row__checkbox">
-            <input
-              type="checkbox"
-              checked={entriesAreaEnabled}
-              disabled={!wired}
-              aria-label="Show 24-hour indicator entries area above the tick tape"
-              onChange={
-                wired && updateConfig
-                  ? (e) => {
-                      const on = e.currentTarget.checked;
-                      commitHourMarkers(updateConfig, (hm) => ({
-                        ...hm,
-                        indicatorEntriesAreaVisible: on,
-                      }));
-                    }
-                  : undefined
-              }
-            />
-            <span>Show hour-indicator entries strip (layout + rendering)</span>
-          </label>
+          <input
+            type="checkbox"
+            className="config-input config-input--checkbox"
+            checked={entriesAreaEnabled}
+            disabled={!wired}
+            aria-label="Show 24-hour indicator entries area above the tick tape"
+            onChange={
+              wired && updateConfig
+                ? (e) => {
+                    const on = e.currentTarget.checked;
+                    commitHourMarkers(updateConfig, (hm) => ({
+                      ...hm,
+                      indicatorEntriesAreaVisible: on,
+                    }));
+                  }
+                : undefined
+            }
+          />
         </ConfigControlRow>
       </fieldset>
       <fieldset className="config-fieldset config-fieldset--plain">
