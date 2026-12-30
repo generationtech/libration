@@ -34,7 +34,7 @@ The plan the owner approved in December 2026. The owner starts each phase; the a
 | 6 | Time navigation: a timeline to scrub, and past clouds, earthquakes, and ISS so that live layers follow product time | Complete |
 | 7 | Observer astronomy: Sun and Moon altitude, azimuth, rise, and set for the reference city; lunar horizon and moonlight geometry; then perigee, apogee, and nodes | Complete |
 | 8 | Astronomical events: playback of solstices, equinoxes, conjunctions, and perigee full moons, with an event browser | Complete |
-| 9 | Presets and configuration: composable named presets, export and import, settings search, undo and redo, a first-run path | |
+| 9 | Presets and configuration: composable named presets, export and import, settings search, undo and redo, a first-run path | Complete |
 | 10 | Distribution and display: the Tauri decision, a kiosk mode, a packaged release | |
 
 Not in the plan: a GPU backend, globe, or other projections; weather beyond clouds; more base-map families.
@@ -91,7 +91,7 @@ Zoom, pan, the scene camera, and entity-fixed map frames are built (see above). 
 
 ### Presets (Phase 12)
 
-Named partial presets, application order, last-write-wins, export/import, including dynamic-source enablement. A user-preset persistence seam already exists; a full composable preset system does not. Not approved as a work item.
+Built: partial presets that combine, with the last one used winning, and settings files ([ADR 0051](decisions/0051-presets-hold-parts-of-the-settings.md)).
 
 ### Renderer evolution (Phase 13)
 

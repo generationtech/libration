@@ -30,6 +30,7 @@ A new layer with its own settings needs a row in `factoryScene.ts`, a normalizer
 |-----|----------|
 | `libration.workingConfigV2.v1` | The working `LibrationConfigV2` document |
 | `libration.userPresets.v1` | Saved presets; the version of the contents is inside |
+| `libration.welcomed.v1` | Present once the first-visit welcome has been closed |
 
 ### Commit lifecycle
 
@@ -113,6 +114,8 @@ Panel wording is written for the person using the instrument, not for the code: 
 Each Layers topic is a module in `src/components/config/layersTopics/`, or one of the `*Section.tsx` files for the larger subjects. `LayersTab.tsx` only selects between them. Single-value controls use the rows in `ConfigFieldRows.tsx`, and scene edits go through `sceneEdit.ts`; a read-only panel has no editor, so its controls are disabled.
 
 **Presets** ([ADR 0051](../decisions/0051-presets-hold-parts-of-the-settings.md)). `src/config/v2/configParts.ts` divides the document into parts; a new setting must be given to one, or its test fails. `src/config/builtInPresets.ts` holds the presets that come with Libration, and `src/app/useUserPresets.ts` the saved ones. Presets saved by version 1 held a whole document and are read as having every part.
+
+**First visit.** Until a setting is changed there is no stored document, and startup fits the factory settings to the device (`suitDevice`, `src/config/startingPlace.ts`): the reference city that keeps the browser's time zone, or else the zone itself at the meridian of its winter clock, and the hour format of the browser's language. `Welcome` (`src/components/welcome/`) shows once over the running map and sets place, hours, and a built-in preset through the ordinary `updateConfig`, so its choices can be undone. `src/app/welcomeState.ts` decides whether to show it: never with stored settings, without storage, or in a DEV scenario. It gives way to the Sky and Events panels, fades after 90 seconds without input, and can be shown again from the General tab.
 
 **Search.** `src/components/config/settingsSearch.ts` finds settings by the start of each word. There is no list of settings to maintain: when the field gets the focus, `ConfigShell` renders every tab and topic out of sight and reads the labels, headings, hints, tooltips, and choices from the result. A setting that is not shown at the moment, because of another one, is not found. A new kind of row must match `ROWS` there. Going to a result opens its tab on the right topic and finds the row again by its place and label.
 

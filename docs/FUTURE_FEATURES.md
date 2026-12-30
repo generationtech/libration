@@ -377,39 +377,25 @@ Candidates:
 
 ## Presets and configuration
 
-Planned direction:
+Presets that hold parts of the settings and combine, six built-in ones, and settings files are in the product ([ADR 0051](decisions/0051-presets-hold-parts-of-the-settings.md), LIB-133, LIB-134). Remaining candidates:
 
-- named partial config presets.
-- composable preset stacks.
-- explicit application order.
-- last-write-wins conflicts.
-- scene presets.
-- chrome presets.
-- map/layer presets.
-- accessibility presets.
-- export/import user presets.
-- reset selected domain to defaults.
 - compare current config to preset.
-- preset migration support.
+- more reference cities. There are ten, so most people's own place is only their time zone, and the Sky panel has nothing to show for it (LIB-136).
 
 ## Quality of life
 
 Candidates:
 
-- **Improved settings organization** — Layers ([LIB-030](work/LIB-030-config-panel-layers-subpanels.md), [LIB-031](work/LIB-031-sticky-layers-topic-navigation.md)) and Chrome ([LIB-032](work/LIB-032-chrome-tab-topic-organization.md)) topic subpanels are production. Remaining organization (search, other-tab grouping) is still a candidate.
-- search/filter in settings.
+- **Improved settings organization** — Layers ([LIB-030](work/LIB-030-config-panel-layers-subpanels.md), [LIB-031](work/LIB-031-sticky-layers-topic-navigation.md)) and Chrome ([LIB-032](work/LIB-032-chrome-tab-topic-organization.md)) topic subpanels are production. Grouping in the other tabs is still a candidate.
 - map selector with thumbnails.
 - source attribution panel.
 - layer stack drag-and-drop.
 - visibility and opacity quick controls.
-- undo/redo for config edits.
 - reset individual setting groups.
-- onboarding wizard.
 - diagnostics panel.
 - failed raster diagnostics.
 - asset validation report.
 - screenshot/export frame.
-- portable config export/import.
 
 ## Development and contributor experience
 

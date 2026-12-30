@@ -42,17 +42,20 @@ import {
 import { useEventPlayback } from "./app/useEventPlayback";
 import { useIdle } from "./app/useIdle";
 import { useUserPresets } from "./app/useUserPresets";
+import { isFirstVisit, rememberWelcome } from "./app/welcomeState";
 import { commitWorkingV2Update } from "./app/workingV2Commit";
 import { ConfigShell } from "./components/config/ConfigShell";
 import { SETTINGS_SEARCH_DOM_ID } from "./components/config/SettingsSearch";
 import { ALLOW_PHASE3_MUTATIONS } from "./components/config/phase3Flags";
 import { EventPanel } from "./components/events/EventPanel";
+import { Welcome } from "./components/welcome/Welcome";
 import { SkyPanel } from "./components/sky/SkyPanel";
 import { EclipseInfoPanel } from "./components/eclipse/EclipseInfoPanel";
 import { MapPointReadout, placeMapPointReadout } from "./components/mapPoint/MapPointReadout";
 import { PerformanceOverlay } from "./components/performance/PerformanceOverlay";
 import { Timeline } from "./components/timeline/Timeline";
 import { calendarMonthUtc1To12FromUnixMs } from "./config/baseMapMonthResolve";
+import { deviceHabits, suitDevice } from "./config/startingPlace";
 import { factoryAppConfig, appConfigToV2, type LibrationConfigV2 } from "./config/v2/librationConfig";
 import { isSceneLayerEnabled } from "./config/v2/sceneConfig";
 import { showSkyEventOnMap } from "./config/v2/skyEventLayers";
@@ -93,6 +96,8 @@ const CONFIG_PANEL_DOM_ID = "libration-config-shell";
 
 /** How long the controls stay after the last input, so an unattended screen shows only the scene. */
 const CONTROLS_IDLE_MS = 12_000;
+/** Longer than the controls, since the welcome is there to be read. */
+const WELCOME_IDLE_MS = 90_000;
 
 /**
  * DEV Clouds diagnostics are installed before `createRoot`. React StrictMode
@@ -158,7 +163,9 @@ export default function App() {
   const [session] = useState(() =>
     createAppSession({
       workingV2: resolveStartupWorkingV2(scenario ? null : getLocalStorageIfAvailable(), () =>
-        scenario ? scenario.config : appConfigToV2(factoryAppConfig()),
+        scenario
+          ? scenario.config
+          : suitDevice(appConfigToV2(factoryAppConfig()), deviceHabits(), Date.now()),
       ),
       lifecycleHost: createDynamicDataLifecycleHost(devCloudsSectorDebugHostDeps()),
       view: new MapView(
@@ -183,6 +190,9 @@ export default function App() {
   const isConfigOpenRef = useRef(false);
   const [isTimelineOpen, setIsTimelineOpen] = useState(false);
   const [isEventsOpen, setIsEventsOpen] = useState(false);
+  const [isWelcomeOpen, setIsWelcomeOpen] = useState(
+    () => scenario === null && isFirstVisit(getLocalStorageIfAvailable()),
+  );
   const [isPerformanceShown, setIsPerformanceShown] = useState(false);
   const [configPanelInstantMs, setConfigPanelInstantMs] = useState(() => Date.now());
   const [eclipsePanelInstantMs, setEclipsePanelInstantMs] = useState(() =>
@@ -313,11 +323,19 @@ export default function App() {
   );
 
   const isIdle = useIdle(CONTROLS_IDLE_MS, isConfigOpen);
+  const isWelcomeIdle = useIdle(WELCOME_IDLE_MS, !isWelcomeOpen);
+  const closeWelcome = useCallback(() => {
+    rememberWelcome(getLocalStorageIfAvailable());
+    setIsWelcomeOpen(false);
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent): void => {
       if (e.key === "Escape") {
         if (!isConfigOpen) {
+          if (view.clickedPlace === null && isWelcomeOpen) {
+            closeWelcome();
+          }
           view.clickedPlace = null;
           return;
         }
@@ -370,7 +388,7 @@ export default function App() {
     return () => {
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [isConfigOpen, redo, undo, view]);
+  }, [closeWelcome, isConfigOpen, isWelcomeOpen, redo, undo, view]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -536,6 +554,14 @@ export default function App() {
           onClose={() => setIsEventsOpen(false)}
         />
       ) : null}
+      {isWelcomeOpen && !isSkyShown && !isEventsOpen ? (
+        <Welcome
+          config={workingV2Ref.current}
+          updateConfig={updateConfig}
+          isIdle={isWelcomeIdle}
+          onClose={closeWelcome}
+        />
+      ) : null}
       <div ref={controlsRef} className="scene-controls">
         <div className="scene-controls__panel scene-toolbar">
           <label className="scene-toolbar__field">
@@ -663,6 +689,14 @@ export default function App() {
           <ConfigShell
             panelDomId={CONFIG_PANEL_DOM_ID}
             onClose={() => setIsConfigOpen(false)}
+            onShowWelcome={() => {
+              setIsConfigOpen(false);
+              setIsEventsOpen(false);
+              if (isSkyShown) {
+                toggleSky();
+              }
+              setIsWelcomeOpen(true);
+            }}
             workingV2Ref={workingV2Ref}
             updateConfig={updateConfig}
             historyUi={{

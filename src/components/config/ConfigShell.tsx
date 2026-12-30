@@ -88,6 +88,8 @@ export type ConfigShellProps = {
   archiveStatuses?: ArchiveStatuses;
   /** Saved presets; optional when the panel is read-only. */
   userPresetsUi?: UserPresetsUi;
+  /** Closes the panel and shows the first-visit welcome again. */
+  onShowWelcome?: () => void;
   /** Demo play / pause / reset; runtime-only, does not mutate persisted config. */
   demoTransport?: DemoTransportUiProps;
   /** Runtime event-playback session; Data → Event playback only. */
@@ -147,6 +149,7 @@ function renderTab(
           config={config}
           updateConfig={updateConfig}
           userPresetsUi={props.userPresetsUi}
+          onShowWelcome={props.onShowWelcome}
         />
       );
   }

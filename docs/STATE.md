@@ -1,11 +1,11 @@
 # Development state
 
 Updated: 2026-12-30
-Status: ACTIVE
+Status: IDLE
 
 ## Active work item
 
-[LIB-136 — A first-run welcome](work/LIB-136-first-run.md)
+None. Phase 9 of the [roadmap](ROADMAP.md) is complete; phase 10 waits for the owner to start it.
 
 ## Queue
 
@@ -22,11 +22,13 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-135](work/LIB-135-settings-search.md) — settings can be found by a word, from the panel or with the / key
+[LIB-136](work/LIB-136-first-run.md) — a first visit starts with the time and hour format of the device, and a short welcome to set them and choose a preset
 
-Previous: [LIB-134](work/LIB-134-settings-files.md) — settings and presets can be saved to a file and opened in another browser
+Previous: [LIB-135](work/LIB-135-settings-search.md) — settings can be found by a word, from the panel or with the / key
 
-Before that: [LIB-133](work/LIB-133-partial-presets.md) — presets hold chosen parts of the settings and can be combined; six come with Libration
+Before that: [LIB-134](work/LIB-134-settings-files.md) — settings and presets can be saved to a file and opened in another browser
+
+Then: [LIB-133](work/LIB-133-partial-presets.md) — presets hold chosen parts of the settings and can be combined; six come with Libration
 
 Then: [LIB-132](work/LIB-132-undo-and-redo.md) — undo and redo for settings, by button and by key.
 
@@ -39,8 +41,6 @@ Then: [LIB-129](work/LIB-129-event-playback-types.md) — event playback visits 
 Then: [LIB-128](work/LIB-128-astronomical-events.md) — seasons, supermoons, and conjunctions worked out for 1900 to 2100.
 
 Then: [LIB-127](work/LIB-127-quieter-band-defaults.md) — smaller hours and no zone letters by default.
-
-Then: [LIB-126](work/LIB-126-ticks-in-hour-row.md) — the top band is the hour tape with the ticks set between its markers.
 
 ## Blockers
 

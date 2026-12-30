@@ -29,6 +29,7 @@ export type GeneralTabProps = {
   /** When set, the fonts can be edited. */
   updateConfig?: (updater: (draft: LibrationConfigV2) => void) => void;
   userPresetsUi?: UserPresetsUi;
+  onShowWelcome?: () => void;
 };
 
 const FONT_OPTIONS = TOP_BAND_HOUR_MARKER_SELECTABLE_FONT_IDS.flatMap((id) => {
@@ -36,7 +37,7 @@ const FONT_OPTIONS = TOP_BAND_HOUR_MARKER_SELECTABLE_FONT_IDS.flatMap((id) => {
   return font ? [{ id, label: font.displayName }] : [];
 });
 
-export function GeneralTab({ config, updateConfig, userPresetsUi }: GeneralTabProps) {
+export function GeneralTab({ config, updateConfig, userPresetsUi, onShowWelcome }: GeneralTabProps) {
   const { layout } = config.chrome;
   return (
     <div className="config-tab-stack">
@@ -111,6 +112,19 @@ export function GeneralTab({ config, updateConfig, userPresetsUi }: GeneralTabPr
           </select>
         </ConfigControlRow>
       </section>
+
+      {onShowWelcome ? (
+        <section className="config-section" aria-labelledby="config-welcome-heading">
+          <h2 id="config-welcome-heading" className="config-section__title">
+            Welcome
+          </h2>
+          <ConfigControlRow label="First-visit welcome">
+            <button type="button" className="config-button" onClick={onShowWelcome}>
+              Show it again
+            </button>
+          </ConfigControlRow>
+        </section>
+      ) : null}
     </div>
   );
 }
