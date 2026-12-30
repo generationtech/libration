@@ -168,6 +168,58 @@ Conceptually two styles:
 
 Do not settle the preference name, schema, or complete consequences now.
 
+## Map layers not yet built
+
+**Authoritative** for which map layers remain, what each needs, and the order to build them in. The owner accepted this survey on 2026-12-30. The lists under [Maps and base-map families](#maps-and-base-map-families) and [Scene layers](#scene-layers) keep detail; where they differ from this section, this section wins. When a layer ships, change its row here.
+
+### Preferred order
+
+1. **Aurora.** It glows on the night side and moves with the Sun, so it suits a wall screen best.
+2. **Plate boundaries and volcanoes together.** They explain the earthquakes already on the map.
+3. **Rain and snow.** It goes with the clouds. The [roadmap](ROADMAP.md) excludes weather beyond clouds, so rain, storms, and wind each wait for the owner's word.
+4. **Time lines:** time zone boundaries, the date line and civil date, noon and midnight. The owner chose this one to be built first.
+
+### Live layers
+
+Sources were called on 2026-12-30. "Open" means it answered without a key and allows direct browser access (`Access-Control-Allow-Origin: *`).
+
+| Layer | Source | Finding |
+|---|---|---|
+| **Aurora forecast** | NOAA SWPC `services.swpc.noaa.gov/json/ovation_aurora_latest.json` | Open; [public domain](https://www.weather.gov/disclaimer). A 1° world grid, about 0.9 MB, forecast 30 to 90 minutes ahead |
+| **Rain and snow** | NASA GIBS WMS, `IMERG_Precipitation_Rate_30min` | Open. Half-hourly; the latest was about 7 hours old. Not the far north or south |
+| **Volcanoes** | [NASA EONET](https://eonet.gsfc.nasa.gov/what-is-eonet) v3, `category=volcanoes&status=open` | Open; 36 active. Reuses the earthquake kind (`pointFeatures`). NASA offers it for general information, with approximate positions. USGS lists only US volcanoes; the Smithsonian service sends no browser access header, and its terms could not be read |
+| **Tropical storms** | EONET `severeStorms`; GDACS `EVENTS4APP` | Both open; the NHC feed sends no browser access header. EONET had five tracks in 30 days, none active. GDACS states no licence. Needs tracks and, for forecasts, areas |
+| **Wildfires** | GIBS `VIIRS_NOAA20_Thermal_Anomalies_375m_All`; EONET | Open, daily. Very dense; needs thinning. EONET mixes in planned burns |
+| **More spacecraft** | [CelesTrak](https://celestrak.org/usage-policy.php) `gp.php?GROUP=stations` | Open. Same data as the ISS layer; fetch once per two-hour update. China's Tiangong first |
+| **Rain radar** | [RainViewer](https://www.rainviewer.com/api.html) | Open, but personal and educational use only, which limits a public release. Patchy coverage |
+| **Smoke and air quality** | GIBS `MODIS_Combined_Value_Added_AOD` | Open, daily. Large gaps between passes: a poor picture |
+| **Sea surface temperature** | GIBS `GHRSST_L4_MUR_Sea_Surface_Temperature` (also `_Anomalies`) | Open, daily, complete. Its rainbow needs new colours |
+| **Sea ice** | GIBS `GHRSST_L4_MUR_Sea_Ice_Concentration` | Open, daily, complete. Needs new colours |
+| **Wind, pressure, temperature** | GFS and similar; not checked | Wind needs a vector-grid kind that does not exist: the largest build |
+| **Lightning** | Not checked | Would reuse `pointFeatures` |
+| **Severe weather warnings** | Not checked | Needs a safety and provenance design first |
+| **Aircraft, ships** | OpenSky does not allow other sites' browsers; ships not checked | Last: volume, cadence, and licences |
+
+### Fixed overlays
+
+- **Earth:** tectonic plates ([PB2002 as GeoJSON](https://github.com/fraxen/tectonicplates), ODC-By 1.0, credit Hugo Ahlenius, Nordpil, and Peter Bird), ocean currents, climate bands, country borders.
+- **Time:** time zone boundaries (from the grid of [ADR 0046](decisions/0046-bundled-time-zone-grid.md)), the date line and civil date, noon and midnight lines.
+- **Places and routes:** city labels, own pins and routes, great-circle paths, antipodes, shipping lanes, flight routes.
+
+### Sky layers
+
+None needs outside data.
+
+- Moonlight strength or Moon altitude contours.
+- The limits of the Moon's 18.6-year cycle.
+- Equinox and solstice reference lines.
+- Where the Milky Way can be seen well now, which could use the cloud data.
+
+### Base maps
+
+- Average temperature and rainfall first. [CHELSA](https://www.chelsa-climate.org/datasets/chelsa_climatologies) is CC0; [WorldClim](https://worldclim.org/about.html) needs permission to redistribute.
+- Then light pollution, seasonal natural colour, ecology, antique paper, dark neutral, high contrast.
+
 ## Maps and base-map families
 
 ### Candidate curated map families
@@ -245,6 +297,8 @@ Families already in the bundled catalog are listed in [`docs/implementation/maps
 - **Milky Way observing quality** — see [Milky Way observing quality](#milky-way-observing-quality). LIB-049 shipped the zenith ribbon; LIB-050 shipped Galactic-center altitude contours; LIB-057 shipped one primary reference-city viewing window plus a static peak-UTC line-only footprint. An aggregated observing-quality forecast remains unapproved.
 
 ### Dynamic and live layers
+
+Order and sources: [Map layers not yet built](#map-layers-not-yet-built).
 
 New consumers reuse the existing lifecycle subsystem; its contract, and the sources already wired, are in [`docs/specs/scene/dynamic-data-lifecycle.md`](specs/scene/dynamic-data-lifecycle.md). Weather participation models are explored in [`docs/specs/scene/weather-cloud-composition-plan.md`](specs/scene/weather-cloud-composition-plan.md).
 
