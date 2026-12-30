@@ -35,7 +35,7 @@ import {
 import { TOP_CHROME_STYLE, TOP_TAPE_TICK_LINE_WIDTH } from "../config/topChromeStyle.ts";
 import {
   buildBottomInformationBarState,
-  buildDisplayChromeState,
+  buildDisplayChromeState as buildChromeStateOfAnyStyle,
   buildUtcTopScaleLayout,
   computeUtcCircleMarkerRadius,
   computeUtcTopScaleRowMetrics,
@@ -77,6 +77,13 @@ import {
   topBandUpperNumeralWrapHalfExtentPx,
   type ResolvedTopBandTime,
 } from "./displayChrome";
+
+/** These tests are about the rows of the full top band. */
+const buildDisplayChromeState: typeof buildChromeStateOfAnyStyle = (options) =>
+  buildChromeStateOfAnyStyle({
+    ...options,
+    displayChromeLayout: { ...options.displayChromeLayout, topBandStyle: "full" },
+  });
 
 /** Top tape anchor x: exact reference meridian (continuous longitude), same as map x. */
 function expectedTopTapeAnchorX(referenceLongitudeDeg: number, widthPx: number): number {
@@ -1208,7 +1215,10 @@ describe("buildDisplayChromeState", () => {
     const chrome = buildDisplayChromeState({ time, viewport, frame });
     const margin = computeBottomChromeOverlayBottomMarginPx(1080);
 
-    expect(chrome.displayChromeLayout).toEqual(DEFAULT_DISPLAY_CHROME_LAYOUT_CONFIG);
+    expect(chrome.displayChromeLayout).toEqual({
+      ...DEFAULT_DISPLAY_CHROME_LAYOUT_CONFIG,
+      topBandStyle: "full",
+    });
     expect(chrome.effectiveTopBandHourMarkers).toEqual(
       resolveEffectiveTopBandHourMarkers(chrome.displayChromeLayout),
     );

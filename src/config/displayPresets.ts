@@ -17,6 +17,8 @@ import {
   cloneHourMarkersConfig,
   DEFAULT_APP_CONFIG,
   resolvedBottomTimeStackSizeMultiplier,
+  resolvedSlimTopBandSizeMultiplier,
+  resolvedTopBandStyle,
 } from "./appConfig";
 import { cloneEventPlayback } from "../core/eventPlayback/eventPlaybackConfig";
 import { buildDefaultSceneConfig, cloneSceneConfig } from "./v2/sceneConfig";
@@ -79,6 +81,8 @@ function cloneConfig(config: AppConfig): AppConfig {
             : { mode: "auto" },
     },
     displayChromeLayout: {
+      topBandStyle: resolvedTopBandStyle(dcl),
+      slimTopBandSizeMultiplier: resolvedSlimTopBandSizeMultiplier(dcl),
       bottomInformationBarVisible: dcl.bottomInformationBarVisible,
       bottomTimeStackShowDate: dcl.bottomTimeStackShowDate !== false,
       bottomTimeStackShowTime: dcl.bottomTimeStackShowTime !== false,

@@ -18,12 +18,19 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { DEFAULT_APP_CONFIG } from "../../config/appConfig";
 import {
   appConfigToV2,
-  defaultLibrationConfigV2,
+  defaultLibrationConfigV2 as factoryLibrationConfigV2,
   normalizeLibrationConfig,
   type LibrationConfigV2,
 } from "../../config/v2/librationConfig";
 import { ChromeTab } from "./ChromeTab";
 import { CHROME_TOPIC_IDS, type ChromeTopicId } from "./chromeTopicTypes";
+
+/** Styling controls belong to the full top band. */
+function defaultLibrationConfigV2(): LibrationConfigV2 {
+  const config = factoryLibrationConfigV2();
+  config.chrome.layout.topBandStyle = "full";
+  return config;
+}
 
 function selectChromeTopic(topic: ChromeTopicId): void {
   fireEvent.change(screen.getByTestId("chrome-topic-select"), { target: { value: topic } });
@@ -87,6 +94,7 @@ describe("ChromeTab topics", () => {
     expect([...select.options].map((option) => option.textContent)).toEqual([
       "Reference time",
       "Clock readout",
+      "Top band",
       "Hour markers",
       "Tick marks",
       "Zone letters",
@@ -130,6 +138,27 @@ describe("ChromeTab topics", () => {
     expect(
       screen.getByRole("checkbox", { name: /Show zone letters/i }),
     ).toBeInTheDocument();
+  });
+
+  it("starts with the slim top band, sized as a whole, and offers styling once the full one is chosen", () => {
+    render(<ChromeTabTestHarness initial={factoryLibrationConfigV2()} />);
+    selectChromeTopic("tickTape");
+    expect(screen.getByRole("checkbox", { name: /Show tick marks/i })).toBeInTheDocument();
+    expect(screen.getByTestId("full-top-band-only")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Tick mark row background color")).toBeNull();
+
+    selectChromeTopic("topBand");
+    const style = screen.getByRole("combobox", { name: "Top band style" });
+    expect(style).toHaveValue("slim");
+    fireEvent.change(screen.getByRole("slider", { name: "Top band size" }), { target: { value: "1.5" } });
+    expect(screen.getByRole("slider", { name: "Top band size" })).toHaveValue("1.5");
+
+    fireEvent.change(style, { target: { value: "full" } });
+    expect(screen.getByRole("combobox", { name: "Top band style" })).toHaveValue("full");
+    expect(screen.queryByRole("slider", { name: "Top band size" })).toBeNull();
+    selectChromeTopic("tickTape");
+    expect(screen.queryByTestId("full-top-band-only")).toBeNull();
+    expect(screen.getByLabelText("Tick mark row background color")).toBeInTheDocument();
   });
 
   it("exposes reference-city date/time/seconds toggles for the lower-left HUD (no Local/Refer/UTC rows)", () => {
@@ -617,6 +646,7 @@ describe("ChromeTab top-band hour markers", () => {
         ...initial.chrome,
         layout: {
           ...lay,
+          topBandStyle: "full",
           hourMarkers: {
             realization: { kind: "text", fontAssetId: "dotmatrix-regular", appearance: {} },
             layout: { sizeMultiplier: 1 },

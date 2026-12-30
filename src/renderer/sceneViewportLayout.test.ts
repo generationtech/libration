@@ -14,13 +14,20 @@
 import { describe, expect, it } from "vitest";
 import { cloneHourMarkersConfig } from "../config/appConfig";
 import { createTimeContext } from "../core/time";
-import { buildDisplayChromeState } from "./displayChrome";
+import { buildDisplayChromeState as buildChromeStateOfAnyStyle } from "./displayChrome";
 import {
   canvasClientPointToSceneCss,
   clampedTopChromeReservedHeightPx,
   sceneLayerViewport,
   sceneLayerViewportRectPx,
 } from "./sceneViewportLayout";
+
+/** These tests are about the rows of the full top band. */
+const buildDisplayChromeState: typeof buildChromeStateOfAnyStyle = (options) =>
+  buildChromeStateOfAnyStyle({
+    ...options,
+    displayChromeLayout: { ...options.displayChromeLayout, topBandStyle: "full" },
+  });
 
 describe("sceneViewportLayout", () => {
   it("clamps reserved top height to the viewport height", () => {

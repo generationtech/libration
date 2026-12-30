@@ -15,6 +15,7 @@ import { DEFAULT_TICK_TAPE_AREA_BACKGROUND_COLOR } from "../../config/appConfig"
 import type { LibrationConfigV2 } from "../../config/v2/librationConfig";
 import { descriptionForChromeTopic } from "./chromeTopicTypes";
 import { ConfigControlRow } from "./ConfigControlRow";
+import { FullTopBandOnly } from "./FullTopBandOnly";
 
 export type TickTapeEditorProps = {
   config: LibrationConfigV2;
@@ -50,6 +51,7 @@ export function TickTapeEditor({ config, updateConfig }: TickTapeEditorProps) {
           }
         />
       </ConfigControlRow>
+      <FullTopBandOnly layout={lay}>
       <fieldset className="config-fieldset config-fieldset--plain">
         <legend className="config-fieldset__legend">Background</legend>
         <ConfigControlRow label="Background color">
@@ -94,6 +96,7 @@ export function TickTapeEditor({ config, updateConfig }: TickTapeEditorProps) {
           </button>
         </ConfigControlRow>
       </fieldset>
+      </FullTopBandOnly>
     </div>
   );
 }

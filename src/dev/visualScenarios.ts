@@ -84,6 +84,7 @@ export const VISUAL_SCENARIO_IDS = [
   "lunar-track",
   "lunar-locus",
   "lunar-horizon",
+  "full-top-band",
   "moon-libration",
   "iss-presentation",
   "earthquake-presentation",
@@ -118,6 +119,8 @@ export const VISUAL_SCENARIO_UTC = {
   "lunar-track": "2026-01-16T22:00:00.000Z",
   "lunar-locus": LUNAR_LOCUS_EPOCH_UTC.recent,
   "lunar-horizon": "2026-10-20T22:00:00.000Z",
+  /** Needle between two hours. */
+  "full-top-band": "2026-10-20T14:37:00.000Z",
   "moon-libration": "2021-12-10T00:00:00.000Z",
   "iss-presentation": ISS_PRESENTATION_SCENARIO_UTC,
   "earthquake-presentation": EARTHQUAKE_PRESENTATION_SCENARIO_UTC,
@@ -416,6 +419,15 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
     purpose:
       "Production lunar locus overlay: Moon marker on, locus on, ground track off, analemma off.",
     buildConfig: () => withDemoAt(VISUAL_SCENARIO_UTC["lunar-locus"], applyLunarLocusScene),
+  },
+  "full-top-band": {
+    id: "full-top-band",
+    startIsoUtc: VISUAL_SCENARIO_UTC["full-top-band"],
+    purpose: "The full top band: hour markers, tick marks and zone letters in rows of their own.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC["full-top-band"], (draft) => {
+        draft.chrome.layout.topBandStyle = "full";
+      }),
   },
   "lunar-horizon": {
     id: "lunar-horizon",

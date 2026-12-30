@@ -17,6 +17,8 @@ import {
   effectiveTopBandHourMarkerSelection,
   resolvedBottomTimeStackSizeMultiplier,
   resolvedHourMarkerLayoutSizeMultiplier,
+  resolvedSlimTopBandSizeMultiplier,
+  resolvedTopBandStyle,
   type DisplayChromeLayoutConfig,
   type DisplayTimeConfig,
   type EffectiveTopBandHourMarkerSelection,
@@ -44,6 +46,11 @@ import type {
   EffectiveTopBandHourMarkers,
 } from "../config/topBandHourMarkersTypes.ts";
 import { CANONICAL_MILITARY_ZONE_LETTERS_WEST_TO_EAST } from "../config/structuralZoneLetters";
+import {
+  buildSlimTopBandRenderPlan,
+  resolveSlimTopBandLayout,
+  type SlimTopBandLayout,
+} from "./renderPlan/slimTopBandPlan.ts";
 import {
   longitudeDegFromMapX,
   mapXFromLongitudeDeg,
@@ -379,6 +386,8 @@ export interface DisplayChromeState {
   topBand: DisplayChromeBandRect;
   bottomBand: DisplayChromeBandRect;
   utcTopScale: UtcTopScaleLayout;
+  /** Set when the slim top band is drawn; null when the full one is. */
+  slimTopBand: SlimTopBandLayout | null;
   informationBar: BottomInformationBarState;
   /** Mirrors derived {@link AppConfig.displayChromeLayout} for the render pass. */
   displayChromeLayout: DisplayChromeLayoutConfig;
@@ -1432,6 +1441,16 @@ export function buildDisplayChromeState(options: {
   const effectiveTopBandHourMarkers = resolveEffectiveTopBandHourMarkers(layout, { displayTimeMode });
   const effectiveTickTapeArea = resolveEffectiveTickTapeArea(layout);
   const effectiveTimezoneLetterRowArea = resolveEffectiveTimezoneLetterRowArea(layout);
+  const slimTopBand =
+    resolvedTopBandStyle(layout) === "slim"
+      ? resolveSlimTopBandLayout({
+          viewportHeightPx: h,
+          sizeMultiplier: resolvedSlimTopBandSizeMultiplier(layout),
+          numbersVisible: effectiveTopBandHourMarkers.areaVisible,
+          ticksVisible: layout.tickTapeVisible !== false,
+          lettersVisible: layout.timezoneLetterRowVisible !== false,
+        })
+      : null;
   const baseRows = computeUtcTopScaleRowMetrics(baseTop, layout);
   const baseCircleStack = computeTopBandCircleStackMetrics(baseRows.circleBandH);
   const tapeLabelContext: TopBandTapeLabelContext = {
@@ -1439,7 +1458,7 @@ export function buildDisplayChromeState(options: {
     referenceTimeZoneId: resolved.referenceTimeZone,
   };
   const canonicalSolve =
-    w > 0 && effectiveTopBandHourMarkers.areaVisible
+    w > 0 && effectiveTopBandHourMarkers.areaVisible && slimTopBand === null
       ? solveCanonicalHourMarkerDiskBandHeightPx({
           viewportWidthPx: w,
           hourDiskLabelTokens: stForRows.hourDiskLabel,
@@ -1461,18 +1480,20 @@ export function buildDisplayChromeState(options: {
     tickBandH: baseRows.tickBandH,
     timezoneBandH: baseRows.timezoneBandH,
   };
-  const top = rowMetrics.topBandHeightPx;
-  const utcTopScale = buildUtcTopScaleLayout(
-    time.now,
-    w,
-    top,
-    resolved,
-    options.geography,
-    layout,
-    rowMetrics,
-    circleStackForChrome,
-    canonicalSolve.intrinsicContentHeightPx,
-  );
+  const top = slimTopBand ? slimTopBand.heightPx : rowMetrics.topBandHeightPx;
+  const utcTopScale = slimTopBand
+    ? buildUtcTopScaleLayout(time.now, w, top, resolved, options.geography, layout)
+    : buildUtcTopScaleLayout(
+        time.now,
+        w,
+        top,
+        resolved,
+        options.geography,
+        layout,
+        rowMetrics,
+        circleStackForChrome,
+        canonicalSolve.intrinsicContentHeightPx,
+      );
   const bottomBand: DisplayChromeBandRect = {
     x: 0,
     y: Math.max(0, h - bottomOverlayMarginPx - bottom),
@@ -1485,6 +1506,7 @@ export function buildDisplayChromeState(options: {
     topBand: { x: 0, y: 0, width: w, height: top },
     bottomBand,
     utcTopScale,
+    slimTopBand,
     informationBar: buildBottomInformationBarState({
       nowMs: time.now,
       bottomBandWidthPx: bottomBand.width,
@@ -1567,26 +1589,43 @@ export function lowerLeftReadoutTopPx(chrome: DisplayChromeState): number {
   );
 }
 
-/**
- * Second compositing pass: draws fixed screen bands over the scene. Caller should run this after
- * {@link CanvasRenderBackend.render} (or equivalent) on the same 2D context.
- *
- * Phased top-band items (hour disks, tick rail) and structural timezone tabs are drawn with
- * period-{@code viewport.width} tiling so content that would straddle x=0 or x=width remains partially visible (circular
- * band through a fixed window), without changing layout math in {@link buildUtcTopScaleLayout}.
- */
-export function renderDisplayChrome(
+function drawSlimTopBand(
   ctx: CanvasRenderingContext2D,
   chrome: DisplayChromeState,
-  viewport: Viewport,
+  slimTopBand: SlimTopBandLayout,
+  widthPx: number,
 ): void {
-  const dpr = viewport.devicePixelRatio > 0 ? viewport.devicePixelRatio : 1;
-  ctx.save();
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.globalAlpha = 1;
-  ctx.globalCompositeOperation = "source-over";
+  const { displayChromeLayout: layout, utcTopScale: scale } = chrome;
+  const isUtc = scale.topBandMode === "utc24";
+  const timeZone = isUtc ? "UTC" : scale.referenceTimeZone;
+  const activeSegment = structuralHourIndexFromReferenceLongitudeDeg(scale.topBandAnchor.referenceLongitudeDeg);
+  executeRenderPlanOnCanvas(
+    ctx,
+    buildSlimTopBandRenderPlan({
+      layout: slimTopBand,
+      widthPx,
+      nowMs: scale.referenceNowMs,
+      timeZone,
+      fractionalHour: referenceFractionalHourOfDay(scale.referenceNowMs, timeZone),
+      readPointXPx: scale.nowX,
+      hourLabel: (hour) =>
+        topBandCircleLabel(hour, scale.topBandMode, {
+          nowUtcInstant: scale.referenceNowMs,
+          referenceTimeZoneId: timeZone,
+        }),
+      letters: scale.segments.map((segment, index) => ({
+        letter: segment.timezoneLetter,
+        centerX: segment.centerX,
+        active: index === activeSegment,
+      })),
+      fontAssetId: resolveEffectiveProductTextFontAssetId(layout),
+      glyphRenderContext: { fontRegistry: defaultFontAssetRegistry },
+    }),
+  );
+}
 
-  const { topBand, bottomBand, utcTopScale } = chrome;
+function drawFullTopBand(ctx: CanvasRenderingContext2D, chrome: DisplayChromeState, viewport: Viewport): void {
+  const { topBand, utcTopScale } = chrome;
   const scale = utcTopScale;
   const tb = topBand;
   const rows = scale.rows ?? computeUtcTopScaleRowMetrics(tb.height, chrome.displayChromeLayout);
@@ -1831,6 +1870,35 @@ export function renderDisplayChrome(
       bezelLineWidthPx: 1,
     }),
   );
+}
+
+/**
+ * Second compositing pass: draws fixed screen bands over the scene. Caller should run this after
+ * {@link CanvasRenderBackend.render} (or equivalent) on the same 2D context.
+ *
+ * Phased top-band items (hour disks, tick rail) and structural timezone tabs are drawn with
+ * period-{@code viewport.width} tiling so content that would straddle x=0 or x=width remains partially visible (circular
+ * band through a fixed window), without changing layout math in {@link buildUtcTopScaleLayout}.
+ */
+export function renderDisplayChrome(
+  ctx: CanvasRenderingContext2D,
+  chrome: DisplayChromeState,
+  viewport: Viewport,
+): void {
+  const dpr = viewport.devicePixelRatio > 0 ? viewport.devicePixelRatio : 1;
+  ctx.save();
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = "source-over";
+
+  const { topBand, bottomBand, slimTopBand } = chrome;
+  const vw = viewport.width;
+  const st = TOP_CHROME_STYLE;
+  if (slimTopBand) {
+    drawSlimTopBand(ctx, chrome, slimTopBand, vw);
+  } else {
+    drawFullTopBand(ctx, chrome, viewport);
+  }
 
   const seamY = topBand.y + topBand.height;
   const sideSpan = computeChromeMapSideBezelVerticalSpan({
@@ -1839,7 +1907,7 @@ export function renderDisplayChrome(
     bottomInformationBarVisible: chrome.displayChromeLayout.bottomInformationBarVisible,
     bottomHudTopYPx: bottomBand.y,
   });
-  const sideBezelXs = chromeMapSideBezelCrispXs(tb.x, vw);
+  const sideBezelXs = chromeMapSideBezelCrispXs(topBand.x, vw);
   const sideBezels =
     sideSpan.y1 > sideSpan.y0 + 0.5 && sideBezelXs
       ? {

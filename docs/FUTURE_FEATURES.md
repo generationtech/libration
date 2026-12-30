@@ -365,7 +365,6 @@ Candidates:
 
 Candidates:
 
-- top-band layout presets.
 - accessibility size controls.
 - high-contrast top chrome.
 - alternate hour-marker visual families.

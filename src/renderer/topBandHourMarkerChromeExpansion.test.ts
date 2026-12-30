@@ -21,7 +21,7 @@ import {
 } from "../config/appConfig.ts";
 import { resolveEffectiveTopBandHourMarkers } from "../config/topBandHourMarkersResolver.ts";
 import {
-  buildDisplayChromeState,
+  buildDisplayChromeState as buildChromeStateOfAnyStyle,
   computeTopBandCircleStackMetrics,
   computeTopBandCircleStackMetricsForCanonicalDiskRow,
   computeUtcCircleMarkerRadius,
@@ -33,6 +33,13 @@ import {
 import { computeHourDiskLabelSizePx, TOP_CHROME_STYLE } from "../config/topChromeStyle.ts";
 import { defaultFontAssetRegistry } from "../config/chromeTypography.ts";
 import { createTimeContext } from "../core/time.ts";
+
+/** These tests are about the rows of the full top band. */
+const buildDisplayChromeState: typeof buildChromeStateOfAnyStyle = (options) =>
+  buildChromeStateOfAnyStyle({
+    ...options,
+    displayChromeLayout: { ...options.displayChromeLayout, topBandStyle: "full" },
+  });
 
 describe("hour-marker canonical indicator disk band", () => {
   it("keeps tick and timezone band heights from the viewport baseline row split; circle band matches canonical stack sum", () => {

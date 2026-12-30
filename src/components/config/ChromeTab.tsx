@@ -21,6 +21,7 @@ import { HourIndicatorsEditor } from "./HourIndicatorsEditor";
 import { NatoTimezoneEditor } from "./NatoTimezoneEditor";
 import { ReferenceClockEditor } from "./ReferenceClockEditor";
 import { TickTapeEditor } from "./TickTapeEditor";
+import { TopBandEditor } from "./TopBandEditor";
 
 export type ChromeTabProps = {
   config: LibrationConfigV2;
@@ -48,6 +49,9 @@ export function ChromeTab({ config, updateConfig }: ChromeTabProps) {
         ) : null}
         {chromeTopic === "bottomHud" ? (
           <BottomHudEditor config={config} updateConfig={updateConfig} />
+        ) : null}
+        {chromeTopic === "topBand" ? (
+          <TopBandEditor config={config} updateConfig={updateConfig} />
         ) : null}
         {chromeTopic === "hourIndicators" ? (
           <HourIndicatorsEditor config={config} updateConfig={updateConfig} />

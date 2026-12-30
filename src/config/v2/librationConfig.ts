@@ -33,6 +33,8 @@ import type {
 } from "../appConfig";
 import {
   clampTopBandHourMarkerSizeMultiplier,
+  resolvedSlimTopBandSizeMultiplier,
+  resolvedTopBandStyle,
   cloneHourMarkersConfig,
   DEFAULT_APP_CONFIG,
   DEFAULT_DATA_CONFIG,
@@ -303,6 +305,8 @@ export function normalizeDisplayChromeLayout(input: unknown): DisplayChromeLayou
   );
 
   return {
+    topBandStyle: resolvedTopBandStyle(input),
+    slimTopBandSizeMultiplier: resolvedSlimTopBandSizeMultiplier(input),
     bottomInformationBarVisible: bottom,
     bottomTimeStackShowDate: showDate,
     bottomTimeStackShowTime: showTime,
@@ -547,6 +551,8 @@ function cloneDisplayChromeLayout(l: DisplayChromeLayoutConfig): DisplayChromeLa
       ? clampTopBandHourMarkerSizeMultiplier(l.bottomTimeStackSizeMultiplier)
       : defM;
   return {
+    topBandStyle: resolvedTopBandStyle(l),
+    slimTopBandSizeMultiplier: resolvedSlimTopBandSizeMultiplier(l),
     bottomInformationBarVisible: l.bottomInformationBarVisible,
     bottomTimeStackShowDate: l.bottomTimeStackShowDate !== false,
     bottomTimeStackShowTime: l.bottomTimeStackShowTime !== false,
@@ -760,6 +766,8 @@ export function assertIsNormalizedLibrationConfig(
   if (
     typeof lay !== "object" ||
     lay === null ||
+    lay.topBandStyle !== resolvedTopBandStyle(lay) ||
+    lay.slimTopBandSizeMultiplier !== resolvedSlimTopBandSizeMultiplier(lay) ||
     typeof lay.bottomInformationBarVisible !== "boolean" ||
     typeof (lay as { bottomTimeStackShowDate?: unknown }).bottomTimeStackShowDate !== "boolean" ||
     typeof (lay as { bottomTimeStackShowTime?: unknown }).bottomTimeStackShowTime !== "boolean" ||

@@ -212,7 +212,9 @@ export function renderAppFrame(
   const sceneRect = sceneLayerViewportRectPx(viewport, chromeState.topBand.height);
   // The page is not laid out at the presentation scale, only the canvas is.
   const pagePxPerLayoutPx = canvas.clientHeight / viewport.height;
-  const mapTopPx = sceneRect.y * pagePxPerLayoutPx;
+  // Panels start below the zone letters, which the slim band draws over the map.
+  const lettersPx = chromeState.slimTopBand?.letterDepthPx ?? 0;
+  const mapTopPx = (sceneRect.y + lettersPx) * pagePxPerLayoutPx;
   if (mapTopPx !== session.reported.mapTopPx) {
     session.reported.mapTopPx = mapTopPx;
     listener.onMapTop(mapTopPx);

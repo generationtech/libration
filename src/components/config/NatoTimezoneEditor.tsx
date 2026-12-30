@@ -25,6 +25,7 @@ import { resolveEffectiveTimezoneLetterRowArea } from "../../config/topBandTimez
 import type { LibrationConfigV2 } from "../../config/v2/librationConfig";
 import { descriptionForChromeTopic } from "./chromeTopicTypes";
 import { ConfigControlRow } from "./ConfigControlRow";
+import { FullTopBandOnly } from "./FullTopBandOnly";
 
 export type NatoTimezoneEditorProps = {
   config: LibrationConfigV2;
@@ -64,6 +65,7 @@ export function NatoTimezoneEditor({ config, updateConfig }: NatoTimezoneEditorP
           }
         />
       </ConfigControlRow>
+      <FullTopBandOnly layout={lay}>
       <fieldset className="config-fieldset config-fieldset--plain">
         <legend className="config-fieldset__legend">Appearance</legend>
         <ConfigControlRow label="Zone letter font">
@@ -277,6 +279,7 @@ export function NatoTimezoneEditor({ config, updateConfig }: NatoTimezoneEditorP
           </button>
         </ConfigControlRow>
       </fieldset>
+      </FullTopBandOnly>
     </div>
   );
 }

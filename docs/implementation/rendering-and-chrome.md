@@ -115,6 +115,8 @@ The backend is mechanical. It decodes images, registers fonts, manages surfaces 
 
 **This section describes the single most misleading part of the codebase. Read it before touching `src/renderer/displayChrome.ts` (roughly 1,900 lines).**
 
+The top band has two styles, chosen by `chrome.layout.topBandStyle` (ADR 0047): **slim**, the default, and **full**. Both use the two coordinate models below; they differ in what is drawn and how much height it takes.
+
 The top band renders several horizontal rows that look like they belong to one ruler. They do not. Two different coordinate models are interleaved, deliberately.
 
 ### Model A — fixed structural longitude columns
@@ -152,9 +154,20 @@ If you find yourself writing a helper that returns "the x for hour h", stop and 
 
 Because the phased tape moves continuously and the strip is periodic with period `widthPx`, markers near the edges must be drawn more than once. `topBandWrapOffsetsForCenteredExtent(centerX, halfExtent, widthPx)` returns the integer offsets `k` such that `centerX + k·widthPx` is visible. Any new top-band content wide enough to straddle the seam needs the same treatment, or it will visibly pop at the antimeridian.
 
-### Vertical layout
+### Vertical layout: the slim band
 
-The top band stacks three rows, top to bottom: the circle band (dual-hour stack, disks, annotations), the tick rail, and the timezone letter row. Their heights sum to the band height (`UtcTopScaleRowMetrics`, `TopBandLayout`).
+`resolveSlimTopBandLayout` (`renderPlan/slimTopBandPlan.ts`) gives a height of 3% of the viewport, between 26 and 72 px, times `slimTopBandSizeMultiplier`. Hidden numbers or ticks give their share back. `buildSlimTopBandRenderPlan` draws the hours, the ticks standing on the edge of the map, and a needle that stays below the numbers.
+
+- Hours fade from noon to midnight, which stands in for AM and PM. Midnight is labelled with the date that starts there, when it fits between its neighbours.
+- Five-minute ticks are drawn only within an hour and a half of the needle.
+- The zone letters are drawn over the top of the map and reserve no height. Their depth is `letterDepthPx`, which `--map-top` includes so that panels start below them.
+- In UTC mode the tape is laid out in UTC itself, so the needle reads UTC and the date is the UTC date.
+
+Colors, fonts, marker styles and paddings under `chrome.layout` apply to the full band only. The visibility settings apply to both.
+
+### Vertical layout: the full band
+
+The full band stacks three rows, top to bottom: the circle band (dual-hour stack, disks, annotations), the tick rail, and the timezone letter row. Their heights sum to the band height (`UtcTopScaleRowMetrics`, `TopBandLayout`).
 
 The circle band height is computed by a **fixed-point solve**, `solveCanonicalHourMarkerDiskBandHeightPx`. Intrinsic content height (text ink metrics or glyph head geometry) determines the marker radius, which in turn affects the measured intrinsic height, so the solver iterates to convergence. Two properties are load-bearing and are called out in the source:
 

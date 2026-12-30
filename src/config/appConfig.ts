@@ -315,10 +315,38 @@ export function effectiveTopBandHourMarkerSelection(
 }
 
 /**
+ * `slim`: one ruler on the edge of the map (ADR 0047). `full`: hour markers, tick marks and zone letters in rows of
+ * their own, each with its own styling.
+ */
+export type TopBandStyle = "slim" | "full";
+
+export const TOP_BAND_STYLES: readonly TopBandStyle[] = ["slim", "full"];
+
+export const DEFAULT_TOP_BAND_STYLE: TopBandStyle = "slim";
+
+export function resolvedTopBandStyle(layout: Pick<DisplayChromeLayoutConfig, "topBandStyle">): TopBandStyle {
+  return layout.topBandStyle === "full" || layout.topBandStyle === "slim"
+    ? layout.topBandStyle
+    : DEFAULT_TOP_BAND_STYLE;
+}
+
+/** Same bounds as {@link clampTopBandHourMarkerSizeMultiplier}. */
+export function resolvedSlimTopBandSizeMultiplier(
+  layout: Pick<DisplayChromeLayoutConfig, "slimTopBandSizeMultiplier">,
+): number {
+  const raw = layout.slimTopBandSizeMultiplier;
+  return typeof raw === "number" && Number.isFinite(raw) ? clampTopBandHourMarkerSizeMultiplier(raw) : 1;
+}
+
+/**
  * Layout / visibility for fixed display chrome (instrument strips around the map).
  * Independent of civil-time semantics in {@link DisplayTimeConfig}.
  */
 export interface DisplayChromeLayoutConfig {
+  /** How the top band is drawn. Omitted means {@link DEFAULT_TOP_BAND_STYLE}. */
+  topBandStyle?: TopBandStyle;
+  /** Scales the slim top band as a whole. The full band is sized by its hour markers. Default 1 when omitted. */
+  slimTopBandSizeMultiplier?: number;
   /** Lower-left reference-city civil date/time HUD (not map layers). */
   bottomInformationBarVisible: boolean;
   /**
@@ -399,6 +427,8 @@ export interface DisplayChromeLayoutConfig {
 }
 
 export const DEFAULT_DISPLAY_CHROME_LAYOUT_CONFIG: DisplayChromeLayoutConfig = {
+  topBandStyle: DEFAULT_TOP_BAND_STYLE,
+  slimTopBandSizeMultiplier: 1,
   bottomInformationBarVisible: true,
   bottomTimeStackShowDate: true,
   bottomTimeStackShowTime: true,

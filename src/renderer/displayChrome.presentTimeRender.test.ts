@@ -23,7 +23,14 @@ import { createTimeContext } from "../core/time";
 import * as canvasExecutor from "./renderPlan/canvasRenderPlanExecutor";
 import * as presentTimeTickPlan from "./renderPlan/topBandPresentTimeTickPlan";
 import type { RenderPlan } from "./renderPlan/renderPlanTypes";
-import { buildDisplayChromeState, renderDisplayChrome } from "./displayChrome";
+import { buildDisplayChromeState as buildChromeStateOfAnyStyle, renderDisplayChrome } from "./displayChrome";
+
+/** These tests are about the rows of the full top band. */
+const buildDisplayChromeState: typeof buildChromeStateOfAnyStyle = (options) =>
+  buildChromeStateOfAnyStyle({
+    ...options,
+    displayChromeLayout: { ...options.displayChromeLayout, topBandStyle: "full" },
+  });
 
 /** Enough of CanvasRenderingContext2D for {@link canvasExecutor.executeRenderPlanOnCanvas} under {@link renderDisplayChrome}. */
 function createChromeTestCanvas2DContext(): CanvasRenderingContext2D {
