@@ -33,3 +33,6 @@ tools/eclipse/source/5MKLEcatalog.txt
 
 # Development artifacts (screenshots, diffs, temporary worktrees)
 .artifacts/
+
+# Vitest reports and artifacts
+.vitest/

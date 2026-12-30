@@ -1,27 +1,34 @@
 # Development state
 
 Updated: 2026-12-29
-Status: IDLE
+Status: ACTIVE
 
 ## Active work item
 
-None.
+[LIB-097](work/LIB-097-remove-page-margin.md) — Remove the page margin around the canvas.
+
+Next step: zero the body margin in `src/App.css`, then compare every scenario with the previous rendering.
 
 ## Queue
 
-No proposed items yet. Candidates found during LIB-094, to be written up when direction is given:
+Phase 1, regression safety net, in order (LIB-096 is done):
 
-1. Remove the default 8 px body margin so the canvas fills the viewport (rendered-output change).
-2. Vitest 5 upgrade to clear the four remaining dev-toolchain audit advisories.
-3. Tidy the scaffold-era Tauri assumptions in `vite.config.ts`.
+1. [LIB-098](work/LIB-098-committed-visual-baselines.md) — Committed visual baselines in the completion gate. After LIB-097, because the margin change moves every capture.
+
+Candidates, not yet written up:
+
+- happy-dom 21, to clear the one remaining dev-toolchain audit advisory.
+- Tidy the scaffold-era Tauri assumptions in `vite.config.ts`.
 
 ## Last completed
 
-[LIB-095](work/LIB-095-split-reference-docs-by-subsystem.md) — Reference docs split by subsystem.
+[LIB-096](work/LIB-096-vitest-5-upgrade.md) — Vitest 5 upgrade.
 
-Previous: [LIB-094](work/LIB-094-containerized-dev-environment-and-autonomous-workflow.md) — Containerized development environment and autonomous workflow.
+Previous: [LIB-095](work/LIB-095-split-reference-docs-by-subsystem.md) — Reference docs split by subsystem.
 
-Before that: [LIB-093](work/LIB-093-galactic-center-and-anticenter-tracking-targets.md) — Galactic Center and Galactic Anticenter tracking targets. ADR 0037. That commit (`bee96ba`) is where `main` and `cursor-era` sit.
+Before that: [LIB-094](work/LIB-094-containerized-dev-environment-and-autonomous-workflow.md) — Containerized development environment and autonomous workflow.
+
+The LIB-093 commit (`bee96ba`) is where `main` and `cursor-era` sit.
 
 ## Blockers
 
