@@ -67,6 +67,7 @@ import type { TimeContext } from "../layers/types";
 import { isProductTimeLiveEnough } from "../core/liveProductTimePolicy";
 import { isWallClockCurrentSource } from "./dynamicSourceTimePolicy";
 import { earthquakeArchiveSource } from "./earthquakeArchive";
+import { cloudsArchiveSource } from "./cloudsArchive";
 import { issArchiveSource } from "./issArchive";
 import {
   createProductTimeArchive,
@@ -79,6 +80,8 @@ const CLOUDS_SNAPSHOT_RETENTION = 4;
 
 /** The live feed holds a day of earthquakes. */
 const LIVE_EARTHQUAKES_REACH_MS = 24 * 60 * 60 * 1000;
+/** Clouds change slowly enough for the current ones to stand in for those of a few hours ago. */
+const LIVE_CLOUDS_REACH_MS = 3 * 60 * 60 * 1000;
 
 /**
  * Create a process-local lifecycle host for the app shell.
@@ -120,9 +123,14 @@ export function createDynamicDataLifecycleHost(
     issArchiveSource({ fetchFn: deps.orbitalTracksLiveFetchFn }),
     deps,
   );
+  const cloudsArchive = createProductTimeArchive(
+    cloudsArchiveSource({ nowMs: deps.nowMs, fetchFn: deps.cloudsIrLiveFetchFn }),
+    deps,
+  );
   const archives = new Map<DynamicSourceId, ProductTimeArchive<unknown>>([
     [USGS_EARTHQUAKES_SOURCE_ID, earthquakeArchive],
     [ISS_ORBITAL_TRACK_SOURCE_ID, issArchive],
+    [GLOBAL_CLOUDS_IR_SOURCE_ID, cloudsArchive],
   ]);
 
   let disposed = false;
@@ -249,8 +257,13 @@ export function createDynamicDataLifecycleHost(
       },
       getArchiveStatus: archiveStatus,
       getPreparedEquirectRaster(sourceId) {
-        if (!allowPreparedView(sourceId)) return null;
-        return materializer.selectForProductInstant(sourceId, instant);
+        const live = () => materializer.selectForProductInstant(sourceId, instant);
+        if (sourceId === GLOBAL_CLOUDS_IR_SOURCE_ID && archiveInUse(sourceId) !== null) {
+          const wallMs = wallClockUtcMs ?? instant;
+          const liveCovers = instant <= wallMs && wallMs - instant <= LIVE_CLOUDS_REACH_MS;
+          return fromArchive(cloudsArchive, liveCovers, live);
+        }
+        return allowPreparedView(sourceId) ? live() : null;
       },
       getPreparedCloudOpacity(sourceId) {
         if (!allowPreparedView(sourceId)) return null;
@@ -542,6 +555,7 @@ export function armDynamicLifecycleConsumers(
   const { followedTime } = flags;
   if (followedTime !== undefined) {
     const shown: DynamicSourceId[] = [
+      ...(flags.cloudsIrOverlay ? [GLOBAL_CLOUDS_IR_SOURCE_ID] : []),
       ...(flags.earthquakes ? [USGS_EARTHQUAKES_SOURCE_ID] : []),
       ...(flags.orbitalTracks ? [ISS_ORBITAL_TRACK_SOURCE_ID] : []),
     ];

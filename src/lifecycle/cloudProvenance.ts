@@ -57,8 +57,9 @@ export const CLOUDS_EUMET_LICENSE_NOTE =
 export const CLOUDS_GIBS_LICENSE_NOTE =
   "NASA GIBS / Earthdata imagery is free and open for public use with attribution. Live feed URL is not persisted in SceneConfig — only the durable sourceId is. Fixture bytes are app-local test/demo content.";
 
-export type CloudsOriginStamp = "live" | "fixture";
-export type CloudsOrigin = "live" | "cached-live" | "fixture";
+/** "archive": images chosen for the time on screen, so their age says nothing about them. */
+export type CloudsOriginStamp = "live" | "archive" | "fixture";
+export type CloudsOrigin = "live" | "cached-live" | "archive" | "fixture";
 export type CloudsObservationFreshnessBand = "fresh" | "stale" | "excessively-stale";
 export type CloudsCoverageKind = "global" | "partial";
 
@@ -96,7 +97,7 @@ export type CloudsConfigStatusHint =
   | "fixture";
 
 export function isCloudsOriginStamp(value: unknown): value is CloudsOriginStamp {
-  return value === "live" || value === "fixture";
+  return value === "live" || value === "archive" || value === "fixture";
 }
 
 export { isCloudsProviderKind };
@@ -130,6 +131,7 @@ export function cloudsShouldPaint(
   if (provenance.origin === "fixture") {
     return options.allowFixturePaint === true;
   }
+  if (provenance.origin === "archive") return true;
   return (
     provenance.freshnessBand === "fresh" || provenance.freshnessBand === "stale"
   );

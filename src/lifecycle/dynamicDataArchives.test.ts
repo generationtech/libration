@@ -13,6 +13,8 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { encodeRgbaPng } from "./cloudsPng";
+import { GLOBAL_CLOUDS_IR_SOURCE_ID } from "./dynamicEquirectSourceCatalog";
 import {
   armDynamicLifecycleConsumers,
   createDynamicDataLifecycleHost,
@@ -159,5 +161,43 @@ describe("live data and the archive", () => {
     await vi.advanceTimersByTimeAsync(100);
     expect(at()).toEqual({ origin: "archive-tle", status: "shown" });
     host.dispose();
+  });
+
+  it("shows clouds of the time on screen, and says when there can be none", async () => {
+    const createObjectURL = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:past");
+    vi.spyOn(URL, "revokeObjectURL").mockReturnValue(undefined);
+    const host = createDynamicDataLifecycleHost({
+      cloudsIrLiveFetchFn: async (url) => {
+        const size = (name: string) => Number(new RegExp(`${name}=(\\d+)`, "i").exec(url)?.[1]);
+        const [width, height] = [size("WIDTH"), size("HEIGHT")];
+        const png = encodeRgbaPng(width, height, new Uint8Array(width * height * 4).fill(255));
+        return new Response(png as Uint8Array<ArrayBuffer>, {
+          headers: { "content-type": "image/png" },
+        });
+      },
+    });
+    const at = (shownMs: number) => {
+      const attachment = host.attachForProductInstant(shownMs, { wallClockUtcMs: Date.now() });
+      return {
+        src: attachment.getPreparedEquirectRaster(GLOBAL_CLOUDS_IR_SOURCE_ID)?.src,
+        status: attachment.getArchiveStatus?.(GLOBAL_CLOUDS_IR_SOURCE_ID),
+      };
+    };
+    const shownMs = Date.UTC(2024, 5, 1, 16);
+    at(shownMs);
+    armDynamicLifecycleConsumers(host, {
+      cloudsIrOverlay: true,
+      cloudParticipationOn: false,
+      earthquakes: false,
+      orbitalTracks: false,
+      productTimeLiveEnough: false,
+      followedTime: () => ({ utcMs: shownMs, speed: 600 }),
+    });
+    await vi.advanceTimersByTimeAsync(1_000);
+    await vi.waitFor(() => expect(at(shownMs)).toEqual({ src: "blob:past", status: "shown" }));
+    expect(createObjectURL).toHaveBeenCalled();
+    expect(at(NOW + 5 * 24 * HOUR)).toEqual({ src: undefined, status: "future" });
+    host.dispose();
+    vi.restoreAllMocks();
   });
 });

@@ -1,11 +1,11 @@
 # Development state
 
 Updated: 2026-12-30
-Status: ACTIVE
+Status: IDLE
 
 ## Active work item
 
-[LIB-118](work/LIB-118-past-clouds.md) — past clouds. Last of four items in phase 6 of the [plan](ROADMAP.md#planned-phases), time navigation.
+None. Phase 6 of the [plan](ROADMAP.md#planned-phases), time navigation, is complete.
 
 ## Queue
 
@@ -15,21 +15,22 @@ Candidates, not yet written up:
 
 - Smoother accelerated playback: about 27 ms of work a frame, 53 during a solar eclipse (LIB-106).
 - happy-dom 21, to clear the one remaining dev-toolchain audit advisory.
+- Join live cloud images in the worker that joins past ones (LIB-118).
 - Tidy the scaffold-era Tauri assumptions in `vite.config.ts`.
 
 ## Last completed
 
-[LIB-117](work/LIB-117-past-iss.md) — the ISS at the time shown, from archived orbits.
+[LIB-118](work/LIB-118-past-clouds.md) — clouds of the time shown, from archived satellite images.
 
-Previous: [LIB-116](work/LIB-116-past-earthquakes.md) — earthquakes of the time shown, from the USGS catalogue.
+Previous: [LIB-117](work/LIB-117-past-iss.md) — the ISS at the time shown, from archived orbits.
 
-Before that: [LIB-115](work/LIB-115-timeline.md) — a timeline that moves the shown time.
+Before that: [LIB-116](work/LIB-116-past-earthquakes.md) — earthquakes of the time shown, from the USGS catalogue.
 
-Then: [LIB-114](work/LIB-114-visible-lunar-locus.md) — the lunar locus is silver instead of near-black, so it can be seen.
+Then: [LIB-115](work/LIB-115-timeline.md) — a timeline that moves the shown time.
 
-Before that: [LIB-113](work/LIB-113-density-by-zoom.md) — a finer grid and more earthquake labels as the map is zoomed in.
+Before that: [LIB-114](work/LIB-114-visible-lunar-locus.md) — the lunar locus is silver instead of near-black, so it can be seen.
 
-Then: [LIB-112](work/LIB-112-sharp-zoomed-map.md) — the map, city lights, and shading are sharp when zoomed in.
+Then: [LIB-113](work/LIB-113-density-by-zoom.md) — a finer grid and more earthquake labels as the map is zoomed in.
 
 Earlier: [LIB-107](work/LIB-107-visual-refinement.md) — a new look for the map, the instrument, and the controls. Merged into `claude-era` with LIB-108 and LIB-109 on 2026-12-30.
 
@@ -45,6 +46,6 @@ None.
 
 ## Waiting on the human
 
-- **Direction.** After phase 6: starting phase 7, or going back for the parts of phase 4 that were not built ([`docs/ROADMAP.md`](ROADMAP.md#planned-phases)).
+- **Direction.** Starting phase 7 (observer astronomy), or going back for the parts of phase 4 that were not built ([`docs/ROADMAP.md`](ROADMAP.md#planned-phases)).
 - **Firewall.** `ufw` is active on the development host; if the LAN URL does not load, opening ports 1420 and 4173 needs root.
 - **2.0.0 release.** Tag `v2.0.0` is on the remote (checked 2026-12-29); `main` is 15 commits ahead of it. Whether a GitHub Release was published was not checked.

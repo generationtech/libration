@@ -31,7 +31,7 @@ The plan the owner approved in December 2026. The owner starts each phase; the a
 | 1–3 | Tooling and baselines, cleanup, performance | Complete |
 | 4 | Finishing the scene view: pinch zoom, saved and linkable view | Complete, except animated moves between frames, a generic target picker, and click to inspect latitude, longitude, and time |
 | 5 | Zoom fidelity: detail tiles, density by zoom, zoomed-view artifacts | Complete |
-| 6 | Time navigation: a timeline to scrub, and past clouds, earthquakes, and ISS so that live layers follow product time | In progress |
+| 6 | Time navigation: a timeline to scrub, and past clouds, earthquakes, and ISS so that live layers follow product time | Complete |
 | 7 | Observer astronomy: Sun and Moon altitude, azimuth, rise, and set for the reference city; lunar horizon and moonlight geometry; then perigee, apogee, and nodes | |
 | 8 | Astronomical events: playback of solstices, equinoxes, conjunctions, and perigee full moons, with an event browser | |
 | 9 | Presets and configuration: composable named presets, export and import, settings search, undo and redo, a first-run path | |

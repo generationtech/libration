@@ -11,6 +11,7 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
+import { createGeneratedRasterHold } from "./canvas/generatedRasterHold";
 import { isCityPinsPayload } from "../layers/cityPinsPayload";
 import { isDynamicPointFeaturesPayload } from "../layers/dynamicPointFeaturesPayload";
 import { isDynamicTracksPayload } from "../layers/dynamicTracksPayload";
@@ -91,6 +92,10 @@ export class CanvasRenderBackend implements RenderBackend {
   private readonly shadingRasterCache = createSolarShadingRasterCache();
   private readonly rasterFailedAtMs = new Map<string, number>();
   private readonly shownDetailTiles = new Set<string>();
+  private readonly generatedRasters = createGeneratedRasterHold({
+    isLoaded: (src) => this.ensureRasterImage(src) !== null,
+    release: (src) => this.rasterImages.delete(src),
+  });
   /** Decoding a tile takes several milliseconds, so a frame takes on one new tile at most. */
   private mayDecodeTile = true;
   private emissiveRasterCache: {
@@ -189,6 +194,7 @@ export class CanvasRenderBackend implements RenderBackend {
       }
       ctx.restore();
     }
+    this.generatedRasters.endFrame();
 
     if (useSceneInset) {
       ctx.restore();
@@ -305,7 +311,7 @@ export class CanvasRenderBackend implements RenderBackend {
     }
     const { width: w, height: h } = viewport;
     return buildBaseRasterMapRenderPlan({
-      src: layer.data.src,
+      src: this.generatedRasters.srcToDraw(layer.id, layer.data.src),
       // Tiles are drawn over the whole image, so on a see-through layer both would show.
       detail: layer.opacity >= 1 ? layer.data.detail : undefined,
       devicePixelRatio: viewport.devicePixelRatio,

@@ -45,7 +45,7 @@ export type PreparedEquirectRasterView = Readonly<{
   licenseNote?: string;
   freshness: DynamicSnapshotFreshness;
   contentType?: string;
-  origin?: "live" | "fixture";
+  origin?: "live" | "archive" | "fixture";
   coverageKind?: "global" | "partial";
   coverageNote?: string;
   cloudProviderKind?: EquirectRasterSnapshotBody["cloudProviderKind"];

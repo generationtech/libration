@@ -27,6 +27,16 @@ export const CLOUDS_EUMET_LAYER_ID = "mumi:worldcloudmap_ir108";
 /** Meteosat Full Earth Scan IR 10.8 µm (MSG). 15-minute slots. */
 export const CLOUDS_MSG_FES_LAYER_ID = "msg_fes:ir108";
 
+/**
+ * A 256-entry palette holds these gray images to within one level, and is 40% smaller. The server
+ * is slow enough for that to decide whether an image arrives before the request times out.
+ */
+const EUMET_IMAGE_FORMAT = "image/png8";
+
+/** The west and east edges of the part of the world an image is asked for. */
+export type CloudsLongitudes = readonly [west: number, east: number];
+const WHOLE_WORLD: CloudsLongitudes = [-180, 180];
+
 export const CLOUDS_EUMET_WIDTH_PX = 2048;
 export const CLOUDS_EUMET_HEIGHT_PX = 1024;
 export const CLOUDS_EUMET_SLOT_MS = 3 * 60 * 60 * 1000;
@@ -73,6 +83,7 @@ export function buildCloudsEumetWmsGetMapUrl(
     width: CLOUDS_EUMET_WIDTH_PX,
     height: CLOUDS_EUMET_HEIGHT_PX,
   },
+  [west, east]: CloudsLongitudes = WHOLE_WORLD,
 ): string {
   const time = formatCloudsEumetWmsTime(observationTimeMs);
   if (time === null) {
@@ -85,10 +96,10 @@ export function buildCloudsEumetWmsGetMapUrl(
     LAYERS: CLOUDS_EUMET_LAYER_ID,
     STYLES: "",
     CRS: "EPSG:4326",
-    BBOX: "-90,-180,90,180",
+    BBOX: `-90,${west},90,${east}`,
     WIDTH: String(size.width),
     HEIGHT: String(size.height),
-    FORMAT: "image/png",
+    FORMAT: EUMET_IMAGE_FORMAT,
     TRANSPARENT: "TRUE",
     TIME: time,
   });
@@ -152,6 +163,7 @@ export function buildCloudsMsgFesWmsGetMapUrl(
     width: CLOUDS_EUMET_WIDTH_PX,
     height: CLOUDS_EUMET_HEIGHT_PX,
   },
+  [west, east]: CloudsLongitudes = WHOLE_WORLD,
 ): string {
   const time = formatCloudsMsgFesWmsTime(observationTimeMs);
   if (time === null) {
@@ -164,10 +176,10 @@ export function buildCloudsMsgFesWmsGetMapUrl(
     LAYERS: CLOUDS_MSG_FES_LAYER_ID,
     STYLES: "",
     CRS: "EPSG:4326",
-    BBOX: "-90,-180,90,180",
+    BBOX: `-90,${west},90,${east}`,
     WIDTH: String(size.width),
     HEIGHT: String(size.height),
-    FORMAT: "image/png",
+    FORMAT: EUMET_IMAGE_FORMAT,
     TRANSPARENT: "TRUE",
     TIME: time,
   });

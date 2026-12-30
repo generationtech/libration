@@ -64,6 +64,38 @@ function looksLikeXmlOrHtml(bytes: Uint8Array): boolean {
   return bytes[i] === 0x3c;
 }
 
+/**
+ * Palette images, as EUMETView serves for `image/png8`. One with few colours packs several pixels
+ * in a byte, and one with no clear pixels has no alpha in its palette.
+ */
+function paletteToRgba8(
+  packed: ArrayLike<number>,
+  depth: number,
+  palette: readonly (readonly number[])[],
+  width: number,
+  height: number,
+): Uint8Array | null {
+  const rowBytes = Math.ceil((width * depth) / 8);
+  if (packed.length < rowBytes * height) return null;
+  const mask = (1 << depth) - 1;
+  const table = new Uint8Array(256 * 4);
+  palette.forEach(([r = 0, g = 0, b = 0, alpha = 255], i) => table.set([r, g, b, alpha], i * 4));
+  const rgba = new Uint8Array(width * height * 4);
+  let out = 0;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++, out += 4) {
+      const bit = x * depth;
+      const byte = packed[y * rowBytes + (bit >> 3)]!;
+      const entry = ((byte >> (8 - depth - (bit & 7))) & mask) * 4;
+      rgba[out] = table[entry]!;
+      rgba[out + 1] = table[entry + 1]!;
+      rgba[out + 2] = table[entry + 2]!;
+      rgba[out + 3] = table[entry + 3]!;
+    }
+  }
+  return rgba;
+}
+
 function toRgba8(
   data: Uint8Array | Uint8ClampedArray | Uint16Array,
   channels: number,
@@ -95,17 +127,20 @@ export function decodeCloudsPngRgba(bytes: Uint8Array): CloudsPngRgba | null {
   }
   try {
     const decoded = decode(bytes);
-    const { width, height, channels, data } = decoded;
+    const { width, height, channels, data, depth, palette } = decoded;
     if (
       !Number.isFinite(width) ||
       !Number.isFinite(height) ||
       width <= 0 ||
       height <= 0 ||
-      channels !== 4
+      (palette === undefined && channels !== 4)
     ) {
       return null;
     }
-    const rgba = toRgba8(data, channels, width * height);
+    const rgba =
+      palette === undefined
+        ? toRgba8(data, channels, width * height)
+        : paletteToRgba8(data, depth, palette, width, height);
     if (rgba === null) return null;
     return {
       width,
@@ -181,31 +216,39 @@ export function validateCloudsPngBytes(
   if (decoded === null) {
     return { ok: false, error: "png decode failed or alpha channel missing" };
   }
+  const problem = cloudsImageProblem(decoded, options);
+  return problem === null
+    ? {
+        ok: true,
+        width: decoded.width,
+        height: decoded.height,
+        opaqueRatio: decoded.opaqueRatio,
+        byteLength: bytes.byteLength,
+      }
+    : { ok: false, error: problem };
+}
+
+/** Why a decoded image cannot be used, or null when it can. */
+export function cloudsImageProblem(
+  decoded: CloudsPngRgba,
+  options: ValidateCloudsPngOptions = {},
+): string | null {
   if (
     options.requireGibsDimensions === true &&
     (decoded.width !== CLOUDS_GIBS_WIDTH_PX || decoded.height !== CLOUDS_GIBS_HEIGHT_PX)
   ) {
-    return {
-      ok: false,
-      error: `unexpected png dimensions ${decoded.width}x${decoded.height}`,
-    };
+    return `unexpected png dimensions ${decoded.width}x${decoded.height}`;
   }
   if (
     options.requireEumetDimensions === true &&
     (decoded.width !== CLOUDS_EUMET_WIDTH_PX ||
       decoded.height !== CLOUDS_EUMET_HEIGHT_PX)
   ) {
-    return {
-      ok: false,
-      error: `unexpected png dimensions ${decoded.width}x${decoded.height}`,
-    };
+    return `unexpected png dimensions ${decoded.width}x${decoded.height}`;
   }
   const minRatio = options.minCoverageRatio ?? CLOUDS_PNG_MIN_USABLE_COVERAGE_RATIO;
   if (decoded.opaqueRatio < minRatio) {
-    return {
-      ok: false,
-      error: "implausibly empty mosaic coverage",
-    };
+    return "implausibly empty mosaic coverage";
   }
   if (options.requireAfricaEuropeCoverage === true) {
     const africa = sampleEquirectRgbaAlpha(
@@ -223,17 +266,8 @@ export function validateCloudsPngBytes(
       CLOUDS_EUMET_EUROPE_SAMPLE_LAT_DEG,
     );
     if ((africa ?? 0) === 0 || (europe ?? 0) === 0) {
-      return {
-        ok: false,
-        error: "Africa/Europe sample is transparent; not a global ring",
-      };
+      return "Africa/Europe sample is transparent; not a global ring";
     }
   }
-  return {
-    ok: true,
-    width: decoded.width,
-    height: decoded.height,
-    opaqueRatio: decoded.opaqueRatio,
-    byteLength: bytes.byteLength,
-  };
+  return null;
 }

@@ -89,7 +89,7 @@ export function descriptionForLayersTopic(id: LayersTopicId): string {
     case "earthquakes":
       return "Live USGS earthquakes from the past day. Filters are applied locally.";
     case "weather":
-      return "Recent clouds from weather satellites.";
+      return "Clouds from weather satellites.";
     case "advanced":
       return "How overlays stay readable over bright and dark ground.";
     default: {

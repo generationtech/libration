@@ -53,7 +53,7 @@ Facts worth knowing:
 
 Verbs: `key`, `click`, `hover`, `wheel`, `drag`, `select`, `fill`, `check`, `uncheck`, `wait`, `shot` (intermediate capture), `eval` (print a page expression). Selectors are Playwright selectors (`text=Layers`, CSS, `data-testid`); `@x,y` is a CSS-pixel point. The canvas is `aria-hidden`: scene content is reachable only by coordinates, so read a capture first to find where to click.
 
-When a check needs logic the verbs cannot express — loops, timing, reading state between steps — write a short script against `tools/visual/harness.ts` and run it with `./dev visual-run <script.ts>`. Keep throwaway scripts under `.artifacts/`.
+When a check needs logic the verbs cannot express — loops, timing, reading state between steps — write a short script against `tools/visual/harness.ts` and run it with `./dev visual-run <script.ts>`. Do not start another container while one is loading its page: the browser drops its requests (`ERR_NETWORK_CHANGED`). Keep throwaway scripts under `.artifacts/`.
 
 ### Committed baselines
 

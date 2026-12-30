@@ -85,9 +85,9 @@ See [ADR 0004](docs/decisions/0004-one-canonical-utc-instant-per-frame.md).
 
 **Rationale.** The three production-optional live sources (Clouds, earthquakes, ISS TLE) describe wall-clock-now reality. Painting them onto a materially different product instant — a 2017 eclipse, an accelerated future Demo — would make the instrument temporally incoherent in the same way a stray `Date.now()` would.
 
-**Consequence.** The frame may read wall-clock now once at the top (already required to distinguish real vs demo time) and pass it into the current-only gate. Downstream of that point, layers still consume only the product instant and prepared views. Durable enable preferences are not mutated by temporary suppression. Historical-capable sources may later declare a different time policy.
+**Consequence.** The frame may read wall-clock now once at the top (already required to distinguish real vs demo time) and pass it into the current-only gate. Downstream of that point, layers still consume only the product instant and prepared views. Durable enable preferences are not mutated by temporary suppression. Away from the present, a source shows what its provider’s archive holds for the shown time, or nothing.
 
-See [ADR 0013](docs/decisions/0013-current-only-internet-data-requires-live-enough-product-time.md).
+See [ADR 0013](docs/decisions/0013-current-only-internet-data-requires-live-enough-product-time.md) and [ADR 0045](docs/decisions/0045-archives-followed-by-product-time.md).
 
 ### 3.5 Observational data distinguishes product, observation, and acquisition time
 

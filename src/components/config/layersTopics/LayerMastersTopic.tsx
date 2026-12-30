@@ -102,7 +102,7 @@ const LAYER_TITLES: Partial<Record<SceneContentId, string>> = {
   lunarEclipse:
     "Earth's shadow on the Moon, and where the eclipse can be seen. Nothing is drawn unless an eclipse is near.",
   globalCloudsIr:
-    "Recent clouds from weather satellites. Neighboring areas can be from different times, and the poles are not covered. Its look is set under Weather.",
+    "Clouds from weather satellites. Neighboring areas can be from different times, and the poles are not covered. Its look is set under Weather.",
 };
 
 const ARCHIVED_LAYERS: readonly ArchivedLayer[] = ["iss", "earthquakes", "clouds"];

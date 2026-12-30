@@ -50,6 +50,7 @@ import {
   EUMET_WMS_GET_CAPABILITIES_URL,
   buildCloudsEumetWmsGetMapUrl,
   buildCloudsMsgFesWmsGetMapUrl,
+  type CloudsLongitudes,
   floorToCloudsEumetSlotMs,
   floorToCloudsMsgFesSlotMs,
   formatCloudsEumetWmsTime,
@@ -64,6 +65,8 @@ import {
   decodeCloudsPngRgba,
   encodeRgbaPng,
   validateCloudsPngBytes,
+  cloudsImageProblem,
+  type CloudsPngRgba,
 } from "./cloudsPng";
 import { getCloudsQualityPlane } from "./cloudQuality";
 import {
@@ -73,6 +76,7 @@ import {
   compositeCloudHighlightLayers,
   selectCloudsPaintableComponents,
   type CloudsHighlightLayer,
+  type CloudsPaintedComponent,
 } from "./cloudsComposite";
 import {
   CLOUDS_ACQUIRE_CONCURRENCY,
@@ -106,7 +110,8 @@ import type {
 import type { DynamicSnapshotRecord } from "./dynamicSnapshotTypes";
 import type { LiveHttpFetchFn, LiveHttpFetchOk } from "./liveHttpAcquisitionTypes";
 
-export const GLOBAL_CLOUDS_IR_ACQUIRE_TIMEOUT_MS = 15_000;
+/** EUMETSAT can take over half a minute to send a full-size image. */
+export const GLOBAL_CLOUDS_IR_ACQUIRE_TIMEOUT_MS = 45_000;
 
 export const GLOBAL_CLOUDS_IR_LIVE_ACCEPT_CONTENT_TYPES = ["image/png"] as const;
 
@@ -152,7 +157,8 @@ export type GlobalCloudsIrLiveAcquireOptions = GlobalCloudsIrAcquireOptions &
     ) => Uint8Array;
   }>;
 
-type CachedSectorVersion = Readonly<{
+/** One satellite image, reduced to its clouds. */
+export type CloudsSectorVersion = Readonly<{
   observationTimeMs: number;
   acquiredAtMs: number;
   width: number;
@@ -351,7 +357,7 @@ export function createGlobalCloudsIrFixtureAcquisitionAdapter(
   );
 }
 
-async function runPool<T>(
+export async function runPool<T>(
   items: readonly T[],
   limit: number,
   fn: (item: T) => Promise<void>,
@@ -370,12 +376,12 @@ async function runPool<T>(
   );
 }
 
-function latestCached(versions: CachedSectorVersion[] | undefined): CachedSectorVersion | null {
+function latestCached(versions: CloudsSectorVersion[] | undefined): CloudsSectorVersion | null {
   if (versions === undefined || versions.length === 0) return null;
   return versions[0] ?? null;
 }
 
-function retainSector(versions: CachedSectorVersion[], next: CachedSectorVersion): CachedSectorVersion[] {
+function retainSector(versions: CloudsSectorVersion[], next: CloudsSectorVersion): CloudsSectorVersion[] {
   const without = versions.filter((v) => v.observationTimeMs !== next.observationTimeMs);
   return [next, ...without].slice(0, CLOUDS_SECTOR_RETENTION);
 }
@@ -387,7 +393,7 @@ function gibsLayerForSector(sectorId: CloudsSectorId): string | null {
   return null;
 }
 
-function searchTimesForSector(
+export function searchTimesForSector(
   sectorId: CloudsSectorId,
   nowMs: number,
   eumetCapsXml: string | null,
@@ -416,22 +422,41 @@ function searchTimesForSector(
   return listCloudsObservationSearchTimesMs(start, CLOUDS_GIBS_TIME_SEARCH_STEPS);
 }
 
-function buildSectorGetMapUrl(
+export type CloudsImageSize = Readonly<{ width: number; height: number }>;
+
+export const CLOUDS_PROBE_SIZE: CloudsImageSize = {
+  width: CLOUDS_GIBS_PROBE_WIDTH_PX,
+  height: CLOUDS_GIBS_PROBE_HEIGHT_PX,
+};
+const FULL_SIZE: CloudsImageSize = {
+  width: CLOUDS_GIBS_WIDTH_PX,
+  height: CLOUDS_GIBS_HEIGHT_PX,
+};
+
+export const isEumetsatCloudsSector = (sectorId: CloudsSectorId): boolean =>
+  sectorId === CLOUDS_SECTOR_EUMET_RING || sectorId === CLOUDS_SECTOR_METEOSAT;
+
+/** EUMETSAT's images can also be asked for in strips of longitude. */
+export function buildEumetsatCloudsUrl(
   sectorId: CloudsSectorId,
   observationTimeMs: number,
-  probe: boolean,
+  size: CloudsImageSize,
+  longitudes?: CloudsLongitudes,
 ): string {
-  const size = probe
-    ? { width: CLOUDS_GIBS_PROBE_WIDTH_PX, height: CLOUDS_GIBS_PROBE_HEIGHT_PX }
-    : { width: CLOUDS_GIBS_WIDTH_PX, height: CLOUDS_GIBS_HEIGHT_PX };
-  if (sectorId === CLOUDS_SECTOR_EUMET_RING) {
-    if (probe) {
-      return buildCloudsEumetWmsGetMapUrl(observationTimeMs, size);
-    }
-    return buildCloudsEumetWmsGetMapUrl(observationTimeMs);
-  }
-  if (sectorId === CLOUDS_SECTOR_METEOSAT) {
-    return buildCloudsMsgFesWmsGetMapUrl(observationTimeMs, size);
+  const build =
+    sectorId === CLOUDS_SECTOR_EUMET_RING
+      ? buildCloudsEumetWmsGetMapUrl
+      : buildCloudsMsgFesWmsGetMapUrl;
+  return build(observationTimeMs, size, longitudes);
+}
+
+export function buildCloudsSectorGetMapUrl(
+  sectorId: CloudsSectorId,
+  observationTimeMs: number,
+  size: CloudsImageSize,
+): string {
+  if (isEumetsatCloudsSector(sectorId)) {
+    return buildEumetsatCloudsUrl(sectorId, observationTimeMs, size);
   }
   const layer = gibsLayerForSector(sectorId);
   if (layer === null) {
@@ -440,6 +465,147 @@ function buildSectorGetMapUrl(
   return buildCloudsGibsSectorGetMapUrl(layer, observationTimeMs, size);
 }
 
+/** Checks one satellite image and keeps its clouds, or says why it cannot be used. */
+export function readCloudsSectorImage(
+  sectorId: CloudsSectorId,
+  image: CloudsPngRgba | null,
+  times: Readonly<{ observationTimeMs: number; acquiredAtMs: number }>,
+  requireSize: CloudsImageSize | null,
+): CloudsSectorVersion | Readonly<{ error: string }> {
+  if (image === null) return { error: `${sectorId} image could not be read` };
+  const { width, height, rgba } = image;
+  if (requireSize !== null && (width !== requireSize.width || height !== requireSize.height)) {
+    return { error: `unexpected png dimensions ${width}x${height}` };
+  }
+  const problem = cloudsImageProblem(
+    image,
+    sectorId === CLOUDS_SECTOR_EUMET_RING
+      ? {
+          minCoverageRatio: CLOUDS_EUMET_MIN_USABLE_COVERAGE_RATIO,
+          requireAfricaEuropeCoverage: true,
+        }
+      : { minCoverageRatio: SECTOR_DISK_MIN_COVERAGE },
+  );
+  if (problem !== null) return { error: problem };
+  const planes = materializeCloudsSourcePlanes(
+    rgba,
+    CLOUDS_SECTOR_SPECS[sectorId].irInterpretation,
+  );
+  return {
+    ...times,
+    width,
+    height,
+    highlightRgba: planes.cloudRgba,
+    coverageMask: planes.coverageMask,
+    transferVersion: activeCloudsTransferVersion(),
+  };
+}
+
+export type CloudsSectorVersions = ReadonlyMap<CloudsSectorId, CloudsSectorVersion>;
+
+function paintableCloudsSectors(
+  sectors: CloudsSectorVersions,
+  productUtcMs: number,
+): CloudsPaintedComponent[] {
+  return selectCloudsPaintableComponents(
+    [...sectors].map(([sectorId, { observationTimeMs, acquiredAtMs }]) => ({
+      sectorId,
+      observationTimeMs,
+      acquiredAtMs,
+      coverageOk: true,
+    })),
+    productUtcMs,
+  );
+}
+
+/** Joins the satellite images that are recent enough at `productUtcMs` into one of the world. */
+export function composeCloudsSectors(
+  sectors: CloudsSectorVersions,
+  productUtcMs: number,
+  options: Pick<GlobalCloudsIrLiveAcquireOptions, "tintComposite" | "versionIdFor"> = {},
+): DynamicAcquisitionResult {
+  const painted = paintableCloudsSectors(sectors, productUtcMs);
+  if (painted.length === 0) {
+    return { ok: false, error: "no usable clouds sector" };
+  }
+  const paintOrder = cloudsCompositePaintOrder(painted, productUtcMs);
+  const layers: CloudsHighlightLayer[] = [];
+  let width = 0;
+  let height = 0;
+  for (const sectorId of paintOrder) {
+    const row = sectors.get(sectorId);
+    if (row === undefined) continue;
+    if (width === 0) {
+      width = row.width;
+      height = row.height;
+    }
+    if (row.width !== width || row.height !== height) {
+      return { ok: false, error: "clouds sector dimension mismatch" };
+    }
+    layers.push({
+      sectorId,
+      width: row.width,
+      height: row.height,
+      rgba: row.highlightRgba,
+      coverageMask: row.coverageMask,
+      qualityWeight: getCloudsQualityPlane(sectorId, row.width, row.height) ?? undefined,
+      observationTimeMs: row.observationTimeMs,
+    });
+  }
+  const composed = compositeCloudHighlightLayers(layers, paintOrder, productUtcMs);
+  if (composed === null) {
+    return { ok: false, error: "clouds composite failed" };
+  }
+  const rgba =
+    options.tintComposite?.(composed.rgba, layers, paintOrder, productUtcMs) ?? composed.rgba;
+  const encoded = encodeRgbaPng(composed.width, composed.height, rgba);
+  if (encoded === null) {
+    return { ok: false, error: "clouds composite encode failed" };
+  }
+  const meta = buildCloudsCompositeMeta(painted, composed.ringOwnsPixels);
+  if (meta === null) {
+    return { ok: false, error: "clouds composite metadata failed" };
+  }
+  const acquiredAtMs = Math.max(...painted.map((c) => c.acquiredAtMs));
+  const versionId =
+    options.versionIdFor?.(meta.newestObservationTimeMs, acquiredAtMs) ??
+    `clouds-ir-live-composite-${meta.newestObservationTimeMs}-${painted.length}`;
+  const hasRing = painted.some((c) => c.sectorId === CLOUDS_SECTOR_EUMET_RING);
+  const coverageKind = hasRing || painted.length >= 4 ? "global" : "partial";
+  const record = buildDynamicSnapshotRecord(
+    {
+      sourceId: GLOBAL_CLOUDS_IR_SOURCE_ID,
+      kind: "equirectRaster",
+      versionId,
+      acquiredAtMs,
+      validTimeMs: meta.newestObservationTimeMs,
+      origin: "live",
+      attribution: CLOUDS_CATALOG_ATTRIBUTION,
+      licenseNote: `${CLOUDS_EUMET_LICENSE_NOTE} ${CLOUDS_GIBS_LICENSE_NOTE}`,
+    },
+    {
+      kind: "equirectRaster",
+      contentType: "image/png",
+      lonMinDeg: -180,
+      lonMaxDeg: 180,
+      latMinDeg: -90,
+      latMaxDeg: 90,
+      byteLength: encoded.byteLength,
+      coverageKind,
+      coverageNote:
+        coverageKind === "global"
+          ? CLOUDS_GLOBAL_COVERAGE_NOTE
+          : CLOUDS_PARTIAL_COVERAGE_NOTE,
+      cloudProviderKind: CLOUDS_PROVIDER_COMPOSITE,
+      cloudHighlightApplied: true,
+      cloudComposite: meta,
+    },
+  );
+  if (record === null) {
+    return { ok: false, error: "invalid snapshot record" };
+  }
+  return { ok: true, entry: { record, payloadBytes: encoded } };
+}
 export function createGlobalCloudsIrLiveHttpAcquisitionAdapter(
   options: GlobalCloudsIrLiveAcquireOptions = {},
 ): DynamicSnapshotAcquisitionAdapter {
@@ -459,7 +625,7 @@ export function createGlobalCloudsIrLiveHttpAcquisitionAdapter(
   };
   const tintComposite = options.tintComposite;
 
-  const cache = new Map<CloudsSectorId, CachedSectorVersion[]>();
+  const cache = new Map<CloudsSectorId, CloudsSectorVersion[]>();
   let lastRingFetchAtMs: number | null = null;
   let eumetCapsXml: string | null = null;
   let eumetCapsAtMs: number | null = null;
@@ -549,7 +715,7 @@ export function createGlobalCloudsIrLiveHttpAcquisitionAdapter(
       ) {
         return;
       }
-      const probeUrl = buildSectorGetMapUrl(sectorId, observationTimeMs, true);
+      const probeUrl = buildCloudsSectorGetMapUrl(sectorId, observationTimeMs, CLOUDS_PROBE_SIZE);
       const probed = await fetchPng(probeUrl, signal);
       if (probed === null) {
         lastError = `${sectorId} probe failed`;
@@ -562,50 +728,23 @@ export function createGlobalCloudsIrLiveHttpAcquisitionAdapter(
         lastError = probeOk.error;
         continue;
       }
-      const fullUrl = buildSectorGetMapUrl(sectorId, observationTimeMs, false);
+      const fullUrl = buildCloudsSectorGetMapUrl(sectorId, observationTimeMs, FULL_SIZE);
       const full = await fetchPng(fullUrl, signal);
       if (full === null) {
         lastError = `${sectorId} GetMap failed`;
         continue;
       }
-      const isRing = sectorId === CLOUDS_SECTOR_EUMET_RING;
-      const validated = validateCloudsPngBytes(full.bytes, {
-        ...(requireMosaicDimensions
-          ? isRing
-            ? { requireEumetDimensions: true }
-            : { requireGibsDimensions: true }
-          : {}),
-        ...(isRing
-          ? {
-              minCoverageRatio: CLOUDS_EUMET_MIN_USABLE_COVERAGE_RATIO,
-              requireAfricaEuropeCoverage: true,
-            }
-          : { minCoverageRatio: SECTOR_DISK_MIN_COVERAGE }),
-      });
-      if (!validated.ok) {
-        lastError = validated.error;
-        continue;
-      }
-      const decoded = decodeCloudsPngRgba(full.bytes);
-      if (decoded === null) {
-        lastError = `${sectorId} decode failed`;
-        continue;
-      }
-      const planes = materializeCloudsSourcePlanes(
-        decoded.rgba,
-        spec.irInterpretation,
-      );
-      void getCloudsQualityPlane(sectorId, decoded.width, decoded.height);
       const acquiredAtMs = nowMs();
-      const next: CachedSectorVersion = {
-        observationTimeMs,
-        acquiredAtMs,
-        width: decoded.width,
-        height: decoded.height,
-        highlightRgba: planes.cloudRgba,
-        coverageMask: planes.coverageMask,
-        transferVersion,
-      };
+      const next = readCloudsSectorImage(
+        sectorId,
+        decodeCloudsPngRgba(full.bytes),
+        { observationTimeMs, acquiredAtMs },
+        requireMosaicDimensions ? FULL_SIZE : null,
+      );
+      if ("error" in next) {
+        lastError = next.error;
+        continue;
+      }
       cache.set(sectorId, retainSector(cache.get(sectorId) ?? [], next));
       if (sectorId === CLOUDS_SECTOR_EUMET_RING) {
         lastRingFetchAtMs = acquiredAtMs;
@@ -617,114 +756,28 @@ export function createGlobalCloudsIrLiveHttpAcquisitionAdapter(
 
   function buildComposite(signal?: AbortSignal): DynamicAcquisitionResult {
     if (signal?.aborted) return { ok: false, error: "aborted" };
+    const sectors = new Map<CloudsSectorId, CloudsSectorVersion>();
+    for (const sectorId of CLOUDS_SECTOR_IDS) {
+      const row = latestCached(cache.get(sectorId));
+      if (row !== null) sectors.set(sectorId, row);
+    }
     const productUtcMs = nowMs();
-    const candidates = CLOUDS_SECTOR_IDS.flatMap((sectorId) => {
-      const row = latestCached(cache.get(sectorId));
-      if (row === null) return [];
-      return [
-        {
-          sectorId,
-          observationTimeMs: row.observationTimeMs,
-          acquiredAtMs: row.acquiredAtMs,
-          coverageOk: true,
-        },
-      ];
-    });
-    const painted = selectCloudsPaintableComponents(candidates, productUtcMs);
-    if (painted.length === 0) {
-      return { ok: false, error: "no usable clouds sector" };
-    }
-    const paintOrder = cloudsCompositePaintOrder(painted, productUtcMs);
-    const layers: CloudsHighlightLayer[] = [];
-    let width = 0;
-    let height = 0;
-    for (const sectorId of paintOrder) {
-      const row = latestCached(cache.get(sectorId));
-      if (row === null) continue;
-      if (width === 0) {
-        width = row.width;
-        height = row.height;
-      }
-      if (row.width !== width || row.height !== height) {
-        return { ok: false, error: "clouds sector dimension mismatch" };
-      }
-      layers.push({
-        sectorId,
-        width: row.width,
-        height: row.height,
-        rgba: row.highlightRgba,
-        coverageMask: row.coverageMask,
-        qualityWeight: getCloudsQualityPlane(sectorId, row.width, row.height) ?? undefined,
-        observationTimeMs: row.observationTimeMs,
-      });
-    }
-    const composed = compositeCloudHighlightLayers(layers, paintOrder, productUtcMs);
-    if (composed === null) {
-      return { ok: false, error: "clouds composite failed" };
-    }
-    const rgba =
-      tintComposite !== undefined
-        ? tintComposite(composed.rgba, layers, paintOrder, productUtcMs)
-        : composed.rgba;
-    const encoded = encodeRgbaPng(composed.width, composed.height, rgba);
-    if (encoded === null) {
-      return { ok: false, error: "clouds composite encode failed" };
-    }
-    const meta = buildCloudsCompositeMeta(painted, composed.ringOwnsPixels);
-    if (meta === null) {
-      return { ok: false, error: "clouds composite metadata failed" };
-    }
-    const compositeKey = `${CLOUDS_COMPOSITE_AUTHORITY_VERSION}|${activeCloudsTransferVersion()}|${tintComposite !== undefined ? "tint" : "plain"}|${painted
+    const painted = paintableCloudsSectors(sectors, productUtcMs);
+    const key = `${CLOUDS_COMPOSITE_AUTHORITY_VERSION}|${activeCloudsTransferVersion()}|${tintComposite !== undefined ? "tint" : "plain"}|${painted
       .map((c) => `${c.sectorId}:${c.observationTimeMs}`)
       .sort()
       .join("|")}`;
-    if (compositeKey === lastCompositeKey && lastCompositeResult !== null && lastCompositeResult.ok) {
+    if (key === lastCompositeKey && lastCompositeResult !== null) {
       return lastCompositeResult;
     }
-    const acquiredAtMs = Math.max(...painted.map((c) => c.acquiredAtMs));
-    const versionId =
-      acquireOptions.versionIdFor?.(meta.newestObservationTimeMs, acquiredAtMs) ??
-      `clouds-ir-live-composite-${meta.newestObservationTimeMs}-${painted.length}`;
-    const hasRing = painted.some((c) => c.sectorId === CLOUDS_SECTOR_EUMET_RING);
-    const coverageKind = hasRing || painted.length >= 4 ? "global" : "partial";
-    const record = buildDynamicSnapshotRecord(
-      {
-        sourceId: GLOBAL_CLOUDS_IR_SOURCE_ID,
-        kind: "equirectRaster",
-        versionId,
-        acquiredAtMs,
-        validTimeMs: meta.newestObservationTimeMs,
-        origin: "live",
-        attribution: CLOUDS_CATALOG_ATTRIBUTION,
-        licenseNote: `${CLOUDS_EUMET_LICENSE_NOTE} ${CLOUDS_GIBS_LICENSE_NOTE}`,
-      },
-      {
-        kind: "equirectRaster",
-        contentType: "image/png",
-        lonMinDeg: -180,
-        lonMaxDeg: 180,
-        latMinDeg: -90,
-        latMaxDeg: 90,
-        byteLength: encoded.byteLength,
-        coverageKind,
-        coverageNote:
-          coverageKind === "global"
-            ? CLOUDS_GLOBAL_COVERAGE_NOTE
-            : CLOUDS_PARTIAL_COVERAGE_NOTE,
-        cloudProviderKind: CLOUDS_PROVIDER_COMPOSITE,
-        cloudHighlightApplied: true,
-        cloudComposite: meta,
-      },
-    );
-    if (record === null) {
-      return { ok: false, error: "invalid snapshot record" };
+    const result = composeCloudsSectors(sectors, productUtcMs, {
+      ...(tintComposite !== undefined ? { tintComposite } : {}),
+      ...(options.versionIdFor !== undefined ? { versionIdFor: options.versionIdFor } : {}),
+    });
+    if (result.ok) {
+      lastCompositeKey = key;
+      lastCompositeResult = result;
     }
-    const result: DynamicAcquisitionResult = {
-      ok: true,
-      entry: { record, payloadBytes: encoded },
-    };
-    lastCompositeKey = compositeKey;
-    lastCompositeResult = result;
     return result;
   }
 
