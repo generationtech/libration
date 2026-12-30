@@ -103,10 +103,10 @@ describe("buildLunarLocusRenderPlan", () => {
     if (line?.kind !== "line") {
       return;
     }
-    expect(line.stroke).toMatch(/28,\s*38,\s*56/);
+    expect(line.stroke).toMatch(/197,\s*212,\s*232/);
     expect(line.stroke).not.toMatch(/255,\s*200,\s*120/);
     expect(line.strokeWidthPx).toBeCloseTo(1.2, 5);
-    expect(DEFAULT_LUNAR_LOCUS_STROKE_RGB).toBe("#1c2638");
+    expect(DEFAULT_LUNAR_LOCUS_STROKE_RGB).toBe("#c5d4e8");
   });
 
   it("propagates custom locus color and thickness without changing geometry", () => {

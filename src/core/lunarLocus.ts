@@ -49,10 +49,16 @@ export const LUNAR_LOCUS_INTERP_SUBDIVISIONS = 12;
 export const LUNAR_LOCUS_CACHE_BUCKET_MS = 1000;
 
 /**
- * Same RGB as the Moon marker's unlit / new-moon disc (`rgba(28, 38, 56, …)`).
- * Plan-builder alpha/veil match the solar analemma. Not the lunar ground-track light stroke.
+ * The Moon's silver (ADR 0041), shared with the libration mark.
+ * Plan-builder alpha/veil match the solar analemma. Not the bluer lunar ground-track stroke.
  */
-export const DEFAULT_LUNAR_LOCUS_STROKE_RGB = "#1c2638";
+export const DEFAULT_LUNAR_LOCUS_STROKE_RGB = "#c5d4e8";
+
+/**
+ * The default before LIB-114: near-black, and all but invisible on the ocean and at night. Every
+ * configuration saved until then holds it, whether or not the color was ever touched.
+ */
+export const SUPERSEDED_LUNAR_LOCUS_STROKE_RGB = "#1c2638";
 
 /** Representative verification epochs (tests and DEV fixtures). Not a standstill model. */
 export const LUNAR_LOCUS_EPOCH_UTC = {

@@ -19,9 +19,11 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-113](work/LIB-113-density-by-zoom.md) — a finer grid and more earthquake labels as the map is zoomed in.
+[LIB-114](work/LIB-114-visible-lunar-locus.md) — the lunar locus is silver instead of near-black, so it can be seen.
 
-Previous: [LIB-112](work/LIB-112-sharp-zoomed-map.md) — the map, city lights, and shading are sharp when zoomed in.
+Previous: [LIB-113](work/LIB-113-density-by-zoom.md) — a finer grid and more earthquake labels as the map is zoomed in.
+
+Before that: [LIB-112](work/LIB-112-sharp-zoomed-map.md) — the map, city lights, and shading are sharp when zoomed in.
 
 Earlier: [LIB-111](work/LIB-111-saved-and-linkable-view.md) — the map view is remembered, and its address is a link to it.
 

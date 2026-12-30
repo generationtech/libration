@@ -206,7 +206,7 @@ function pushWrappedOpenPolyline(
 function strokeRgba(css: string, alpha: number): string {
   const px = parseCssColorToRgba8888(css);
   if (!px) {
-    return `rgba(28, 38, 56, ${alpha})`;
+    return `rgba(197, 212, 232, ${alpha})`;
   }
   return `rgba(${px.r}, ${px.g}, ${px.b}, ${alpha})`;
 }

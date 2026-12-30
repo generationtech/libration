@@ -377,7 +377,7 @@ describe("LayersTab Moon and astronomy path styling", () => {
     selectLayersTopic("astronomyPaths");
     const locusColor = screen.getByLabelText("Lunar locus color") as HTMLInputElement;
     const analemmaColor = screen.getByLabelText("Solar analemma color") as HTMLInputElement;
-    expect(locusColor.value).toBe("#1c2638");
+    expect(locusColor.value).toBe("#c5d4e8");
     expect(analemmaColor.value).toBe("#ffc878");
     fireEvent.change(locusColor, { target: { value: "#112233" } });
     fireEvent.change(analemmaColor, { target: { value: "#fedcba" } });

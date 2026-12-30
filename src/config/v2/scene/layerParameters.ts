@@ -27,7 +27,10 @@ import { normalizeSolarEclipsePresentation } from "../../../core/eclipse/solarEc
 import { normalizeIssOrbitalPresentation } from "../../../core/issOrbitalPresentation";
 import { normalizeLunarGroundTrackExtentHours } from "../../../core/lunarGroundTrack";
 import { normalizeLunarGroundTrackStrokeCss } from "../../../core/lunarGroundTrackAppearance";
-import { DEFAULT_LUNAR_LOCUS_STROKE_RGB } from "../../../core/lunarLocus";
+import {
+  DEFAULT_LUNAR_LOCUS_STROKE_RGB,
+  SUPERSEDED_LUNAR_LOCUS_STROKE_RGB,
+} from "../../../core/lunarLocus";
 import {
   milkyWayPresentationToParameters,
   normalizeMilkyWayPresentation,
@@ -84,7 +87,17 @@ const DERIVED_PARAMETER_NORMALIZERS: ReadonlyMap<string, (p: Parameters) => Para
   ["sublunarPoint", (p) => ({ ...p, ...normalizeSublunarMarkerAppearance(p) })],
   [
     "sublunarLocus",
-    (p) => ({ ...p, ...normalizePathStroke(p, DEFAULT_LUNAR_LOCUS_STROKE_RGB) }),
+    (p) => {
+      const stroke = normalizePathStroke(p, DEFAULT_LUNAR_LOCUS_STROKE_RGB);
+      return {
+        ...p,
+        ...stroke,
+        strokeColor:
+          stroke.strokeColor === SUPERSEDED_LUNAR_LOCUS_STROKE_RGB
+            ? DEFAULT_LUNAR_LOCUS_STROKE_RGB
+            : stroke.strokeColor,
+      };
+    },
   ],
   [
     "solarAnalemmaGroundTrack",

@@ -34,6 +34,7 @@ import {
   DEFAULT_CLOUDS_LAYER_OPACITY,
   applyLunarGroundTrackColorToScene,
   applyLunarLocusStrokeToScene,
+  lunarLocusStrokeFromScene,
   applySolarAnalemmaStrokeToScene,
   applyIssOrbitalPresentationToScene,
   issOrbitalPresentationFromScene,
@@ -1100,7 +1101,7 @@ describe("SceneConfig (Phase 1)", () => {
     const locus = v2.scene?.layers.find((l) => l.id === "lunarLocus");
     const analemma = v2.scene?.layers.find((l) => l.id === "solarAnalemma");
     expect(locus?.source.kind === "derived" ? locus.source.parameters?.strokeColor : undefined).toBe(
-      "#1c2638",
+      "#c5d4e8",
     );
     expect(locus?.source.kind === "derived" ? locus.source.parameters?.strokeThickness : undefined).toBe(
       "normal",
@@ -1111,6 +1112,15 @@ describe("SceneConfig (Phase 1)", () => {
     expect(analemma?.source.kind === "derived" ? analemma.source.parameters?.strokeThickness : undefined).toBe(
       "normal",
     );
+  });
+
+  it("replaces the near-black lunar locus color that older saved scenes hold, and keeps a chosen one", () => {
+    const loadedColor = (strokeColor: string) => {
+      const saved = applyLunarLocusStrokeToScene(buildDefaultSceneConfig(), { strokeColor });
+      return lunarLocusStrokeFromScene(normalizeSceneConfig(saved)).strokeColor;
+    };
+    expect(loadedColor("#1c2638")).toBe("#c5d4e8");
+    expect(loadedColor("#1c2639")).toBe("#1c2639");
   });
 });
 

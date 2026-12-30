@@ -4,6 +4,8 @@ Feature checklist for [visual verification](../VISUAL_VERIFICATION.md). Scenario
 
 ## Lunar locus cycle continuity
 
+The figure must be plain to see at normal viewing size, over ocean, land, and night, without knowing where to look. A baseline that matches does not show this; look at the capture.
+
 When the lunar locus is in view, accelerated demo playback through at least one complete Moon traversal of the figure must show no migrating cusp, hook, zigzag, visible seam, or endpoint tail on the exposed line. The one-cycle seam belongs under the Moon glyph. Pause at northern and southern extremes, the crossing, the lobes, and near the dateline.
 
 ## Planetary objects (`planetary-objects`)
