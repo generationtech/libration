@@ -22,7 +22,7 @@ Three live feeds are wired, each classified `timePolicy: "wallClockCurrent"` und
 
 Physical cloud illumination participation is **off** for Clouds v3. Enabling the Clouds overlay arms acquisition; a stored `cloudParticipation` mode does not. The overlay factory forces `cloudParticipationMode: "off"`.
 
-Layer masters checkboxes (`globalCloudsIr` labeled **Clouds**, `earthquakes`, `orbitalTracks`) are the production enablement path. They mutate SceneConfig through `updateConfig` → `commitWorkingV2Update`, rebuild the registry, and call `syncDynamicLifecycleConsumers()`. Factory defaults keep all three off, so ordinary startup fetches nothing. Durable checked state is **not** cleared when Demo time is historical; Layers shows “Live-only data is hidden while viewing another product time.” while suppressed.
+Layer masters checkboxes (`globalCloudsIr` labeled **Clouds**, `earthquakes`, `orbitalTracks`) are the production enablement path. They mutate SceneConfig through `updateConfig` → `commitWorkingV2Update`, rebuild the registry, and call `syncLifecycleConsumers()`. Factory defaults keep all three off, so ordinary startup fetches nothing. Durable checked state is **not** cleared when Demo time is historical; Layers shows “Live-only data is hidden while viewing another product time.” while suppressed.
 
 When every current-only consumer of a source is suppressed, `armDynamicLifecycleConsumers` **stops** periodic acquisition. Returning inside the live-enough window re-arms immediately (`runImmediately: true`) from a React effect driven by an eligibility flag — not from rAF.
 

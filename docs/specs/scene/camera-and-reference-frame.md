@@ -102,7 +102,7 @@ Raster layers (`imageBlit`, illumination `rasterPatch`, Clouds) currently dest-b
 | `scene.projectionId` = `equirectangular` | `SceneConfig` | Yes |
 | Scene camera | Runtime `SceneCamera` on `SceneRenderInput` (`scale`, `centerU`, `centerV`) | No (LIB-080) |
 | Scene/map reference frame | Runtime `SceneReferenceFrame` on `SceneRenderInput` (Earth-fixed default; Moon longitude-lock; Moon position-lock; Sun longitude-lock; Sun position-lock) | No (LIB-082–085) |
-| Pointer scene CSS | `App.tsx` ref; earthquake hover only | No |
+| Pointer scene CSS | `MapView.pointer` (`src/app/mapView.ts`); earthquake hover only | No |
 | Demo playback | Runtime ref | Transport not persisted |
 
 `SceneRenderInput` (`src/renderer/types.ts`) already carries frame, full viewport, layers, and `sceneLayerViewportPx`. It is the natural per-frame carrier for camera parameters.

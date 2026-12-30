@@ -153,7 +153,7 @@ There is **no** unused eclipse engine, Besselian-element parser, shadow-cone cod
 
 | Quantity | Status |
 |----------|--------|
-| Authoritative product UTC | `clockNowMs` once per frame → `TimeContext.now` |
+| Authoritative product UTC | `advanceProductClock` once per frame → `TimeContext.now` |
 | Real / demo / paused / accelerated | Demo **replaces** the source (`src/app/demoPlayback.ts`). Downstream sees `simulated` only |
 | Evaluate astronomy at arbitrary UTC | **Yes** for existing functions: they take `utcMs` and do not read the clock |
 

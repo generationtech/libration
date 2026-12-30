@@ -94,7 +94,7 @@ Each Layers topic is a module in `src/components/config/layersTopics/`, or one o
 
 Every edit routes through `updateConfig` → `commitWorkingV2Update`, so the panel cannot bypass normalization or persistence. Changes are saved immediately; there is no explicit save action.
 
-**Demo transport** controls in the Data tab post an action (`pause` / `resume` / `reset`) into `demoTransportActionRef`, which the next frame consumes. Transport state is runtime-only and is not persisted; `demoTime.speedMultiplier` and `startIsoUtc` are persisted.
+**Demo transport** controls in the Data tab post an action (`pause` / `resume` / `reset`) to `ProductClock.pendingTransport`, which the next frame consumes. Transport state is runtime-only and is not persisted; `demoTime.speedMultiplier` and `startIsoUtc` are persisted.
 
 ### Event playback
 

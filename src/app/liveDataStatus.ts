@@ -1,0 +1,148 @@
+/*
+ * Libration
+ * Copyright (C) 2026 Ken McDonald
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published
+ * by the Free Software Foundation, version 3.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
+
+/** What the Config panel says about the live overlays, derived from the frame's prepared data. */
+
+import { isSceneLayerEnabled, type SceneConfig } from "../config/v2/sceneConfig";
+import {
+  GLOBAL_CLOUDS_IR_SOURCE_ID,
+  ISS_ORBITAL_TRACK_SOURCE_ID,
+  USGS_EARTHQUAKES_SOURCE_ID,
+  cloudsConfigStatusHint,
+  earthquakeConfigStatusHint,
+  issConfigStatusHint,
+  issProvenanceFromPreparedTrack,
+  originStampFromPreparedEquirect,
+  originStampFromPreparedPointFeatures,
+  resolveCloudsProvenance,
+  resolveEarthquakeProvenance,
+  type CloudsConfigStatusHint,
+  type CloudsProvenance,
+  type EarthquakeConfigStatusHint,
+  type EarthquakeProvenance,
+  type IssConfigStatusHint,
+} from "../lifecycle";
+import type { TimeContext } from "../layers/types";
+
+export type LiveDataStatus = {
+  issHint: IssConfigStatusHint | null;
+  earthquakeHint: EarthquakeConfigStatusHint | null;
+  earthquakeProvenance: EarthquakeProvenance | null;
+  cloudsHint: CloudsConfigStatusHint | null;
+  cloudsProvenance: CloudsProvenance | null;
+};
+
+export const NO_LIVE_DATA_STATUS: LiveDataStatus = {
+  issHint: null,
+  earthquakeHint: null,
+  earthquakeProvenance: null,
+  cloudsHint: null,
+  cloudsProvenance: null,
+};
+
+export function resolveLiveDataStatus(
+  time: TimeContext,
+  scene: SceneConfig,
+  liveEnough: boolean,
+): LiveDataStatus {
+  const data = time.dynamicDataLifecycle;
+  const lifecycleState = (sourceId: Parameters<NonNullable<typeof data>["getLifecycleState"]>[0]) =>
+    data?.getLifecycleState(sourceId).state ?? "idle";
+
+  const iss = data?.getPreparedTracks(ISS_ORBITAL_TRACK_SOURCE_ID) ?? null;
+  const issState = lifecycleState(ISS_ORBITAL_TRACK_SOURCE_ID);
+  const issHint = issConfigStatusHint({
+    enabled: isSceneLayerEnabled(scene, "orbitalTracks"),
+    productTimeLiveEnough: liveEnough,
+    lifecycleState: issState,
+    provenance:
+      iss &&
+      issProvenanceFromPreparedTrack({
+        tracks: iss.tracks,
+        acquiredAtMs: iss.validTimeMs,
+        productUtcMs: time.now,
+        lifecycleState: issState,
+      }),
+  });
+
+  const quakes = data?.getPreparedPointFeatures(USGS_EARTHQUAKES_SOURCE_ID) ?? null;
+  const quakesState = lifecycleState(USGS_EARTHQUAKES_SOURCE_ID);
+  const earthquakeProvenance =
+    quakes &&
+    resolveEarthquakeProvenance({
+      originStamp: originStampFromPreparedPointFeatures(quakes),
+      acquiredAtMs: quakes.acquiredAtMs,
+      productUtcMs: time.now,
+      lifecycleState: quakesState,
+      versionId: quakes.versionId,
+    });
+  const earthquakeHint = earthquakeConfigStatusHint({
+    enabled: isSceneLayerEnabled(scene, "earthquakes"),
+    productTimeLiveEnough: liveEnough,
+    lifecycleState: quakesState,
+    provenance: earthquakeProvenance,
+  });
+
+  const clouds = data?.getPreparedEquirectRaster(GLOBAL_CLOUDS_IR_SOURCE_ID) ?? null;
+  const cloudsState = lifecycleState(GLOBAL_CLOUDS_IR_SOURCE_ID);
+  const cloudsProvenance =
+    clouds &&
+    resolveCloudsProvenance({
+      originStamp: originStampFromPreparedEquirect(clouds),
+      acquiredAtMs: clouds.acquiredAtMs,
+      validTimeMs: clouds.validTimeMs,
+      productUtcMs: time.now,
+      lifecycleState: cloudsState,
+      versionId: clouds.versionId,
+      ...(clouds.coverageKind !== undefined ? { coverageKind: clouds.coverageKind } : {}),
+      ...(clouds.cloudProviderKind !== undefined ? { providerKind: clouds.cloudProviderKind } : {}),
+      ...(clouds.cloudComposite !== undefined ? { cloudComposite: clouds.cloudComposite } : {}),
+    });
+  const cloudsHint = cloudsConfigStatusHint({
+    enabled: isSceneLayerEnabled(scene, "globalCloudsIr"),
+    productTimeLiveEnough: liveEnough,
+    lifecycleState: cloudsState,
+    provenance: cloudsProvenance,
+  });
+
+  return { issHint, earthquakeHint, earthquakeProvenance, cloudsHint, cloudsProvenance };
+}
+
+/** Whether two statuses read the same in the panel. */
+export function sameLiveDataStatus(a: LiveDataStatus, b: LiveDataStatus): boolean {
+  return (
+    a.issHint === b.issHint &&
+    a.earthquakeHint === b.earthquakeHint &&
+    a.cloudsHint === b.cloudsHint &&
+    sameFields(a.earthquakeProvenance, b.earthquakeProvenance, [
+      "origin",
+      "snapshotAgeMs",
+      "freshnessBand",
+      "versionId",
+    ]) &&
+    sameFields(a.cloudsProvenance, b.cloudsProvenance, [
+      "origin",
+      "observationAgeMs",
+      "freshnessBand",
+      "coverageKind",
+      "providerKind",
+      "versionId",
+      "newestObservationTimeMs",
+      "oldestObservationTimeMs",
+    ])
+  );
+}
+
+function sameFields<T extends object>(a: T | null, b: T | null, keys: readonly (keyof T)[]): boolean {
+  return a === null || b === null ? a === b : keys.every((key) => a[key] === b[key]);
+}

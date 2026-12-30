@@ -2,7 +2,7 @@
 
 Part of the [implementation reference](../IMPLEMENTATION.md). Event playback, which drives demo time, is in [`configuration-and-ui.md`](configuration-and-ui.md#event-playback).
 
-**One canonical UTC instant per frame.** `clockNowMs` is computed once in `renderFrame` and threaded through `TimeContext` to everything. There is no `Date.now()` call downstream of that point in the frame.
+**One canonical UTC instant per frame.** It is computed once, by `advanceProductClock` (`src/app/productClock.ts`), and threaded through `TimeContext` to everything. There is no `Date.now()` call downstream of that point in the frame.
 
 **Real time** is `Date.now()`. **Demo time** is a configured alternative source: `data.mode === "demo"` with `demoTime.enabled`, a `startIsoUtc` anchor (default `2030-06-15T12:00:00.000Z`), and a `speedMultiplier`. `computeEffectiveRenderTimeMs` and the transport helpers in `src/app/demoPlayback.ts` produce the simulated instant. Pause state lives in the runtime playback ref, not in the configuration document.
 

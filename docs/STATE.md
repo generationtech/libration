@@ -1,15 +1,15 @@
 # Development state
 
 Updated: 2026-12-29
-Status: ACTIVE
+Status: IDLE
 
 ## Active work item
 
-LIB-103 — Split the frame loop and pointer input out of `App.tsx`. Last item of phase 2, structural debt in the hot files.
+None. Phase 2, structural debt in the hot files, is complete (LIB-099 to LIB-103).
 
 ## Queue
 
-Nothing is written up after LIB-103.
+Nothing is written up.
 
 Candidates, not yet written up:
 
@@ -19,9 +19,9 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-102](work/LIB-102-split-layers-tab.md) — `LayersTab.tsx` split into one module per topic, on shared control rows.
+[LIB-103](work/LIB-103-split-app-frame-loop.md) — the frame loop, product clock, map view, and pointer input split out of `App.tsx`.
 
-Previous: [LIB-101](work/LIB-101-split-scene-config.md) — `sceneConfig.ts` split into modules under `src/config/v2/scene/`.
+Previous: [LIB-102](work/LIB-102-split-layers-tab.md) — `LayersTab.tsx` split into one module per topic, on shared control rows.
 
 The LIB-093 commit (`bee96ba`) is where `main` and `cursor-era` sit.
 

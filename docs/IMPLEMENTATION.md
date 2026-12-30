@@ -47,9 +47,9 @@ Not a defect list. These are places where the code is doing something subtle for
 
 | Path | Responsibility |
 |------|----------------|
-| `src/main.tsx`, `src/App.tsx` | Entry point and application shell: refs, frame loop, wiring |
+| `src/main.tsx`, `src/App.tsx` | Entry point and application shell: React state, configuration commits, page layout |
 | `src/dev/` | Development-only visual-scenario registry and process-local session (not a product subsystem) |
-| `src/app/` | Bootstrap (registry construction), render loop, render bridge, config commit path, demo playback, preset lifecycle |
+| `src/app/` | Runtime session, product clock, frame, canvas session, map view and pointer input, bootstrap (registry construction), render bridge, config commit path, demo playback, preset lifecycle |
 | `src/config/` | Resolvers, defaults, catalogs (base map, presentation), chrome and hour-marker configuration, semantic planning inputs |
 | `src/config/v2/` | `LibrationConfigV2`, `SceneConfig`, normalization, `localStorage` persistence, user presets |
 | `src/core/` | Product logic independent of rendering: time and civil projection, live-enough product-time policy, solar and lunar geometry, eclipse authority and Besselian geography, projection maths, illumination policies, overlay-readability frame, substrate lift model |

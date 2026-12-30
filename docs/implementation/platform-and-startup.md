@@ -46,17 +46,16 @@ The application is usable with no network. All base-map rasters, the emissive ni
 
 `index.html` loads `src/main.tsx`, which mounts `<App />` into `#root`.
 
-`src/App.tsx` is the application shell. On first render it establishes several refs that hold the authoritative runtime state outside React's render cycle:
+`src/App.tsx` is the application shell: React state, the configuration commit path, and the page around the canvas. The authoritative runtime state lives outside React, in one `AppSession` (`createAppSession`, `src/app/appFrame.ts`) built on first render:
 
-| Ref | Holds |
-|-----|-------|
+| Member | Holds |
+|--------|-------|
 | `workingV2Ref` | The normalized `LibrationConfigV2` document — the authoritative persisted configuration. |
 | `derivedAppConfigRef` | The runtime `AppConfig` derived from it via `v2ToAppConfig`. |
 | `registryRef` | The `LayerRegistry` built from the derived config. |
-| `canvasRef` | The single canvas element. |
-| `demoPlaybackRef` | Demo-time playback state (transport position, pause flag). |
-| `dynamicLifecycleHostRef` | The process-local dynamic data lifecycle host. |
-| `productInstantMsRef` | The most recent canonical product instant. |
+| `lifecycleHostRef` | The process-local dynamic data lifecycle host. |
+| `clock` | The `ProductClock` (`src/app/productClock.ts`): the latest product instant, Demo playback and its pending transport request, and event playback. |
+| `view` | The `MapView` (`src/app/mapView.ts`): camera, cover policy, tracking selection, reference frame, and pointer position. |
 
 Configuration is seeded by `resolveStartupWorkingV2(storage, buildFallback)` in `src/config/v2/workingV2Persistence.ts`:
 
@@ -73,7 +72,7 @@ In the Vite development server only (`import.meta.env.DEV`), `src/main.tsx` may 
 `src/App.tsx` (the shell, not the renderer) then:
 
 1. Passes `null` storage into `resolveStartupWorkingV2` so persisted user configuration cannot contaminate the fixture.
-2. Seeds `demoPlaybackRef` with `createPausedDemoPlaybackState`, so the product instant is the scenario UTC and stays frozen across reloads.
+2. Passes the scenario's Demo time to `createAppSession` as `pausedDemo`, so the product instant is the scenario UTC and stays frozen across reloads.
 3. Shows a small HTML banner with the scenario id and UTC (or a visible unknown-id error). Banner CSS is imported from the same DEV-only module. The Canvas backend, layers, and `RenderPlan` do not see the query string.
 
 While a scenario is applied, `persistWorkingV2` is a no-op (`setWorkingV2PersistenceSuppressed`), so fixture edits do not overwrite `libration.workingConfigV2.v1`. Unknown ids do not suppress persistence and do not substitute another scenario.
@@ -86,5 +85,5 @@ The layer registry is then built by `createLayerRegistryFromConfig` (`src/app/bo
 
 Two startup effects then run:
 
-- `syncDynamicLifecycleConsumers()` — arms dynamic-data acquisition for whatever the persisted configuration already had enabled, so a saved session resumes without requiring the user to toggle anything. The same helper runs after every `updateConfig` commit. If the lifecycle host has been `dispose()`d (the canvas render effect cleans it up; React StrictMode remounts that effect in development), `reviveDisposedDynamicLifecycleHost` replaces it before re-arming. `ensure*` on a disposed host is a no-op.
-- The render effect, which constructs the backend, waits for `backend.initialize(viewport)`, and only then starts the animation-frame loop. On setup it also calls `syncDynamicLifecycleConsumers()` so a StrictMode remount re-arms from current config.
+- `syncLifecycleConsumers()` — arms dynamic-data acquisition for whatever the persisted configuration already had enabled, so a saved session resumes without requiring the user to toggle anything. The same helper runs after every `updateConfig` commit. If the lifecycle host has been `dispose()`d (the canvas effect cleans it up; React StrictMode remounts that effect in development), `reviveDisposedDynamicLifecycleHost` replaces it before re-arming. `ensure*` on a disposed host is a no-op.
+- The canvas effect, which calls `startCanvasSession` (`src/app/canvasSession.ts`). That constructs the backend, attaches pointer input, waits for `backend.initialize(viewport)`, and only then starts the animation-frame loop. On setup it also calls `syncLifecycleConsumers()` so a StrictMode remount re-arms from current config.

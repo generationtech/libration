@@ -4,28 +4,23 @@ Part of the [implementation reference](../IMPLEMENTATION.md).
 
 ## Per-frame control flow
 
-The whole frame lives in `renderFrame` inside a single `useEffect` in `App.tsx`. It is driven by `runAnimationFrameLoop` (`src/app/renderLoop.ts`), and is additionally invoked on resize and whenever the backend reports that a deferred resource (such as a decoded image) became available.
+The whole frame is `renderAppFrame` in `src/app/appFrame.ts`. It reads and advances the `AppSession` and tells the React shell what changed through an `AppFrameListener`. `startCanvasSession` (`src/app/canvasSession.ts`) owns the canvas and backend and drives the frame with `runAnimationFrameLoop` (`src/app/renderLoop.ts`). The frame is additionally invoked on resize and whenever the backend reports that a deferred resource (such as a decoded image) became available.
 
 The sequence is:
 
 **1. Resolve the canonical instant.**
-`realNowMs = Date.now()`. If demo time is active, pending transport actions (`reset`, `resume`) are applied, `computeEffectiveRenderTimeMs` produces the simulated instant, and a pending `pause` is applied afterwards. The frame then commits to exactly one value:
+`advanceProductClock` (`src/app/productClock.ts`) takes `Date.now()` and returns the frame's one instant, `nowMs`: the wall clock, or the simulated instant while Demo is active. Pending transport actions `reset` and `resume` are applied before the simulated instant is computed, and a pending `pause` after it. When event playback ends an event, the clock moves to the next one in the same frame.
 
-```ts
-const clockNowMs = demoActive ? effectiveNowMs : realNowMs;
-productInstantMsRef.current = clockNowMs;
-```
-
-Everything downstream in the frame uses `clockNowMs`. There is no second clock. `deltaMs` is derived from the previous frame's clock value and is clamped to be non-negative; it resets to zero when demo mode is toggled, so a mode change cannot inject a spurious jump.
+Everything downstream in the frame uses that instant. There is no second clock. `deltaMs` is derived from the previous frame's clock value and is clamped to be non-negative; it resets to zero when demo mode is toggled, so a mode change cannot inject a spurious jump.
 
 **2. Compute the overlay-readability frame.**
 The shell resolves the effective base-map presentation for the current base map (`resolveEffectiveBaseMapPresentation` against the catalog entry) and the catalog's `capabilities` hint, then calls `computeOverlayReadabilityFrameFromTimeMs` with the instant, the emissive night-lights policy, those substrate inputs, and the scene's readability presentation. This produces **one** `OverlayReadabilityFrame` per frame that all participating layers share instead of each recomputing solar samples.
 
 **3. Attach the dynamic-data view.**
-`dynamicLifecycleHostRef.current.attachForProductInstant(clockNowMs)` produces a read-only attachment: resolve-by-source-id and prepared-view accessors bound to the product instant. It performs store reads only. It never fetches.
+`lifecycleHost.attachForProductInstant(nowMs)` produces a read-only attachment: resolve-by-source-id and prepared-view accessors bound to the product instant. It performs store reads only. It never fetches.
 
 **4. Build `TimeContext`.**
-`createTimeContext(clockNowMs, deltaMs, simulated, { overlayReadabilityFrame, dynamicDataLifecycle })`. This object is the single carrier of per-frame product time and per-frame derived context into the layer system.
+`createTimeContext(nowMs, deltaMs, simulated, { overlayReadabilityFrame, dynamicDataLifecycle })`. This object is the single carrier of per-frame product time and per-frame derived context into the layer system.
 
 **5. Evaluate layers.**
 `registry.update(time)` advances every registered layer, then `buildRenderableLayerStates(registry, time)` collects time-resolved layer states in composition order.
