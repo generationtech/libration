@@ -28,6 +28,7 @@ import { normalizeIssOrbitalPresentation } from "../../../core/issOrbitalPresent
 import { normalizeLunarGroundTrackExtentHours } from "../../../core/lunarGroundTrack";
 import { normalizeLunarGroundTrackStrokeCss } from "../../../core/lunarGroundTrackAppearance";
 import { normalizeLunarHorizonPresentation } from "../../../core/lunarHorizonPresentation";
+import { normalizeTimeZonesPresentation } from "../../../core/timeZonesPresentation";
 import {
   DEFAULT_LUNAR_LOCUS_STROKE_RGB,
   SUPERSEDED_LUNAR_LOCUS_STROKE_RGB,
@@ -85,6 +86,7 @@ const DERIVED_PARAMETER_NORMALIZERS: ReadonlyMap<string, (p: Parameters) => Para
     (p) => planetaryObjectsPresentationToParameters(normalizePlanetaryObjectsPresentation(p)),
   ],
   ["milkyWay", (p) => milkyWayPresentationToParameters(normalizeMilkyWayPresentation(p))],
+  ["timeZones", (p) => ({ ...p, ...normalizeTimeZonesPresentation(p) })],
   ["lunarHorizon", (p) => ({ ...p, ...normalizeLunarHorizonPresentation(p) })],
   ["sublunarPoint", (p) => ({ ...p, ...normalizeSublunarMarkerAppearance(p) })],
   [

@@ -5,7 +5,7 @@ Status: IDLE
 
 ## Active work item
 
-None. Phase 9 of the [roadmap](ROADMAP.md) is complete; phase 10 waits for the owner to start it.
+None. LIB-138 (dates and the date line) is next, then LIB-139 (solar noon and midnight).
 
 ## Queue
 
@@ -22,11 +22,13 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-136](work/LIB-136-first-run.md) — a first visit starts with the time and hour format of the device, and a short welcome to set them and choose a preset
+[LIB-137](work/LIB-137-time-zone-boundaries.md) — the map can show where clocks change, with the offset or local time of each zone
 
-Previous: [LIB-135](work/LIB-135-settings-search.md) — settings can be found by a word, from the panel or with the / key
+Previous: [LIB-136](work/LIB-136-first-run.md) — a first visit starts with the time and hour format of the device, and a short welcome to set them and choose a preset
 
-Before that: [LIB-134](work/LIB-134-settings-files.md) — settings and presets can be saved to a file and opened in another browser
+Before that: [LIB-135](work/LIB-135-settings-search.md) — settings can be found by a word, from the panel or with the / key
+
+Then: [LIB-134](work/LIB-134-settings-files.md) — settings and presets can be saved to a file and opened in another browser
 
 Then: [LIB-133](work/LIB-133-partial-presets.md) — presets hold chosen parts of the settings and can be combined; six come with Libration
 
@@ -39,8 +41,6 @@ Then: [LIB-130](work/LIB-130-event-browser.md) — a list of the year's events t
 Then: [LIB-129](work/LIB-129-event-playback-types.md) — event playback visits seasons, supermoons, and conjunctions.
 
 Then: [LIB-128](work/LIB-128-astronomical-events.md) — seasons, supermoons, and conjunctions worked out for 1900 to 2100.
-
-Then: [LIB-127](work/LIB-127-quieter-band-defaults.md) — smaller hours and no zone letters by default.
 
 ## Blockers
 

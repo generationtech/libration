@@ -1,6 +1,6 @@
 # ADR 0046 — Time zones come from a bundled OpenStreetMap grid
 
-Status: accepted (2026-12-30). The owner approved the data and its licence.
+Status: accepted (2026-12-30). The owner approved the data and its licence. The clock at sea is amended by [ADR 0052](0052-clocks-at-sea-follow-the-date-line.md).
 
 ## Context
 

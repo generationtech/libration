@@ -57,6 +57,7 @@ An ADR belongs here when a future developer could plausibly reconsider the decis
 | [0049](0049-seasons-supermoons-and-conjunctions-defined.md) | What counts as a season, a supermoon, and a conjunction | Accepted |
 | [0050](0050-undo-reverses-the-settings-a-change-touched.md) | Undo reverses the settings a change touched | Accepted |
 | [0051](0051-presets-hold-parts-of-the-settings.md) | Presets hold parts of the settings | Accepted |
+| [0052](0052-clocks-at-sea-follow-the-date-line.md) | Clocks at sea follow the date line | Accepted |
 
 Format: `NNNN-short-title.md`, with Context, Decision, Consequences, and Status.
 

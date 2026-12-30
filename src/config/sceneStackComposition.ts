@@ -61,6 +61,7 @@ const COMPOSITION_ELIGIBLE_DERIVED_PRODUCTS = new Set<string>([
   "lunarEclipseVisibility",
   "planetaryObjects",
   "milkyWay",
+  "timeZones",
   "lunarHorizon",
 ]);
 

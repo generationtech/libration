@@ -35,6 +35,8 @@ import {
   applyLunarGroundTrackColorToScene,
   applyLunarLocusPresentationToScene,
   applyLunarHorizonPresentationToScene,
+  applyTimeZonesPresentationToScene,
+  timeZonesPresentationFromScene,
   lunarHorizonPresentationFromScene,
   lunarLocusPresentationFromScene,
   applySolarAnalemmaStrokeToScene,
@@ -129,7 +131,7 @@ describe("SceneConfig (Phase 1)", () => {
     } as LibrationConfigV2);
     expect(v2.scene?.orderingMode).toBe("user");
     expect(v2.scene?.baseMap.opacity).toBe(1);
-    expect(v2.scene?.layers).toHaveLength(17);
+    expect(v2.scene?.layers).toHaveLength(18);
     expect(v2.scene?.layers.some((l) => l.id === "lunarEclipse")).toBe(true);
     expect(v2.scene?.layers.some((l) => l.id === "planetaryObjects")).toBe(true);
     expect(v2.scene?.layers.some((l) => l.id === "milkyWay")).toBe(true);
@@ -918,6 +920,24 @@ describe("SceneConfig (Phase 1)", () => {
       strokeColor: "#c5d4e8",
       strokeThickness: "normal",
       moonlitAreaVisible: false,
+    });
+  });
+
+  it("adds timeZones off to a scene saved before it existed, and repairs its values", () => {
+    const base = defaultLibrationConfigV2();
+    const added = normalizeLibrationConfig({
+      ...base,
+      scene: { ...base.scene, layers: base.scene.layers.filter((row) => row.id !== "timeZones") },
+    });
+    expect(isSceneLayerEnabled(added.scene, "timeZones")).toBe(false);
+    const repaired = normalizeLibrationConfig({
+      ...base,
+      scene: applyTimeZonesPresentationToScene(base.scene, { strokeColor: "nonsense", labels: "time" }),
+    });
+    expect(timeZonesPresentationFromScene(repaired.scene)).toEqual({
+      strokeColor: "#f5efdf",
+      strokeThickness: "normal",
+      labels: "time",
     });
   });
 

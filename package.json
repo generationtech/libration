@@ -12,6 +12,7 @@
     "maps:detail": "tsx tools/maps/prepareDetailTiles.ts",
     "maps:repair-corner": "tsx tools/maps/repairBlueMarbleCorner.ts",
     "timezones:prep": "tsx tools/timezones/prepareTimeZoneGrid.ts",
+    "timezones:map": "tsx tools/timezones/prepareTimeZoneMap.ts",
     "eclipse:prep": "tsx tools/eclipse/generateSolarEclipseAuthority.ts && tsx tools/eclipse/generateLunarEclipseAuthority.ts",
     "preview": "vite preview",
     "tauri": "tauri"

@@ -12,32 +12,14 @@
  */
 
 import type { TimeContext } from "../layers/types";
-import type { DynamicDataLifecycleAttachment } from "../lifecycle/dynamicDataLifecycleHostTypes";
-import type { OverlayReadabilityFrame } from "./overlayReadabilityFrame";
-import type { EclipseFrame } from "./eclipse/solarEclipseTypes";
 
 export function createTimeContext(
   now: number,
   deltaMs: number,
   simulated: boolean,
-  options?: {
-    overlayReadabilityFrame?: OverlayReadabilityFrame;
-    dynamicDataLifecycle?: DynamicDataLifecycleAttachment;
-    eclipseFrame?: EclipseFrame;
-  },
+  attachments: Omit<TimeContext, "now" | "deltaMs" | "simulated"> = {},
 ): TimeContext {
-  return {
-    now,
-    deltaMs,
-    simulated,
-    ...(options?.overlayReadabilityFrame !== undefined
-      ? { overlayReadabilityFrame: options.overlayReadabilityFrame }
-      : {}),
-    ...(options?.dynamicDataLifecycle !== undefined
-      ? { dynamicDataLifecycle: options.dynamicDataLifecycle }
-      : {}),
-    ...(options?.eclipseFrame !== undefined ? { eclipseFrame: options.eclipseFrame } : {}),
-  };
+  return { now, deltaMs, simulated, ...attachments };
 }
 
 export function nowTimeContext(

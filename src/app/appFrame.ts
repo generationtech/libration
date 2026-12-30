@@ -53,6 +53,7 @@ import {
   attachVisualScenarioPreparedTracks,
   getVisualScenarioExtraOverlayLayer,
 } from "../dev/visualScenarioRuntime";
+import type { TimeZoneMap } from "../core/timeZoneMap";
 import type { LayerRegistry } from "../layers/LayerRegistry";
 import { runtimeIdForDynamicPointFeaturesSceneLayer } from "../layers/dynamicPointFeaturesOverlayLayer";
 import { isDynamicPointFeaturesPayload } from "../layers/dynamicPointFeaturesPayload";
@@ -107,6 +108,8 @@ export type AppSession = {
   lifecycleHostRef: MutableRefObject<DynamicDataLifecycleHost>;
   clock: ProductClock;
   view: MapView;
+  /** Null until a layer has needed it and it has loaded. */
+  timeZoneMap: TimeZoneMap | null;
   profiler: FrameProfiler;
   /** The latest values given to the listener, so it hears only about changes. */
   reported: {
@@ -133,6 +136,7 @@ export function createAppSession(options: {
     lifecycleHostRef: { current: options.lifecycleHost },
     clock: createProductClock(Date.now(), options.pausedDemo),
     view: options.view,
+    timeZoneMap: null,
     profiler: new FrameProfiler(),
     reported: {
       status: NO_LIVE_DATA_STATUS,
@@ -181,7 +185,7 @@ export function renderAppFrame(
     resolveSceneEclipseFrame(scene, clockFrame.nowMs),
   );
   const time = profiler.measure("time context", () =>
-    buildFrameTime(scene, clockFrame, eclipseFrame, session.lifecycleHostRef.current),
+    buildFrameTime(scene, clockFrame, eclipseFrame, session.lifecycleHostRef.current, session.timeZoneMap),
   );
   const status = resolveLiveDataStatus(time, scene, clockFrame.liveEnough);
   if (!sameLiveDataStatus(status, session.reported.status)) {
@@ -309,6 +313,7 @@ function buildFrameTime(
   { realNowMs, nowMs, deltaMs, simulated }: ProductClockFrame,
   eclipseFrame: EclipseFrame,
   lifecycleHost: DynamicDataLifecycleHost,
+  timeZoneMap: TimeZoneMap | null,
 ): TimeContext {
   const emissive = scene.illumination.emissiveNightLights;
   const baseMap = getEquirectBaseMapCatalogEntry(scene.baseMap.id);
@@ -331,6 +336,7 @@ function buildFrameTime(
       scene.overlayReadability.presentation,
     ),
     eclipseFrame,
+    ...(timeZoneMap ? { timeZoneMap } : {}),
     dynamicDataLifecycle: attachVisualScenarioPreparedEquirect(
       attachVisualScenarioPreparedPointFeatures(
         attachVisualScenarioPreparedTracks(

@@ -76,3 +76,14 @@ Galactic-center **altitude contours** are a second line presentation: a point on
 - **L.** Lower-left HUD: date/time stay dominant; stacked event notices (eclipse + MW) do not overlap; two visible lines plus `+N more event(s)` when overflow applies. Narrow Config/map width: notices stay one line each.
 
 Factory defaults keep Milky Way off. Enabling the master does **not** turn altitude contours or viewing events on. Data Event playback may still tour MW windows while Layers presentation is off.
+
+## Time zones (LIB-137)
+
+Scenario `time-zones`; switch it on under Config → Layers → Show or hide.
+
+- A line runs only between places whose clocks differ. In July there is none between Germany and Italy. Finland and Belarus share a clock in July but not in January.
+- Labels stay inside their zone and clear of each other at every zoom. At sea there is one row.
+- Lines stay visible on sand and snow, and at night.
+- The OpenStreetMap credit shows at the upper right, also with labels off.
+- Panned past 180°, lines and labels go on without a gap.
+- The offset agrees with that of a clicked place on either side of a line.

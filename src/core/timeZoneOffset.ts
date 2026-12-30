@@ -54,3 +54,22 @@ export function utcOffsetHoursForTimeZone(nowMs: number, timeZone: string): numb
   const inTz = new Date(d.toLocaleString("en-US", { timeZone }));
   return (inTz.getTime() - utc.getTime()) / MS_PER_HOUR;
 }
+
+/** Null when this browser's time zone data is older than the zone. */
+export function knownUtcOffsetHours(nowMs: number, timeZone: string): number | null {
+  try {
+    return utcOffsetHoursForTimeZone(nowMs, timeZone);
+  } catch {
+    return null;
+  }
+}
+
+/** "UTC+5:30", or "UTC" for no offset. */
+export function formatUtcOffset(offsetHours: number): string {
+  const minutes = Math.round(Math.abs(offsetHours) * 60);
+  if (minutes === 0) {
+    return "UTC";
+  }
+  const rest = minutes % 60 === 0 ? "" : `:${String(minutes % 60).padStart(2, "0")}`;
+  return `UTC${offsetHours < 0 ? "−" : "+"}${Math.floor(minutes / 60)}${rest}`;
+}

@@ -11,7 +11,7 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 import { clockSpeed, endNavigation, isClockPaused, seekClock } from "./app/timeNavigation";
-import { loadTimeZoneGrid } from "./app/timeZoneGridLoader";
+import { loadTimeZoneGrid, loadTimeZoneMap } from "./app/timeZoneData";
 import {
   useCallback,
   useEffect,
@@ -250,7 +250,15 @@ export default function App() {
           }
         : {}),
     });
-  }, [clock, derivedAppConfigRef, lifecycleHostRef, scenario, workingV2Ref]);
+    if (session.timeZoneMap === null && isSceneLayerEnabled(scene, "timeZones")) {
+      loadTimeZoneMap().then(
+        (map) => {
+          session.timeZoneMap = map;
+        },
+        (error: unknown) => console.warn("No time zones on the map:", error),
+      );
+    }
+  }, [clock, derivedAppConfigRef, lifecycleHostRef, scenario, session, workingV2Ref]);
 
   const [configHistory] = useState(createConfigHistory);
 

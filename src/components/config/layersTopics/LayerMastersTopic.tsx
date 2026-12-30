@@ -66,6 +66,7 @@ const LAYER_GROUPS: readonly { title: string; keys: readonly SceneContentId[] }[
     ],
   },
   { title: "Planets and stars", keys: ["planetaryObjects", "milkyWay"] },
+  { title: "Time", keys: ["timeZones"] },
   { title: "Live data", keys: ["globalCloudsIr", "earthquakes", "orbitalTracks"] },
 ];
 
@@ -84,6 +85,7 @@ const LAYER_LABELS: Record<SceneContentId, string> = {
   sublunarMarker: "Sublunar marker",
   lunarGroundTrack: "Lunar ground track",
   lunarLocus: "Lunar locus",
+  timeZones: "Time zones",
   lunarHorizon: "Lunar horizon",
   solarEclipse: "Solar eclipses",
   lunarEclipse: "Lunar eclipses",
@@ -95,6 +97,7 @@ const LAYER_TITLES: Partial<Record<SceneContentId, string>> = {
     "Shows the geographic path of the point on Earth directly beneath the Moon around the time shown.",
   lunarLocus:
     "The small loop traced by the point beneath the Moon when it is marked once each lunar day.",
+  timeZones: "Lines where clocks change at the time shown, and what they are set to.",
   lunarHorizon:
     "Where the Moon is rising and setting right now, and where it is up in a dark sky.",
   solarEclipse:

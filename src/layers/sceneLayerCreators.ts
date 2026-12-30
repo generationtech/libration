@@ -20,6 +20,7 @@ import { createLatLonGridLayer } from "./latLonGridLayer";
 import { createLunarEclipseLayer } from "./lunarEclipseLayer";
 import { createLunarGroundTrackLayer } from "./lunarGroundTrackLayer";
 import { createLunarHorizonLayer } from "./lunarHorizonLayer";
+import { createTimeZonesLayer } from "./timeZonesLayer";
 import { createLunarLocusLayer } from "./lunarLocusLayer";
 import { createMilkyWayLayer } from "./milkyWayLayer";
 import { createPlanetaryObjectsLayer } from "./planetaryObjectsLayer";
@@ -70,6 +71,7 @@ const SCENE_LAYER_CREATORS = {
   subsolarMarker: createSubsolarMarkerLayer,
   sublunarMarker: createSublunarMarkerLayer,
   lunarGroundTrack: createLunarGroundTrackLayer,
+  timeZones: createTimeZonesLayer,
   lunarHorizon: createLunarHorizonLayer,
   lunarLocus: createLunarLocusLayer,
   solarAnalemma: createSolarAnalemmaLayer,

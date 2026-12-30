@@ -32,6 +32,7 @@ import {
   lunarEclipsePresentationFromScene,
   planetaryObjectsPresentationFromScene,
   lunarHorizonPresentationFromScene,
+  timeZonesPresentationFromScene,
   milkyWayPresentationFromScene,
   resolveMoonlightPresentationMode,
   solarEclipsePresentationFromScene,
@@ -351,6 +352,16 @@ function resolveDerivedOverlaySpec(
           futureHours: lunarExtentHoursFromOptionalParameters(source.parameters, "futureHours"),
           pastColor: lunarStrokeCssFromOptionalParameters(source.parameters, "pastColor"),
           futureColor: lunarStrokeCssFromOptionalParameters(source.parameters, "futureColor"),
+        },
+      };
+    case "timeZones":
+      return {
+        kind: "timeZones",
+        input: {
+          zIndex,
+          opacity,
+          presentation: timeZonesPresentationFromScene(config.scene),
+          hour12: config.displayTime.topBandMode === "local12",
         },
       };
     case "lunarHorizon":

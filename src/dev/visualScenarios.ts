@@ -84,6 +84,7 @@ export const VISUAL_SCENARIO_IDS = [
   "lunar-track",
   "lunar-locus",
   "lunar-horizon",
+  "time-zones",
   "full-top-band",
   "moon-libration",
   "iss-presentation",
@@ -119,6 +120,7 @@ export const VISUAL_SCENARIO_UTC = {
   "lunar-track": "2026-01-16T22:00:00.000Z",
   "lunar-locus": LUNAR_LOCUS_EPOCH_UTC.recent,
   "lunar-horizon": "2026-10-20T22:00:00.000Z",
+  "time-zones": "2026-07-15T09:40:00.000Z",
   /** Needle between two hours. */
   "full-top-band": "2026-10-20T14:37:00.000Z",
   "moon-libration": "2021-12-10T00:00:00.000Z",
@@ -442,6 +444,21 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
           grid: true,
           sublunarMarker: true,
           lunarHorizon: true,
+          cityPins: false,
+        });
+      }),
+  },
+  "time-zones": {
+    id: "time-zones",
+    startIsoUtc: VISUAL_SCENARIO_UTC["time-zones"],
+    purpose:
+      "Time zones in northern summer: borders where clocks differ, fainter edges at sea, offsets, and the credit.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC["time-zones"], (draft) => {
+        draft.scene = applyLayerEnablementToScene(draft.scene, {
+          solarShading: true,
+          grid: false,
+          timeZones: true,
           cityPins: false,
         });
       }),

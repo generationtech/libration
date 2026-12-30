@@ -203,7 +203,7 @@ Sources were called on 2026-12-30. "Open" means it answered without a key and al
 ### Fixed overlays
 
 - **Earth:** tectonic plates ([PB2002 as GeoJSON](https://github.com/fraxen/tectonicplates), ODC-By 1.0, credit Hugo Ahlenius, Nordpil, and Peter Bird), ocean currents, climate bands, country borders.
-- **Time:** time zone boundaries (from the grid of [ADR 0046](decisions/0046-bundled-time-zone-grid.md)), the date line and civil date, noon and midnight lines.
+- **Time:** time zone boundaries (**shipped**, [LIB-137](work/LIB-137-time-zone-boundaries.md)), the date line and civil date, noon and midnight lines.
 - **Places and routes:** city labels, own pins and routes, great-circle paths, antipodes, shipping lanes, flight routes.
 
 ### Sky layers
@@ -263,7 +263,6 @@ Families already in the bundled catalog are listed in [`docs/implementation/maps
 
 - borders overlay.
 - graticule overlay.
-- time-zone boundary overlay as informational layer, not structural model.
 - city labels.
 - reference cities.
 - custom pins.

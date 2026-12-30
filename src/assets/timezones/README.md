@@ -11,10 +11,15 @@
 
 The credit is shown wherever a time from the grid is. Keep it.
 
+`time-zone-map.bin` holds the borders between those zones as lines, for drawing. `src/core/timeZoneMap.ts` reads it. It is made from the grid and is under the same licence.
+
 To rebuild from a newer release, download and unzip the file, then:
 
 ```bash
 ./dev npm run timezones:prep -- 2026f path/to/combined.json
+./dev npm run timezones:map
 ```
+
+The second command makes the map of lines from the grid. Run it whenever the grid or `src/core/dateLine.ts` changes.
 
 Update the release and checksum above. The archive and `combined.json` are not committed.

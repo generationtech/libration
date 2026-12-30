@@ -132,6 +132,10 @@ describe("the clock at a place", () => {
     expect(clocks(-100, winter, -75)).toEqual([]);
   });
 
+  it("keeps the date of the islands around it at sea", () => {
+    expect(clocks(-155, winter, 0)).toEqual([{ time: "Fri 12:30", zone: "At sea, UTC+14" }]);
+  });
+
   it("is not given before the zones are known", () => {
     const point = { lonDeg: 0, latDeg: 0, decimals: 1 };
     expect(describeMapPoint(point, winter, false, null).clocks).toEqual([]);

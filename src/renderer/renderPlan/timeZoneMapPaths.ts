@@ -1,0 +1,104 @@
+/*
+ * Libration
+ * Copyright (C) 2026 Ken McDonald
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published
+ * by the Free Software Foundation, version 3.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
+
+/** Puts lines of the time zone map on screen. */
+
+import {
+  sceneXFromIdentityX,
+  sceneYFromIdentityY,
+  identityYFromCanonicalLatitudeDeg,
+  type SceneCamera,
+} from "../../core/sceneCamera";
+import { sceneFrameLongitudeDeg, type SceneReferenceFrame } from "../../core/sceneReferenceFrame";
+import { TIME_ZONE_MAP_DETAIL_DEG, type TimeZoneMapLine } from "../../core/timeZoneMap";
+import { equirectXFromUnwrappedLon } from "./equirectSeamPath";
+import type { PathBuilder } from "./pathBuilder";
+
+export type MapScreen = {
+  readonly pxPerDeg: number;
+  readonly worldWidthPx: number;
+  /** Of an unwrapped longitude, on the first copy of the world. */
+  readonly x: (lonDeg: number) => number;
+  readonly y: (latDeg: number) => number;
+  /** How far to the right of the first copy each one is on which these longitudes are in view. */
+  readonly copies: (westDeg: number, eastDeg: number) => number[];
+};
+
+/** The map is straight in both directions, so two places tell where all others are. */
+export function createMapScreen(
+  widthPx: number,
+  heightPx: number,
+  camera: SceneCamera,
+  frame: SceneReferenceFrame,
+): MapScreen {
+  const xAt = (sceneLonDeg: number) =>
+    sceneXFromIdentityX(equirectXFromUnwrappedLon(sceneLonDeg, widthPx), widthPx, camera);
+  const yAt = (latDeg: number) =>
+    sceneYFromIdentityY(identityYFromCanonicalLatitudeDeg(latDeg, heightPx, frame), heightPx, camera);
+  const x0 = xAt(sceneFrameLongitudeDeg(0, frame));
+  const pxPerDeg = (xAt(180) - xAt(0)) / 180;
+  const y0 = yAt(0);
+  const pxPerLatDeg = (yAt(-45) - y0) / 45;
+  const worldWidthPx = pxPerDeg * 360;
+  const x = (lonDeg: number) => x0 + lonDeg * pxPerDeg;
+  return {
+    pxPerDeg,
+    worldWidthPx,
+    x,
+    y: (latDeg) => y0 - latDeg * pxPerLatDeg,
+    copies: (westDeg, eastDeg) => {
+      const first = Math.ceil(-x(eastDeg) / worldWidthPx);
+      const last = Math.floor((widthPx - x(westDeg)) / worldWidthPx);
+      return Array.from({ length: Math.max(0, last - first + 1) }, (_, i) => (first + i) * worldWidthPx);
+    },
+  };
+}
+
+/** The coarsest version of the lines that looks the same at this scale. */
+export function mapLineDetail({ pxPerDeg }: MapScreen): number {
+  let detail = 0;
+  TIME_ZONE_MAP_DETAIL_DEG.forEach((toleranceDeg, i) => {
+    if (toleranceDeg * pxPerDeg <= 0.85) {
+      detail = i;
+    }
+  });
+  return detail;
+}
+
+/** Adds every part of the lines that may be in view. */
+export function addMapLines(
+  path: PathBuilder,
+  lines: readonly TimeZoneMapLine[],
+  screen: MapScreen,
+  heightPx: number,
+): void {
+  const detail = mapLineDetail(screen);
+  for (const line of lines) {
+    const { west, east, north, south } = line.bounds;
+    if (screen.y(south) < 0 || screen.y(north) > heightPx) {
+      continue;
+    }
+    const points = line.lonLat[detail]!;
+    for (const shift of screen.copies(west, east)) {
+      for (let i = 0; i < points.length; i += 2) {
+        const x = screen.x(points[i]!) + shift;
+        const y = screen.y(points[i + 1]!);
+        if (i === 0) {
+          path.moveTo(x, y);
+        } else {
+          path.lineTo(x, y);
+        }
+      }
+    }
+  }
+}

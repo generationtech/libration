@@ -20,12 +20,13 @@ import {
   sceneYFromLatitudeDeg,
   type SceneCamera,
 } from "./sceneCamera";
+import { seaOffsetHours } from "./dateLine";
 import { canonicalLongitudeDeg, wrappedLongitudeDeltaDeg } from "./longitudeContinuity";
 import type { SceneReferenceFrame } from "./sceneReferenceFrame";
 import { subsolarPoint } from "./subsolarPoint";
 import { formatWallClockInTimeZone } from "./timeFormat";
 import { timeZonesAt, type TimeZoneGrid } from "./timeZoneGrid";
-import { utcOffsetHoursForTimeZone } from "./timeZoneOffset";
+import { formatUtcOffset, knownUtcOffsetHours } from "./timeZoneOffset";
 
 export type MapPoint = {
   readonly lonDeg: number;
@@ -105,9 +106,6 @@ export function isSameMapPointText(a: MapPointText | null, b: MapPointText | nul
   return JSON.stringify(a) === JSON.stringify(b);
 }
 
-/** South of this, a place without a zone may be ice as well as sea, so nothing is said of it. */
-const ANTARCTIC_LAT_DEG = -60;
-
 function clocksAt(
   point: MapPoint,
   utcMs: number,
@@ -119,17 +117,17 @@ function clocksAt(
     const time = formatWallClockInTimeZone(localMs, "UTC", hour12, { includeSeconds: false });
     return {
       time: `${weekdayFormat.format(localMs)} ${time}`,
-      zone: [whose, formatOffset(offsetHours)].filter(Boolean).join(", "),
+      zone: [whose, formatUtcOffset(offsetHours)].filter(Boolean).join(", "),
     };
   };
   const zones = timeZonesAt(timeZones, point);
   if (zones.length === 0) {
-    // Ships keep the whole hour nearest their longitude.
-    return point.latDeg < ANTARCTIC_LAT_DEG ? [] : [clock(Math.round(point.lonDeg / 15), "At sea")];
+    const offsetHours = seaOffsetHours(point);
+    return offsetHours === null ? [] : [clock(offsetHours, "At sea")];
   }
   const namesByOffset = new Map<number, string[]>();
   for (const zone of zones) {
-    const offsetHours = zoneOffsetHours(zone, utcMs);
+    const offsetHours = knownUtcOffsetHours(utcMs, zone);
     if (offsetHours !== null) {
       const names = namesByOffset.get(offsetHours) ?? [];
       namesByOffset.set(offsetHours, [...names, zonePlaceName(zone)]);
@@ -143,15 +141,6 @@ function clocksAt(
 
 const weekdayFormat = new Intl.DateTimeFormat(undefined, { weekday: "short", timeZone: "UTC" });
 
-/** Null when this browser's time zone data is older than the zone. */
-function zoneOffsetHours(zone: string, utcMs: number): number | null {
-  try {
-    return utcOffsetHoursForTimeZone(utcMs, zone);
-  } catch {
-    return null;
-  }
-}
-
 /** The place an IANA zone is named after: "Buenos Aires" of America/Argentina/Buenos_Aires. */
 function zonePlaceName(zone: string): string {
   if (zone.startsWith("Etc/")) {
@@ -159,15 +148,6 @@ function zonePlaceName(zone: string): string {
   }
   const place = zone.slice(zone.lastIndexOf("/") + 1).replace(/_/g, " ");
   return place === "DumontDUrville" ? "Dumont d’Urville" : place;
-}
-
-function formatOffset(offsetHours: number): string {
-  const minutes = Math.round(Math.abs(offsetHours) * 60);
-  if (minutes === 0) {
-    return "UTC";
-  }
-  const rest = minutes % 60 === 0 ? "" : `:${String(minutes % 60).padStart(2, "0")}`;
-  return `UTC${offsetHours < 0 ? "−" : "+"}${Math.floor(minutes / 60)}${rest}`;
 }
 
 const MS_PER_DEGREE = 86_400_000 / 360;

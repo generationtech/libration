@@ -64,6 +64,7 @@ import {
   DEFAULT_LUNAR_GROUND_TRACK_PAST_COLOR,
 } from "../../../core/lunarGroundTrackAppearance";
 import { normalizeLunarHorizonPresentation } from "../../../core/lunarHorizonPresentation";
+import { normalizeTimeZonesPresentation } from "../../../core/timeZonesPresentation";
 import { DEFAULT_LUNAR_LOCUS_STROKE_RGB } from "../../../core/lunarLocus";
 import {
   DEFAULT_MILKY_WAY_PRESENTATION,
@@ -282,6 +283,19 @@ const SUBSOLAR: SceneLayerInstance = {
   source: { kind: "derived", product: "subsolarPoint" },
 };
 
+const TIME_ZONES: SceneLayerInstance = {
+  id: "timeZones",
+  family: "reference",
+  type: "referenceGrid",
+  enabled: false,
+  order: 2.61,
+  source: {
+    kind: "derived",
+    product: "timeZones",
+    parameters: { ...normalizeTimeZonesPresentation(undefined) },
+  },
+};
+
 const LUNAR_HORIZON: SceneLayerInstance = {
   id: "lunarHorizon",
   family: "astronomy",
@@ -366,6 +380,7 @@ const DEFAULT_STACK: readonly SceneLayerInstance[] = [
   STATIC_EQUIRECT,
   GLOBAL_CLOUDS_IR,
   MILKY_WAY,
+  TIME_ZONES,
   LUNAR_HORIZON,
   SOLAR_ECLIPSE_ROW,
   LUNAR_ECLIPSE_ROW,
