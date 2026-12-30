@@ -208,6 +208,64 @@ body {
   color: var(--brass);
 }
 
+/* A panel above the city's clock, across from the eclipse panel, in the same finish. */
+.side-panel {
+  position: fixed;
+  left: 0.875rem;
+  bottom: max(0.875rem, calc(100% - var(--readout-top) + 0.75rem));
+  z-index: 14;
+  box-sizing: border-box;
+  width: min(23rem, calc(100vw - 1.75rem));
+  max-height: calc(var(--readout-top) - var(--map-top) - 1.5rem);
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-edge) transparent;
+  padding: 0.75rem 1rem 0.875rem;
+  border: 1px solid var(--hairline);
+  border-radius: 0.625rem;
+  background: var(--surface);
+  color: var(--ivory);
+  box-shadow: 0 0.25rem 1.25rem rgba(0, 0, 0, 0.35);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.side-panel__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.side-panel__title {
+  margin: 0;
+  font-family: var(--display-font);
+  font-size: 1.125rem;
+  font-weight: 400;
+}
+
+.side-panel__close {
+  margin: 0 -0.375rem 0 0;
+  padding: 0.125rem 0.375rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--ivory-soft);
+  font: inherit;
+  cursor: pointer;
+}
+
+.side-panel__close:hover {
+  background: rgba(206, 216, 230, 0.09);
+  color: var(--ivory);
+}
+
+.side-panel__close:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 1px;
+}
+
 .config-overlay-host {
   position: fixed;
   inset: 0;
@@ -224,6 +282,14 @@ body {
   max-height: 100vh;
 }
 
+/* To stay on one row, the bar drops its labels, and what cannot be used gives up its room. */
+@media (max-width: 64rem) {
+  .scene-toolbar__label,
+  .scene-toolbar :is(select, button):disabled {
+    display: none;
+  }
+}
+
 /*
  * On a narrow screen the bar is trimmed to fit and sits at the top of the map, clear of the clock.
  * The panel covers the view; its Close button leads back.
@@ -237,7 +303,6 @@ body {
     flex-wrap: wrap;
   }
 
-  .scene-toolbar__label,
   .scene-toolbar__divider {
     display: none;
   }
@@ -253,11 +318,6 @@ body {
 
   .scene-toolbar__button {
     padding: 0 0.5rem;
-  }
-
-  /* What cannot be used gives up its room. */
-  .scene-toolbar :is(select, button):disabled {
-    display: none;
   }
 
   .app-shell--config-open .scene-controls {

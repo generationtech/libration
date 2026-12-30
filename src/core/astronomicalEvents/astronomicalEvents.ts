@@ -28,6 +28,7 @@ import {
   Seasons,
   type Vector,
 } from "astronomy-engine";
+import type { PlanetaryBodyId } from "../planetaryBodies";
 
 export const ASTRONOMICAL_EVENT_KINDS = ["season", "supermoon", "conjunction"] as const;
 export type AstronomicalEventKind = (typeof ASTRONOMICAL_EVENT_KINDS)[number];
@@ -40,6 +41,8 @@ export type AstronomicalEvent = {
   readonly title: string;
   /** One sentence without a full stop, for the event browser. */
   readonly detail: string;
+  /** The planets of a conjunction. */
+  readonly planets?: readonly PlanetaryBodyId[];
 };
 
 /** The first and last UTC calendar years with events, the same as the eclipse catalog. */
@@ -281,6 +284,7 @@ function conjunctionAt(pair: PlanetPair, utcMs: number): AstronomicalEvent | nul
     utcMs,
     title: `${pair[0]} and ${pair[1]} close together`,
     detail: `${separationLabel(separation)} apart, ${skyLabel(sunDistance, eastOfSunDeg)}`,
+    planets: pair.map((planet) => planet.toLowerCase() as PlanetaryBodyId),
   };
 }
 

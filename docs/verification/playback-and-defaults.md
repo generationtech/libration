@@ -23,6 +23,15 @@ Needs `./dev visual-run`; no scenario opens the timeline.
 3. Pause, step, each speed, and a typed date work from live and from another time without a jump.
 4. Editing Demo time or starting event playback takes over. Live returns to the present; so does a reload.
 
+## Event browser (LIB-130)
+
+Needs `./dev visual-run`, or `./dev shot` with `--do key:e`; no scenario opens the panel.
+
+1. It stands clear of the clock, the toolbar, and the eclipse panel at 390×844 and 1920×1080, and the Sky panel moves beside it on the wide one.
+2. The next event is in view with the time left until it, and earlier ones are dimmed.
+3. A click moves the scene to the event and opens its details in view, even for the last one on screen. Play runs through it and ends at real speed.
+4. For a conjunction with the planets off, "Show on the map" turns them on and goes away.
+
 ## Sky panel (LIB-121)
 
 Needs `./dev visual-run`; no scenario opens the panel.

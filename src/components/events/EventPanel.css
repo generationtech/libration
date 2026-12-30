@@ -1,0 +1,192 @@
+/*
+ * Libration
+ * Copyright (C) 2026 Ken McDonald
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published
+ * by the Free Software Foundation, version 3.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
+
+/* A set height, so that the arrows stay put from one year to the next. */
+.event-panel {
+  display: flex;
+  flex-direction: column;
+  height: 32rem;
+  overflow: hidden;
+  transition: opacity 0.6s ease;
+}
+
+/* It is for choosing what to watch, so it leaves with the controls. */
+.app-shell--idle .event-panel {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.event-panel__year {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  margin-right: auto;
+  font-family: var(--display-font);
+  font-size: 1.125rem;
+}
+
+.event-panel__button {
+  margin: 0;
+  padding: 0.125rem 0.5rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.event-panel button:hover:not(:disabled) {
+  background: rgba(206, 216, 230, 0.09);
+}
+
+.event-panel button:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: -1px;
+}
+
+.event-panel__button:disabled {
+  color: var(--ivory-faint);
+  cursor: default;
+}
+
+.event-panel__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+}
+
+.event-panel__filter,
+.event-panel__action {
+  border: 1px solid var(--hairline);
+}
+
+.event-panel__filter {
+  font-size: 0.75rem;
+}
+
+.event-panel__filter[aria-pressed="false"] {
+  color: var(--ivory-faint);
+  text-decoration: line-through;
+}
+
+.event-panel__filter[aria-pressed="true"] {
+  border-color: var(--hairline-strong);
+}
+
+.event-panel__none {
+  margin: 0.75rem 0 0;
+  color: var(--ivory-soft);
+}
+
+.event-panel__list {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 0.5rem -0.5rem 0;
+  padding: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-edge) transparent;
+  list-style: none;
+}
+
+.event-panel__event {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.3125rem 0.5rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.event-panel__date {
+  flex: none;
+  width: 3.25rem;
+  color: var(--ivory-soft);
+}
+
+.event-panel__until {
+  margin-left: auto;
+  color: var(--brass);
+  white-space: nowrap;
+}
+
+.event-panel__item--past {
+  color: var(--ivory-faint);
+}
+
+.event-panel__item--past .event-panel__date {
+  color: inherit;
+}
+
+.event-panel__item[aria-current] {
+  border-radius: 0.4rem;
+  background: rgba(206, 216, 230, 0.07);
+}
+
+.event-panel__detail {
+  padding: 0 0.5rem 0.5rem 4.5rem;
+}
+
+.event-panel__detail p {
+  margin: 0 0 0.5rem;
+  color: var(--ivory-soft);
+}
+
+.event-panel__action {
+  margin-right: 0.375rem;
+  padding: 0.25rem 0.75rem;
+  color: var(--brass);
+}
+
+.event-panel__live {
+  align-self: flex-start;
+  margin-top: 0.5rem;
+}
+
+/* The sky moves over for it where there is room for both. */
+.app-shell:has(.event-panel) .sky-panel {
+  left: 24.375rem;
+}
+
+@media (max-width: 64rem) {
+  .app-shell:has(.event-panel) .sky-panel {
+    display: none;
+  }
+}
+
+/* Here the toolbar is at the top of the map, and the eclipse panel would be under this. */
+@media (max-width: 48rem) {
+  .event-panel {
+    max-height: calc(var(--readout-top) - var(--map-top) - var(--controls-height) - 2rem);
+  }
+
+  .app-shell:has(.event-panel) .eclipse-info-overlay,
+  .app-shell--config-open .event-panel {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .event-panel {
+    transition: none;
+  }
+}

@@ -64,6 +64,31 @@ describe("time navigation", () => {
     expect(data.demoTime.startIsoUtc).toBe(START);
   });
 
+  it("plays through an event and goes on at real speed from its end", () => {
+    const { clock, at, data } = setup();
+    const untilMs = PAST + 3_600_000;
+    seekClock(clock, data, PAST, REAL, { speedMultiplier: 600, untilMs });
+    expect(at(REAL + 5000).nowMs).toBe(PAST + 3_000_000);
+    setClockPaused(clock, data, true, REAL + 5000);
+    at(REAL + 5000);
+    expect(at(REAL + 9000).nowMs).toBe(PAST + 3_000_000);
+    setClockPaused(clock, data, false, REAL + 9000);
+    at(REAL + 9000);
+    // A long frame, as in a tab that was hidden, does not run past the end.
+    expect(at(REAL + 60_000).nowMs).toBe(untilMs);
+    expect(at(REAL + 61_000).nowMs).toBe(untilMs + 1000);
+    expect(clockSpeed(clock, data)).toBe(1);
+  });
+
+  it("forgets where to end once the speed is changed by hand", () => {
+    const { clock, at, data } = setup();
+    seekClock(clock, data, PAST, REAL, { speedMultiplier: 600, untilMs: PAST + 60_000 });
+    at(REAL);
+    setClockSpeed(clock, data, 3600, REAL);
+    at(REAL);
+    expect(at(REAL + 1000).nowMs).toBe(PAST + 3_600_000);
+  });
+
   it("holds while asked to and then goes on from where it was left", () => {
     const { clock, at, data } = setup();
     seekClock(clock, data, PAST, REAL, { paused: true });

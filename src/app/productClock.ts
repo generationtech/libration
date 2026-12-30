@@ -43,7 +43,7 @@ import {
   eventPlaybackStructuralFingerprint,
   type EventPlaybackListedEvent,
 } from "./eventPlaybackRuntime";
-import { expireNavigation, navigatedData, type TimeNavigation } from "./timeNavigation";
+import { expireNavigation, navigatedData, seekClock, type TimeNavigation } from "./timeNavigation";
 
 export type EventPlaybackState = EventPlaybackSequenceState<EventPlaybackListedEvent>;
 
@@ -140,6 +140,11 @@ export function advanceProductClock(
     clock.demoPlayback = applyDemoPlaybackResume(realNowMs, data, clock.demoPlayback);
   }
   let effective = readDemoTime(clock, realNowMs, data);
+  const untilMs = clock.navigation?.untilMs;
+  if (untilMs !== undefined && effective.nowMs >= untilMs) {
+    seekClock(clock, configuredHost.data(), untilMs, realNowMs, { speedMultiplier: 1 });
+    effective = { ...effective, nowMs: untilMs };
+  }
   if (demoActive && transport === "pause") {
     clock.demoPlayback = applyDemoPlaybackPause(effective.nowMs, clock.demoPlayback);
   }

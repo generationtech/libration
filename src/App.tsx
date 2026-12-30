@@ -10,7 +10,7 @@
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
-import { clockSpeed, isClockPaused } from "./app/timeNavigation";
+import { clockSpeed, endNavigation, isClockPaused, seekClock } from "./app/timeNavigation";
 import { loadTimeZoneGrid } from "./app/timeZoneGridLoader";
 import {
   useCallback,
@@ -43,6 +43,7 @@ import {
 import { commitWorkingV2Update } from "./app/workingV2Commit";
 import { ConfigShell } from "./components/config/ConfigShell";
 import { ALLOW_PHASE3_MUTATIONS } from "./components/config/phase3Flags";
+import { EventPanel } from "./components/events/EventPanel";
 import { SkyPanel } from "./components/sky/SkyPanel";
 import { EclipseInfoPanel } from "./components/eclipse/EclipseInfoPanel";
 import { MapPointReadout, placeMapPointReadout } from "./components/mapPoint/MapPointReadout";
@@ -53,12 +54,14 @@ import { getActiveAppConfig } from "./config/displayPresets";
 import { applyLook, factoryLook, lookOf, type ConfigLook } from "./config/factoryLook";
 import { appConfigToV2, type LibrationConfigV2 } from "./config/v2/librationConfig";
 import { isSceneLayerEnabled } from "./config/v2/sceneConfig";
+import { showSkyEventOnMap } from "./config/v2/skyEventLayers";
 import { loadUserPresets } from "./config/v2/userPresetsPersistence";
 import {
   getLocalStorageIfAvailable,
   resolveStartupWorkingV2,
 } from "./config/v2/workingV2Persistence";
 import { resolveReferenceFrameCivilTimeZone } from "./core/displayTimeReference";
+import { skyEventPlayback } from "./core/skyEvents/skyEvents";
 import { isSameMapPointText, type MapPointText } from "./core/mapPoint";
 import { isIdentitySceneCamera } from "./core/sceneCamera";
 import {
@@ -174,6 +177,7 @@ export default function App() {
   const [isConfigOpen, setIsConfigOpen] = useState(false);
   const isConfigOpenRef = useRef(false);
   const [isTimelineOpen, setIsTimelineOpen] = useState(false);
+  const [isEventsOpen, setIsEventsOpen] = useState(false);
   const [isPerformanceShown, setIsPerformanceShown] = useState(false);
   const [configPanelInstantMs, setConfigPanelInstantMs] = useState(() => Date.now());
   const [eclipsePanelInstantMs, setEclipsePanelInstantMs] = useState(() =>
@@ -389,7 +393,7 @@ export default function App() {
         return;
       }
       const key = e.key.toLowerCase();
-      if (key !== "c" && key !== "p" && key !== "t") {
+      if (key !== "c" && key !== "p" && key !== "t" && key !== "e") {
         return;
       }
       if (e.repeat) {
@@ -406,6 +410,8 @@ export default function App() {
         setIsPerformanceShown((shown) => !shown);
       } else if (key === "t") {
         setIsTimelineOpen((open) => !open);
+      } else if (key === "e") {
+        setIsEventsOpen((open) => !open);
       } else {
         setIsConfigOpen((open) => !open);
       }
@@ -478,6 +484,14 @@ export default function App() {
       draft.chrome.layout.skyPanelVisible = !isSkyShown;
     });
 
+  const turnOffDemoTime = (): void => {
+    if (derivedAppConfigRef.current.data.demoTime.enabled) {
+      updateConfig((draft) => {
+        draft.data.demoTime.enabled = false;
+      });
+    }
+  };
+
   const shellClass = [
     "app-shell",
     isConfigOpen && "app-shell--config-open",
@@ -540,6 +554,36 @@ export default function App() {
           displayTime={displayTime}
           productInstantMs={eclipsePanelInstantMs}
           onClose={toggleSky}
+        />
+      ) : null}
+      {isEventsOpen ? (
+        <EventPanel
+          displayTime={displayTime}
+          scene={derivedAppConfigRef.current.scene}
+          productInstantMs={eclipsePanelInstantMs}
+          isLive={liveEnough}
+          onGoTo={({ utcMs }) =>
+            seekClock(clock, derivedAppConfigRef.current.data, utcMs, Date.now(), {
+              speedMultiplier: 1,
+            })
+          }
+          onPlay={(event) => {
+            const { fromMs, ...playback } = skyEventPlayback(event);
+            seekClock(clock, derivedAppConfigRef.current.data, fromMs, Date.now(), {
+              ...playback,
+              paused: false,
+            });
+          }}
+          onShowOnMap={(event) =>
+            updateConfig((draft) => {
+              draft.scene = showSkyEventOnMap(draft.scene, event);
+            })
+          }
+          onLive={() => {
+            endNavigation(clock);
+            turnOffDemoTime();
+          }}
+          onClose={() => setIsEventsOpen(false)}
         />
       ) : null}
       <div ref={controlsRef} className="scene-controls">
@@ -617,6 +661,15 @@ export default function App() {
           <button
             type="button"
             className="scene-toolbar__button"
+            aria-label={isEventsOpen ? "Hide the events" : "Show events in the sky"}
+            aria-expanded={isEventsOpen}
+            onClick={() => setIsEventsOpen((open) => !open)}
+          >
+            Events
+          </button>
+          <button
+            type="button"
+            className="scene-toolbar__button"
             aria-label={isTimelineOpen ? "Close timeline" : "Open timeline"}
             aria-expanded={isTimelineOpen}
             onClick={() => setIsTimelineOpen((open) => !open)}
@@ -645,13 +698,7 @@ export default function App() {
               configuredData={() => derivedAppConfigRef.current.data}
               topBandMode={displayTime.topBandMode}
               resolvedReferenceTimeZone={resolveReferenceFrameCivilTimeZone(displayTime)}
-              onLive={() => {
-                if (derivedAppConfigRef.current.data.demoTime.enabled) {
-                  updateConfig((draft) => {
-                    draft.data.demoTime.enabled = false;
-                  });
-                }
-              }}
+              onLive={turnOffDemoTime}
             />
           </div>
         ) : null}

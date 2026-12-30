@@ -30,6 +30,8 @@ export type TimeNavigation = {
   configuredDemo: string;
   /** Whether event playback was running at the latest frame. Starting it ends navigation. */
   overPlayback: boolean;
+  /** Where playing through an event ends, and the clock goes on at real speed. */
+  untilMs?: number;
 };
 
 function configuredDemoKey({ mode, demoTime }: DataConfig): string {
@@ -87,7 +89,8 @@ export function seekClock(
   {
     paused = isClockPaused(clock),
     speedMultiplier = clockSpeed(clock, configured),
-  }: { paused?: boolean; speedMultiplier?: number } = {},
+    untilMs,
+  }: { paused?: boolean; speedMultiplier?: number; untilMs?: number } = {},
 ): void {
   const targetMs = clampNavigable(utcMs);
   const startIsoUtc = new Date(targetMs).toISOString();
@@ -96,6 +99,7 @@ export function seekClock(
     speedMultiplier,
     configuredDemo: configuredDemoKey(configured),
     overPlayback: clock.eventPlayback.phase !== "inactive",
+    ...(untilMs === undefined ? {} : { untilMs }),
   };
   clock.demoPlayback = {
     session: {

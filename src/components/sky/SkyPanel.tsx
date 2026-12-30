@@ -84,12 +84,12 @@ export function SkyPanel(props: {
   );
   const hour12 = topBandMode === "local12";
   return (
-    <section className="sky-panel" data-testid="sky-panel" aria-label="Sky over the reference city">
-      <header className="sky-panel__header">
-        <h2 className="sky-panel__title">{city ? `Sky over ${city.name}` : "Sky"}</h2>
+    <section className="side-panel sky-panel" data-testid="sky-panel" aria-label="Sky over the reference city">
+      <header className="side-panel__header">
+        <h2 className="side-panel__title">{city ? `Sky over ${city.name}` : "Sky"}</h2>
         <button
           type="button"
-          className="sky-panel__close"
+          className="side-panel__close"
           aria-label="Hide the sky panel"
           onClick={props.onClose}
         >

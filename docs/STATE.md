@@ -5,13 +5,9 @@ Status: ACTIVE
 
 ## Active work item
 
-[LIB-130](work/LIB-130-event-browser.md) — an event browser. The third item of phase 8 of the [plan](ROADMAP.md#planned-phases).
+[LIB-131](work/LIB-131-event-notices.md) — announce solstices, equinoxes, supermoons, and conjunctions above the clock. The last item of phase 8 of the [plan](ROADMAP.md#planned-phases).
 
 ## Queue
-
-The rest of phase 8:
-
-1. LIB-131 — announce the new events above the clock, as eclipses are.
 
 Candidates, not yet written up:
 
@@ -23,11 +19,13 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-129](work/LIB-129-event-playback-types.md) — event playback visits seasons, supermoons, and conjunctions.
+[LIB-130](work/LIB-130-event-browser.md) — a list of the year's events to go to and play.
 
-Previous: [LIB-128](work/LIB-128-astronomical-events.md) — seasons, supermoons, and conjunctions worked out for 1900 to 2100.
+Previous: [LIB-129](work/LIB-129-event-playback-types.md) — event playback visits seasons, supermoons, and conjunctions.
 
-Before that: [LIB-127](work/LIB-127-quieter-band-defaults.md) — smaller hours and no zone letters by default.
+Before that: [LIB-128](work/LIB-128-astronomical-events.md) — seasons, supermoons, and conjunctions worked out for 1900 to 2100.
+
+Then: [LIB-127](work/LIB-127-quieter-band-defaults.md) — smaller hours and no zone letters by default.
 
 Previous: [LIB-126](work/LIB-126-ticks-in-hour-row.md) — the top band is the hour tape with the ticks set between its markers.
 
