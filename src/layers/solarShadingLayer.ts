@@ -33,16 +33,42 @@ import {
   solarEclipseVisualTransmission01,
   type SolarEclipseShadingIntensityId,
 } from "../core/eclipse/solarEclipseDaylightTransmission";
-import { solarEclipseObscurationFieldAt } from "../core/eclipse/solarEclipseObscurationField";
-import { buildIlluminationFrameState } from "../core/illuminationFrameState";
+import {
+  solarEclipseObscurationFieldAt,
+  type SolarEclipseObscurationField,
+} from "../core/eclipse/solarEclipseObscurationField";
+import { lunarEclipseGeometryAt } from "../core/eclipse/lunarEclipseGeometry";
+import { buildIlluminationFrameState, illuminationInstantMs } from "../core/illuminationFrameState";
 import { getDynamicDataLifecycleAttachment } from "../lifecycle/dynamicDataLifecycleHost";
 import { GLOBAL_CLOUDS_IR_SOURCE_ID } from "../lifecycle/dynamicEquirectSourceCatalog";
 import type { Layer, LayerState, TimeContext, UpdatePolicy } from "./types";
-import { SOLAR_SHADING_KIND, type SolarShadingPayload } from "./solarShadingPayload";
+import {
+  SOLAR_SHADING_KIND,
+  type DaylightTransmissionField,
+  type SolarShadingPayload,
+} from "./solarShadingPayload";
 
 const SOLAR_SHADING_ID = "layer.solarShading.dayNight";
 
 const updatePolicy: UpdatePolicy = { type: "perFrame" };
+
+/** Undefined when nowhere is noticeably darkened. */
+function daylightTransmissionFieldFor(
+  field: SolarEclipseObscurationField,
+  intensity: SolarEclipseShadingIntensityId,
+): DaylightTransmissionField | undefined {
+  const { lonSamples, latSamples, obscuration01 } = field;
+  const transmission01 = new Float32Array(obscuration01.length);
+  let anyAttenuation = false;
+  for (let i = 0; i < obscuration01.length; i += 1) {
+    const t = solarEclipseVisualTransmission01(obscuration01[i]!, intensity);
+    transmission01[i] = t;
+    if (t < 0.999) {
+      anyAttenuation = true;
+    }
+  }
+  return anyAttenuation ? { lonSamples, latSamples, transmission01 } : undefined;
+}
 
 /**
  * Solar day/night shading over the equirectangular base map.
@@ -98,6 +124,9 @@ export function createSolarShadingLayer(
     options.activeEclipseShadingEnabled ?? DEFAULT_SOLAR_ECLIPSE_SHADING_ENABLED;
   const activeEclipseShadingIntensity =
     options.activeEclipseShadingIntensity ?? DEFAULT_SOLAR_ECLIPSE_SHADING_INTENSITY;
+  // The obscuration field is itself kept for a short time step; the same field gives the same object.
+  let transmissionSource: SolarEclipseObscurationField | null = null;
+  let transmissionField: DaylightTransmissionField | undefined;
   return {
     id: SOLAR_SHADING_ID,
     name: "Solar shading (day/night)",
@@ -107,7 +136,13 @@ export function createSolarShadingLayer(
     updatePolicy,
     getState(time: TimeContext): LayerState {
       const eclipseFrame = time.eclipseFrame ?? resolveEclipseFrame(time.now, { horizonMs: 0 });
-      const illumination = buildIlluminationFrameState(time.now, eclipseFrame.lunarGeometry);
+      const instantMs = illuminationInstantMs(time.now);
+      const illumination = buildIlluminationFrameState(
+        instantMs,
+        eclipseFrame.activeLunar
+          ? lunarEclipseGeometryAt(eclipseFrame.activeLunar, instantMs)
+          : null,
+      );
       const {
         subsolarLatDeg: latDeg,
         subsolarLonDeg: lonDeg,
@@ -119,25 +154,14 @@ export function createSolarShadingLayer(
       let daylightTransmissionField: SolarShadingPayload["daylightTransmissionField"];
       if (activeEclipseShadingEnabled && eclipseFrame.activeSolar) {
         const obscurationField = solarEclipseObscurationFieldAt(time.now, eclipseFrame.activeSolar);
-        const transmission01 = new Float32Array(obscurationField.obscuration01.length);
-        let anyAttenuation = false;
-        for (let i = 0; i < obscurationField.obscuration01.length; i += 1) {
-          const t = solarEclipseVisualTransmission01(
-            obscurationField.obscuration01[i]!,
+        if (obscurationField !== transmissionSource) {
+          transmissionSource = obscurationField;
+          transmissionField = daylightTransmissionFieldFor(
+            obscurationField,
             activeEclipseShadingIntensity,
           );
-          transmission01[i] = t;
-          if (t < 0.999) {
-            anyAttenuation = true;
-          }
         }
-        if (anyAttenuation) {
-          daylightTransmissionField = {
-            lonSamples: obscurationField.lonSamples,
-            latSamples: obscurationField.latSamples,
-            transmission01,
-          };
-        }
+        daylightTransmissionField = transmissionField;
       }
       let cloudOpacityRaster: SolarShadingPayload["cloudOpacityRaster"] = null;
       if (cloudParticipationMode !== "off") {

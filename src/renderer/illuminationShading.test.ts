@@ -25,6 +25,7 @@ import {
   smoothstep,
 } from "./illuminationShading";
 import { getMoonlightPolicy } from "../core/moonlightPolicy";
+import { illuminationNightVeil01FromSolarAltitudeDeg } from "../core/nightVeilFromSolarAltitude";
 import { classifyTwilightBand, solarAltitudeDegFromSurfaceSunDotProduct } from "../core/solarTwilight";
 
 describe("smootherstep", () => {
@@ -632,5 +633,44 @@ describe("sampleIlluminationRgba8 daylight transmission", () => {
     expect(overlayAlphaWithEclipseDaylightTransmission(0, 0, 0.5)).toBeCloseTo(0.5, 5);
     expect(overlayAlphaWithEclipseDaylightTransmission(0.62, 1, 0.3)).toBeCloseTo(0.62, 5);
     expect(overlayAlphaWithEclipseDaylightTransmission(0.1, 0.2, 1)).toBeCloseTo(0.1, 5);
+  });
+});
+
+describe("sampleIlluminationRgba8 moonlight strength", () => {
+  /** Deep night has no twilight tint, so blue is the moonlight alone, 0–1 of its maximum. */
+  function strength(lunarIlluminatedFraction: number, solarAltitudeDeg: number, lunarDot: number): number {
+    const dot = Math.sin((solarAltitudeDeg * Math.PI) / 180);
+    const { b } = sampleIlluminationRgba8(dot, 1, { lunarIlluminatedFraction, lunarDot });
+    return b / MOONLIGHT_COOL_TINT_B;
+  }
+
+  it("follows incidence, phase, the horizon, and daylight", () => {
+    const fullHigh = strength(1, -20, 0.9);
+    expect(fullHigh).toBeLessThan(1);
+    expect(fullHigh).toBeGreaterThan(0.6);
+    expect(strength(1, -20, 0.2)).toBeLessThan(fullHigh * 0.18);
+    expect(strength(0.01, -20, 0.9)).toBeLessThan(0.01);
+    expect(strength(1, -20, 0)).toBe(0);
+    expect(strength(1, 10, 0.9)).toBe(0);
+  });
+
+  it("scales perceptually across crescent, quarter, and gibbous phases", () => {
+    const quarter = strength(0.5, -30, 0.9);
+    const gibbous = strength(0.9, -30, 0.9);
+    expect(strength(0.01, -30, 0.9)).toBeLessThan(0.01);
+    expect(strength(0.12, -30, 0.9)).toBeLessThan(quarter * 0.4);
+    expect(quarter).toBeGreaterThan(0.4);
+    expect(gibbous).toBeGreaterThan(quarter * 1.5);
+    expect(strength(1, -30, 0.9)).toBeGreaterThanOrEqual(gibbous);
+  });
+});
+
+describe("tabulated twilight", () => {
+  it("stays within one 8-bit level of the veil it tabulates, at every altitude", () => {
+    for (let altitudeDeg = -25; altitudeDeg <= 8; altitudeDeg += 0.0137) {
+      const { a } = sampleIlluminationRgba8(Math.sin((altitudeDeg * Math.PI) / 180), 1);
+      const exact = illuminationNightVeil01FromSolarAltitudeDeg(altitudeDeg) * NIGHT_DARKEN * 255;
+      expect(Math.abs(a - exact)).toBeLessThan(0.501);
+    }
   });
 });

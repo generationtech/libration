@@ -424,6 +424,43 @@ describe("executeRenderPlanOnCanvas", () => {
     expect((ctx.fill as Mock).mock.calls[0]![0]).toBeInstanceOf(Path2D);
   });
 
+  it("uploads a raster once for all its copies and for later frames", () => {
+    const putImageData = vi.fn();
+    vi.stubGlobal("document", {
+      createElement: () => ({
+        width: 0,
+        height: 0,
+        getContext: () => ({
+          createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+          putImageData,
+        }),
+      }),
+    });
+    const ctx = createMockCanvas2DContext();
+    const drawImage = vi.fn();
+    Object.assign(ctx, { drawImage });
+    const patch = (x: number, rgba: Uint8ClampedArray) => ({
+      kind: "rasterPatch" as const,
+      x,
+      y: 0,
+      destWidth: 8,
+      destHeight: 4,
+      widthPx: 2,
+      heightPx: 1,
+      rgba,
+    });
+    const raster = new Uint8ClampedArray(8);
+
+    executeRenderPlanOnCanvas(ctx, { items: [patch(0, raster), patch(8, raster)] });
+    executeRenderPlanOnCanvas(ctx, { items: [patch(4, raster)] });
+    expect(drawImage).toHaveBeenCalledTimes(3);
+    expect(putImageData).toHaveBeenCalledTimes(1);
+
+    executeRenderPlanOnCanvas(ctx, { items: [patch(4, new Uint8ClampedArray(8))] });
+    expect(putImageData).toHaveBeenCalledTimes(2);
+    vi.unstubAllGlobals();
+  });
+
   it("draws rasterPatch via offscreen canvas putImageData and drawImage upscale", () => {
     const putImageData = vi.fn();
     const drawImage = vi.fn();

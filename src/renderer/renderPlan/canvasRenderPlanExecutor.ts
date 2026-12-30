@@ -177,25 +177,42 @@ function drawRadialGradientFill(
   ctx.restore();
 }
 
-function drawRasterPatch(ctx: CanvasRenderingContext2D, item: RenderRasterPatchItem): void {
-  const { widthPx: w, heightPx: h, rgba, x, y, destWidth, destHeight } = item;
-  if (w <= 0 || h <= 0 || rgba.length !== w * h * 4) {
-    return;
+const rasterPatchCanvases = new WeakMap<Uint8ClampedArray, HTMLCanvasElement>();
+
+/** Wrapped copies in one frame, and frames that emit the same raster again, share one canvas. */
+function rasterPatchCanvas(item: RenderRasterPatchItem): HTMLCanvasElement | null {
+  const { widthPx: w, heightPx: h, rgba } = item;
+  const kept = rasterPatchCanvases.get(rgba);
+  if (kept && kept.width === w && kept.height === h) {
+    return kept;
   }
   const doc = globalThis.document;
   if (!doc?.createElement) {
-    return;
+    return null;
   }
   const canvas = doc.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
   const sctx = canvas.getContext("2d");
   if (!sctx) {
-    return;
+    return null;
   }
   const img = sctx.createImageData(w, h);
   img.data.set(rgba);
   sctx.putImageData(img, 0, 0);
+  rasterPatchCanvases.set(rgba, canvas);
+  return canvas;
+}
+
+function drawRasterPatch(ctx: CanvasRenderingContext2D, item: RenderRasterPatchItem): void {
+  const { widthPx: w, heightPx: h, rgba, x, y, destWidth, destHeight } = item;
+  if (w <= 0 || h <= 0 || rgba.length !== w * h * 4) {
+    return;
+  }
+  const canvas = rasterPatchCanvas(item);
+  if (!canvas) {
+    return;
+  }
   ctx.save();
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";

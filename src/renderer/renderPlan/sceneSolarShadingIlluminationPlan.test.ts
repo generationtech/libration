@@ -14,6 +14,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildSolarShadingIlluminationRenderPlan,
+  createSolarShadingRasterCache,
   SOLAR_SHADING_PLAN_DOWNSAMPLE,
 } from "./sceneSolarShadingIlluminationPlan";
 import { sampleIlluminationRgba8 } from "../illuminationShading";
@@ -23,6 +24,7 @@ import { sublunarPoint } from "../../core/sublunarPoint";
 import { subsolarPoint } from "../../core/subsolarPoint";
 import { solarAltitudeDegFromSurfaceSunDotProduct } from "../../core/solarTwilight";
 import { getMoonlightPolicy } from "../../core/moonlightPolicy";
+import { setDevNightVeilTransferOverride } from "../../core/nightVeilFromSolarAltitude";
 import { DEFAULT_SCENE_EMISSIVE_NIGHT_LIGHTS_PRESENTATION_MODE } from "../../core/sceneIlluminationPresentationDefaults";
 
 /** Emissive night lights (Phase 1+) resolve upstream; this plan stays a single `rasterPatch` with no emissive-specific options. */
@@ -618,5 +620,100 @@ describe("buildSolarShadingIlluminationRenderPlan", () => {
     expect(a.items[0].widthPx).toBe(b.items[0].widthPx);
     expect(a.items[0].heightPx).toBe(b.items[0].heightPx);
     expect(a.items[0].rgba).toEqual(b.items[0].rgba);
+  });
+});
+
+describe("solar shading raster cache", () => {
+  type Options = Parameters<typeof buildSolarShadingIlluminationRenderPlan>[0];
+  const base: Options = {
+    viewportWidthPx: 80,
+    viewportHeightPx: 40,
+    subsolarLatDeg: 10,
+    subsolarLonDeg: 20,
+    sublunarLatDeg: -5,
+    sublunarLonDeg: 170,
+    lunarIlluminatedFraction: 0.8,
+    moonlightTransmission01: 1,
+    layerOpacity: 1,
+    moonlightPolicy: getMoonlightPolicy("illustrative"),
+    emissiveNightLightsMode: "illustrative",
+    emissivePresentationIntensity: 1,
+    emissiveDriverExponent: 0.5,
+    cloudParticipationMode: "illustrative",
+    cloudParticipationIntensity: 1,
+  };
+  const solid = (value: number) => ({
+    width: 2,
+    height: 2,
+    rgba: new Uint8ClampedArray(16).fill(value),
+  });
+  const rasterOf = (options: Options) => {
+    const item = buildSolarShadingIlluminationRenderPlan(options).items[0];
+    if (item?.kind !== "rasterPatch") {
+      throw new Error("expected a rasterPatch");
+    }
+    return item;
+  };
+
+  it("emits the same raster when only the camera moves, placed for the new camera", () => {
+    const rasterCache = createSolarShadingRasterCache();
+    const before = rasterOf({ ...base, rasterCache });
+    const camera = { centerU: 0.5, centerV: 0.5, scale: 2 };
+    const after = rasterOf({ ...base, rasterCache, camera });
+    expect(after.rgba).toBe(before.rgba);
+    expect(after.destWidth).toBeGreaterThan(before.destWidth);
+  });
+
+  it.each<[string, Partial<Options>]>([
+    ["viewport width", { viewportWidthPx: 90 }],
+    ["viewport height", { viewportHeightPx: 50 }],
+    ["subsolar latitude", { subsolarLatDeg: 11 }],
+    ["subsolar longitude", { subsolarLonDeg: 60 }],
+    ["sublunar latitude", { sublunarLatDeg: 20 }],
+    ["sublunar longitude", { sublunarLonDeg: 120 }],
+    ["phase", { lunarIlluminatedFraction: 0.3 }],
+    ["moonlight transmission", { moonlightTransmission01: 0.2 }],
+    ["opacity", { layerOpacity: 0.5 }],
+    ["moonlight policy", { moonlightPolicy: getMoonlightPolicy("off") }],
+    ["night lights raster", { emissiveRaster: solid(200) }],
+    ["cloud raster", { cloudOpacityRaster: { width: 2, height: 2, opacityU8: new Uint8Array(4).fill(200) } }],
+    [
+      "daylight transmission",
+      {
+        daylightTransmissionField: {
+          lonSamples: 2,
+          latSamples: 2,
+          transmission01: new Float32Array(4).fill(0.5),
+        },
+      },
+    ],
+  ])("rebuilds when the %s changes", (_name, change) => {
+    const rasterCache = createSolarShadingRasterCache();
+    rasterOf({ ...base, rasterCache });
+    const changed = rasterOf({ ...base, ...change, rasterCache });
+    expect(changed.rgba).toEqual(rasterOf({ ...base, ...change }).rgba);
+    expect(changed.rgba).not.toEqual(rasterOf(base).rgba);
+  });
+
+  it.each<[string, Partial<Options>]>([
+    ["mode", { emissiveNightLightsMode: "natural" }],
+    ["intensity", { emissivePresentationIntensity: 0.4 }],
+    ["driver exponent", { emissiveDriverExponent: 0.9 }],
+  ])("rebuilds when the night lights %s changes", (_name, change) => {
+    const rasterCache = createSolarShadingRasterCache();
+    const lit = { ...base, emissiveRaster: solid(90) };
+    const before = rasterOf({ ...lit, rasterCache });
+    expect(rasterOf({ ...lit, ...change, rasterCache }).rgba).not.toEqual(before.rgba);
+  });
+
+  it("rebuilds when the diagnostic night veil curve changes", () => {
+    const rasterCache = createSolarShadingRasterCache();
+    const before = rasterOf({ ...base, rasterCache });
+    try {
+      setDevNightVeilTransferOverride("smootherstep");
+      expect(rasterOf({ ...base, rasterCache }).rgba).not.toEqual(before.rgba);
+    } finally {
+      setDevNightVeilTransferOverride(null);
+    }
   });
 });

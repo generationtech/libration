@@ -17,7 +17,6 @@ import {
   moonAltitudeStrength,
   moonIncidenceStrength,
   moonlightNightEligibilityFromSolarAltitude,
-  moonlightStrength,
   moonPhaseStrengthFromIlluminatedFraction,
 } from "./lunarIllumination";
 
@@ -50,106 +49,6 @@ describe("moonlightNightEligibilityFromSolarAltitude", () => {
     expect(moonlightNightEligibilityFromSolarAltitude(-8)).toBeGreaterThan(0);
     expect(moonlightNightEligibilityFromSolarAltitude(-12)).toBeGreaterThan(0.8);
     expect(moonlightNightEligibilityFromSolarAltitude(-30)).toBe(1);
-  });
-});
-
-describe("moonlightStrength", () => {
-  it("returns bounded values with expected model behavior", () => {
-    const fullMoonHighNight = moonlightStrength(
-      {
-        lunarIlluminatedFraction: 1,
-        solarAltitudeDeg: -20,
-        surfaceMoonDot: 0.9,
-      },
-      ILL,
-    );
-    const fullMoonLowIncidenceNight = moonlightStrength(
-      {
-        lunarIlluminatedFraction: 1,
-        solarAltitudeDeg: -20,
-        surfaceMoonDot: 0.2,
-      },
-      ILL,
-    );
-    const newMoonHighNight = moonlightStrength(
-      {
-        lunarIlluminatedFraction: 0.01,
-        solarAltitudeDeg: -20,
-        surfaceMoonDot: 0.9,
-      },
-      ILL,
-    );
-    const fullMoonBelowHorizon = moonlightStrength(
-      {
-        lunarIlluminatedFraction: 1,
-        solarAltitudeDeg: -20,
-        surfaceMoonDot: 0,
-      },
-      ILL,
-    );
-    const fullMoonDaylight = moonlightStrength(
-      {
-        lunarIlluminatedFraction: 1,
-        solarAltitudeDeg: 10,
-        surfaceMoonDot: 0.9,
-      },
-      ILL,
-    );
-
-    expect(fullMoonHighNight).toBeLessThan(1);
-    expect(fullMoonHighNight).toBeGreaterThan(0.6);
-    expect(fullMoonLowIncidenceNight).toBeLessThan(fullMoonHighNight * 0.18);
-    expect(newMoonHighNight).toBeLessThan(0.01);
-    expect(fullMoonBelowHorizon).toBe(0);
-    expect(fullMoonDaylight).toBe(0);
-  });
-
-  it("scales perceptually across crescent, quarter, and gibbous phases", () => {
-    const deepNightHighIncidence = {
-      solarAltitudeDeg: -30,
-      surfaceMoonDot: 0.9,
-    };
-    const newMoon = moonlightStrength(
-      {
-        ...deepNightHighIncidence,
-        lunarIlluminatedFraction: 0.01,
-      },
-      ILL,
-    );
-    const crescent = moonlightStrength(
-      {
-        ...deepNightHighIncidence,
-        lunarIlluminatedFraction: 0.12,
-      },
-      ILL,
-    );
-    const quarter = moonlightStrength(
-      {
-        ...deepNightHighIncidence,
-        lunarIlluminatedFraction: 0.5,
-      },
-      ILL,
-    );
-    const gibbous = moonlightStrength(
-      {
-        ...deepNightHighIncidence,
-        lunarIlluminatedFraction: 0.9,
-      },
-      ILL,
-    );
-    const full = moonlightStrength(
-      {
-        ...deepNightHighIncidence,
-        lunarIlluminatedFraction: 1,
-      },
-      ILL,
-    );
-
-    expect(newMoon).toBeLessThan(0.01);
-    expect(crescent).toBeLessThan(quarter * 0.4);
-    expect(quarter).toBeGreaterThan(0.4);
-    expect(gibbous).toBeGreaterThan(quarter * 1.5);
-    expect(full).toBeGreaterThanOrEqual(gibbous);
   });
 });
 

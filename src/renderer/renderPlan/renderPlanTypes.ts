@@ -235,6 +235,7 @@ export interface RenderRasterPatchItem {
   destHeight: number;
   widthPx: number;
   heightPx: number;
+  /** Never written to once emitted: the executor keeps its canvas for as long as the array lives. */
   rgba: Uint8ClampedArray;
 }
 

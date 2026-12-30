@@ -18,6 +18,7 @@
 
 import { DEFAULT_EMISSIVE_NIGHT_LIGHTS_DRIVER_EXPONENT } from "../core/emissiveNightLightsPresentationDefaults";
 import { clampEmissiveRadianceTexelSample } from "../core/emissiveNightLightsPolicy";
+import { longitudeDegFromMapX } from "../core/equirectangularProjection";
 
 export type EmissiveRasterSampleBuffer = Readonly<{
   width: number;
@@ -137,4 +138,49 @@ export function sampleEquirectEmissiveRadianceLinear01(
   const { r, g, b } = sampleRgbaBilinear(buf, u, v);
   const linearLuma = linearLumaFromSrgb888(r, g, b);
   return linearLumaToCompositionDriver01(linearLuma, driverExponent);
+}
+
+type EmissiveRadianceGrid = {
+  readonly driverExponent: number;
+  readonly widthPx: number;
+  readonly heightPx: number;
+  readonly radiance01: Float64Array;
+};
+
+const radianceGridByRaster = new WeakMap<EmissiveRasterSampleBuffer, EmissiveRadianceGrid>();
+
+/**
+ * {@link sampleEquirectEmissiveRadianceLinear01} at the centre of every cell of a full-world grid,
+ * row-major. City lights do not move, so the last grid is kept for each raster. Do not write to it.
+ */
+export function emissiveRadianceGrid01(
+  buf: EmissiveRasterSampleBuffer,
+  driverExponent: number,
+  widthPx: number,
+  heightPx: number,
+): Float64Array {
+  const kept = radianceGridByRaster.get(buf);
+  if (
+    kept &&
+    kept.driverExponent === driverExponent &&
+    kept.widthPx === widthPx &&
+    kept.heightPx === heightPx
+  ) {
+    return kept.radiance01;
+  }
+  const radiance01 = new Float64Array(widthPx * heightPx);
+  let p = 0;
+  for (let j = 0; j < heightPx; j++) {
+    const latDeg = 90 - ((j + 0.5) / heightPx) * 180;
+    for (let i = 0; i < widthPx; i++) {
+      radiance01[p++] = sampleEquirectEmissiveRadianceLinear01(
+        buf,
+        longitudeDegFromMapX(i + 0.5, widthPx),
+        latDeg,
+        driverExponent,
+      );
+    }
+  }
+  radianceGridByRaster.set(buf, { driverExponent, widthPx, heightPx, radiance01 });
+  return radiance01;
 }

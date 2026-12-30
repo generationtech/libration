@@ -42,7 +42,10 @@ import { buildEquirectRegionOverlayRenderPlan } from "./renderPlan/equirectRegio
 import { isResolvedRenderPlanPayload } from "./renderPlan/resolvedRenderPlanPayload";
 import type { EmissiveRasterSampleBuffer } from "./emissiveIlluminationRaster";
 import { rgbaBufferFromHtmlImage } from "./emissiveIlluminationRaster";
-import { buildSolarShadingIlluminationRenderPlan } from "./renderPlan/sceneSolarShadingIlluminationPlan";
+import {
+  buildSolarShadingIlluminationRenderPlan,
+  createSolarShadingRasterCache,
+} from "./renderPlan/sceneSolarShadingIlluminationPlan";
 import {
   buildSubsolarMarkerRenderPlan,
   buildSublunarMarkerRenderPlan,
@@ -75,6 +78,7 @@ function reportsLoadFailure(layer: RenderableLayerState): boolean {
  */
 export class CanvasRenderBackend implements RenderBackend {
   private readonly rasterImages = new Map<string, HTMLImageElement>();
+  private readonly shadingRasterCache = createSolarShadingRasterCache();
   private emissiveRasterCache: { assetId: string; buf: EmissiveRasterSampleBuffer } | null = null;
 
   constructor(
@@ -345,6 +349,7 @@ export class CanvasRenderBackend implements RenderBackend {
       cloudParticipationMode,
       cloudOpacityRaster,
       cloudParticipationIntensity,
+      rasterCache: this.shadingRasterCache,
     });
   }
 

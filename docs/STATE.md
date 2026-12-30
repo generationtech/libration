@@ -5,11 +5,11 @@ Status: ACTIVE
 
 ## Active work item
 
-LIB-105 — bring the illumination raster down from ~150 ms a frame, pixels unchanged. Phase 3 is performance: measure, reduce, then hold a budget.
+LIB-106 — set a frame budget from the LIB-105 numbers and enforce it in `./dev check`. Last item of phase 3 (performance).
 
 ## Queue
 
-1. LIB-106 — set a frame budget from the resulting numbers and enforce it.
+Empty.
 
 Candidates, not yet written up:
 
@@ -19,9 +19,9 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-104](work/LIB-104-frame-profiler.md) — frame profiler, performance overlay, and `./dev perf`.
+[LIB-105](work/LIB-105-illumination-raster-cost.md) — frame work down from about 155 ms to 4; the illumination raster is rebuilt once a second instead of every frame.
 
-Previous: [LIB-103](work/LIB-103-split-app-frame-loop.md) — the frame loop, product clock, map view, and pointer input split out of `App.tsx`.
+Previous: [LIB-104](work/LIB-104-frame-profiler.md) — frame profiler, performance overlay, and `./dev perf`.
 
 The LIB-093 commit (`bee96ba`) is where `main` and `cursor-era` sit.
 

@@ -116,18 +116,9 @@ function unitLinearWithSmoothCaps(t: number, w: number): number {
   return s * (x - w / 2);
 }
 
-/**
- * Fritsch–Carlson monotone cubic (C1) through strictly increasing knots.
- */
-function monotoneCubic01(xs: readonly number[], ys: readonly number[], x: number): number {
-  const last = xs.length - 1;
-  if (x <= xs[0]!) {
-    return ys[0]!;
-  }
-  if (x >= xs[last]!) {
-    return ys[last]!;
-  }
-  const n = last;
+/** Fritsch–Carlson slopes for a C1 monotone cubic through strictly increasing knots. */
+function monotoneCubicSlopes(xs: readonly number[], ys: readonly number[]): readonly number[] {
+  const n = xs.length - 1;
   const delta: number[] = [];
   for (let i = 0; i < n; i++) {
     delta[i] = (ys[i + 1]! - ys[i]!) / (xs[i + 1]! - xs[i]!);
@@ -157,8 +148,24 @@ function monotoneCubic01(xs: readonly number[], ys: readonly number[], x: number
       m[i + 1] = t * b * delta[i]!;
     }
   }
+  return m;
+}
+
+function monotoneCubic01(
+  xs: readonly number[],
+  ys: readonly number[],
+  m: readonly number[],
+  x: number,
+): number {
+  const last = xs.length - 1;
+  if (x <= xs[0]!) {
+    return ys[0]!;
+  }
+  if (x >= xs[last]!) {
+    return ys[last]!;
+  }
   let i = 0;
-  while (i < n - 1 && x > xs[i + 1]!) {
+  while (i < last - 1 && x > xs[i + 1]!) {
     i++;
   }
   const h = xs[i + 1]! - xs[i]!;
@@ -173,6 +180,12 @@ function monotoneCubic01(xs: readonly number[], ys: readonly number[], x: number
   );
 }
 
+/** The knots never change, and the veil is evaluated for every shaded texel. */
+const TWILIGHT_ANCHORED_SLOPES = monotoneCubicSlopes(
+  TWILIGHT_ANCHORED_DEPRESSION_DEG,
+  TWILIGHT_ANCHORED_VEIL01,
+);
+
 function unitTFromSolarAltitudeDeg(altitudeDeg: number): number {
   if (!Number.isFinite(altitudeDeg)) {
     return 0;
@@ -186,7 +199,12 @@ function unitTFromSolarAltitudeDeg(altitudeDeg: number): number {
 function twilightAnchoredVeil01(altitudeDeg: number): number {
   const depressionDeg = ILLUMINATION_DAYLIGHT_CLEAR_ALTITUDE_DEG - altitudeDeg;
   return clamp01(
-    monotoneCubic01(TWILIGHT_ANCHORED_DEPRESSION_DEG, TWILIGHT_ANCHORED_VEIL01, depressionDeg),
+    monotoneCubic01(
+      TWILIGHT_ANCHORED_DEPRESSION_DEG,
+      TWILIGHT_ANCHORED_VEIL01,
+      TWILIGHT_ANCHORED_SLOPES,
+      depressionDeg,
+    ),
   );
 }
 

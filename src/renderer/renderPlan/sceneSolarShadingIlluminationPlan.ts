@@ -38,9 +38,10 @@ import {
 import type { CloudOpacitySampleBuffer } from "../../lifecycle/dynamicCloudOpacityMaterializer";
 import { sampleCloudOpacity01 } from "../../lifecycle/dynamicCloudOpacityMaterializer";
 import type { EmissiveRasterSampleBuffer } from "../emissiveIlluminationRaster";
-import { sampleEquirectEmissiveRadianceLinear01 } from "../emissiveIlluminationRaster";
-import { sampleIlluminationRgba8 } from "../illuminationShading";
+import { emissiveRadianceGrid01 } from "../emissiveIlluminationRaster";
+import { createIlluminationTexelWriter } from "../illuminationShading";
 import type { RenderPlan } from "./renderPlanTypes";
+import { getActiveNightVeilTransferId } from "../../core/nightVeilFromSolarAltitude";
 
 function wrapLonDeg(lonDeg: number): number {
   let lon = lonDeg;
@@ -94,9 +95,19 @@ function sampleDaylightTransmission01(
  */
 export const SOLAR_SHADING_PLAN_DOWNSAMPLE = 2;
 
+/** Holds the last raster, so a frame whose illumination has not changed can emit it again. */
+export type SolarShadingRasterCache = {
+  inputs: readonly unknown[];
+  rgba: Uint8ClampedArray;
+};
+
+export function createSolarShadingRasterCache(): SolarShadingRasterCache {
+  return { inputs: [], rgba: new Uint8ClampedArray(0) };
+}
+
 /**
  * Builds the solar illumination / night-side mask for the equirectangular scene strip
- * (day/night plus a continuous solar-altitude twilight gradient field in {@link sampleIlluminationRgba8}).
+ * (day/night plus a continuous solar-altitude twilight gradient field in {@link createIlluminationTexelWriter}).
  * Twilight is not a separate layer or `RenderPlan` kind; the canvas executor only blits one {@link rasterPatch}.
  */
 export function buildSolarShadingIlluminationRenderPlan(options: {
@@ -139,21 +150,13 @@ export function buildSolarShadingIlluminationRenderPlan(options: {
     latSamples: number;
     transmission01: Float32Array;
   };
+  rasterCache?: SolarShadingRasterCache;
 }): RenderPlan {
   const w = options.viewportWidthPx;
   const h = options.viewportHeightPx;
   if (w <= 0 || h <= 0) {
     return { items: [] };
   }
-
-  const latS = (options.subsolarLatDeg * Math.PI) / 180;
-  const lonS = (options.subsolarLonDeg * Math.PI) / 180;
-  const cosLatS = Math.cos(latS);
-  const sinLatS = Math.sin(latS);
-  const latM = (options.sublunarLatDeg * Math.PI) / 180;
-  const lonM = (options.sublunarLonDeg * Math.PI) / 180;
-  const cosLatM = Math.cos(latM);
-  const sinLatM = Math.sin(latM);
 
   const sw = Math.max(1, Math.ceil(w / SOLAR_SHADING_PLAN_DOWNSAMPLE));
   const sh = Math.max(1, Math.ceil(h / SOLAR_SHADING_PLAN_DOWNSAMPLE));
@@ -164,8 +167,6 @@ export function buildSolarShadingIlluminationRenderPlan(options: {
     options.frame ?? EARTH_FIXED_SCENE_REFERENCE_FRAME,
   );
 
-  const rgba = new Uint8ClampedArray(sw * sh * 4);
-  const op = options.layerOpacity;
   const emissiveMode =
     options.emissiveNightLightsMode ?? DEFAULT_SCENE_EMISSIVE_NIGHT_LIGHTS_PRESENTATION_MODE;
   const emissiveRaster = options.emissiveRaster ?? null;
@@ -178,63 +179,37 @@ export function buildSolarShadingIlluminationRenderPlan(options: {
   const cloudOpacityRaster = options.cloudOpacityRaster ?? null;
   const cloudParticipationIntensity =
     options.cloudParticipationIntensity ?? DEFAULT_CLOUD_PARTICIPATION_PRESENTATION_INTENSITY;
-  let p = 0;
-  for (let j = 0; j < sh; j++) {
-    const latDeg = 90 - ((j + 0.5) / sh) * 180;
-    const phi = (latDeg * Math.PI) / 180;
-    const cosPhi = Math.cos(phi);
-    const sinPhi = Math.sin(phi);
-    for (let i = 0; i < sw; i++) {
-      const lonDeg = longitudeDegFromMapX(i + 0.5, sw);
-      const lam = (lonDeg * Math.PI) / 180;
-      const solarDot = cosPhi * cosLatS * Math.cos(lam - lonS) + sinPhi * sinLatS;
-      const lunarDot = cosPhi * cosLatM * Math.cos(lam - lonM) + sinPhi * sinLatM;
-      const radianceLinear01 =
-        emissiveRaster && emissiveMode !== "off"
-          ? sampleEquirectEmissiveRadianceLinear01(
-              emissiveRaster,
-              lonDeg,
-              latDeg,
-              emissiveDriverExponent,
-            )
-          : 0;
-      const emissiveInputs =
-        emissiveMode !== "off"
-          ? {
-              radianceLinear01,
-              emissiveMode,
-              presentationIntensity: emissivePresentationIntensity,
-            }
-          : undefined;
-      const cloudInputs =
-        cloudMode !== "off" && cloudOpacityRaster
-          ? {
-              opacity01: sampleCloudOpacity01(cloudOpacityRaster, lonDeg, latDeg),
-              cloudMode,
-              presentationIntensity: cloudParticipationIntensity,
-            }
-          : undefined;
-      const { r, g, b, a } = sampleIlluminationRgba8(
-        solarDot,
-        op,
-        {
-          lunarDot,
-          lunarIlluminatedFraction: options.lunarIlluminatedFraction,
-          moonlightTransmission01: options.moonlightTransmission01,
-        },
-        options.moonlightPolicy,
-        emissiveInputs,
-        cloudInputs,
-        sampleDaylightTransmission01(options.daylightTransmissionField, lonDeg, latDeg),
-      );
-      rgba[p++] = r;
-      rgba[p++] = g;
-      rgba[p++] = b;
-      rgba[p++] = a;
-    }
-  }
+  const daylightField = options.daylightTransmissionField;
 
-  return {
+  // Everything the raster depends on. The camera and reference frame only place it.
+  const inputs: readonly unknown[] = [
+    sw,
+    sh,
+    options.subsolarLatDeg,
+    options.subsolarLonDeg,
+    options.sublunarLatDeg,
+    options.sublunarLonDeg,
+    options.lunarIlluminatedFraction,
+    options.moonlightTransmission01,
+    options.layerOpacity,
+    options.moonlightPolicy,
+    emissiveMode,
+    emissiveRaster,
+    emissivePresentationIntensity,
+    emissiveDriverExponent,
+    cloudMode,
+    cloudOpacityRaster,
+    cloudParticipationIntensity,
+    daylightField,
+    getActiveNightVeilTransferId(),
+  ];
+  const cache = options.rasterCache;
+  const reusable =
+    cache !== undefined &&
+    cache.inputs.length === inputs.length &&
+    inputs.every((value, i) => Object.is(value, cache.inputs[i]));
+  const rgba = reusable ? cache.rgba : new Uint8ClampedArray(sw * sh * 4);
+  const plan: RenderPlan = {
     items: dests.map((dest) => ({
       kind: "rasterPatch" as const,
       x: dest.x,
@@ -246,4 +221,72 @@ export function buildSolarShadingIlluminationRenderPlan(options: {
       rgba,
     })),
   };
+  if (reusable) {
+    return plan;
+  }
+
+  const latS = (options.subsolarLatDeg * Math.PI) / 180;
+  const lonS = (options.subsolarLonDeg * Math.PI) / 180;
+  const cosLatS = Math.cos(latS);
+  const sinLatS = Math.sin(latS);
+  const latM = (options.sublunarLatDeg * Math.PI) / 180;
+  const lonM = (options.sublunarLonDeg * Math.PI) / 180;
+  const cosLatM = Math.cos(latM);
+  const sinLatM = Math.sin(latM);
+
+  const cloudField = cloudMode !== "off" ? cloudOpacityRaster : null;
+  const radiance01 =
+    emissiveRaster && emissiveMode !== "off"
+      ? emissiveRadianceGrid01(emissiveRaster, emissiveDriverExponent, sw, sh)
+      : null;
+  const writeTexel = createIlluminationTexelWriter({
+    layerOpacity: options.layerOpacity,
+    moon: {
+      lunarIlluminatedFraction: options.lunarIlluminatedFraction,
+      moonlightTransmission01: options.moonlightTransmission01,
+    },
+    moonlightPolicy: options.moonlightPolicy,
+    emissiveMode,
+    emissivePresentationIntensity,
+    cloudMode,
+    cloudPresentationIntensity: cloudParticipationIntensity,
+  });
+
+  const lonDegByColumn = new Float64Array(sw);
+  const cosToSunByColumn = new Float64Array(sw);
+  const cosToMoonByColumn = new Float64Array(sw);
+  for (let i = 0; i < sw; i++) {
+    const lonDeg = longitudeDegFromMapX(i + 0.5, sw);
+    const lam = (lonDeg * Math.PI) / 180;
+    lonDegByColumn[i] = lonDeg;
+    cosToSunByColumn[i] = Math.cos(lam - lonS);
+    cosToMoonByColumn[i] = Math.cos(lam - lonM);
+  }
+
+  let texel = 0;
+  for (let j = 0; j < sh; j++) {
+    const latDeg = 90 - ((j + 0.5) / sh) * 180;
+    const phi = (latDeg * Math.PI) / 180;
+    const cosPhi = Math.cos(phi);
+    const sinPhi = Math.sin(phi);
+    for (let i = 0; i < sw; i++) {
+      const lonDeg = lonDegByColumn[i]!;
+      writeTexel(
+        cosPhi * cosLatS * cosToSunByColumn[i]! + sinPhi * sinLatS,
+        cosPhi * cosLatM * cosToMoonByColumn[i]! + sinPhi * sinLatM,
+        radiance01 ? radiance01[texel]! : 0,
+        cloudField ? sampleCloudOpacity01(cloudField, lonDeg, latDeg) : 0,
+        daylightField ? sampleDaylightTransmission01(daylightField, lonDeg, latDeg) : 1,
+        rgba,
+        texel * 4,
+      );
+      texel++;
+    }
+  }
+
+  if (cache) {
+    cache.inputs = inputs;
+    cache.rgba = rgba;
+  }
+  return plan;
 }

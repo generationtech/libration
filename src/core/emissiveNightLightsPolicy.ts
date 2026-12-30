@@ -162,6 +162,26 @@ export function emissiveMoonlightCoexistenceFactor(mode: MoonlightPresentationMo
 }
 
 /**
+ * Everything in the emissive contribution that is the same for every texel: mode gain, moonlight
+ * coexistence, and presentation intensity (clamped to 0..4; omitted means 1). Mode `off` is 0.
+ */
+export function emissiveNightLightsGain(
+  emissiveMode: EmissiveNightLightsPresentationMode,
+  moonlightMode: MoonlightPresentationMode,
+  presentationIntensity?: number,
+): number {
+  const policy = getEmissiveNightLightsPolicy(emissiveMode);
+  if (!policy.contributesEmissive) {
+    return 0;
+  }
+  return (
+    emissiveMoonlightCoexistenceFactor(moonlightMode) *
+    policy.radianceGain *
+    clampPresentationIntensity(presentationIntensity)
+  );
+}
+
+/**
  * Deterministic linear emissive contribution scale in 0..1 for one texel, before any display gamma.
  * Does not sample assets; pass an already-resolved linear radiance sample (see {@link clampEmissiveRadianceTexelSample}).
  */
@@ -176,19 +196,11 @@ export function computeEmissiveNightLightsContributionLinear01(input: {
    */
   presentationIntensity?: number;
 }): number {
-  const policy = getEmissiveNightLightsPolicy(input.emissiveMode);
-  if (!policy.contributesEmissive) {
-    return 0;
-  }
+  const gain = emissiveNightLightsGain(
+    input.emissiveMode,
+    input.moonlightMode,
+    input.presentationIntensity,
+  );
   const sample = clampEmissiveRadianceTexelSample(input.emissiveSampleLinear01);
-  if (sample <= 0) {
-    return 0;
-  }
-  const gate = emissiveSolarVisibilityGate01(input.solarAltitudeDeg);
-  if (gate <= 0) {
-    return 0;
-  }
-  const moon = emissiveMoonlightCoexistenceFactor(input.moonlightMode);
-  const intensity = clampPresentationIntensity(input.presentationIntensity);
-  return clamp01(sample * gate * moon * policy.radianceGain * intensity);
+  return clamp01(sample * emissiveSolarVisibilityGate01(input.solarAltitudeDeg) * gain);
 }

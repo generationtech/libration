@@ -13,16 +13,10 @@
 
 /**
  * Moonlight visibility model for the planetary illumination raster.
- * Returns a bounded scalar in [0, 1] for phase, night, and incidence gating downstream.
+ * Phase, incidence, and night eligibility are each a bounded scalar in [0, 1]; the raster multiplies them.
  */
 
 import type { MoonlightPolicy } from "./moonlightPolicy";
-
-export interface MoonlightStrengthInputs {
-  lunarIlluminatedFraction: number;
-  solarAltitudeDeg: number;
-  surfaceMoonDot: number;
-}
 
 export const MOONLIGHT_ALTITUDE_FULL_STRENGTH_DEG = 30;
 export const MOONLIGHT_NIGHT_ELIGIBILITY_START_DEG = -6;
@@ -83,17 +77,4 @@ export function moonlightNightEligibilityFromSolarAltitude(solarAltitudeDeg: num
     MOONLIGHT_NIGHT_ELIGIBILITY_FULL_DEG,
     solarAltitudeDeg,
   );
-}
-
-export function moonlightStrength(
-  inputs: MoonlightStrengthInputs,
-  policy: Pick<
-    MoonlightPolicy,
-    "incidenceBroadWeight" | "incidenceFocusPower" | "incidenceSoftRampPower"
-  >,
-): number {
-  const phaseStrength = moonPhaseStrengthFromIlluminatedFraction(inputs.lunarIlluminatedFraction);
-  const incidenceStrength = moonIncidenceStrength(inputs.surfaceMoonDot, policy);
-  const nightEligibility = moonlightNightEligibilityFromSolarAltitude(inputs.solarAltitudeDeg);
-  return clamp01(phaseStrength * incidenceStrength * nightEligibility);
 }

@@ -99,3 +99,38 @@ describe("solar shading active eclipse daylight attenuation", () => {
     }
   });
 });
+
+describe("solar shading time step", () => {
+  const stateAt = (layer: ReturnType<typeof createSolarShadingLayer>, utcMs: number) => {
+    const { data } = layer.getState(
+      createTimeContext(utcMs, 0, true, {
+        eclipseFrame: resolveEclipseFrame(utcMs, { horizonMs: 0, lunarHorizonMs: 0 }),
+      }),
+    );
+    if (!isSolarShadingPayload(data)) {
+      throw new Error("expected a solar shading payload");
+    }
+    return data;
+  };
+
+  it.each([
+    ["ordinary time", QUIET],
+    ["a lunar eclipse", TOTALITY - 45 * 60_000],
+  ])("holds the whole state within one second and moves it on the next, in %s", (_name, utcMs) => {
+    const layer = createSolarShadingLayer();
+    const first = stateAt(layer, utcMs);
+    expect(stateAt(layer, utcMs + 999)).toEqual(first);
+    const next = stateAt(layer, utcMs + 1000);
+    expect(next.subsolarLonDeg).not.toBe(first.subsolarLonDeg);
+    expect(next.sublunarLonDeg).not.toBe(first.sublunarLonDeg);
+  });
+
+  it("gives the same daylight transmission object while the obscuration field is the same", () => {
+    const layer = createSolarShadingLayer();
+    const start = Date.parse("2017-08-21T18:25:29.000Z");
+    const field = stateAt(layer, start).daylightTransmissionField;
+    expect(field).toBeDefined();
+    expect(stateAt(layer, start + 100).daylightTransmissionField).toBe(field);
+    expect(stateAt(layer, start + 1000).daylightTransmissionField).not.toBe(field);
+  });
+});

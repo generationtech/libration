@@ -23,6 +23,17 @@ import { approximateLunarPhase } from "./lunarPhase";
 import { sublunarPoint } from "./sublunarPoint";
 import { subsolarPoint } from "./subsolarPoint";
 
+/**
+ * Illumination advances in steps of one product second, so the raster can be reused between frames.
+ * The Sun moves 0.004° in that time, about a hundredth of a raster cell. The whole state steps
+ * together; a value taken at the exact instant must not be mixed in.
+ */
+export const ILLUMINATION_STEP_MS = 1000;
+
+export function illuminationInstantMs(productUtcMs: number): number {
+  return Math.floor(productUtcMs / ILLUMINATION_STEP_MS) * ILLUMINATION_STEP_MS;
+}
+
 export type IlluminationFrameState = {
   readonly productUtcMs: number;
   readonly subsolarLatDeg: number;
@@ -54,8 +65,7 @@ export function buildIlluminationFrameState(
 
 /**
  * Deterministic identity of the time-varying astronomy that feeds one raster
- * build. There is no illumination time bucket; the identity changes with the
- * exact product instant.
+ * build, for the instant the state was built at.
  */
 export function illuminationAstronomyIdentity(state: IlluminationFrameState): string {
   return [

@@ -13,7 +13,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { EmissiveRasterSampleBuffer } from "./emissiveIlluminationRaster";
-import { sampleEquirectEmissiveRadianceLinear01 } from "./emissiveIlluminationRaster";
+import { emissiveRadianceGrid01, sampleEquirectEmissiveRadianceLinear01 } from "./emissiveIlluminationRaster";
 
 function solidRaster(w: number, h: number, rgb: [number, number, number]): EmissiveRasterSampleBuffer {
   const rgba = new Uint8ClampedArray(w * h * 4);
@@ -46,5 +46,25 @@ describe("sampleEquirectEmissiveRadianceLinear01", () => {
     const highExp = sampleEquirectEmissiveRadianceLinear01(buf, 0, 0, 1);
     expect(lowExp).toBeGreaterThan(highExp);
     expect(highExp).toBeGreaterThan(0);
+  });
+});
+
+describe("emissiveRadianceGrid01", () => {
+  it("samples the centre of each cell and is kept until the grid or the exponent changes", () => {
+    const buf = solidRaster(8, 4, [0, 0, 0]);
+    buf.rgba.set([255, 255, 255, 255], (1 * 8 + 6) * 4);
+    const grid = emissiveRadianceGrid01(buf, 0.5, 6, 3);
+    expect(grid).toHaveLength(18);
+    expect(Math.max(...grid)).toBeGreaterThan(0);
+    for (let j = 0; j < 3; j++) {
+      for (let i = 0; i < 6; i++) {
+        const lonDeg = -180 + ((i + 0.5) / 6) * 360;
+        const latDeg = 90 - ((j + 0.5) / 3) * 180;
+        expect(grid[j * 6 + i]).toBe(sampleEquirectEmissiveRadianceLinear01(buf, lonDeg, latDeg, 0.5));
+      }
+    }
+    expect(emissiveRadianceGrid01(buf, 0.5, 6, 3)).toBe(grid);
+    expect(emissiveRadianceGrid01(buf, 0.9, 6, 3)).not.toEqual(grid);
+    expect(emissiveRadianceGrid01(buf, 0.5, 4, 2)).toHaveLength(8);
   });
 });

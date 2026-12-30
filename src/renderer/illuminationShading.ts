@@ -17,16 +17,24 @@ import {
   NAUTICAL_TWILIGHT_HORIZON_OFFSET_DEG,
   solarAltitudeDegFromSurfaceSunDotProduct,
 } from "../core/solarTwilight";
-import { moonlightStrength } from "../core/lunarIllumination";
 import {
-  computeEmissiveNightLightsContributionLinear01,
+  moonIncidenceStrength,
+  moonlightNightEligibilityFromSolarAltitude,
+  moonPhaseStrengthFromIlluminatedFraction,
+} from "../core/lunarIllumination";
+import {
+  emissiveNightLightsGain,
+  emissiveSolarVisibilityGate01,
   type EmissiveNightLightsPresentationMode,
 } from "../core/emissiveNightLightsPolicy";
 import { computeCloudSolarAttenuation01 } from "../core/cloudParticipationPolicy";
 import type { CloudParticipationPresentationMode } from "../core/cloudParticipationPolicy";
 import { getMoonlightPolicy, type MoonlightPolicy } from "../core/moonlightPolicy";
 import {
+  getActiveNightVeilTransferId,
   illuminationNightVeil01FromSolarAltitudeDeg,
+  nightVeil01ForTransfer,
+  type NightVeilTransferId,
   ILLUMINATION_DAYLIGHT_CLEAR_ALTITUDE_DEG,
   ILLUMINATION_DEEP_NIGHT_SETTLE_ALTITUDE_DEG,
 } from "../core/nightVeilFromSolarAltitude";
@@ -126,61 +134,35 @@ export function smootherstep(edge0: number, edge1: number, x: number): number {
   return t * t * t * (t * (t * 6 - 15) + 10);
 }
 
-function lerpChannel(a: number, b: number, t: number): number {
-  return a + (b - a) * t;
-}
-
-function lerpColor(
-  a: { r: number; g: number; b: number },
-  b: { r: number; g: number; b: number },
-  t: number,
-): { r: number; g: number; b: number } {
-  return {
-    r: lerpChannel(a.r, b.r, t),
-    g: lerpChannel(a.g, b.g, t),
-    b: lerpChannel(a.b, b.b, t),
-  };
-}
-
 function gaussianWeight(value: number, center: number, sigma: number): number {
   const d = (value - center) / sigma;
   return Math.exp(-0.5 * d * d);
 }
 
+const TWILIGHT_COLOR_ANCHORS = [
+  { altitudeDeg: TWILIGHT_REFERENCE_ALTITUDES_DEG.dayClear, color: C_DAY_GLOW },
+  { altitudeDeg: TWILIGHT_REFERENCE_ALTITUDES_DEG.horizon, color: C_HORIZON },
+  { altitudeDeg: TWILIGHT_REFERENCE_ALTITUDES_DEG.civil, color: C_CIVIL_END },
+  { altitudeDeg: TWILIGHT_REFERENCE_ALTITUDES_DEG.nautical, color: C_NAUT },
+  { altitudeDeg: TWILIGHT_REFERENCE_ALTITUDES_DEG.astronomical, color: C_ASTRO },
+  { altitudeDeg: TWILIGHT_REFERENCE_ALTITUDES_DEG.deepNight, color: C_NIGHT },
+] as const;
+
 /**
  * Continuous overlay RGB field (0–255) driven directly by solar altitude.
  * Twilight thresholds are anchor points, not rendered boundaries.
  */
-function continuousTwilightOverlayRgb(altitudeDeg: number): { r: number; g: number; b: number } {
-  if (altitudeDeg >= TWILIGHT_REFERENCE_ALTITUDES_DEG.dayClear) {
-    return C_DAY_GLOW;
-  }
-  if (altitudeDeg <= TWILIGHT_REFERENCE_ALTITUDES_DEG.deepNight) {
-    return C_NIGHT;
-  }
-
-  const anchors = [
-    { altitudeDeg: TWILIGHT_REFERENCE_ALTITUDES_DEG.dayClear, color: C_DAY_GLOW },
-    { altitudeDeg: TWILIGHT_REFERENCE_ALTITUDES_DEG.horizon, color: C_HORIZON },
-    { altitudeDeg: TWILIGHT_REFERENCE_ALTITUDES_DEG.civil, color: C_CIVIL_END },
-    { altitudeDeg: TWILIGHT_REFERENCE_ALTITUDES_DEG.nautical, color: C_NAUT },
-    { altitudeDeg: TWILIGHT_REFERENCE_ALTITUDES_DEG.astronomical, color: C_ASTRO },
-    { altitudeDeg: TWILIGHT_REFERENCE_ALTITUDES_DEG.deepNight, color: C_NIGHT },
-  ] as const;
-
+function twilightOverlayRgb(altitudeDeg: number): { r: number; g: number; b: number } {
   let weightSum = 0;
   let r = 0;
   let g = 0;
   let b = 0;
-  for (const anchor of anchors) {
+  for (const anchor of TWILIGHT_COLOR_ANCHORS) {
     const w = gaussianWeight(altitudeDeg, anchor.altitudeDeg, TWILIGHT_COLOR_SIGMA_DEG);
     weightSum += w;
     r += anchor.color.r * w;
     g += anchor.color.g * w;
     b += anchor.color.b * w;
-  }
-  if (weightSum <= 0) {
-    return C_NIGHT;
   }
   return { r: r / weightSum, g: g / weightSum, b: b / weightSum };
 }
@@ -283,11 +265,231 @@ export function overlayAlphaWithEclipseDaylightTransmission(
   return 1 - (1 - ordinaryOverlayAlpha01) * eclipseDaylightFactor;
 }
 
+/** Everything about the illumination that is the same for every texel of a frame. */
+export interface IlluminationFrameInputs {
+  layerOpacity: number;
+  /** Omitted: no moonlight. */
+  moon?: Omit<MoonlightSamplingInputs, "lunarDot">;
+  moonlightPolicy: MoonlightPolicy;
+  emissiveMode: EmissiveNightLightsPresentationMode;
+  emissivePresentationIntensity?: number;
+  cloudMode: CloudParticipationPresentationMode;
+  cloudPresentationIntensity?: number;
+}
+
 /**
- * RGBA for one shading pixel given subsolar geometry dot product and layer opacity.
+ * Writes one texel as four rounded 0–255 channels, straight alpha, at `out[offset]`.
  * `daylightTransmission01` multiplies remaining daylight (1 = unchanged). It is a
  * visual illumination scalar, not a named astronomy concept. It does not further
  * darken ordinary night: composition uses {@link overlayAlphaWithEclipseDaylightTransmission}.
+ */
+export type IlluminationTexelWriter = (
+  solarDot: number,
+  lunarDot: number,
+  emissiveRadiance01: number,
+  cloudOpacity01: number,
+  daylightTransmission01: number,
+  out: Uint8ClampedArray | Float64Array,
+  offset: number,
+) => void;
+
+const DEEP_NIGHT_DOT = Math.sin((DEEP_NIGHT_SETTLE_ALTITUDE_DEG * Math.PI) / 180);
+const FULL_DAY_DOT = Math.sin((DAYLIGHT_CLEAR_ALTITUDE_DEG * Math.PI) / 180);
+
+/** Steps across twilight: under 0.003° each, so interpolation is far finer than one 8-bit level. */
+const TWILIGHT_TABLE_STEPS = 8192;
+const TWILIGHT_TABLE_SCALE = TWILIGHT_TABLE_STEPS / (FULL_DAY_DOT - DEEP_NIGHT_DOT);
+/** Columns: night veil, tint r, g, b, moonlight eligibility, emissive gate. */
+const TWILIGHT_TABLE_COLUMNS = 6;
+
+const twilightTables = new Map<NightVeilTransferId, Float64Array>();
+
+/**
+ * Everything that depends only on solar altitude, tabulated by the solar dot product between deep
+ * night and full day. Outside that range each column is constant.
+ */
+function twilightTable(transferId: NightVeilTransferId): Float64Array {
+  const kept = twilightTables.get(transferId);
+  if (kept) {
+    return kept;
+  }
+  const table = new Float64Array((TWILIGHT_TABLE_STEPS + 1) * TWILIGHT_TABLE_COLUMNS);
+  for (let i = 0; i <= TWILIGHT_TABLE_STEPS; i++) {
+    const altDeg = Math.max(
+      DEEP_NIGHT_SETTLE_ALTITUDE_DEG,
+      Math.min(
+        DAYLIGHT_CLEAR_ALTITUDE_DEG,
+        solarAltitudeDegFromSurfaceSunDotProduct(DEEP_NIGHT_DOT + i / TWILIGHT_TABLE_SCALE),
+      ),
+    );
+    const tint = twilightOverlayRgb(altDeg);
+    const tintStrength = atmosphericTintStrength(altDeg);
+    table.set(
+      [
+        nightVeil01ForTransfer(transferId, altDeg),
+        tint.r * tintStrength,
+        tint.g * tintStrength,
+        tint.b * tintStrength,
+        moonlightNightEligibilityFromSolarAltitude(altDeg),
+        emissiveSolarVisibilityGate01(altDeg),
+      ],
+      i * TWILIGHT_TABLE_COLUMNS,
+    );
+  }
+  twilightTables.set(transferId, table);
+  return table;
+}
+
+const MOON_INCIDENCE_TABLE_STEPS = 8192;
+const moonIncidenceTables = new WeakMap<MoonlightPolicy, Float64Array>();
+
+/** {@link moonIncidenceStrength} by the lunar dot product, 0 to 1. */
+function moonIncidenceTable(policy: MoonlightPolicy): Float64Array {
+  const kept = moonIncidenceTables.get(policy);
+  if (kept) {
+    return kept;
+  }
+  // One spare entry, so interpolating at exactly 1 reads inside the table.
+  const table = new Float64Array(MOON_INCIDENCE_TABLE_STEPS + 2);
+  for (let i = 0; i < table.length; i++) {
+    table[i] = moonIncidenceStrength(i / MOON_INCIDENCE_TABLE_STEPS, policy);
+  }
+  moonIncidenceTables.set(policy, table);
+  return table;
+}
+
+/**
+ * Resolves a frame's constants once and returns the per-texel function. The raster calls it about
+ * half a million times a frame, so it must not allocate and should skip work that cannot show.
+ */
+export function createIlluminationTexelWriter(frame: IlluminationFrameInputs): IlluminationTexelWriter {
+  const { layerOpacity: op, moon, moonlightPolicy, cloudMode } = frame;
+  const { coolTintR, coolTintG, coolTintB, secondaryCoolIntensity, secondaryTransmittanceLiftMax } =
+    moonlightPolicy;
+  const twilight = twilightTable(getActiveNightVeilTransferId());
+  const moonIncidence = moonIncidenceTable(moonlightPolicy);
+  const moonTransmission =
+    moon && Number.isFinite(moon.moonlightTransmission01)
+      ? Math.max(0, Math.min(1, moon.moonlightTransmission01 as number))
+      : 1;
+  const moonStrength =
+    moon && moonlightPolicy.contributesMoonlight
+      ? moonPhaseStrengthFromIlluminatedFraction(moon.lunarIlluminatedFraction) * moonTransmission
+      : 0;
+  const emissiveGain = emissiveNightLightsGain(
+    frame.emissiveMode,
+    moonlightPolicy.mode,
+    frame.emissivePresentationIntensity,
+  );
+
+  return (
+    solarDot,
+    lunarDot,
+    emissiveRadiance01,
+    cloudOpacity01,
+    daylightTransmission01,
+    out,
+    offset,
+  ) => {
+    const cloudAttenuation =
+      cloudMode !== "off" && cloudOpacity01 > 0
+        ? computeCloudSolarAttenuation01({
+            opacity01: cloudOpacity01,
+            mode: cloudMode,
+            presentationIntensity: frame.cloudPresentationIntensity,
+          })
+        : 0;
+
+    let nightStrength = 0;
+    let r = 0;
+    let g = 0;
+    let b = 0;
+    let moonEligibility = 0;
+    let emissiveGate = 0;
+    if (solarDot >= FULL_DAY_DOT) {
+      if (cloudAttenuation === 0 && daylightTransmission01 === 1) {
+        out[offset] = 0;
+        out[offset + 1] = 0;
+        out[offset + 2] = 0;
+        out[offset + 3] = 0;
+        return;
+      }
+    } else if (solarDot < DEEP_NIGHT_DOT) {
+      nightStrength = 1;
+      moonEligibility = 1;
+      emissiveGate = 1;
+    } else {
+      const position = (solarDot - DEEP_NIGHT_DOT) * TWILIGHT_TABLE_SCALE;
+      const step = Math.min(TWILIGHT_TABLE_STEPS - 1, Math.floor(position));
+      const t = position - step;
+      const p = step * TWILIGHT_TABLE_COLUMNS;
+      const q = p + TWILIGHT_TABLE_COLUMNS;
+      nightStrength = twilight[p]! + (twilight[q]! - twilight[p]!) * t;
+      r = twilight[p + 1]! + (twilight[q + 1]! - twilight[p + 1]!) * t;
+      g = twilight[p + 2]! + (twilight[q + 2]! - twilight[p + 2]!) * t;
+      b = twilight[p + 3]! + (twilight[q + 3]! - twilight[p + 3]!) * t;
+      moonEligibility = twilight[p + 4]! + (twilight[q + 4]! - twilight[p + 4]!) * t;
+      emissiveGate = twilight[p + 5]! + (twilight[q + 5]! - twilight[p + 5]!) * t;
+    }
+
+    let moonlightVisibility = 0;
+    if (moonStrength > 0 && moonEligibility > 0 && lunarDot > 0) {
+      const position = Math.min(1, lunarDot) * MOON_INCIDENCE_TABLE_STEPS;
+      const step = Math.floor(position);
+      const incidence =
+        moonIncidence[step]! + (moonIncidence[step + 1]! - moonIncidence[step]!) * (position - step);
+      moonlightVisibility =
+        moonStrength * incidence * moonEligibility * smoothstep(0.45, 0.95, nightStrength);
+    }
+
+    const cloudNightBoost = cloudAttenuation * nightStrength * CLOUD_NIGHT_DARKEN_BOOST_MAX;
+    const darknessAlpha = Math.min(1, (nightStrength * NIGHT_DARKEN + cloudNightBoost) * op);
+    // Day-side soft cloud veil (Model A): reduce solar transmittance under thick clouds.
+    const cloudDayVeil = cloudAttenuation * (1 - nightStrength) * CLOUD_DAY_VEIL_ALPHA_MAX * op;
+    let a = Math.min(
+      1,
+      darknessAlpha * (1 - moonlightVisibility * secondaryTransmittanceLiftMax) + cloudDayVeil,
+    );
+    if (daylightTransmission01 < 1) {
+      a = overlayAlphaWithEclipseDaylightTransmission(a, nightStrength, daylightTransmission01);
+    }
+    if (a <= 0) {
+      out[offset] = 0;
+      out[offset + 1] = 0;
+      out[offset + 2] = 0;
+      out[offset + 3] = 0;
+      return;
+    }
+
+    const moonCool = moonlightVisibility * secondaryCoolIntensity;
+    r += coolTintR * moonCool;
+    g += coolTintG * moonCool;
+    b += coolTintB * moonCool;
+    if (cloudDayVeil > 0.001) {
+      const cloudMix = Math.min(1, cloudDayVeil / Math.max(a, 1e-6));
+      r = Math.round(r + (CLOUD_VEIL_RGB.r - r) * cloudMix);
+      g = Math.round(g + (CLOUD_VEIL_RGB.g - g) * cloudMix);
+      b = Math.round(b + (CLOUD_VEIL_RGB.b - b) * cloudMix);
+    }
+    if (emissiveRadiance01 > 0) {
+      const s =
+        EMISSIVE_ADDITIVE_SCALE *
+        Math.min(1, Math.min(1, emissiveRadiance01) * emissiveGate * emissiveGain);
+      r += s;
+      g += s * EMISSIVE_WARM_G;
+      b += s * EMISSIVE_WARM_B;
+    }
+
+    out[offset] = Math.round(Math.min(255, r));
+    out[offset + 1] = Math.round(Math.min(255, g));
+    out[offset + 2] = Math.round(Math.min(255, b));
+    out[offset + 3] = Math.round(a * 255);
+  };
+}
+
+/**
+ * RGBA for a single texel. The raster builder uses {@link createIlluminationTexelWriter} directly;
+ * this is the same function for callers that want one sample.
  */
 export function sampleIlluminationRgba8(
   dot: number,
@@ -298,104 +500,23 @@ export function sampleIlluminationRgba8(
   cloud?: CloudIlluminationInputs,
   daylightTransmission01?: number,
 ): IlluminationRgba8 {
-  const op = layerOpacity;
-  let r = 0;
-  let g = 0;
-  let b = 0;
-  let a = 0;
-
-  const d = Math.max(-1, Math.min(1, dot));
-  const altDeg = solarAltitudeDegFromSurfaceSunDotProduct(d);
-  const transmission =
-    moonlight && Number.isFinite(moonlight.moonlightTransmission01)
-      ? Math.max(0, Math.min(1, moonlight.moonlightTransmission01 as number))
-      : 1;
-  const lunarStrengthRaw =
-    moonlight && moonlightPolicy.contributesMoonlight
-      ? moonlightStrength(
-          {
-            lunarIlluminatedFraction: moonlight.lunarIlluminatedFraction,
-            solarAltitudeDeg: altDeg,
-            surfaceMoonDot: Math.max(0, Math.min(1, moonlight.lunarDot)),
-          },
-          moonlightPolicy,
-        ) * transmission
-      : 0;
-  const nightStrength = illuminationNightVeil01FromSolarAltitudeDeg(altDeg);
-  const cloudAttenuation =
-    cloud && cloud.cloudMode !== "off"
-      ? computeCloudSolarAttenuation01({
-          opacity01: cloud.opacity01,
-          mode: cloud.cloudMode,
-          presentationIntensity: cloud.presentationIntensity,
-        })
-      : 0;
-  const cloudNightBoost = cloudAttenuation * nightStrength * CLOUD_NIGHT_DARKEN_BOOST_MAX;
-  const darknessAlpha = nightStrength * NIGHT_DARKEN * op + cloudNightBoost * op;
-  const tintStrength = atmosphericTintStrength(altDeg);
-  const moonlightVisibility = lunarStrengthRaw * smoothstep(0.45, 0.95, nightStrength);
-  const moonlightContribution = moonlightVisibility * moonlightPolicy.secondaryCoolIntensity;
-  const baselineTransmittance = 1 - Math.min(1, darknessAlpha);
-  const moonlightTransmittanceLift =
-    Math.min(1, darknessAlpha) *
-    moonlightVisibility *
-    moonlightPolicy.secondaryTransmittanceLiftMax;
-  let combinedAlpha = Math.max(
+  const out = new Float64Array(4);
+  createIlluminationTexelWriter({
+    layerOpacity,
+    moon: moonlight,
+    moonlightPolicy,
+    emissiveMode: emissive?.emissiveMode ?? "off",
+    emissivePresentationIntensity: emissive?.presentationIntensity,
+    cloudMode: cloud?.cloudMode ?? "off",
+    cloudPresentationIntensity: cloud?.presentationIntensity,
+  })(
+    dot,
+    moonlight?.lunarDot ?? 0,
+    emissive?.radianceLinear01 ?? 0,
+    cloud?.opacity01 ?? 0,
+    daylightTransmission01 ?? 1,
+    out,
     0,
-    1 - Math.min(1, baselineTransmittance + moonlightTransmittanceLift),
   );
-  // Day-side soft cloud veil (Model A): reduce solar transmittance under thick clouds.
-  const dayClear01 = 1 - nightStrength;
-  const cloudDayVeil =
-    cloudAttenuation * dayClear01 * CLOUD_DAY_VEIL_ALPHA_MAX * op;
-  combinedAlpha = Math.min(1, combinedAlpha + cloudDayVeil);
-
-  const daylightT =
-    daylightTransmission01 !== undefined && Number.isFinite(daylightTransmission01)
-      ? Math.max(0, Math.min(1, daylightTransmission01))
-      : 1;
-  combinedAlpha = overlayAlphaWithEclipseDaylightTransmission(
-    combinedAlpha,
-    nightStrength,
-    daylightT,
-  );
-
-  if (combinedAlpha > 0) {
-    const twilightTint = continuousTwilightOverlayRgb(altDeg);
-    const attenuationColor = lerpColor(C_NIGHT, twilightTint, tintStrength);
-    const moonCoolScale = Math.max(0, Math.min(1, moonlightContribution));
-    r = Math.min(255, attenuationColor.r + moonlightPolicy.coolTintR * moonCoolScale);
-    g = Math.min(255, attenuationColor.g + moonlightPolicy.coolTintG * moonCoolScale);
-    b = Math.min(255, attenuationColor.b + moonlightPolicy.coolTintB * moonCoolScale);
-    if (cloudDayVeil > 0.001) {
-      const cloudMix = Math.min(1, cloudDayVeil / Math.max(combinedAlpha, 1e-6));
-      r = Math.round(r + (CLOUD_VEIL_RGB.r - r) * cloudMix);
-      g = Math.round(g + (CLOUD_VEIL_RGB.g - g) * cloudMix);
-      b = Math.round(b + (CLOUD_VEIL_RGB.b - b) * cloudMix);
-    }
-    a = combinedAlpha;
-
-    if (emissive && emissive.emissiveMode !== "off") {
-      const emissiveContrib = computeEmissiveNightLightsContributionLinear01({
-        emissiveSampleLinear01: emissive.radianceLinear01,
-        solarAltitudeDeg: altDeg,
-        moonlightMode: moonlightPolicy.mode,
-        emissiveMode: emissive.emissiveMode,
-        presentationIntensity: emissive.presentationIntensity,
-      });
-      if (emissiveContrib > 0) {
-        const s = EMISSIVE_ADDITIVE_SCALE * emissiveContrib;
-        r = Math.min(255, r + s);
-        g = Math.min(255, g + s * EMISSIVE_WARM_G);
-        b = Math.min(255, b + s * EMISSIVE_WARM_B);
-      }
-    }
-  }
-
-  return {
-    r: Math.round(r),
-    g: Math.round(g),
-    b: Math.round(b),
-    a: Math.round(Math.min(1, Math.max(0, a)) * 255),
-  };
+  return { r: out[0]!, g: out[1]!, b: out[2]!, a: out[3]! };
 }
