@@ -40,6 +40,6 @@ What the map shows was chosen for the whole world. At 6× only two or three grid
 
 **Verification** — type-check and build pass; 3044/3044 tests in 306 files; 28/28 screenshot baselines, of which only `zoomed` was updated, for the finer grid; frame budget 5/5 (4.1/10, 7.2/10, 9.9/15, 28.4/45, 54.7/70 ms).
 
-**Visual** — the grid at 6× over Europe; an M3.2 in Chile named at 4×. Tracking the Moon at 1×, at 2× in two views, and at 4× in four: no bar at the date line. It was the pale wedge in the source image, removed by LIB-108.
+**Visual** — the grid at 6× over Europe; an M3.2 in Chile named at 4×. Tracking the Moon at 1×, at 2× in two views, and at 4× in four: no bar at the date line. It was probably the pale wedge in the source image, removed by LIB-108; the old build was not checked to confirm it.
 
 **Not verified** — a busy day of live earthquakes. Labels are not moved apart when events are close together, as before.
