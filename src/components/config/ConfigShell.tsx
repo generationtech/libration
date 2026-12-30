@@ -13,8 +13,10 @@
 
 import type { ArchiveStatuses } from "../../app/archiveStatus";
 import type { UserPresetsUi } from "../../app/useUserPresets";
-import { useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import type { ReactNode, RefObject } from "react";
+import { flushSync } from "react-dom";
+import { createRoot } from "react-dom/client";
 import { PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID } from "../../config/productFontConstants";
 import { resolveConfigUiTextFontAssetId } from "../../config/productTextFont";
 import type { LibrationConfigV2 } from "../../config/v2/librationConfig";
@@ -38,8 +40,17 @@ import { GeneralTab } from "./GeneralTab";
 import { GeographyTab } from "./GeographyTab";
 import { LayersTab } from "./LayersTab";
 import { PinsTab } from "./PinsTab";
+import {
+  SETTINGS_VIEWS,
+  findSettingsElement,
+  readSettingsEntries,
+  searchSettings,
+  type SettingsEntry,
+  type SettingsMatch,
+  type SettingsView,
+} from "./settingsSearch";
+import { SettingsSearch } from "./SettingsSearch";
 import "./ConfigShell.css";
-
 
 export type { DemoTransportUiProps };
 
@@ -75,60 +86,59 @@ export type ConfigShellProps = {
   cloudsConfigStatusHint?: CloudsConfigStatusHint | null;
   cloudsProvenance?: CloudsProvenance | null;
   archiveStatuses?: ArchiveStatuses;
-  /** User-named full v2 snapshots (Phase 5); optional when panel is read-only. */
+  /** Saved presets; optional when the panel is read-only. */
   userPresetsUi?: UserPresetsUi;
-  /** Restoring the factory look, and undoing that; optional when panel is read-only. */
   /** Demo play / pause / reset; runtime-only, does not mutate persisted config. */
   demoTransport?: DemoTransportUiProps;
   /** Runtime event-playback session; Data → Event playback only. */
   eventPlaybackSession?: EventPlaybackSessionUi;
 };
 
-function renderActiveTabContent(
+/** The content of a tab. `view` gives the topic it starts on. */
+function renderTab(
   tabId: ConfigTabId,
   config: LibrationConfigV2,
-  updateConfig: ConfigShellProps["updateConfig"],
-  productInstantMs: ConfigShellProps["productInstantMs"],
-  productTimeLiveEnough: ConfigShellProps["productTimeLiveEnough"],
-  issConfigStatusHint: ConfigShellProps["issConfigStatusHint"],
-  earthquakeConfigStatusHint: ConfigShellProps["earthquakeConfigStatusHint"],
-  earthquakeProvenance: ConfigShellProps["earthquakeProvenance"],
-  cloudsConfigStatusHint: ConfigShellProps["cloudsConfigStatusHint"],
-  cloudsProvenance: ConfigShellProps["cloudsProvenance"],
-  archiveStatuses: ConfigShellProps["archiveStatuses"],
-  userPresetsUi: ConfigShellProps["userPresetsUi"],
-  demoTransport: ConfigShellProps["demoTransport"],
-  eventPlaybackSession: ConfigShellProps["eventPlaybackSession"],
+  props: ConfigShellProps,
+  view?: SettingsView,
 ): ReactNode {
+  const { updateConfig, productInstantMs } = props;
   switch (tabId) {
     case "layers":
       return (
         <LayersTab
+          initialTopic={view?.tab === tabId ? view.topic : undefined}
           config={config}
           updateConfig={updateConfig}
           productInstantMs={productInstantMs}
-          productTimeLiveEnough={productTimeLiveEnough}
-          issConfigStatusHint={issConfigStatusHint}
-          earthquakeConfigStatusHint={earthquakeConfigStatusHint}
-          earthquakeProvenance={earthquakeProvenance}
-          cloudsConfigStatusHint={cloudsConfigStatusHint}
-          cloudsProvenance={cloudsProvenance}
-          archiveStatuses={archiveStatuses}
+          productTimeLiveEnough={props.productTimeLiveEnough}
+          issConfigStatusHint={props.issConfigStatusHint}
+          earthquakeConfigStatusHint={props.earthquakeConfigStatusHint}
+          earthquakeProvenance={props.earthquakeProvenance}
+          cloudsConfigStatusHint={props.cloudsConfigStatusHint}
+          cloudsProvenance={props.cloudsProvenance}
+          archiveStatuses={props.archiveStatuses}
         />
       );
     case "pins":
       return <PinsTab config={config} updateConfig={updateConfig} />;
     case "chrome":
-      return <ChromeTab config={config} updateConfig={updateConfig} />;
+      return (
+        <ChromeTab
+          initialTopic={view?.tab === tabId ? view.topic : undefined}
+          config={config}
+          updateConfig={updateConfig}
+        />
+      );
     case "geography":
       return <GeographyTab config={config} updateConfig={updateConfig} />;
     case "data":
       return (
         <DataTab
+          initialTopic={view?.tab === tabId ? view.topic : undefined}
           config={config}
           updateConfig={updateConfig}
-          demoTransport={demoTransport}
-          eventPlaybackSession={eventPlaybackSession}
+          demoTransport={props.demoTransport}
+          eventPlaybackSession={props.eventPlaybackSession}
         />
       );
     case "general":
@@ -136,10 +146,62 @@ function renderActiveTabContent(
         <GeneralTab
           config={config}
           updateConfig={updateConfig}
-          userPresetsUi={userPresetsUi}
+          userPresetsUi={props.userPresetsUi}
         />
       );
   }
+}
+
+function renderVisitedTab(
+  tabId: ConfigTabId,
+  config: LibrationConfigV2,
+  props: ConfigShellProps,
+  visits: readonly SettingsEntry[],
+): ReactNode {
+  const own = visits.filter(({ view }) => view.tab === tabId);
+  return (
+    <Fragment key={own.length}>
+      {renderTab(tabId, config, props, own[own.length - 1]?.view)}
+    </Fragment>
+  );
+}
+
+/** Renders every tab and topic out of sight and reads what can be searched for. */
+function readAllSettings(
+  config: LibrationConfigV2,
+  props: ConfigShellProps,
+): readonly SettingsEntry[] {
+  const host = document.createElement("div");
+  const root = createRoot(host);
+  flushSync(() =>
+    root.render(
+      SETTINGS_VIEWS.map((view) => (
+        <div key={view.path.join("\n")}>{renderTab(view.tab, config, props, view)}</div>
+      )),
+    ),
+  );
+  const entries = SETTINGS_VIEWS.flatMap((view, i) => readSettingsEntries(host.children[i]!, view));
+  root.unmount();
+  return entries;
+}
+
+const NOTHING_FOUND: readonly SettingsMatch[] = [];
+const FOUND_CLASS = "config-found";
+const FOUND_MS = 2400;
+
+/** Scrolls to a setting, marks it for a moment, and puts the focus on its control. */
+function showSetting(panel: Element, entry: SettingsEntry): void {
+  const element = findSettingsElement(panel, entry);
+  if (!element || element === panel) {
+    panel.scrollTop = 0;
+    return;
+  }
+  element.scrollIntoView({ block: "center" });
+  element.classList.add(FOUND_CLASS);
+  setTimeout(() => element.classList.remove(FOUND_CLASS), FOUND_MS);
+  element
+    .querySelector<HTMLElement>("input:enabled, select:enabled, button:enabled")
+    ?.focus({ preventScroll: true });
 }
 
 function HeaderButton({
@@ -177,25 +239,19 @@ function HeaderButton({
   );
 }
 
-export function ConfigShell({
-  panelDomId = "libration-config-shell",
-  onClose,
-  workingV2Ref,
-  updateConfig,
-  historyUi,
-  productInstantMs,
-  productTimeLiveEnough,
-  issConfigStatusHint,
-  earthquakeConfigStatusHint,
-  earthquakeProvenance,
-  cloudsConfigStatusHint,
-  cloudsProvenance,
-  archiveStatuses,
-  userPresetsUi,
-  demoTransport,
-  eventPlaybackSession,
-}: ConfigShellProps) {
+export function ConfigShell(props: ConfigShellProps) {
+  const {
+    panelDomId = "libration-config-shell",
+    onClose,
+    workingV2Ref,
+    updateConfig,
+    historyUi,
+  } = props;
   const [activeTabId, setActiveTabId] = useState<ConfigTabId>("layers");
+  const [query, setQuery] = useState("");
+  const [entries, setEntries] = useState<readonly SettingsEntry[]>([]);
+  /** The search results gone to, last one last. A tab starts again on the topic of its own last one. */
+  const [visits, setVisits] = useState<readonly SettingsEntry[]>([]);
   const config = workingV2Ref.current;
   const titleId = `${panelDomId}-title`;
   const uiFontStack = useMemo(() => {
@@ -208,6 +264,20 @@ export function ConfigShell({
     }
     return canvasCssFontFamilyStackForBundledAssetId(id) ?? "system-ui, sans-serif";
   }, [config]);
+
+  const isSearching = query.trim() !== "";
+  const matches = useMemo(
+    () => (isSearching ? searchSettings(entries, query) : NOTHING_FOUND),
+    [entries, isSearching, query],
+  );
+
+  useEffect(() => {
+    const entry = visits[visits.length - 1];
+    const panel = entry && document.getElementById(`config-panel-${entry.view.tab}`);
+    if (panel) {
+      showSetting(panel, entry);
+    }
+  }, [visits]);
 
   if (!config) {
     return (
@@ -259,34 +329,32 @@ export function ConfigShell({
           <HeaderButton label="Close" path="M2 2l10 10M12 2L2 12" onClick={onClose} />
         ) : null}
       </header>
-      <ConfigTabStrip
-        tabs={CONFIG_TAB_DEFS}
-        activeTabId={activeTabId}
-        onSelect={setActiveTabId}
+      <SettingsSearch
+        query={query}
+        matches={matches}
+        onFocus={() => setEntries(readAllSettings(config, props))}
+        onQuery={setQuery}
+        onChoose={(entry) => {
+          setQuery("");
+          setActiveTabId(entry.view.tab);
+          setVisits([...visits, entry]);
+        }}
       />
+      {isSearching ? null : (
+        <ConfigTabStrip
+          tabs={CONFIG_TAB_DEFS}
+          activeTabId={activeTabId}
+          onSelect={setActiveTabId}
+        />
+      )}
       {CONFIG_TAB_DEFS.map((tab) => (
         <ConfigTabPanel
           key={tab.id}
           id={`config-panel-${tab.id}`}
           labelledBy={`config-tab-${tab.id}`}
-          hidden={tab.id !== activeTabId}
+          hidden={isSearching || tab.id !== activeTabId}
         >
-          {renderActiveTabContent(
-            tab.id,
-            config,
-            updateConfig,
-            productInstantMs,
-            productTimeLiveEnough,
-            issConfigStatusHint,
-            earthquakeConfigStatusHint,
-            earthquakeProvenance,
-            cloudsConfigStatusHint,
-            cloudsProvenance,
-            archiveStatuses,
-            userPresetsUi,
-            demoTransport,
-            eventPlaybackSession,
-          )}
+          {renderVisitedTab(tab.id, config, props, visits)}
         </ConfigTabPanel>
       ))}
     </aside>

@@ -24,13 +24,15 @@ import { TickTapeEditor } from "./TickTapeEditor";
 import { TopBandEditor } from "./TopBandEditor";
 
 export type ChromeTabProps = {
+  /** The topic shown at first. */
+  initialTopic?: ChromeTopicId;
   config: LibrationConfigV2;
   /** When set, wired display-time controls call into the guarded update path. */
   updateConfig?: (updater: (draft: LibrationConfigV2) => void) => void;
 };
 
-export function ChromeTab({ config, updateConfig }: ChromeTabProps) {
-  const [chromeTopic, setChromeTopic] = useState<ChromeTopicId>(DEFAULT_CHROME_TOPIC);
+export function ChromeTab({ initialTopic = DEFAULT_CHROME_TOPIC, config, updateConfig }: ChromeTabProps) {
+  const [chromeTopic, setChromeTopic] = useState<ChromeTopicId>(initialTopic);
 
   return (
     <div className="config-tab-stack">

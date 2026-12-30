@@ -394,6 +394,17 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
     expect(stored().chrome.displayTime.referenceTimeZone.source).toBe("fixed");
   });
 
+  it("opens the settings search with the slash key, but not while typing", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.keyboard("/");
+    const field = screen.getByRole("searchbox", { name: "Search settings" });
+    expect(field).toHaveFocus();
+    expect(field).toHaveValue("");
+    await user.keyboard("a/c");
+    expect(field).toHaveValue("a/c");
+  });
+
   it("saves some of the settings as a preset and uses them again later", async () => {
     const user = userEvent.setup();
     localStorage.clear();

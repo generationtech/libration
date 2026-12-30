@@ -43,6 +43,8 @@ import {
 import { sceneEditor, type UpdateConfig } from "./sceneEdit";
 
 export type LayersTabProps = {
+  /** The topic shown at first. */
+  initialTopic?: LayersTopicId;
   config: LibrationConfigV2;
   /** When set, layer checkboxes call into App’s guarded update path (`commitWorkingV2Update`). */
   updateConfig?: UpdateConfig;
@@ -163,7 +165,7 @@ function LayersTopicBody(props: LayersTabProps & { topic: LayersTopicId }): Reac
 }
 
 export function LayersTab(props: LayersTabProps): ReactElement {
-  const [topic, setTopic] = useState<LayersTopicId>(DEFAULT_LAYERS_TOPIC);
+  const [topic, setTopic] = useState<LayersTopicId>(props.initialTopic ?? DEFAULT_LAYERS_TOPIC);
   return (
     <div className="config-tab-stack">
       <section className="config-section" aria-labelledby="config-layers-scene-heading">

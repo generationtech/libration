@@ -36,6 +36,8 @@ export type DemoTransportUiProps = {
 };
 
 export type DataTabProps = {
+  /** The topic shown at first. */
+  initialTopic?: DataTopicId;
   config: LibrationConfigV2;
   updateConfig?: (updater: (draft: LibrationConfigV2) => void) => void;
   /** Runtime-only demo playback transport; does not use `updateConfig`. */
@@ -44,8 +46,8 @@ export type DataTabProps = {
   eventPlaybackSession?: EventPlaybackSessionUi;
 };
 
-export function DataTab({ config, updateConfig, demoTransport, eventPlaybackSession }: DataTabProps) {
-  const [dataTopic, setDataTopic] = useState<DataTopicId>(DEFAULT_DATA_TOPIC);
+export function DataTab({ initialTopic = DEFAULT_DATA_TOPIC, config, updateConfig, demoTransport, eventPlaybackSession }: DataTabProps) {
+  const [dataTopic, setDataTopic] = useState<DataTopicId>(initialTopic);
   const data = config.data;
   const wired = Boolean(updateConfig);
   const demoPipeline = data.mode === "demo";

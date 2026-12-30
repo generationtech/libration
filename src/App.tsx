@@ -21,6 +21,7 @@ import {
   useState,
   type CSSProperties,
 } from "react";
+import { flushSync } from "react-dom";
 import { createAppSession, type AppFrameListener } from "./app/appFrame";
 import { startCanvasSession } from "./app/canvasSession";
 import {
@@ -43,6 +44,7 @@ import { useIdle } from "./app/useIdle";
 import { useUserPresets } from "./app/useUserPresets";
 import { commitWorkingV2Update } from "./app/workingV2Commit";
 import { ConfigShell } from "./components/config/ConfigShell";
+import { SETTINGS_SEARCH_DOM_ID } from "./components/config/SettingsSearch";
 import { ALLOW_PHASE3_MUTATIONS } from "./components/config/phase3Flags";
 import { EventPanel } from "./components/events/EventPanel";
 import { SkyPanel } from "./components/sky/SkyPanel";
@@ -333,6 +335,12 @@ export default function App() {
             undo();
           }
         }
+        return;
+      }
+      if (key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !isTextEntryElement(e.target)) {
+        e.preventDefault();
+        flushSync(() => setIsConfigOpen(true));
+        document.getElementById(SETTINGS_SEARCH_DOM_ID)?.focus();
         return;
       }
       if (key !== "c" && key !== "p" && key !== "t" && key !== "e") {

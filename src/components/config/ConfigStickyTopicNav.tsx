@@ -26,8 +26,14 @@ export type ConfigStickyTopicNavProps = {
  */
 export function ConfigStickyTopicNav({ topic, testId, children }: ConfigStickyTopicNavProps) {
   const navRef = useRef<HTMLDivElement>(null);
+  // Not on arrival: a search may already have scrolled the panel to a setting.
+  const topicShown = useRef(topic);
 
   useLayoutEffect(() => {
+    if (topicShown.current === topic) {
+      return;
+    }
+    topicShown.current = topic;
     const panel = navRef.current?.closest(".config-tab-panel");
     if (panel instanceof HTMLElement) {
       panel.scrollTop = 0;

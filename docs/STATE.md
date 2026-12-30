@@ -5,7 +5,7 @@ Status: ACTIVE
 
 ## Active work item
 
-[LIB-135 — Search the settings](work/LIB-135-settings-search.md)
+[LIB-136 — A first-run welcome](work/LIB-136-first-run.md)
 
 ## Queue
 
@@ -13,6 +13,7 @@ Candidates, not yet written up:
 
 - Say "tomorrow" by local date in eclipse and Milky Way lines (LIB-131).
 - Show some planets when the Planets layer is switched on and none is chosen (LIB-133).
+- A test in `lunarEclipseVisibilityFootprint.test.ts` limits wall time to 200 ms and can fail on a busy machine (LIB-135).
 - Make the hour marker size setting even across its range (LIB-126).
 - Smoother accelerated playback: about 27 ms of work a frame, 53 during a solar eclipse (LIB-106).
 - happy-dom 21, to clear the one remaining dev-toolchain audit advisory.
@@ -21,11 +22,13 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-134](work/LIB-134-settings-files.md) — settings and presets can be saved to a file and opened in another browser
+[LIB-135](work/LIB-135-settings-search.md) — settings can be found by a word, from the panel or with the / key
 
-Previous: [LIB-133](work/LIB-133-partial-presets.md) — presets hold chosen parts of the settings and can be combined; six come with Libration
+Previous: [LIB-134](work/LIB-134-settings-files.md) — settings and presets can be saved to a file and opened in another browser
 
-Before that: [LIB-132](work/LIB-132-undo-and-redo.md) — undo and redo for settings, by button and by key.
+Before that: [LIB-133](work/LIB-133-partial-presets.md) — presets hold chosen parts of the settings and can be combined; six come with Libration
+
+Then: [LIB-132](work/LIB-132-undo-and-redo.md) — undo and redo for settings, by button and by key.
 
 Then: [LIB-131](work/LIB-131-event-notices.md) — lines above the clock for solstices, equinoxes, supermoons, and conjunctions.
 
@@ -38,8 +41,6 @@ Then: [LIB-128](work/LIB-128-astronomical-events.md) — seasons, supermoons, an
 Then: [LIB-127](work/LIB-127-quieter-band-defaults.md) — smaller hours and no zone letters by default.
 
 Then: [LIB-126](work/LIB-126-ticks-in-hour-row.md) — the top band is the hour tape with the ticks set between its markers.
-
-Then: [LIB-125](work/LIB-125-slim-top-band.md) — a slim top band by default, with the full one as a setting. Its ruler design was turned down and replaced by LIB-126.
 
 ## Blockers
 
