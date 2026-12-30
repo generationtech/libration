@@ -16,6 +16,7 @@ import { ALL_CONFIG_PARTS, takeParts } from "./configParts";
 import { defaultLibrationConfigV2 } from "./librationConfig";
 import {
   USER_PRESETS_LOCAL_STORAGE_KEY,
+  addNewUserPresets,
   addUserPreset,
   loadUserPresets,
   saveUserPresets,
@@ -75,6 +76,15 @@ describe("userPresetsPersistence", () => {
     ).toEqual(["Good"]);
     const broken = { getItem: () => "not-json" } as unknown as Storage;
     expect(loadUserPresets(broken)).toEqual([]);
+  });
+
+  it("adds presets from a file once, and keeps both when only the name is the same", () => {
+    const mine = addUserPreset([], "Wall", look);
+    expect(addNewUserPresets(mine, [{ name: "Wall", ...look }])).toBe(mine);
+    const other = { name: "Wall", ...takeParts(defaultLibrationConfigV2(), ["layers"]) };
+    const both = addNewUserPresets(mine, [other]);
+    expect(both.map(({ name }) => name)).toEqual(["Wall", "Wall (2)"]);
+    expect(addNewUserPresets(both, [other])).toBe(both);
   });
 
   it("says when the browser did not store them", () => {

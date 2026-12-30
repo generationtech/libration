@@ -19,7 +19,9 @@ import {
   type PartialConfig,
 } from "../config/v2/configParts";
 import type { LibrationConfigV2 } from "../config/v2/librationConfig";
+import type { NamedParts } from "../config/v2/settingsFile";
 import {
+  addNewUserPresets,
   addUserPreset,
   USER_PRESETS_LOCAL_STORAGE_KEY,
   loadUserPresets,
@@ -37,6 +39,8 @@ export type UserPresetsUi = {
   use: (apply: (draft: LibrationConfigV2) => void) => void;
   useSaved: (preset: PartialConfig) => void;
   save: (name: string, parts: readonly ConfigPartId[]) => void;
+  /** Adds presets from a file and says how many were new. */
+  add: (incoming: readonly NamedParts[]) => number;
   /** Puts the current settings into a preset, for the parts it already holds. */
   update: (id: string) => void;
   rename: (id: string, name: string) => void;
@@ -92,6 +96,13 @@ export function useUserPresets(
       useSaved: (preset) => updateConfig((draft) => applyParts(draft, preset)),
       save: (name, parts) =>
         change(addUserPreset(presets, name, takeParts(workingV2Ref.current, parts))),
+      add: (incoming) => {
+        const next = addNewUserPresets(presets, incoming);
+        if (next !== presets) {
+          change(next);
+        }
+        return next.length - presets.length;
+      },
       update: (id) =>
         change(
           replace(id, (preset) => ({

@@ -114,6 +114,8 @@ Each Layers topic is a module in `src/components/config/layersTopics/`, or one o
 
 **Presets** ([ADR 0051](../decisions/0051-presets-hold-parts-of-the-settings.md)). `src/config/v2/configParts.ts` divides the document into parts; a new setting must be given to one, or its test fails. `src/config/builtInPresets.ts` holds the presets that come with Libration, and `src/app/useUserPresets.ts` the saved ones. Presets saved by version 1 held a whole document and are read as having every part.
 
+**Files.** `src/config/v2/settingsFile.ts` writes the current settings and the saved presets, or one preset, as JSON in the same form, and reads them back with the same checks. Nothing in a file is used until it is chosen; its presets are added to those already here and never replace one. A file with a higher `version` than the build knows is refused.
+
 Every edit routes through `updateConfig` → `commitWorkingV2Update`, so the panel cannot bypass normalization or persistence. Changes are saved immediately; there is no explicit save action.
 
 **Demo transport** controls in the Data tab post an action (`pause` / `resume` / `reset`) to `ProductClock.pendingTransport`, which the next frame consumes. Transport state is runtime-only and is not persisted; `demoTime.speedMultiplier` and `startIsoUtc` are persisted.

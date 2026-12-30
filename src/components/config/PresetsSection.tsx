@@ -22,8 +22,10 @@ import {
   type ConfigPartId,
 } from "../../config/v2/configParts";
 import type { LibrationConfigV2 } from "../../config/v2/librationConfig";
+import { settingsFileName, writeSettingsFile } from "../../config/v2/settingsFile";
 import type { UserPreset } from "../../config/v2/userPresetsPersistence";
 import { ConfigControlRow } from "./ConfigControlRow";
+import { downloadText } from "./downloadText";
 
 type PresetsSectionProps = {
   config: LibrationConfigV2;
@@ -135,6 +137,19 @@ function SavedPreset(props: {
             onClick={() => setRenaming(true)}
           >
             Rename
+          </button>
+          <button
+            type="button"
+            className="config-text-button"
+            aria-label={`Save ${preset.name} to a file`}
+            onClick={() =>
+              downloadText(
+                settingsFileName(preset.name),
+                writeSettingsFile({ presets: [preset] }, Date.now()),
+              )
+            }
+          >
+            Save to a file
           </button>
           <button
             type="button"

@@ -177,6 +177,7 @@
 /* A new group opens with space above it, whatever comes before. */
 .config-shell * + .config-section__title--sub,
 .config-shell * + .config-fieldset,
+.config-tab-panel * + form > .config-section__title--sub:first-child,
 .config-tab-panel section + section:has(> .config-section__title--sub:first-child) {
   margin-top: 1.5rem;
 }
@@ -646,7 +647,8 @@ button.config-input:disabled {
 .config-preset__rename {
   grid-column: 1 / -1;
   display: flex;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
 }
 
 .config-preset__rename,
@@ -659,6 +661,21 @@ button.config-input:disabled {
 .config-preset-save .config-input {
   flex: 1 1 8rem;
   min-width: 0;
+}
+
+.config-button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.config-opened-file {
+  margin-top: 1rem;
+}
+
+.config-button-row + [role="status"],
+.config-opened-file + [role="status"] {
+  margin: 0.625rem 0 0;
 }
 
 /* An action that should not weigh as much as the main one beside it. */

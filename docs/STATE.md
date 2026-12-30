@@ -5,7 +5,7 @@ Status: ACTIVE
 
 ## Active work item
 
-[LIB-134 — Save settings to a file and open one](work/LIB-134-settings-files.md)
+[LIB-135 — Search the settings](work/LIB-135-settings-search.md)
 
 ## Queue
 
@@ -21,11 +21,13 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-133](work/LIB-133-partial-presets.md) — presets hold chosen parts of the settings and can be combined; six come with Libration
+[LIB-134](work/LIB-134-settings-files.md) — settings and presets can be saved to a file and opened in another browser
 
-Previous: [LIB-132](work/LIB-132-undo-and-redo.md) — undo and redo for settings, by button and by key.
+Previous: [LIB-133](work/LIB-133-partial-presets.md) — presets hold chosen parts of the settings and can be combined; six come with Libration
 
-Before that: [LIB-131](work/LIB-131-event-notices.md) — lines above the clock for solstices, equinoxes, supermoons, and conjunctions.
+Before that: [LIB-132](work/LIB-132-undo-and-redo.md) — undo and redo for settings, by button and by key.
+
+Then: [LIB-131](work/LIB-131-event-notices.md) — lines above the clock for solstices, equinoxes, supermoons, and conjunctions.
 
 Then: [LIB-130](work/LIB-130-event-browser.md) — a list of the year's events to go to and play.
 
@@ -38,8 +40,6 @@ Then: [LIB-127](work/LIB-127-quieter-band-defaults.md) — smaller hours and no 
 Then: [LIB-126](work/LIB-126-ticks-in-hour-row.md) — the top band is the hour tape with the ticks set between its markers.
 
 Then: [LIB-125](work/LIB-125-slim-top-band.md) — a slim top band by default, with the full one as a setting. Its ruler design was turned down and replaced by LIB-126.
-
-Then: [LIB-124](work/LIB-124-clock-time.md) — clicked places give their clock time as well as solar time.
 
 ## Blockers
 

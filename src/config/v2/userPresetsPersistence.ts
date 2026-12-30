@@ -16,6 +16,7 @@
  * Kept under their own storage key, apart from the working document.
  */
 import { ALL_CONFIG_PARTS, revivePartialConfig, takeParts, type PartialConfig } from "./configParts";
+import type { NamedParts } from "./settingsFile";
 import { reviveLibrationConfigV2FromUnknown } from "./workingV2Persistence";
 
 /** The `v1` is part of the name; the version of what is stored is inside. */
@@ -104,4 +105,22 @@ export function addUserPreset(
 ): UserPreset[] {
   const { parts, settings } = partial;
   return [...presets, { id: newPresetId(), name: freeName(name, presets), parts, settings }];
+}
+
+/** Adds presets from a file, except those already here, even if a number was added to the name. */
+export function addNewUserPresets(
+  presets: readonly UserPreset[],
+  incoming: readonly NamedParts[],
+): readonly UserPreset[] {
+  const contentOf = ({ parts, settings }: PartialConfig) => JSON.stringify([parts, settings]);
+  const isHere = (all: readonly UserPreset[], preset: NamedParts) =>
+    all.some(
+      (known) =>
+        known.name.replace(/ \(\d+\)$/, "") === preset.name.replace(/ \(\d+\)$/, "") &&
+        contentOf(known) === contentOf(preset),
+    );
+  return incoming.reduce<readonly UserPreset[]>(
+    (all, preset) => (isHere(all, preset) ? all : addUserPreset(all, preset.name, preset)),
+    presets,
+  );
 }

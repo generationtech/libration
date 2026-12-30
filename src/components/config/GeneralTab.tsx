@@ -22,6 +22,7 @@ import type { FontAssetId } from "../../typography/fontAssetTypes";
 import { defaultFontAssetRegistry } from "../../typography/fontAssetRegistry";
 import { ConfigControlRow } from "./ConfigControlRow";
 import { PresetsSection } from "./PresetsSection";
+import { SettingsFileSection } from "./SettingsFileSection";
 
 export type GeneralTabProps = {
   config: LibrationConfigV2;
@@ -40,6 +41,7 @@ export function GeneralTab({ config, updateConfig, userPresetsUi }: GeneralTabPr
   return (
     <div className="config-tab-stack">
       {userPresetsUi ? <PresetsSection config={config} ui={userPresetsUi} /> : null}
+      {userPresetsUi ? <SettingsFileSection config={config} ui={userPresetsUi} /> : null}
 
       <section className="config-section" aria-labelledby="config-text-heading">
         <h2 id="config-text-heading" className="config-section__title">
