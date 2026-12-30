@@ -39,7 +39,7 @@ export function descriptionForDataTopic(id: DataTopicId): string {
     case "time":
       return "Show the scene at another date and time, and play it at any speed.";
     case "eventPlayback":
-      return "Step through eclipses and Milky Way viewing windows.";
+      return "Step through eclipses, seasons, supermoons, conjunctions, and Milky Way viewing windows.";
     default: {
       const _exhaustive: never = id;
       return _exhaustive;

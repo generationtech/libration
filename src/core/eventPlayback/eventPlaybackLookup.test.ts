@@ -16,6 +16,7 @@ import { normalizeLunarEclipsePresentation } from "../eclipse/lunarEclipseAppear
 import { normalizeSolarEclipsePresentation } from "../eclipse/solarEclipseAppearance";
 import {
   comparePlaybackEvents,
+  createMergedEventPlaybackNavigator,
   findNextPlaybackEvent,
   findPreviousPlaybackEvent,
   type EventPlaybackListedEvent,
@@ -100,6 +101,7 @@ function baseQuery(overrides: Partial<EventPlaybackLookupQuery> = {}): EventPlay
     solarEnabled: true,
     lunarEnabled: true,
     milkyWayEnabled: true,
+    astronomicalKinds: [],
     solarPresentation: normalizeSolarEclipsePresentation(undefined),
     lunarPresentation: normalizeLunarEclipsePresentation(undefined),
     observer: KNOXVILLE,
@@ -272,5 +274,63 @@ describe("incremental MW grouped search", () => {
     expect(found!.startUtcMs).toBeGreaterThanOrEqual(after - DAY_MS);
     const stats = milkyWayEnumerateStatsForTests();
     expect(stats.lastSpanMs).toBeLessThan(40 * DAY_MS);
+  });
+});
+
+describe("astronomical events in the stream", () => {
+  const range = {
+    solarEnabled: false,
+    lunarEnabled: false,
+    milkyWayEnabled: false,
+    rangeStartUtcMs: Date.UTC(2026, 10, 1),
+    rangeEndUtcMs: Date.UTC(2026, 11, 31),
+  };
+
+  function forwards(query: EventPlaybackLookupQuery): string[] {
+    const navigator = createMergedEventPlaybackNavigator(query);
+    const ids: string[] = [];
+    for (let e = navigator.findEarliest(); e; e = navigator.findNext(e)) {
+      ids.push(e.eventId);
+    }
+    return ids;
+  }
+
+  function backwards(query: EventPlaybackLookupQuery): string[] {
+    const navigator = createMergedEventPlaybackNavigator(query);
+    const ids: string[] = [];
+    for (let e = navigator.findLatest(); e; e = navigator.findPrevious(e)) {
+      ids.push(e.eventId);
+    }
+    return ids;
+  }
+
+  it("visits only the kinds asked for, the same way in both directions", () => {
+    const all = baseQuery({ ...range, astronomicalKinds: ["season", "supermoon", "conjunction"] });
+    const expected = [
+      "conjunction:mars-jupiter:2026-11-16",
+      "supermoon:2026-11-24",
+      "season:december-solstice:2026-12-21",
+      "supermoon:2026-12-24",
+    ];
+    expect(forwards(all)).toEqual(expected);
+    expect(backwards(all)).toEqual([...expected].reverse());
+    expect(forwards(baseQuery({ ...range, astronomicalKinds: ["season"] }))).toEqual([
+      "season:december-solstice:2026-12-21",
+    ]);
+  });
+
+  it("merges with eclipses and gives an instant its lead-in and wait", () => {
+    const query = baseQuery({
+      ...range,
+      solarEnabled: true,
+      astronomicalKinds: ["season"],
+      rangeStartUtcMs: Date.UTC(2026, 5, 1),
+    });
+    const solstice = findNextPlaybackEvent(query, query.rangeStartUtcMs)!;
+    expect(solstice.title).toBe("June solstice");
+    expect(solstice.dateLabel).toBe("Jun 21 2026");
+    expect(solstice.eventStartUtcMs - solstice.leadInUtcMs).toBe(86_400_000);
+    expect(solstice.transitionEndUtcMs - solstice.eventEndUtcMs).toBe(3_600_000);
+    expect(findNextPlaybackEvent(query, solstice.eventStartUtcMs)?.sourceId).toBe("solarEclipse");
   });
 });

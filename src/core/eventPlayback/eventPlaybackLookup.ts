@@ -17,6 +17,12 @@
  */
 
 import {
+  nextAstronomicalEvent,
+  previousAstronomicalEvent,
+  type AstronomicalEvent,
+  type AstronomicalEventKind,
+} from "../astronomicalEvents/astronomicalEvents";
+import {
   activeLunarEclipseAt,
   activeSolarEclipseAt,
   LUNAR_ECLIPSE_EVENTS,
@@ -39,13 +45,23 @@ import {
 } from "./milkyWayTourEvents";
 import type { MilkyWayViewingObserver } from "../milkyWayViewingWindows";
 
-export const EVENT_PLAYBACK_SOURCE_IDS = ["solarEclipse", "lunarEclipse", "milkyWayViewing"] as const;
+export const EVENT_PLAYBACK_SOURCE_IDS = [
+  "solarEclipse",
+  "lunarEclipse",
+  "milkyWayViewing",
+  "season",
+  "supermoon",
+  "conjunction",
+] as const;
 export type EventPlaybackSourceId = (typeof EVENT_PLAYBACK_SOURCE_IDS)[number];
 
 const SOURCE_RANK: Record<EventPlaybackSourceId, number> = {
   solarEclipse: 0,
   lunarEclipse: 1,
   milkyWayViewing: 2,
+  season: 3,
+  supermoon: 4,
+  conjunction: 5,
 };
 
 export type EventPlaybackListedEvent = EventPlaybackTimedEvent & {
@@ -70,6 +86,7 @@ export type EventPlaybackLookupQuery = {
   readonly solarEnabled: boolean;
   readonly lunarEnabled: boolean;
   readonly milkyWayEnabled: boolean;
+  readonly astronomicalKinds: readonly AstronomicalEventKind[];
   readonly solarPresentation: SolarEclipsePresentation;
   readonly lunarPresentation: LunarEclipsePresentation;
   readonly observer: MilkyWayViewingObserver | null;
@@ -175,6 +192,35 @@ function milkyWayToListed(
       startUtcMs: event.startUtcMs,
       endUtcMs: event.endUtcMs,
     },
+  };
+}
+
+/** These events are instants, so they start, peak, and end together. */
+function astronomicalToListed(
+  event: AstronomicalEvent,
+  query: EventPlaybackLookupQuery,
+): EventPlaybackListedEvent {
+  const date = new Date(event.utcMs);
+  return {
+    eventId: event.id,
+    sourceId: event.kind,
+    eventStartUtcMs: event.utcMs,
+    eventEndUtcMs: event.utcMs,
+    peakUtcMs: event.utcMs,
+    title: event.title,
+    dateLabel: formatEclipseCalendarDate({
+      year: date.getUTCFullYear(),
+      month: date.getUTCMonth() + 1,
+      day: date.getUTCDate(),
+    }),
+    ...scheduleTimes(
+      event.utcMs,
+      event.utcMs,
+      query.rangeStartUtcMs,
+      query.rangeEndUtcMs,
+      query.leadInId,
+      query.postWaitId,
+    ),
   };
 }
 
@@ -300,6 +346,23 @@ function findNextMilkyWay(
   );
 }
 
+function findNextAstronomical(
+  query: EventPlaybackLookupQuery,
+  afterUtcMs: number,
+  includeIntersecting: boolean,
+  excludeEventId: string | undefined,
+): EventPlaybackListedEvent | null {
+  if (query.astronomicalKinds.length === 0) {
+    return null;
+  }
+  const event = nextAstronomicalEvent(
+    includeIntersecting ? afterUtcMs - 1 : afterUtcMs,
+    query.rangeEndUtcMs,
+    (e) => e.id !== excludeEventId && query.astronomicalKinds.includes(e.kind),
+  );
+  return event && astronomicalToListed(event, query);
+}
+
 function pickEarliest(candidates: Array<EventPlaybackListedEvent | null>): EventPlaybackListedEvent | null {
   let best: EventPlaybackListedEvent | null = null;
   for (const c of candidates) {
@@ -337,6 +400,7 @@ export function findNextPlaybackEvent(
     findNextSolar(query, afterUtcMs, options.includeIntersecting, options.excludeEventId),
     findNextLunar(query, afterUtcMs, options.includeIntersecting, options.excludeEventId),
     findNextMilkyWay(query, afterUtcMs, options.includeIntersecting, options.excludeEventId),
+    findNextAstronomical(query, afterUtcMs, options.includeIntersecting, options.excludeEventId),
   ]);
 }
 
@@ -407,6 +471,22 @@ function previousMilkyWay(
   );
 }
 
+function previousAstronomical(
+  query: EventPlaybackLookupQuery,
+  beforeUtcMs: number,
+  excludeEventId: string | undefined,
+): EventPlaybackListedEvent | null {
+  if (query.astronomicalKinds.length === 0) {
+    return null;
+  }
+  const event = previousAstronomicalEvent(
+    beforeUtcMs,
+    query.rangeStartUtcMs,
+    (e) => e.id !== excludeEventId && query.astronomicalKinds.includes(e.kind),
+  );
+  return event && astronomicalToListed(event, query);
+}
+
 export function findPreviousPlaybackEvent(
   query: EventPlaybackLookupQuery,
   beforeUtcMs: number,
@@ -416,6 +496,7 @@ export function findPreviousPlaybackEvent(
     previousSolar(query, beforeUtcMs, excludeEventId),
     previousLunar(query, beforeUtcMs, excludeEventId),
     previousMilkyWay(query, beforeUtcMs, excludeEventId),
+    previousAstronomical(query, beforeUtcMs, excludeEventId),
   ]);
 }
 

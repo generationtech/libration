@@ -39,6 +39,12 @@ export const DEFAULT_EVENT_PLAYBACK_SOLAR_ENABLED = true;
 export const DEFAULT_EVENT_PLAYBACK_LUNAR_ENABLED = true;
 export const DEFAULT_EVENT_PLAYBACK_MILKY_WAY_ENABLED = true;
 
+const NO_SKY_EVENTS = {
+  seasonsEnabled: false,
+  supermoonsEnabled: false,
+  conjunctionsEnabled: false,
+} as const;
+
 export type EventPlaybackConfig = {
   readonly startDateYmd: string;
   readonly endDateYmd: string;
@@ -48,6 +54,9 @@ export type EventPlaybackConfig = {
   readonly solarEnabled: boolean;
   readonly lunarEnabled: boolean;
   readonly milkyWayEnabled: boolean;
+  readonly seasonsEnabled: boolean;
+  readonly supermoonsEnabled: boolean;
+  readonly conjunctionsEnabled: boolean;
 };
 
 export type EventPlaybackConfigPatch = Partial<EventPlaybackConfig>;
@@ -118,6 +127,7 @@ export function normalizeEventPlayback(
       solarEnabled: eclipse.includeSolar,
       lunarEnabled: eclipse.includeLunar,
       milkyWayEnabled: false,
+      ...NO_SKY_EVENTS,
     };
   }
 
@@ -140,6 +150,7 @@ export function normalizeEventPlayback(
       solarEnabled: family === "eclipses" ? eclipse.includeSolar : false,
       lunarEnabled: family === "eclipses" ? eclipse.includeLunar : false,
       milkyWayEnabled: family === "milkyWay",
+      ...NO_SKY_EVENTS,
     };
   }
 
@@ -156,15 +167,23 @@ export function normalizeEventPlayback(
     bounds,
     nowMs,
   );
+  const solarEnabled = flag(o.solarEnabled, DEFAULT_EVENT_PLAYBACK_SOLAR_ENABLED);
+  const lunarEnabled = flag(o.lunarEnabled, DEFAULT_EVENT_PLAYBACK_LUNAR_ENABLED);
+  const milkyWayEnabled = flag(o.milkyWayEnabled, DEFAULT_EVENT_PLAYBACK_MILKY_WAY_ENABLED);
+  // Someone who chose among the first three types keeps that choice: newer types stay off for them.
+  const playsEverything = solarEnabled && lunarEnabled && milkyWayEnabled;
   return {
     startDateYmd: shaped.startDateYmd,
     endDateYmd: shaped.endDateYmd,
     loop: flag(o.loop, DEFAULT_EVENT_PLAYBACK_LOOP),
     leadInId: normalizeEventPlaybackOffsetId(o.leadInId, DEFAULT_EVENT_PLAYBACK_LEAD_IN_ID),
     postWaitId: normalizeEventPlaybackOffsetId(o.postWaitId, DEFAULT_EVENT_PLAYBACK_POST_WAIT_ID),
-    solarEnabled: flag(o.solarEnabled, DEFAULT_EVENT_PLAYBACK_SOLAR_ENABLED),
-    lunarEnabled: flag(o.lunarEnabled, DEFAULT_EVENT_PLAYBACK_LUNAR_ENABLED),
-    milkyWayEnabled: flag(o.milkyWayEnabled, DEFAULT_EVENT_PLAYBACK_MILKY_WAY_ENABLED),
+    solarEnabled,
+    lunarEnabled,
+    milkyWayEnabled,
+    seasonsEnabled: flag(o.seasonsEnabled, playsEverything),
+    supermoonsEnabled: flag(o.supermoonsEnabled, playsEverything),
+    conjunctionsEnabled: flag(o.conjunctionsEnabled, playsEverything),
   };
 }
 
@@ -185,17 +204,27 @@ export function applyEventPlayback(
 }
 
 export function eventPlaybackHasEnabledType(pb: EventPlaybackConfig): boolean {
-  return pb.solarEnabled || pb.lunarEnabled || pb.milkyWayEnabled;
+  return pb.milkyWayEnabled || hasTypeNeedingNoCity(pb);
+}
+
+function hasTypeNeedingNoCity(pb: EventPlaybackConfig): boolean {
+  return (
+    pb.solarEnabled ||
+    pb.lunarEnabled ||
+    pb.seasonsEnabled ||
+    pb.supermoonsEnabled ||
+    pb.conjunctionsEnabled
+  );
 }
 
 export function eventPlaybackStartBlockedReason(
   pb: EventPlaybackConfig,
   hasReferenceCity: boolean,
 ): string | null {
-  if (!pb.solarEnabled && !pb.lunarEnabled && !pb.milkyWayEnabled) {
+  if (!eventPlaybackHasEnabledType(pb)) {
     return "Select at least one event type";
   }
-  if (pb.milkyWayEnabled && !hasReferenceCity && !pb.solarEnabled && !pb.lunarEnabled) {
+  if (!hasReferenceCity && !hasTypeNeedingNoCity(pb)) {
     return "Select a reference city to sequence Milky Way windows.";
   }
   return null;

@@ -53,6 +53,15 @@ export type EventPlaybackSessionUi = {
   onDeactivate: () => void;
 };
 
+const PLAYED_TYPES = [
+  { flag: "solarEnabled", label: "Solar eclipses" },
+  { flag: "lunarEnabled", label: "Lunar eclipses" },
+  { flag: "milkyWayEnabled", label: "Milky Way viewing windows" },
+  { flag: "seasonsEnabled", label: "Equinoxes and solstices" },
+  { flag: "supermoonsEnabled", label: "Supermoons" },
+  { flag: "conjunctionsEnabled", label: "Planetary conjunctions" },
+] as const;
+
 /** @deprecated Use {@link EventPlaybackSessionUi}. */
 export type EclipseTourSessionUi = EventPlaybackSessionUi;
 
@@ -116,10 +125,10 @@ export function EventPlaybackPanel(props: {
     <div data-testid="event-playback-panel">
       <p className="config-section__hint">
         Moves the demo clock from one event to the next. Turn on the matching layer to see it on the
-        map.
+        map: conjunctions, for one, need the planets.
       </p>
       <p className="config-section__hint">
-        Eclipses cover 1900–2100, and Milky Way viewing windows 1600–2500.
+        Milky Way viewing windows cover 1600–2500, and everything else 1900–2100.
       </p>
 
       <ConfigControlRow label="Starting date">
@@ -213,69 +222,29 @@ export function EventPlaybackPanel(props: {
 
       <p className="config-section__hint">Event types</p>
       <div className="config-checkbox-grid">
-        <ConfigControlRow label="Solar eclipses">
-          <input
-            type="checkbox"
-            className="config-input config-input--checkbox"
-            checked={pb.solarEnabled}
-            disabled={!mutable}
-            aria-label="Include solar eclipses in playback"
-            onChange={
-              mutable && updateConfig
-                ? (e) => {
-                    session?.onDeactivate();
-                    patchPlayback(updateConfig, (draft) => {
-                      draft.data.eventPlayback = applyEventPlayback(draft.data.eventPlayback, {
-                        solarEnabled: e.currentTarget.checked,
+        {PLAYED_TYPES.map(({ flag, label }) => (
+          <ConfigControlRow key={flag} label={label}>
+            <input
+              type="checkbox"
+              className="config-input config-input--checkbox"
+              checked={pb[flag]}
+              disabled={!mutable}
+              aria-label={`Include ${label.replace(/^(?!Milky)./, (c) => c.toLowerCase())} in playback`}
+              onChange={
+                mutable && updateConfig
+                  ? (e) => {
+                      session?.onDeactivate();
+                      patchPlayback(updateConfig, (draft) => {
+                        draft.data.eventPlayback = applyEventPlayback(draft.data.eventPlayback, {
+                          [flag]: e.currentTarget.checked,
+                        });
                       });
-                    });
-                  }
-                : undefined
-            }
-          />
-        </ConfigControlRow>
-        <ConfigControlRow label="Lunar eclipses">
-          <input
-            type="checkbox"
-            className="config-input config-input--checkbox"
-            checked={pb.lunarEnabled}
-            disabled={!mutable}
-            aria-label="Include lunar eclipses in playback"
-            onChange={
-              mutable && updateConfig
-                ? (e) => {
-                    session?.onDeactivate();
-                    patchPlayback(updateConfig, (draft) => {
-                      draft.data.eventPlayback = applyEventPlayback(draft.data.eventPlayback, {
-                        lunarEnabled: e.currentTarget.checked,
-                      });
-                    });
-                  }
-                : undefined
-            }
-          />
-        </ConfigControlRow>
-        <ConfigControlRow label="Milky Way viewing windows">
-          <input
-            type="checkbox"
-            className="config-input config-input--checkbox"
-            checked={pb.milkyWayEnabled}
-            disabled={!mutable}
-            aria-label="Include Milky Way viewing windows in playback"
-            onChange={
-              mutable && updateConfig
-                ? (e) => {
-                    session?.onDeactivate();
-                    patchPlayback(updateConfig, (draft) => {
-                      draft.data.eventPlayback = applyEventPlayback(draft.data.eventPlayback, {
-                        milkyWayEnabled: e.currentTarget.checked,
-                      });
-                    });
-                  }
-                : undefined
-            }
-          />
-        </ConfigControlRow>
+                    }
+                  : undefined
+              }
+            />
+          </ConfigControlRow>
+        ))}
       </div>
 
       {pb.milkyWayEnabled ? (

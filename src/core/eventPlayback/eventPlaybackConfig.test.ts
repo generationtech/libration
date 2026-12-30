@@ -192,4 +192,31 @@ describe("normalizeEventPlayback", () => {
     expect(eventPlaybackStartBlockedReason(mwOnly, true)).toBeNull();
     expect("includePrime" in mwOnly).toBe(false);
   });
+
+  it("turns the newer event types on for those who play everything, and off for those who chose", () => {
+    const newer = (raw: unknown) => {
+      const n = normalizeEventPlayback(raw, { nowMs: NOW });
+      return [n.seasonsEnabled, n.supermoonsEnabled, n.conjunctionsEnabled];
+    };
+    expect(newer(undefined)).toEqual([true, true, true]);
+    const allOld = { solarEnabled: true, lunarEnabled: true, milkyWayEnabled: true };
+    expect(newer(allOld)).toEqual([true, true, true]);
+    expect(newer({ ...allOld, milkyWayEnabled: false })).toEqual([false, false, false]);
+    expect(newer({ ...allOld, milkyWayEnabled: false, supermoonsEnabled: true })).toEqual([
+      false,
+      true,
+      false,
+    ]);
+  });
+
+  it("needs a reference city only when the Milky Way is the only type", () => {
+    const seasons = { solarEnabled: false, lunarEnabled: false, seasonsEnabled: true };
+    const played = normalizeEventPlayback({ ...seasons, milkyWayEnabled: true }, { nowMs: NOW });
+    expect(eventPlaybackStartBlockedReason(played, false)).toBeNull();
+    const milkyWay = normalizeEventPlayback(
+      { ...seasons, seasonsEnabled: false, milkyWayEnabled: true },
+      { nowMs: NOW },
+    );
+    expect(eventPlaybackStartBlockedReason(milkyWay, false)).toMatch(/reference city/);
+  });
 });

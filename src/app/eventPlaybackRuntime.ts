@@ -22,6 +22,10 @@ import {
   solarEclipsePresentationFromScene,
 } from "../config/v2/sceneConfig";
 import { effectiveDemoWallClockZone } from "../components/config/demoTimeStartIso";
+import {
+  ASTRONOMICAL_EVENT_KINDS,
+  type AstronomicalEventKind,
+} from "../core/astronomicalEvents/astronomicalEvents";
 import { resolveReferenceFrameCivilTimeZone } from "../core/displayTimeReference";
 import { formatIsoCalendarYmd } from "../core/eclipse/eclipseTourAppearance";
 import {
@@ -87,6 +91,16 @@ export function eventPlaybackRangeUtcMs(
   );
 }
 
+function playedAstronomicalKinds(v2: LibrationConfigV2): AstronomicalEventKind[] {
+  const pb = v2.data.eventPlayback;
+  const enabled: Record<AstronomicalEventKind, boolean> = {
+    season: pb.seasonsEnabled,
+    supermoon: pb.supermoonsEnabled,
+    conjunction: pb.conjunctionsEnabled,
+  };
+  return ASTRONOMICAL_EVENT_KINDS.filter((kind) => enabled[kind]);
+}
+
 export function eventPlaybackStructuralFingerprint(v2: LibrationConfigV2): string {
   const pb = v2.data.eventPlayback;
   const observer = resolveReferenceCityObserverLocation(v2.chrome.displayTime);
@@ -97,6 +111,7 @@ export function eventPlaybackStructuralFingerprint(v2: LibrationConfigV2): strin
     pb.solarEnabled ? "S" : "",
     pb.lunarEnabled ? "L" : "",
     pb.milkyWayEnabled ? "M" : "",
+    playedAstronomicalKinds(v2).join(","),
     pb.leadInId,
     pb.postWaitId,
     typeFilterKey(v2),
@@ -133,6 +148,7 @@ export function eventPlaybackLookupQuery(v2: LibrationConfigV2): EventPlaybackLo
     solarEnabled: pb.solarEnabled,
     lunarEnabled: pb.lunarEnabled,
     milkyWayEnabled: pb.milkyWayEnabled,
+    astronomicalKinds: playedAstronomicalKinds(v2),
     solarPresentation: solarEclipsePresentationFromScene(scene),
     lunarPresentation: lunarEclipsePresentationFromScene(scene),
     observer,
