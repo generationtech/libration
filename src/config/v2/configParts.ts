@@ -63,7 +63,7 @@ export const CONFIG_PARTS: readonly ConfigPart[] = [
   },
   { id: "instrument", label: "Instrument and fonts", paths: ["chrome.layout"] },
   { id: "pinLabels", label: "Pin style", paths: ["pins.presentation"] },
-  { id: "pins", label: "Pins", paths: ["pins.reference", "pins.custom"] },
+  { id: "pins", label: "Pins", paths: ["pins.reference", "pins.custom", "pins.routes"] },
   { id: "place", label: "City and time zone", paths: ["chrome.displayTime", "geography"] },
   { id: "playback", label: "Demo time and playback", paths: ["data"] },
 ];

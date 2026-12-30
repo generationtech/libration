@@ -159,6 +159,7 @@ export const SCENE_STACK_LAYER_IDS = [
   "milkyWay",
   "timeZones",
   "cityLabels",
+  "routes",
   "civilDates",
   "solarMeridians",
   "climateBands",

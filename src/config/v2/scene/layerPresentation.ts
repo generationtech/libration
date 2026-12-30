@@ -69,6 +69,10 @@ import {
   normalizeCityLabelsPresentation,
 } from "../../../core/cityLabelsPresentation";
 import {
+  type RoutesPresentation,
+  normalizeRoutesPresentation,
+} from "../../../core/routesPresentation";
+import {
   type TimeZonesPresentation,
   normalizeTimeZonesPresentation,
 } from "../../../core/timeZonesPresentation";
@@ -484,6 +488,21 @@ export function applyCityLabelsPresentationToScene(
     ...patch,
   });
   return mergeLayerParameters(scene, "cityLabels", "derived", { ...next });
+}
+
+export function routesPresentationFromScene(scene: SceneConfig): RoutesPresentation {
+  return normalizeRoutesPresentation(layerParameters(scene, "routes", "derived"));
+}
+
+export function applyRoutesPresentationToScene(
+  scene: SceneConfig,
+  patch: { [K in keyof RoutesPresentation]?: unknown },
+): SceneConfig {
+  const next = normalizeRoutesPresentation({
+    ...routesPresentationFromScene(scene),
+    ...patch,
+  });
+  return mergeLayerParameters(scene, "routes", "derived", { ...next });
 }
 
 export function lunarHorizonPresentationFromScene(scene: SceneConfig): LunarHorizonPresentation {

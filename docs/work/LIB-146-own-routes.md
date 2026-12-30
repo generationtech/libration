@@ -3,9 +3,9 @@
 | Field | Value |
 |-------|-------|
 | ID | LIB-146 |
-| Status | active |
+| Status | complete |
 | Created | 2026-12-30 |
-| Completed | |
+| Completed | 2026-12-30 |
 
 ## Objective
 
@@ -27,3 +27,13 @@ A route keeps the ids of its stops, reference cities or custom pins, so it follo
 - A route across the date line draws no line back across the map.
 - Deleting a pin takes it out of its routes; saved configs without routes still load.
 - Every existing baseline is unchanged.
+
+## Completion record
+
+- A route is a list of two or more pins. It is drawn as great circles, with its name (or those of its ends) and its length; the length is that of a sphere, within about 0.5 % of the true one.
+- A stop whose pin is deleted falls out of the route. Between two exactly opposite places every way is equally short; the one over the north pole is drawn.
+- Labels keep clear of pins, lines, each other, and the clock; one without room is left out.
+- `pins.routes` is part of the "Pins" part of a settings file. A test caught that it was missing.
+- `librationConfig.ts` may now import `../pinRoutes`, so its import test lists it.
+- Checks: type-check and build pass, 3457 tests, 38 baselines unchanged and `own-routes` added, frame budget 5/5. The settings-file fix came after the baselines and build; type-check and all tests were run again after it.
+- Looked at: the scenario, and the Routes section with a route added. The route color and thickness controls under Config → Layers were not looked at.

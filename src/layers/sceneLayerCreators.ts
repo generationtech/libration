@@ -27,6 +27,7 @@ import { createClimateBandsLayer } from "./climateBandsLayer";
 import { createTectonicPlatesLayer } from "./tectonicPlatesLayer";
 import { createOceanCurrentsLayer } from "./oceanCurrentsLayer";
 import { createCityLabelsLayer } from "./cityLabelsLayer";
+import { createRoutesLayer } from "./routesLayer";
 import { createTimeZonesLayer } from "./timeZonesLayer";
 import { createLunarLocusLayer } from "./lunarLocusLayer";
 import { createMilkyWayLayer } from "./milkyWayLayer";
@@ -83,6 +84,7 @@ const SCENE_LAYER_CREATORS = {
   tectonicPlates: createTectonicPlatesLayer,
   oceanCurrents: createOceanCurrentsLayer,
   cityLabels: createCityLabelsLayer,
+  routes: createRoutesLayer,
   timeZones: createTimeZonesLayer,
   civilDates: createCivilDatesLayer,
   solarMeridians: createSolarMeridiansLayer,

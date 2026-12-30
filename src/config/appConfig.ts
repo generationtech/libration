@@ -20,6 +20,7 @@ import {
 
 export type { FontAssetId } from "../typography/fontAssetTypes.ts";
 import type { HourMarkersConfig, HourMarkersRealizationConfig } from "./topBandHourMarkersTypes.ts";
+import type { PinRouteConfig } from "./pinRoutes";
 import { resolveEffectiveProductTextFontAssetId } from "./productTextFont.ts";
 import { TOP_CHROME_STYLE } from "./topChromeStyle.ts";
 import {
@@ -616,6 +617,8 @@ export interface AppConfig {
   visibleCityIds: readonly string[];
   /** User pins from v2 `pins.custom` (normalized); disabled entries are kept for editing. */
   customPins: readonly CustomPinConfig[];
+  /** Routes from pin to pin, from v2 `pins.routes` (normalized). */
+  pinRoutes: readonly PinRouteConfig[];
   /** Reference/custom city pin labels and sizing on the map. */
   pinPresentation: PinPresentationConfig;
   /** Display chrome time source and top instrument strip mode. */
@@ -643,6 +646,7 @@ export const DEFAULT_APP_CONFIG: AppConfig = {
   scene: buildDefaultSceneConfig(),
   visibleCityIds: ALL_REFERENCE_CITY_IDS,
   customPins: [],
+  pinRoutes: [],
   pinPresentation: DEFAULT_PIN_PRESENTATION,
   displayTime: DEFAULT_DISPLAY_TIME_CONFIG,
   displayChromeLayout: DEFAULT_DISPLAY_CHROME_LAYOUT_CONFIG,

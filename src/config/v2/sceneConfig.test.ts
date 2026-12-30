@@ -50,6 +50,8 @@ import {
   applyCountryBordersPresentationToScene,
   countryBordersPresentationFromScene,
   applyCityLabelsPresentationToScene,
+  applyRoutesPresentationToScene,
+  routesPresentationFromScene,
   cityLabelsPresentationFromScene,
   lunarHorizonPresentationFromScene,
   lunarLocusPresentationFromScene,
@@ -145,7 +147,7 @@ describe("SceneConfig (Phase 1)", () => {
     } as LibrationConfigV2);
     expect(v2.scene?.orderingMode).toBe("user");
     expect(v2.scene?.baseMap.opacity).toBe(1);
-    expect(v2.scene?.layers).toHaveLength(25);
+    expect(v2.scene?.layers).toHaveLength(26);
     expect(v2.scene?.layers.some((l) => l.id === "lunarEclipse")).toBe(true);
     expect(v2.scene?.layers.some((l) => l.id === "planetaryObjects")).toBe(true);
     expect(v2.scene?.layers.some((l) => l.id === "milkyWay")).toBe(true);
@@ -1094,6 +1096,28 @@ describe("SceneConfig (Phase 1)", () => {
       density: "normal",
       size: "large",
       capitalsOnly: false,
+    });
+  });
+
+  it("adds routes off to a scene saved before it existed, and repairs its values", () => {
+    const base = defaultLibrationConfigV2();
+    const added = normalizeLibrationConfig({
+      ...base,
+      scene: { ...base.scene, layers: base.scene.layers.filter((row) => row.id !== "routes") },
+    });
+    expect(isSceneLayerEnabled(added.scene, "routes")).toBe(false);
+    const repaired = normalizeLibrationConfig({
+      ...base,
+      scene: applyRoutesPresentationToScene(base.scene, {
+        strokeColor: 7,
+        strokeThickness: "thick",
+        showLabels: "no",
+      }),
+    });
+    expect(routesPresentationFromScene(repaired.scene)).toEqual({
+      strokeColor: "#ff9d76",
+      strokeThickness: "thick",
+      showLabels: true,
     });
   });
 

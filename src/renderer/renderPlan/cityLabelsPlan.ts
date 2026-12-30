@@ -18,13 +18,12 @@ import {
   type CityLabelsPayload,
   type DrawnPinNames,
 } from "../../layers/cityLabelsPayload";
-import { cityPinDiscRadiusPx, cityPinNameLabelScreenBox } from "../../layers/cityPinsPayload";
 import { circlePathDescriptor } from "./circlePath2D";
 import { createMapInk, mapTextItem } from "./mapItems";
 import { openMapOverlay, type MapOverlayOptions } from "./mapOverlay";
-import type { MapScreen } from "./mapPaths";
 import { createDescriptorPathItem } from "./pathItemFactories";
-import { placePointLabels, type LabelBox } from "./pointLabels";
+import { copiesNearView, pinNameBoxes, PLACED_OUTSIDE_VIEW_PX } from "./pinNameBoxes";
+import { placePointLabels } from "./pointLabels";
 import type { RenderPlan } from "./renderPlanTypes";
 
 const NAME_ALPHA = 0.88;
@@ -50,8 +49,6 @@ const MARGIN_EM: Readonly<Record<CityLabelsPresentation["density"], number>> = {
 };
 /** A city this near a pin is the one the pin names. */
 const SAME_CITY_DEG = 0.25;
-/** Names are placed this far outside the view too, so that the ones in view do not change as it moves. */
-const PLACED_OUTSIDE_VIEW_PX = 260;
 
 export function buildCityLabelsRenderPlan(
   options: MapOverlayOptions<CityLabelsPayload>,
@@ -124,33 +121,4 @@ function isPinned({ pins }: DrawnPinNames, lonDeg: number, latDeg: number): bool
       Math.abs(pin.latDeg - latDeg) < SAME_CITY_DEG &&
       Math.abs(pin.lonDeg - lonDeg) < SAME_CITY_DEG,
   );
-}
-
-function pinNameBoxes(
-  { pins, scale }: DrawnPinNames,
-  screen: MapScreen,
-  viewportWidthPx: number,
-): LabelBox[] {
-  return pins.flatMap(({ lonDeg, latDeg, name, hasTime }) =>
-    copiesNearView(screen, lonDeg, viewportWidthPx).map((pinX) => {
-      const pinY = screen.y(latDeg);
-      const box = cityPinNameLabelScreenBox({ pinX, pinY, name, viewportWidthPx, scale });
-      // With a second line both are centered on the pin together, each half its height further out.
-      const extraPx = hasTime ? (box.bottom - box.top) * 0.55 : 0;
-      return {
-        left: pinX - cityPinDiscRadiusPx(viewportWidthPx, scale),
-        right: box.right,
-        top: box.top - extraPx,
-        bottom: box.bottom + extraPx,
-      };
-    }),
-  );
-}
-
-function copiesNearView(screen: MapScreen, lonDeg: number, widthPx: number): number[] {
-  const marginDeg = PLACED_OUTSIDE_VIEW_PX / screen.pxPerDeg;
-  return screen
-    .copies(lonDeg - marginDeg, lonDeg + marginDeg)
-    .map((shift) => screen.x(lonDeg) + shift)
-    .filter((x) => x > -PLACED_OUTSIDE_VIEW_PX && x < widthPx + PLACED_OUTSIDE_VIEW_PX);
 }

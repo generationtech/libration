@@ -13,9 +13,18 @@
 
 /** The shortest way over a round Earth from one point to another. */
 
+import { haversineKm } from "./eclipse/besselianGeographic";
+
 export type LonLat = { readonly lonDeg: number; readonly latDeg: number };
 
 const RAD = Math.PI / 180;
+const EARTH_RADIUS_KM = 6371;
+/** Points this far apart or less look like a curve at any zoom. */
+const STEP_DEG = 0.5;
+
+export function distanceKm(from: LonLat, to: LonLat): number {
+  return haversineKm(from.latDeg, from.lonDeg, to.latDeg, to.lonDeg);
+}
 
 /** The way to set out from `from`, clockwise from north, 0 to 360. */
 export function initialBearingDeg(from: LonLat, to: LonLat): number {
@@ -25,4 +34,45 @@ export function initialBearingDeg(from: LonLat, to: LonLat): number {
   const y = Math.sin(east) * Math.cos(lat1);
   const x = Math.cos(lat0) * Math.sin(lat1) - Math.sin(lat0) * Math.cos(lat1) * Math.cos(east);
   return (Math.atan2(y, x) / RAD + 360) % 360;
+}
+
+/** The point on the other side of the Earth. */
+export function oppositePoint({ lonDeg, latDeg }: LonLat): LonLat {
+  return { lonDeg: lonDeg > 0 ? lonDeg - 180 : lonDeg + 180, latDeg: -latDeg };
+}
+
+/**
+ * The shortest way through all the stops, as longitudes and latitudes in pairs at even steps. Longitudes are
+ * unwrapped: a way that crosses 180° goes on past it. Between opposite points every way is as short, and it
+ * goes by the north pole.
+ */
+export function greatCircleLonLat(stops: readonly LonLat[]): Float32Array {
+  const points: number[] = [];
+  let lon = stops[0]?.lonDeg ?? 0;
+  const add = (lonDeg: number, latDeg: number): void => {
+    lon += ((((lonDeg - lon + 180) % 360) + 360) % 360) - 180;
+    points.push(lon, latDeg);
+  };
+  stops.forEach((to, i) => {
+    const from = stops[i - 1];
+    if (from) {
+      const angle = distanceKm(from, to) / EARTH_RADIUS_KM;
+      const isOpposite = angle > Math.PI - 1e-6;
+      const bearing = isOpposite ? 0 : initialBearingDeg(from, to) * RAD;
+      const lat0 = from.latDeg * RAD;
+      const steps = Math.ceil(angle / RAD / STEP_DEG);
+      for (let k = 1; k < steps; k++) {
+        const a = (angle * k) / steps;
+        const sinLat =
+          Math.sin(lat0) * Math.cos(a) + Math.cos(lat0) * Math.sin(a) * Math.cos(bearing);
+        const east = Math.atan2(
+          Math.sin(bearing) * Math.sin(a) * Math.cos(lat0),
+          Math.cos(a) - Math.sin(lat0) * sinLat,
+        );
+        add(from.lonDeg + east / RAD, Math.asin(Math.max(-1, Math.min(1, sinLat))) / RAD);
+      }
+    }
+    add(to.lonDeg, to.latDeg);
+  });
+  return Float32Array.from(points);
 }

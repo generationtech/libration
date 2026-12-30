@@ -5,7 +5,7 @@ Status: ACTIVE
 
 ## Active work item
 
-[LIB-146](work/LIB-146-own-routes.md) — Own routes along great circles. Status: ACTIVE. Next action: the great-circle path, `pins.routes`, and the layer that draws them.
+[LIB-147](work/LIB-147-opposite-points.md) — Opposite points on the globe. Status: ACTIVE. Next action: the layer, its rings and labels.
 
 ## Queue
 
@@ -23,11 +23,13 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-145](work/LIB-145-pins-from-the-map.md) — Pins from the map. The card of a clicked place names the city there, or how far away the nearest is, and its Add pin button puts a pin there.
+[LIB-146](work/LIB-146-own-routes.md) — Own routes: Config → Pins → Routes joins pins by the shortest way, drawn with their names and lengths.
 
-Previous: [LIB-144](work/LIB-144-city-labels.md) — City labels: an optional layer with the names of the cities of the world, more of them the closer the camera is.
+Previous: [LIB-145](work/LIB-145-pins-from-the-map.md) — Pins from the map. The card of a clicked place names the city there, or how far away the nearest is, and its Add pin button puts a pin there.
 
-Before that: [LIB-143](work/LIB-143-ocean-currents.md) — the map can show the currents of the sea, and whether their water is warm or cold
+Before that: [LIB-144](work/LIB-144-city-labels.md) — City labels: an optional layer with the names of the cities of the world, more of them the closer the camera is.
+
+Then: [LIB-143](work/LIB-143-ocean-currents.md) — the map can show the currents of the sea, and whether their water is warm or cold
 
 Then: [LIB-142](work/LIB-142-tectonic-plates.md) — the map can show the tectonic plates, what happens at each boundary, and which plate stays up
 
@@ -40,8 +42,6 @@ Then: [LIB-139](work/LIB-139-solar-noon-and-midnight.md) — the map can show wh
 Then: [LIB-138](work/LIB-138-dates-and-date-line.md) — the map can show the date line, midnight by the clock, and the date on each side
 
 Then: [LIB-137](work/LIB-137-time-zone-boundaries.md) — the map can show where clocks change, with the offset or local time of each zone
-
-Then: [LIB-136](work/LIB-136-first-run.md) — a first visit starts with the time and hour format of the device, and a short welcome to set them and choose a preset
 
 ## Blockers
 

@@ -36,6 +36,9 @@ function changed(): LibrationConfigV2 {
   draft.pins.presentation.scale = "large";
   draft.pins.reference.visibleCityIds = ["city.tokyo"];
   draft.pins.custom = [{ id: "home", label: "Home", latitude: 35, longitude: 139, enabled: true }];
+  draft.pins.routes = [
+    { id: "trip", label: "", stopIds: ["home", "city.tokyo"], enabled: true },
+  ];
   draft.chrome.displayTime.topBandMode = "utc24";
   draft.geography.showFixedCoordinateLabelInTimezoneStrip = true;
   draft.data.showDataAnnotations = !draft.data.showDataAnnotations;

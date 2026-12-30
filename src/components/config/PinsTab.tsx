@@ -26,6 +26,7 @@ import { REFERENCE_CITIES } from "../../data/referenceCities";
 import type { FontAssetId } from "../../typography/fontAssetTypes";
 import { defaultFontAssetRegistry } from "../../typography/fontAssetRegistry";
 import { addCustomPin, showReferenceCity } from "../../config/v2/pins";
+import { PinRoutesSection } from "./PinRoutesSection";
 import { ConfigControlRow } from "./ConfigControlRow";
 
 const PIN_LABEL_MODES: readonly PinLabelMode[] = ["city", "cityAndTime"];
@@ -257,6 +258,8 @@ export function PinsTab({ config, updateConfig }: PinsTabProps) {
           </button>
         </p>
       </section>
+
+      <PinRoutesSection config={config} updateConfig={updateConfig} />
 
       <section
         className="config-section"

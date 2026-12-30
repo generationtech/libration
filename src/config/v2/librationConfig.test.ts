@@ -787,6 +787,7 @@ describe("librationConfig v2 (Phase 1)", () => {
     const allowed = new Set([
       "../appConfig",
       "./sceneConfig",
+      "../pinRoutes",
       "../emissiveCompositionAssetResolve",
       "../productFontConstants.ts",
       "../topBandHourMarkersPersistenceAdapter.ts",

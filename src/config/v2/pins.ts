@@ -26,7 +26,7 @@ export function addCustomPin(
   draft: LibrationConfigV2,
   pin: Pick<CustomPinConfig, "label" | "latitude" | "longitude">,
 ): void {
-  draft.pins.custom = [...draft.pins.custom, { id: newCustomPinId(), ...pin, enabled: true }];
+  draft.pins.custom = [...draft.pins.custom, { id: newId("custom"), ...pin, enabled: true }];
 }
 
 /**
@@ -53,6 +53,18 @@ export function addPinAt(draft: LibrationConfigV2, pin: MapPointPin): void {
   draft.scene = applyLayerEnablementToScene(draft.scene, { cityPins: true });
 }
 
+/** A route between the first two pins shown, to be changed; it turns the routes on. */
+export function addPinRoute(draft: LibrationConfigV2): void {
+  const { reference, custom, routes } = draft.pins;
+  const shown = [
+    ...custom.filter(({ enabled }) => enabled).map(({ id }) => id),
+    ...reference.visibleCityIds,
+  ];
+  const route = { id: newId("route"), label: "", stopIds: shown.slice(0, 2), enabled: true };
+  draft.pins.routes = [...routes, route];
+  draft.scene = applyLayerEnablementToScene(draft.scene, { routes: true });
+}
+
 export function showReferenceCity(
   draft: LibrationConfigV2,
   cityId: string,
@@ -69,13 +81,13 @@ export function showReferenceCity(
   );
 }
 
-function newCustomPinId(): string {
+function newId(kind: "custom" | "route"): string {
   try {
     if (typeof globalThis.crypto !== "undefined" && globalThis.crypto.randomUUID) {
-      return `custom.${globalThis.crypto.randomUUID()}`;
+      return `${kind}.${globalThis.crypto.randomUUID()}`;
     }
   } catch {
     /* ignore */
   }
-  return `custom.${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  return `${kind}.${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }

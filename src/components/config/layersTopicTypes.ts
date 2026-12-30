@@ -99,7 +99,7 @@ export function descriptionForLayersTopic(id: LayersTopicId): string {
     case "spaceObjects":
       return "The ISS, the planets, and the Milky Way.";
     case "places":
-      return "The names of cities. The pins have a tab of their own.";
+      return "City names, and your routes. Pins and routes are made in the Pins tab.";
     case "earth":
       return "Climate bands, ocean currents, tectonic plates, and country borders.";
     case "time":

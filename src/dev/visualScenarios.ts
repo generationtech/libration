@@ -92,6 +92,7 @@ export const VISUAL_SCENARIO_IDS = [
   "tectonic-plates",
   "country-borders",
   "city-labels",
+  "own-routes",
   "full-top-band",
   "moon-libration",
   "iss-presentation",
@@ -135,6 +136,7 @@ export const VISUAL_SCENARIO_UTC = {
   "climate-bands": "2026-06-21T12:00:00.000Z",
   "country-borders": "2026-04-10T12:00:00.000Z",
   "city-labels": "2026-04-10T12:00:00.000Z",
+  "own-routes": "2026-04-10T12:00:00.000Z",
   /** Needle between two hours. */
   "full-top-band": "2026-10-20T14:37:00.000Z",
   "moon-libration": "2021-12-10T00:00:00.000Z",
@@ -575,6 +577,30 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
           cityLabels: true,
           cityPins: true,
         });
+      }),
+  },
+  "own-routes": {
+    id: "own-routes",
+    startIsoUtc: VISUAL_SCENARIO_UTC["own-routes"],
+    purpose: "Routes from pin to pin: over the date line, both hemispheres, and one with three stops.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC["own-routes"], (draft) => {
+        draft.scene = applyLayerEnablementToScene(draft.scene, {
+          solarShading: true,
+          grid: false,
+          routes: true,
+          cityPins: true,
+        });
+        draft.pins.routes = [
+          { id: "a", label: "", stopIds: ["city.nyc", "city.tokyo"], enabled: true },
+          { id: "b", label: "", stopIds: ["city.sydney", "city.sao_paulo"], enabled: true },
+          {
+            id: "c",
+            label: "By way of Cairo",
+            stopIds: ["city.london", "city.cairo", "city.mumbai"],
+            enabled: true,
+          },
+        ];
       }),
   },
   "moon-libration": {

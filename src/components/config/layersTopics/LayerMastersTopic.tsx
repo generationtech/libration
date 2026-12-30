@@ -66,7 +66,7 @@ const LAYER_GROUPS: readonly { title: string; keys: readonly SceneContentId[] }[
     ],
   },
   { title: "Planets and stars", keys: ["planetaryObjects", "milkyWay"] },
-  { title: "Places and routes", keys: ["cityPins", "cityLabels"] },
+  { title: "Places and routes", keys: ["cityPins", "cityLabels", "routes"] },
   { title: "Earth", keys: ["climateBands", "oceanCurrents", "tectonicPlates", "countryBorders"] },
   { title: "Time", keys: ["timeZones", "civilDates", "solarMeridians"] },
   { title: "Live data", keys: ["globalCloudsIr", "earthquakes", "orbitalTracks"] },
@@ -92,6 +92,7 @@ const LAYER_LABELS: Record<SceneContentId, string> = {
   tectonicPlates: "Tectonic plates",
   oceanCurrents: "Ocean currents",
   cityLabels: "City labels",
+  routes: "Your routes",
   timeZones: "Time zones",
   civilDates: "Dates",
   solarMeridians: "Solar noon and midnight",
@@ -116,6 +117,8 @@ const LAYER_TITLES: Partial<Record<SceneContentId, string>> = {
     "The mean flow at the surface of the sea over a year, from drifting buoys. Coral where the water is warmer than usual for its latitude, blue where it is colder.",
   cityLabels:
     "The cities of the world, more of them the closer you look. Capitals have a ring.",
+  routes:
+    "The shortest ways between your pins, with their length. Make them under Pins.",
   timeZones: "Lines where clocks change at the time shown, and what they are set to.",
   civilDates: "The date line, where it is midnight by the clock, and the date on each side.",
   solarMeridians:

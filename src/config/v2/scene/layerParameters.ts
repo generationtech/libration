@@ -35,6 +35,7 @@ import { normalizeClimateBandsPresentation } from "../../../core/climateBandsPre
 import { normalizeTectonicPlatesPresentation } from "../../../core/tectonicPlatesPresentation";
 import { normalizeOceanCurrentsPresentation } from "../../../core/oceanCurrentsPresentation";
 import { normalizeCityLabelsPresentation } from "../../../core/cityLabelsPresentation";
+import { normalizeRoutesPresentation } from "../../../core/routesPresentation";
 import { normalizeTimeZonesPresentation } from "../../../core/timeZonesPresentation";
 import {
   DEFAULT_LUNAR_LOCUS_STROKE_RGB,
@@ -98,6 +99,7 @@ const DERIVED_PARAMETER_NORMALIZERS: ReadonlyMap<string, (p: Parameters) => Para
   ["tectonicPlates", (p) => ({ ...p, ...normalizeTectonicPlatesPresentation(p) })],
   ["oceanCurrents", (p) => ({ ...p, ...normalizeOceanCurrentsPresentation(p) })],
   ["cityLabels", (p) => ({ ...p, ...normalizeCityLabelsPresentation(p) })],
+  ["routes", (p) => ({ ...p, ...normalizeRoutesPresentation(p) })],
   ["timeZones", (p) => ({ ...p, ...normalizeTimeZonesPresentation(p) })],
   ["civilDates", (p) => ({ ...p, ...normalizeCivilDatesPresentation(p) })],
   ["solarMeridians", (p) => ({ ...p, ...normalizeSolarMeridiansPresentation(p) })],

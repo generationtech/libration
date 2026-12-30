@@ -123,6 +123,14 @@ Scenario `city-labels`; switch it on under Config → Layers → Show or hide.
 - Capitals have a ring around their dot. Lagos, Johannesburg, and Sydney have none.
 - Zooming in brings more names. Dragging the map brings names in at its edges and changes none in the middle.
 
+## Your routes (LIB-146)
+
+Scenario `own-routes`; make routes under Config → Pins → Routes.
+
+- New York to Tokyo leaves the map at the left edge and comes back at the right, with no line across.
+- Routes bend towards the nearer pole. Each label is beside its route, on no line, pin, or other label, and above the clock.
+- Moving a pin moves its routes and changes their length.
+
 ## Climate bands (LIB-141)
 
 Scenario `climate-bands`; switch it on under Config → Layers → Show or hide.

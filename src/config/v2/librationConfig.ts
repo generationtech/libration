@@ -56,6 +56,7 @@ import {
 } from "../productFontConstants.ts";
 import { normalizeHourMarkersInput } from "../topBandHourMarkersPersistenceAdapter.ts";
 import { coerceHourMarkersForUtc24IfProcedural } from "../topBandUtcRealizationCoercion.ts";
+import { normalizePinRoutes, type PinRouteConfig } from "../pinRoutes";
 import { isKnownEmissiveCompositionAssetId } from "../emissiveCompositionAssetResolve";
 import {
   cloneEventPlayback,
@@ -91,6 +92,7 @@ export interface LibrationConfigV2 {
     reference: { visibleCityIds: readonly string[] };
     /** User-defined pins; normalized to stable {@link CustomPinConfig} records. */
     custom: readonly CustomPinConfig[];
+    routes: readonly PinRouteConfig[];
     /** Label visibility, content mode, and scale for city pins (normalized). */
     presentation: PinPresentationConfig;
   };
@@ -635,6 +637,7 @@ export function normalizeLibrationConfig(config: LibrationConfigV2): LibrationCo
   const sceneInput = (config as { scene?: unknown }).scene;
   const legacyEclipseTour = legacyEclipseTourFromSceneInput(sceneInput);
   const scene = cloneSceneConfig(normalizeSceneConfig(sceneInput));
+  const custom = normalizeCustomPinsArray(config.pins.custom);
   const n: LibrationConfigV2 = {
     meta: {
       ...config.meta,
@@ -645,7 +648,8 @@ export function normalizeLibrationConfig(config: LibrationConfigV2): LibrationCo
       reference: {
         visibleCityIds: [...config.pins.reference.visibleCityIds],
       },
-      custom: normalizeCustomPinsArray(config.pins.custom),
+      custom,
+      routes: normalizePinRoutes(config.pins.routes, custom),
       presentation: normalizePinPresentation(config.pins.presentation),
     },
     chrome: {
@@ -700,6 +704,9 @@ export function assertIsNormalizedLibrationConfig(
     ) {
       throw new Error("assertIsNormalizedLibrationConfig: invalid pins.custom entry");
     }
+  }
+  if (!Array.isArray(c.pins.routes)) {
+    throw new Error("assertIsNormalizedLibrationConfig: pins.routes must be an array");
   }
   const pres = c.pins.presentation;
   if (
@@ -1199,6 +1206,7 @@ export function appConfigToV2(config: AppConfig): LibrationConfigV2 {
     pins: {
       reference: { visibleCityIds: [...config.visibleCityIds] },
       custom: normalizeCustomPinsArray(config.customPins),
+      routes: config.pinRoutes,
       presentation: normalizePinPresentation(config.pinPresentation),
     },
     chrome: {
@@ -1217,6 +1225,7 @@ export function v2ToAppConfig(v2: LibrationConfigV2): AppConfig {
     scene: cloneSceneConfig(n.scene),
     visibleCityIds: [...n.pins.reference.visibleCityIds],
     customPins: n.pins.custom.map((p) => ({ ...p })),
+    pinRoutes: n.pins.routes,
     pinPresentation: { ...n.pins.presentation },
     displayTime: cloneDisplayTime(n.chrome.displayTime),
     displayChromeLayout: cloneDisplayChromeLayout(n.chrome.layout),

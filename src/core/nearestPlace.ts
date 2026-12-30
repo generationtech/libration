@@ -14,8 +14,7 @@
 /** Which city a point of the map is in or near, and how to say so. */
 
 import type { MapPlace } from "./earthMap";
-import { haversineKm } from "./eclipse/besselianGeographic";
-import { initialBearingDeg, type LonLat } from "./greatCircle";
+import { distanceKm, initialBearingDeg, type LonLat } from "./greatCircle";
 
 export type NearPlace = {
   readonly place: MapPlace;
@@ -55,7 +54,7 @@ export function nearestPlace(
     if (Math.abs(place.latDeg - latDeg) * KM_PER_LATITUDE_DEG > NEAR_KM) {
       continue;
     }
-    const km = haversineKm(latDeg, lonDeg, place.latDeg, place.lonDeg);
+    const km = distanceKm({ lonDeg, latDeg }, place);
     if (km <= thereKm) {
       return { place, isThere: true, km };
     }

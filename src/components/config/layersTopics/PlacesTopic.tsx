@@ -14,9 +14,12 @@
 import type { ReactElement } from "react";
 import {
   applyCityLabelsPresentationToScene,
+  applyRoutesPresentationToScene,
   cityLabelsPresentationFromScene,
+  routesPresentationFromScene,
   type SceneConfig,
 } from "../../../config/v2/sceneConfig";
+import { ASTRONOMY_PATH_THICKNESS_IDS } from "../../../core/astronomyOverlayStrokeAppearance";
 import {
   CITY_LABELS_DENSITY_IDS,
   CITY_LABELS_SIZE_IDS,
@@ -31,6 +34,7 @@ import type { EditScene } from "../sceneEdit";
 
 export function PlacesTopic(props: { scene: SceneConfig; edit?: EditScene }): ReactElement {
   const { scene, edit } = props;
+  const routes = routesPresentationFromScene(scene);
   const cities = cityLabelsPresentationFromScene(scene);
   return (
     <>
@@ -59,6 +63,30 @@ export function PlacesTopic(props: { scene: SceneConfig; edit?: EditScene }): Re
         onChange={
           edit &&
           ((capitalsOnly) => edit((s) => applyCityLabelsPresentationToScene(s, { capitalsOnly })))
+        }
+      />
+      <ConfigColorRow
+        label="Route color"
+        value={routes.strokeColor}
+        onChange={
+          edit && ((strokeColor) => edit((s) => applyRoutesPresentationToScene(s, { strokeColor })))
+        }
+      />
+      <ConfigSelectRow
+        label="Route thickness"
+        value={routes.strokeThickness}
+        options={capitalizedOptions(ASTRONOMY_PATH_THICKNESS_IDS)}
+        onChange={
+          edit &&
+          ((strokeThickness) =>
+            edit((s) => applyRoutesPresentationToScene(s, { strokeThickness })))
+        }
+      />
+      <ConfigCheckboxRow
+        label="Route names and lengths"
+        checked={routes.showLabels}
+        onChange={
+          edit && ((showLabels) => edit((s) => applyRoutesPresentationToScene(s, { showLabels })))
         }
       />
     </>

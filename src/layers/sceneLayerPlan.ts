@@ -19,6 +19,7 @@ import {
 } from "../config/appConfig";
 import type { SceneContentId } from "../config/v2/scene/sceneTypes";
 import { getBaseMapPresentationForMapId } from "../config/baseMapPresentation";
+import { resolvePinRoutes } from "../config/pinRoutes";
 import { planSceneStackComposition } from "../config/sceneStackComposition";
 import { displayTimeModeFromTopBandTimeMode } from "../core/displayTimeMode";
 import {
@@ -39,6 +40,7 @@ import {
   tectonicPlatesPresentationFromScene,
   oceanCurrentsPresentationFromScene,
   cityLabelsPresentationFromScene,
+  routesPresentationFromScene,
   timeZonesPresentationFromScene,
   civilDatesPresentationFromScene,
   solarMeridiansPresentationFromScene,
@@ -470,6 +472,17 @@ function resolveDerivedOverlaySpec(
           opacity,
           presentation: cityLabelsPresentationFromScene(config.scene),
           pinNames: drawnPinNames(config),
+        },
+      };
+    case "routes":
+      return {
+        kind: "routes",
+        input: {
+          zIndex,
+          opacity,
+          presentation: routesPresentationFromScene(config.scene),
+          pinNames: drawnPinNames(config),
+          routes: resolvePinRoutes(config),
         },
       };
     case "lunarHorizon":

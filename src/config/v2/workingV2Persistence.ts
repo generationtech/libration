@@ -171,6 +171,8 @@ export function reviveLibrationConfigV2FromUnknown(parsed: unknown): LibrationCo
           visibleCityIds: [...ref.visibleCityIds],
         },
         custom: [...pins.custom],
+        // Saved configs from before there were routes have none.
+        routes: Array.isArray(pins.routes) ? pins.routes : [],
         presentation: normalizePinPresentation(
           isPlainObject(pins.presentation) ? pins.presentation : {},
         ),
