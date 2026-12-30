@@ -51,7 +51,7 @@ The whole toolchain runs in a rootless Podman container, driven by `./dev`. The 
 
 ```bash
 ./dev setup            # once per clone: image, npm ci, headless Chromium
-./dev check            # completion gate: type-check, full tests, production build, screenshot baselines
+./dev check            # completion gate: type-check, full tests, production build, screenshot baselines, frame budget
 ./dev test <path>      # focused tests while iterating
 ./dev shot <scenario>  # screenshot a DEV scenario; read the PNG to see it
 ./dev up               # LAN dev server on :1420 for the human; ./dev down stops it

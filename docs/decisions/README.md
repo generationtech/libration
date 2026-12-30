@@ -45,6 +45,7 @@ An ADR belongs here when a future developer could plausibly reconsider the decis
 | [0037](0037-galactic-center-and-anticenter-tracking-reuses-existing-milky-way-points.md) | Galactic Center and Anticenter are explicit Milky Way point targets; there is no synthetic `"milkyWay"` target |
 | [0038](0038-layer-plans-decide-registry-rebuilds.md) | Configuration resolves to a plain-data layer plan; the registry is rebuilt exactly when that plan changes |
 | [0039](0039-scene-is-the-only-layer-enablement.md) | The scene is the only record of which layers are on; the flat `layers` record is migrated away when a stored document is revived |
+| [0040](0040-frame-budget-on-main-thread-work.md) | The frame budget limits median main-thread work |
 
 Format: `NNNN-short-title.md`, with Context, Decision, Consequences, and Status.
 

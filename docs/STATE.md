@@ -1,11 +1,11 @@
 # Development state
 
 Updated: 2026-12-29
-Status: ACTIVE
+Status: IDLE
 
 ## Active work item
 
-LIB-106 — set a frame budget from the LIB-105 numbers and enforce it in `./dev check`. Last item of phase 3 (performance).
+None. Phase 3 (performance) is complete. Next: the visual evaluations the owner wants to do together, then phase 4, finishing the scene view (saved camera and tracking, view in the URL, pinch zoom).
 
 ## Queue
 
@@ -13,15 +13,16 @@ Empty.
 
 Candidates, not yet written up:
 
+- Smoother accelerated playback: about 27 ms of work a frame, 53 during a solar eclipse (LIB-106).
 - happy-dom 21, to clear the one remaining dev-toolchain audit advisory.
 - The factory base map has a graticule drawn into the image, so the Grid layer cannot fully switch grid lines off (found in LIB-100).
 - Tidy the scaffold-era Tauri assumptions in `vite.config.ts`.
 
 ## Last completed
 
-[LIB-105](work/LIB-105-illumination-raster-cost.md) — frame work down from about 155 ms to 4; the illumination raster is rebuilt once a second instead of every frame.
+[LIB-106](work/LIB-106-frame-budget.md) — a frame budget, enforced by `./dev check`.
 
-Previous: [LIB-104](work/LIB-104-frame-profiler.md) — frame profiler, performance overlay, and `./dev perf`.
+Previous: [LIB-105](work/LIB-105-illumination-raster-cost.md) — frame work down from about 155 ms to 4; the illumination raster is rebuilt once a second instead of every frame.
 
 The LIB-093 commit (`bee96ba`) is where `main` and `cursor-era` sit.
 
@@ -35,6 +36,7 @@ None.
 
 ## Waiting on the human
 
+- **Visual evaluations.** What the owner wants to look at together.
 - **Direction.** The product themes to work on next ([`docs/ROADMAP.md`](ROADMAP.md)).
 - **Firewall.** `ufw` is active on the development host; if the LAN URL does not load, opening ports 1420 and 4173 needs root.
 - **2.0.0 release.** Tag `v2.0.0` is on the remote (checked 2026-12-29); `main` is 15 commits ahead of it. Whether a GitHub Release was published was not checked.

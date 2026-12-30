@@ -46,7 +46,7 @@ With Node 20.19+ or 22.12+ installed, the plain `npm install` / `npm run dev` pa
 ## Verifying it
 
 ```bash
-./dev check        # type-check, full Vitest suite, production build, screenshot baselines
+./dev check        # type-check, full Vitest suite, production build, screenshot baselines, frame budget
 ./dev test <path>  # focused tests
 ./dev shot --all   # screenshot every development scenario in headless Chromium
 ```

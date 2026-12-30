@@ -121,8 +121,8 @@ Environment
   npm <args...>      Run npm in the container
 
 Verification
-  check              Type-check, full test suite, production build, visual baselines
-                     (the completion gate)
+  check              Type-check, full test suite, production build, visual baselines,
+                     frame budget (the completion gate)
   tsc                Type-check src and tools
   test [args...]     Vitest; pass file paths or -t patterns to narrow
   build              Production build (tsc && vite build)
@@ -201,6 +201,8 @@ case "$cmd" in
     echo "== visual baselines"
     offline
     run npx tsx tools/visual/baselines.ts check
+    echo "== frame budget"
+    run npx tsx tools/visual/perf.ts --check
     echo "== check passed"
     ;;
 

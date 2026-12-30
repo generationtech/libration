@@ -54,7 +54,7 @@ Update it when an item is activated, when the next step changes in a way a resum
 
 Every work item:
 
-1. `./dev check` passes — type-check of `src` and `tools`, the full Vitest suite, the production build, and every scenario against its committed baseline.
+1. `./dev check` passes — type-check of `src` and `tools`, the full Vitest suite, the production build, every scenario against its committed baseline, and the frame budget.
 2. If the change can alter rendered output, visual verification per [`docs/VISUAL_VERIFICATION.md`](VISUAL_VERIFICATION.md) has been done and the captures have actually been looked at.
 3. The document that owns any changed truth is updated — and only that document.
 4. The work item's completion record is filled in with real evidence.
