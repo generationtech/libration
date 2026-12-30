@@ -59,6 +59,12 @@ import {
   type SublunarMarkerAppearance,
   normalizeSublunarMarkerAppearance,
 } from "../../../core/sublunarMarkerAppearance";
+import { canonicalEquirectBaseMapIdForPersistence } from "../../baseMapAssetResolve";
+import {
+  getBaseMapPresentationForMapId,
+  setBaseMapPresentationForMapId,
+  type BaseMapPresentationConfig,
+} from "../../baseMapPresentation";
 import { DEFAULT_CLOUDS_LAYER_OPACITY } from "./factoryScene";
 import {
   type AstronomyPathStroke,
@@ -67,6 +73,44 @@ import {
   normalizePathStroke,
 } from "./layerParameters";
 import type { SceneConfig } from "./sceneTypes";
+
+/** Switches the base map, carrying the current look to a map that has none of its own yet. */
+export function applyBaseMapSelectionToScene(scene: SceneConfig, mapId: string): SceneConfig {
+  const id = canonicalEquirectBaseMapIdForPersistence(mapId);
+  const { baseMap } = scene;
+  const current = getBaseMapPresentationForMapId(
+    baseMap.id,
+    baseMap.presentationByMapId,
+    baseMap.presentation,
+  );
+  const presentation = getBaseMapPresentationForMapId(id, baseMap.presentationByMapId, current);
+  return applyBaseMapPresentationToScene({ ...scene, baseMap: { ...baseMap, id } }, presentation);
+}
+
+/** Tunes the look of the selected base map. */
+export function applyBaseMapPresentationToScene(
+  scene: SceneConfig,
+  presentation: BaseMapPresentationConfig,
+): SceneConfig {
+  const { baseMap } = scene;
+  const presentationByMapId = setBaseMapPresentationForMapId(
+    baseMap.presentationByMapId,
+    baseMap.id,
+    presentation,
+  );
+  return {
+    ...scene,
+    baseMap: {
+      ...baseMap,
+      presentationByMapId,
+      presentation: getBaseMapPresentationForMapId(
+        baseMap.id,
+        presentationByMapId,
+        baseMap.presentation,
+      ),
+    },
+  };
+}
 
 export function lunarGroundTrackExtentsFromScene(scene: SceneConfig): {
   pastHours: number;

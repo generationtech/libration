@@ -33,21 +33,7 @@ import {
   type IssOrbitalPresentation,
 } from "../../core/issOrbitalPresentation";
 import { ConfigControlRow } from "./ConfigControlRow";
-
-type UpdateConfig = (updater: (draft: LibrationConfigV2) => void) => void;
-
-function patchScene(
-  updateConfig: UpdateConfig | undefined,
-  mutate: (scene: NonNullable<LibrationConfigV2["scene"]>) => NonNullable<LibrationConfigV2["scene"]>,
-): void {
-  if (!updateConfig) {
-    return;
-  }
-  updateConfig((draft) => {
-    const baseScene = draft.scene;
-    draft.scene = mutate(baseScene);
-  });
-}
+import { patchScene, type UpdateConfig } from "./sceneEdit";
 
 export function IssPresentationSection(props: {
   config: LibrationConfigV2;

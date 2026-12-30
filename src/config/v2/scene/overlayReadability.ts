@@ -16,6 +16,7 @@
  */
 
 import { isPlainObject } from "./plainObject";
+import type { SceneConfig } from "./sceneTypes";
 
 /**
  * User-facing scaling of the derived overlay readability frame (post-process in the shell).
@@ -178,4 +179,51 @@ export function cloneSceneOverlayReadability(
     return presentation && { ...presentation };
   });
   return { presentation: { ...config.presentation }, ...(perLayer ? { perLayer } : {}) };
+}
+
+/** The per-layer scaling in effect: the layer's own values over the neutral defaults. */
+export function perLayerOverlayReadabilityFromScene(
+  scene: SceneConfig,
+  layer: SceneOverlayReadabilityPerLayerPilotKey,
+): SceneOverlayReadabilityPresentationConfig {
+  return {
+    ...DEFAULT_SCENE_OVERLAY_READABILITY_PRESENTATION,
+    ...scene.overlayReadability.perLayer?.[layer],
+  };
+}
+
+export function applyOverlayReadabilityToScene(
+  scene: SceneConfig,
+  patch: Partial<SceneOverlayReadabilityPresentationConfig>,
+): SceneConfig {
+  const { overlayReadability } = scene;
+  return {
+    ...scene,
+    overlayReadability: {
+      ...overlayReadability,
+      presentation: { ...overlayReadability.presentation, ...patch },
+    },
+  };
+}
+
+/** Edits one layer's own scaling; a layer back at the neutral defaults keeps no entry. */
+export function applyPerLayerOverlayReadabilityToScene(
+  scene: SceneConfig,
+  layer: SceneOverlayReadabilityPerLayerPilotKey,
+  patch: Partial<SceneOverlayReadabilityPresentationConfig>,
+): SceneConfig {
+  const next = { ...perLayerOverlayReadabilityFromScene(scene, layer), ...patch };
+  const perLayer = collectPerLayer((key) => {
+    const presentation = key === layer ? next : scene.overlayReadability.perLayer?.[key];
+    return presentation && !isIdentityOverlayReadabilityPresentation(presentation)
+      ? presentation
+      : undefined;
+  });
+  return {
+    ...scene,
+    overlayReadability: {
+      presentation: scene.overlayReadability.presentation,
+      ...(perLayer ? { perLayer } : {}),
+    },
+  };
 }

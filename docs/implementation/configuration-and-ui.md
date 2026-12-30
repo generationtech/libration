@@ -90,6 +90,8 @@ The scene fills the window. The configuration UI is an overlay panel.
 | Data | Internal **Data topic** selector (UI-only, not persisted; same sticky `.config-topic-nav` as Layers/Chrome). Default **Time**: pipeline mode and generic Demo-time controls. **Event playback**: merged solar / lunar / Milky Way sequencing through the shared Demo clock ([ADR 0019](../decisions/0019-domain-event-playback-belongs-to-data.md), [ADR 0020](../decisions/0020-event-playback-merges-enabled-domain-sources.md)). Data owns when the product is viewed; Layers own what is rendered. |
 | General | Application-level settings, presets |
 
+Each Layers topic is a module in `src/components/config/layersTopics/`, or one of the `*Section.tsx` files for the larger subjects. `LayersTab.tsx` only selects between them. Single-value controls use the rows in `ConfigFieldRows.tsx`, and scene edits go through `sceneEdit.ts`; a read-only panel has no editor, so its controls are disabled.
+
 Every edit routes through `updateConfig` → `commitWorkingV2Update`, so the panel cannot bypass normalization or persistence. Changes are saved immediately; there is no explicit save action.
 
 **Demo transport** controls in the Data tab post an action (`pause` / `resume` / `reset`) into `demoTransportActionRef`, which the next frame consumes. Transport state is runtime-only and is not persisted; `demoTime.speedMultiplier` and `startIsoUtc` are persisted.

@@ -32,8 +32,7 @@ import type { EventPlaybackPhase } from "../../core/eventPlayback/eventPlaybackS
 import { resolveReferenceCityObserverLocation } from "../../core/referenceCityObserver";
 import { REFERENCE_CITIES } from "../../data/referenceCities";
 import { ConfigControlRow } from "./ConfigControlRow";
-
-type UpdateConfig = (updater: (draft: LibrationConfigV2) => void) => void;
+import type { UpdateConfig } from "./sceneEdit";
 
 export type EventPlaybackSessionUi = {
   phase: EventPlaybackPhase;

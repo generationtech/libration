@@ -35,6 +35,9 @@ export {
   DEFAULT_SCENE_OVERLAY_READABILITY_PRESENTATION,
   clampReadabilityVeilScale01,
   clampOverlayLiftMultiplier01,
+  applyOverlayReadabilityToScene,
+  applyPerLayerOverlayReadabilityToScene,
+  perLayerOverlayReadabilityFromScene,
 } from "./scene/overlayReadability";
 
 export {

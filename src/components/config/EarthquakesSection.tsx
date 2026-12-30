@@ -36,21 +36,7 @@ import {
   type EarthquakeProvenance,
 } from "../../lifecycle/earthquakeProvenance";
 import { ConfigControlRow } from "./ConfigControlRow";
-
-type UpdateConfig = (updater: (draft: LibrationConfigV2) => void) => void;
-
-function patchScene(
-  updateConfig: UpdateConfig | undefined,
-  mutate: (scene: NonNullable<LibrationConfigV2["scene"]>) => NonNullable<LibrationConfigV2["scene"]>,
-): void {
-  if (!updateConfig) {
-    return;
-  }
-  updateConfig((draft) => {
-    const baseScene = draft.scene;
-    draft.scene = mutate(baseScene);
-  });
-}
+import { patchScene, type UpdateConfig } from "./sceneEdit";
 
 export function EarthquakesSection(props: {
   config: LibrationConfigV2;
