@@ -32,6 +32,10 @@ import {
   resolveEffectiveTopBandHourMarkers,
 } from "./topBandHourMarkersResolver";
 import { normalizeDisplayChromeLayout } from "./v2/librationConfig";
+import { paletteHex, paletteRgba } from "./visualPalette";
+
+/** Ink the markers take on a dark row: the palette's warm text colour, not pure white. */
+const DARK_ROW_INK = paletteHex("ivory");
 
 const INDICATOR_ENTRIES_AREA_DEFAULT = {
   effectiveBackgroundColor: DEFAULT_INDICATOR_ENTRIES_AREA_BACKGROUND_COLOR,
@@ -49,20 +53,20 @@ const NOON_MIDNIGHT_DISABLED = {
 function defaultRadialWedgeFillFromIndicatorRow(): string {
   return interpolateRgbStringBetweenCssColors(
     INDICATOR_ENTRIES_AREA_DEFAULT.effectiveBackgroundColor,
-    INDICATOR_ENTRIES_AREA_DEFAULT.effectiveForegroundColor,
+    DARK_ROW_INK,
     0.62,
   );
 }
 
 function defaultRadialWedgeStrokeFromIndicatorRow(): string {
-  return rgbaForegroundWithAlpha(INDICATOR_ENTRIES_AREA_DEFAULT.effectiveForegroundColor, 0.72);
+  return paletteRgba("ivory", 0.72);
 }
 
 /** Default analog clock face fill when no faceColor override: 1/4 from row background toward resolved stroke color. */
 function defaultAnalogFaceFillFromIndicatorRow(): string {
   return interpolateRgbStringBetweenCssColors(
     INDICATOR_ENTRIES_AREA_DEFAULT.effectiveBackgroundColor,
-    INDICATOR_ENTRIES_AREA_DEFAULT.effectiveForegroundColor,
+    DARK_ROW_INK,
     0.25,
   );
 }
@@ -142,7 +146,7 @@ describe("resolveEffectiveTopBandHourMarkers", () => {
       realization: {
         kind: "text",
         fontAssetId: "dseg7modern-regular",
-        resolvedAppearance: { color: INDICATOR_ENTRIES_AREA_DEFAULT.effectiveForegroundColor },
+        resolvedAppearance: { color: DARK_ROW_INK },
       },
       layout: { sizeMultiplier: 1 },
       ...NOON_MIDNIGHT_DISABLED,
@@ -167,7 +171,7 @@ describe("resolveEffectiveTopBandHourMarkers", () => {
       realization: {
         kind: "text",
         fontAssetId: "computer",
-        resolvedAppearance: { color: INDICATOR_ENTRIES_AREA_DEFAULT.effectiveForegroundColor },
+        resolvedAppearance: { color: DARK_ROW_INK },
       },
       layout: { sizeMultiplier: 1 },
       ...NOON_MIDNIGHT_DISABLED,
@@ -192,8 +196,8 @@ describe("resolveEffectiveTopBandHourMarkers", () => {
       realization: {
         kind: "analogClock",
         resolvedAppearance: {
-          ringStroke: INDICATOR_ENTRIES_AREA_DEFAULT.effectiveForegroundColor,
-          handStroke: INDICATOR_ENTRIES_AREA_DEFAULT.effectiveForegroundColor,
+          ringStroke: DARK_ROW_INK,
+          handStroke: DARK_ROW_INK,
           faceFill: defaultAnalogFaceFillFromIndicatorRow(),
         },
       },
@@ -271,7 +275,7 @@ describe("resolveEffectiveTopBandHourMarkers", () => {
       realization: {
         kind: "radialLine",
         resolvedAppearance: {
-          lineColor: INDICATOR_ENTRIES_AREA_DEFAULT.effectiveForegroundColor,
+          lineColor: DARK_ROW_INK,
           faceFill: defaultAnalogFaceFillFromIndicatorRow(),
         },
       },
@@ -293,7 +297,30 @@ describe("resolveEffectiveTopBandHourMarkers", () => {
     expect(eff.noonMidnightCustomization).toEqual({ enabled: false });
   });
 
-  it("noon/midnight boxedNumber resolves halfway box color from indicator row bg/fg", () => {
+  it("boxed anchors blend from an authored row colour instead of taking the accent", () => {
+    const layout = normalizeDisplayChromeLayout({
+      hourMarkers: {
+        indicatorEntriesAreaBackgroundColor: "#c04020",
+        realization: { kind: "text", fontAssetId: "computer", appearance: {} },
+        layout: { sizeMultiplier: 1 },
+        noonMidnightCustomization: { enabled: true, expressionMode: "boxedNumber" },
+      },
+    });
+    const boxedNumberBoxColor = halfwayRgbStringBetweenCssColors(
+      "#c04020",
+      blackOrWhiteForegroundForBackgroundCss("#c04020"),
+    );
+    expect(resolveEffectiveTopBandHourMarkers(layout).noonMidnightCustomization).toEqual({
+      enabled: true,
+      expressionMode: "boxedNumber",
+      boxedNumberBoxColor,
+    });
+    expect(
+      resolveEffectiveTopBandHourMarkers(layout, { displayTimeMode: "24hr" }).twentyFourHourAnchorCustomization,
+    ).toEqual({ enabled: true, boxedNumberBoxColor });
+  });
+
+  it("noon/midnight boxedNumber takes the accent on the default row", () => {
     const eff = resolveEffectiveTopBandHourMarkers(
       normalizeDisplayChromeLayout({
         hourMarkers: {
@@ -306,10 +333,7 @@ describe("resolveEffectiveTopBandHourMarkers", () => {
     expect(eff.noonMidnightCustomization).toEqual({
       enabled: true,
       expressionMode: "boxedNumber",
-      boxedNumberBoxColor: halfwayRgbStringBetweenCssColors(
-        INDICATOR_ENTRIES_AREA_DEFAULT.effectiveBackgroundColor,
-        INDICATOR_ENTRIES_AREA_DEFAULT.effectiveForegroundColor,
-      ),
+      boxedNumberBoxColor: paletteHex("brass"),
     });
   });
 
@@ -318,10 +342,7 @@ describe("resolveEffectiveTopBandHourMarkers", () => {
     expect(eff.noonMidnightCustomization).toEqual({
       enabled: true,
       expressionMode: "boxedNumber",
-      boxedNumberBoxColor: halfwayRgbStringBetweenCssColors(
-        INDICATOR_ENTRIES_AREA_DEFAULT.effectiveBackgroundColor,
-        INDICATOR_ENTRIES_AREA_DEFAULT.effectiveForegroundColor,
-      ),
+      boxedNumberBoxColor: paletteHex("brass"),
     });
     expect(eff.twentyFourHourAnchorCustomization).toEqual({ enabled: false });
   });
@@ -344,10 +365,7 @@ describe("resolveEffectiveTopBandHourMarkers", () => {
       resolveEffectiveTopBandHourMarkers(layout, { displayTimeMode: "24hr" }).twentyFourHourAnchorCustomization,
     ).toEqual({
       enabled: true,
-      boxedNumberBoxColor: halfwayRgbStringBetweenCssColors(
-        INDICATOR_ENTRIES_AREA_DEFAULT.effectiveBackgroundColor,
-        INDICATOR_ENTRIES_AREA_DEFAULT.effectiveForegroundColor,
-      ),
+      boxedNumberBoxColor: paletteHex("brass"),
     });
     expect(
       resolveEffectiveTopBandHourMarkers(layout, { displayTimeMode: "utc" }).twentyFourHourAnchorCustomization,
@@ -392,7 +410,7 @@ describe("resolveEffectiveTopBandHourMarkers", () => {
           },
         }),
       ).layout.sizeMultiplier,
-    ).toBe(1.25);
+    ).toBe(1.6);
 
     expect(
       resolveEffectiveTopBandHourMarkers(
@@ -430,7 +448,7 @@ describe("resolveEffectiveTopBandHourMarkers", () => {
     ).toEqual({
       kind: "text",
       fontAssetId: "computer",
-      resolvedAppearance: { color: INDICATOR_ENTRIES_AREA_DEFAULT.effectiveForegroundColor },
+      resolvedAppearance: { color: DARK_ROW_INK },
     });
 
     expect(
@@ -445,7 +463,7 @@ describe("resolveEffectiveTopBandHourMarkers", () => {
     ).toEqual({
       kind: "text",
       fontAssetId: "computer",
-      resolvedAppearance: { color: INDICATOR_ENTRIES_AREA_DEFAULT.effectiveForegroundColor },
+      resolvedAppearance: { color: DARK_ROW_INK },
     });
 
     expect(
@@ -551,8 +569,8 @@ describe("resolveEffectiveTopBandHourMarkers", () => {
     expect(resolveEffectiveTopBandHourMarkers(lay).realization).toEqual({
       kind: "analogClock",
       resolvedAppearance: {
-        ringStroke: INDICATOR_ENTRIES_AREA_DEFAULT.effectiveForegroundColor,
-        handStroke: INDICATOR_ENTRIES_AREA_DEFAULT.effectiveForegroundColor,
+        ringStroke: DARK_ROW_INK,
+        handStroke: DARK_ROW_INK,
         faceFill: "#112233",
       },
     });
@@ -589,7 +607,7 @@ describe("resolveEffectiveTopBandHourMarkers", () => {
       }),
     );
     expect((eff.realization as { resolvedAppearance: { color: string } }).resolvedAppearance.color).toBe(
-      INDICATOR_ENTRIES_AREA_DEFAULT.effectiveForegroundColor,
+      DARK_ROW_INK,
     );
   });
 
@@ -650,9 +668,9 @@ describe("resolveEffectiveTopBandHourMarkers", () => {
     if (eff.realization.kind !== "analogClock") {
       throw new Error("expected analogClock");
     }
-    const { effectiveBackgroundColor, effectiveForegroundColor } = eff.indicatorEntriesArea;
+    expect(eff.realization.resolvedAppearance.ringStroke).toBe(DARK_ROW_INK);
     expect(eff.realization.resolvedAppearance.faceFill).toBe(
-      interpolateRgbStringBetweenCssColors(effectiveBackgroundColor, effectiveForegroundColor, 0.25),
+      interpolateRgbStringBetweenCssColors(eff.indicatorEntriesArea.effectiveBackgroundColor, DARK_ROW_INK, 0.25),
     );
   });
 
@@ -660,6 +678,7 @@ describe("resolveEffectiveTopBandHourMarkers", () => {
     const analog = resolveEffectiveTopBandHourMarkers(
       normalizeDisplayChromeLayout({
         hourMarkers: {
+          indicatorEntriesAreaBackgroundColor: "#203040",
           realization: { kind: "analogClock", appearance: {} },
           layout: { sizeMultiplier: 1 },
         },
@@ -668,6 +687,7 @@ describe("resolveEffectiveTopBandHourMarkers", () => {
     const textBoxed = resolveEffectiveTopBandHourMarkers(
       normalizeDisplayChromeLayout({
         hourMarkers: {
+          indicatorEntriesAreaBackgroundColor: "#203040",
           realization: { kind: "text", fontAssetId: "computer", appearance: {} },
           layout: { sizeMultiplier: 1 },
           noonMidnightCustomization: { enabled: true, expressionMode: "boxedNumber" },
@@ -690,7 +710,7 @@ describe("resolveEffectiveTopBandHourMarkers", () => {
     expect(analog.realization.resolvedAppearance.faceFill).toBe(
       interpolateRgbStringBetweenCssColors(
         analog.indicatorEntriesArea.effectiveBackgroundColor,
-        analog.indicatorEntriesArea.effectiveForegroundColor,
+        DARK_ROW_INK,
         0.25,
       ),
     );
@@ -712,23 +732,23 @@ describe("resolveEffectiveTopBandHourMarkers", () => {
     expect(eff.realization.resolvedAppearance.fillColor).toBe(
       interpolateRgbStringBetweenCssColors(
         eff.indicatorEntriesArea.effectiveBackgroundColor,
-        eff.indicatorEntriesArea.effectiveForegroundColor,
+        DARK_ROW_INK,
         0.62,
       ),
     );
     expect(eff.realization.resolvedAppearance.fillColor).not.toBe(
       halfwayRgbStringBetweenCssColors(
         eff.indicatorEntriesArea.effectiveBackgroundColor,
-        eff.indicatorEntriesArea.effectiveForegroundColor,
+        DARK_ROW_INK,
       ),
     );
     expect(eff.realization.resolvedAppearance.strokeColor).toBe(
-      rgbaForegroundWithAlpha(eff.indicatorEntriesArea.effectiveForegroundColor, 0.72),
+      paletteRgba("ivory", 0.72),
     );
     expect(eff.realization.resolvedAppearance.faceFill).toBe(
       interpolateRgbStringBetweenCssColors(
         eff.indicatorEntriesArea.effectiveBackgroundColor,
-        eff.indicatorEntriesArea.effectiveForegroundColor,
+        DARK_ROW_INK,
         0.25,
       ),
     );
@@ -749,12 +769,12 @@ describe("resolveEffectiveTopBandHourMarkers", () => {
     }
     expect(eff.realization.resolvedAppearance.fillColor).toBe("#c0ffee");
     expect(eff.realization.resolvedAppearance.strokeColor).toBe(
-      rgbaForegroundWithAlpha(eff.indicatorEntriesArea.effectiveForegroundColor, 0.72),
+      paletteRgba("ivory", 0.72),
     );
     expect(eff.realization.resolvedAppearance.faceFill).toBe(
       interpolateRgbStringBetweenCssColors(
         eff.indicatorEntriesArea.effectiveBackgroundColor,
-        eff.indicatorEntriesArea.effectiveForegroundColor,
+        DARK_ROW_INK,
         0.25,
       ),
     );
@@ -777,12 +797,12 @@ describe("resolveEffectiveTopBandHourMarkers", () => {
     expect(eff.realization.resolvedAppearance.fillColor).toBe(
       interpolateRgbStringBetweenCssColors(
         eff.indicatorEntriesArea.effectiveBackgroundColor,
-        eff.indicatorEntriesArea.effectiveForegroundColor,
+        DARK_ROW_INK,
         0.62,
       ),
     );
     expect(eff.realization.resolvedAppearance.strokeColor).toBe(
-      rgbaForegroundWithAlpha(eff.indicatorEntriesArea.effectiveForegroundColor, 0.72),
+      paletteRgba("ivory", 0.72),
     );
   });
 
@@ -827,7 +847,7 @@ describe("resolveEffectiveTopBandHourMarkers", () => {
       throw new Error("expected radialLine");
     }
     expect(light.realization.resolvedAppearance.lineColor).toBe("#000000");
-    expect(dark.realization.resolvedAppearance.lineColor).toBe("#ffffff");
+    expect(dark.realization.resolvedAppearance.lineColor).toBe(DARK_ROW_INK);
   });
 
   it("radialLine resolved faceFill blends from row background toward resolved line ink (analog face policy)", () => {
@@ -881,7 +901,7 @@ describe("resolveEffectiveTopBandHourMarkers", () => {
     if (eff.realization.kind !== "radialLine") {
       throw new Error("expected radialLine");
     }
-    expect(eff.realization.resolvedAppearance.lineColor).toBe(eff.indicatorEntriesArea.effectiveForegroundColor);
+    expect(eff.realization.resolvedAppearance.lineColor).toBe(DARK_ROW_INK);
     expect(eff.realization.resolvedAppearance.faceFill).toBe("#112233");
   });
 
@@ -910,7 +930,7 @@ describe("resolveEffectiveTopBandHourMarkers", () => {
       throw new Error("expected radialWedge");
     }
     expect(light.realization.resolvedAppearance.strokeColor).toBe(rgbaForegroundWithAlpha("#000000", 0.72));
-    expect(dark.realization.resolvedAppearance.strokeColor).toBe(rgbaForegroundWithAlpha("#ffffff", 0.72));
+    expect(dark.realization.resolvedAppearance.strokeColor).toBe(paletteRgba("ivory", 0.72));
   });
 
   it("analogClock without handColor uses contrast strokes on light and dark indicator entries backgrounds", () => {
@@ -939,13 +959,13 @@ describe("resolveEffectiveTopBandHourMarkers", () => {
     }
     expect(rLight.resolvedAppearance.handStroke).toBe("#000000");
     expect(rLight.resolvedAppearance.ringStroke).toBe("#000000");
-    expect(rDark.resolvedAppearance.handStroke).toBe("#ffffff");
-    expect(rDark.resolvedAppearance.ringStroke).toBe("#ffffff");
+    expect(rDark.resolvedAppearance.handStroke).toBe(DARK_ROW_INK);
+    expect(rDark.resolvedAppearance.ringStroke).toBe(DARK_ROW_INK);
     expect(rLight.resolvedAppearance.faceFill).toBe(
       interpolateRgbStringBetweenCssColors("#ffffff", "#000000", 0.25),
     );
     expect(rDark.resolvedAppearance.faceFill).toBe(
-      interpolateRgbStringBetweenCssColors("#000000", "#ffffff", 0.25),
+      interpolateRgbStringBetweenCssColors("#000000", DARK_ROW_INK, 0.25),
     );
   });
 });

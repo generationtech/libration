@@ -247,8 +247,8 @@ describe("buildDisplayChromeState hour-marker row", () => {
         hourMarkers: {
           ...cloneHourMarkersConfig(DEFAULT_DISPLAY_CHROME_LAYOUT_CONFIG.hourMarkers),
           layout: {
-            sizeMultiplier: 1,
-            contentPaddingTopPx: 18,
+            ...DEFAULT_DISPLAY_CHROME_LAYOUT_CONFIG.hourMarkers.layout,
+            contentPaddingTopPx: 28,
             contentPaddingBottomPx: 18,
           },
         },

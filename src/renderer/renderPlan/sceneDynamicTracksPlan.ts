@@ -16,6 +16,7 @@
  * Trail polylines + tip discs/silhouette are resolved here; the canvas executor applies primitives only.
  */
 
+import { featureLabelSizePx, sceneLabelEdge } from "../../config/sceneLabelStyle";
 import {
   blackOrWhiteForegroundForBackgroundCss,
   parseCssColorToRgba8888,
@@ -195,7 +196,7 @@ export function buildDynamicTracksRenderPlan(
     Math.min(1, alpha * layerOp * (1 + 0.18 * v));
   const sw = (base: number) => Math.max(base, base * (1 + 0.45 * v));
   const items: RenderPlan["items"] = [];
-  const labelSize = Math.min(11, Math.max(8, w * 0.012));
+  const labelSize = featureLabelSizePx(w);
   const current = options.payload.currentPosition;
   const currentTimeMs = current?.timeMs;
   const presentation: IssOrbitalPresentation =
@@ -332,12 +333,7 @@ export function buildDynamicTracksRenderPlan(
         },
         textAlign: "left",
         textBaseline: "top",
-        stroke: {
-          color: `rgba(12, 20, 28, ${a(0.7)})`,
-          widthPx: sw(Math.max(2, labelSize * 0.28)),
-          lineJoin: "round",
-          miterLimit: 2,
-        },
+        stroke: sceneLabelEdge(labelSize, a(0.62), sw(1)),
         opacity: layerOp,
       };
       items.push(text);

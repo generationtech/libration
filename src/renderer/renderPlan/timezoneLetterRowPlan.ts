@@ -182,7 +182,10 @@ export function buildTimezoneLetterRowRenderPlan(options: {
         const capYTop = letterY + zoneLetterSize * 0.52;
         const capGlyph = createTopBandTextGlyph(
           truncateTimezoneStripCaption(geoCaption, 26),
-          resolveTimezoneStripCaptionPolicy(st),
+          {
+            ...resolveTimezoneStripCaptionPolicy(st),
+            ...(activeLetterFill !== undefined ? { fill: activeLetterFill } : {}),
+          },
         );
         emitGlyphToRenderPlan(capGlyph, { cx: cxLetter, cy: capYTop, size: capSize }, gctx, items);
       }

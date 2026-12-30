@@ -31,7 +31,7 @@ describe("createBottomChromeTextGlyph", () => {
     expect(g.text).toBe("12:00");
     expect(g.role).toBe("chromeHourPrimary");
     expect(g.fill).toBe(colors.primaryTime);
-    expect(g.typographyOverrides?.fontWeight).toBe(700);
+    expect(g.typographyOverrides?.fontWeight).toBe(300);
     expect(g.letterSpacingEm).toBe(0);
     expect(g.textAlign).toBe("left");
     expect(g.shadow).toEqual(shadow);

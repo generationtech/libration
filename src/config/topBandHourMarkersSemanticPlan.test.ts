@@ -12,14 +12,11 @@
  */
 
 import { describe, expect, it } from "vitest";
+import { paletteHex } from "./visualPalette";
 import {
   DEFAULT_DISPLAY_CHROME_LAYOUT_CONFIG,
   DEFAULT_TOP_BAND_TEXT_HOUR_MARKER_FONT_ASSET_ID,
 } from "./appConfig.ts";
-import {
-  blackOrWhiteForegroundForBackgroundCss,
-} from "../color/contrastForegroundOnCssBackground.ts";
-import { DEFAULT_INDICATOR_ENTRIES_AREA_BACKGROUND_COLOR } from "./appConfig.ts";
 import { resolveEffectiveTopBandHourMarkers } from "./topBandHourMarkersResolver.ts";
 import { normalizeDisplayChromeLayout } from "./v2/librationConfig.ts";
 import { buildSemanticTopBandHourMarkers } from "./topBandHourMarkersSemanticPlan.ts";
@@ -106,7 +103,7 @@ describe("buildSemanticTopBandHourMarkers", () => {
       kind: "text",
       fontAssetId: DEFAULT_TOP_BAND_TEXT_HOUR_MARKER_FONT_ASSET_ID,
       resolvedAppearance: {
-        color: blackOrWhiteForegroundForBackgroundCss(DEFAULT_INDICATOR_ENTRIES_AREA_BACKGROUND_COLOR),
+        color: paletteHex("ivory"),
       },
     });
 

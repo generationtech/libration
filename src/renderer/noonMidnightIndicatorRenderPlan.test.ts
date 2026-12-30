@@ -53,38 +53,28 @@ describe("boxedNumberHighlightHalfExtentsFromMarkerContentBox", () => {
 });
 
 describe("noonHighlighted12SwashGeometryFromMarkerContentBox", () => {
-  const numeralLayoutScale = 1.12;
-
-  it("uses entry-slot scale only (no label-length term), wider than 1.06×size, and anchors vertical edges to numeral center", () => {
-    const s = 40;
-    const g = noonHighlighted12SwashGeometryFromMarkerContentBox(s);
-    expect(g.halfW).toBeCloseTo(s * 1.28, 8);
-    expect(g.halfW).toBeGreaterThan(s * 1.06);
-    const scaledNumeralSide = s * numeralLayoutScale;
-    expect(g.extentAboveNumeralAnchor).toBeCloseTo(
-      scaledNumeralSide * 0.43 + s * 0.26,
-      8,
-    );
-    expect(g.extentBelowNumeralAnchor).toBeCloseTo(
-      scaledNumeralSide * 0.41 + s * 0.12,
-      8,
-    );
-    expect(g.extentAboveNumeralAnchor).toBeGreaterThan(g.extentBelowNumeralAnchor);
-    const clearanceAboveNotionalInkTop =
-      g.extentAboveNumeralAnchor - scaledNumeralSide * 0.43;
-    expect(clearanceAboveNotionalInkTop).toBeCloseTo(s * 0.26, 8);
+  it("scales with the numeral box and depends on nothing else", () => {
+    const a = noonHighlighted12SwashGeometryFromMarkerContentBox(24);
+    const b = noonHighlighted12SwashGeometryFromMarkerContentBox(48);
+    expect(b.halfW).toBeCloseTo(a.halfW * 2, 8);
+    expect(b.extentAboveNumeralAnchor).toBeCloseTo(a.extentAboveNumeralAnchor * 2, 8);
+    expect(b.extentBelowNumeralAnchor).toBeCloseTo(a.extentBelowNumeralAnchor * 2, 8);
   });
 
-  it("exceeds prior dedicated noon half-extents (0.92 / 0.44) and boxed-number midnight at the same box size", () => {
+  it("clears the numeral's ink by the same margin above and below", () => {
     const s = 40;
     const g = noonHighlighted12SwashGeometryFromMarkerContentBox(s);
-    const prevHalfW = s * 0.92;
-    const prevHalfH = s * 0.44;
-    expect(g.halfW).toBeGreaterThan(prevHalfW);
-    expect(g.extentAboveNumeralAnchor + g.extentBelowNumeralAnchor).toBeGreaterThan(2 * prevHalfH);
-    const midnight = boxedNumberHighlightHalfExtentsFromMarkerContentBox(s, "00");
-    expect(g.halfW).toBeGreaterThan(midnight.halfW);
-    expect((g.extentAboveNumeralAnchor + g.extentBelowNumeralAnchor) / 2).toBeGreaterThan(midnight.halfH);
+    expect(g.extentAboveNumeralAnchor - s * 0.4).toBeCloseTo(s * 0.1, 8);
+    expect(g.extentBelowNumeralAnchor - s * 0.38).toBeCloseTo(s * 0.1, 8);
+  });
+
+  it("is a frame wider than tall, and larger than the box fitted to other hours", () => {
+    const s = 40;
+    const { halfW, halfH } = noonHighlighted12SwashHalfExtentsFromMarkerContentBox(s);
+    const fitted = boxedNumberHighlightHalfExtentsFromMarkerContentBox(s, "06");
+    expect(halfW).toBeGreaterThan(halfH * 1.35);
+    expect(halfW).toBeGreaterThan(fitted.halfW);
+    expect(halfH).toBeGreaterThan(fitted.halfH);
   });
 
   it("halfExtents helper reports mean vertical half-height for comparisons", () => {
@@ -94,33 +84,11 @@ describe("noonHighlighted12SwashGeometryFromMarkerContentBox", () => {
     expect(halfW).toBeCloseTo(g.halfW, 8);
     expect(halfH).toBeCloseTo((g.extentAboveNumeralAnchor + g.extentBelowNumeralAnchor) / 2, 8);
   });
-
-  it("is materially wider and taller than the legacy text-fit noon model for the same box", () => {
-    const s = 48;
-    const g = noonHighlighted12SwashGeometryFromMarkerContentBox(s);
-    const n = 2;
-    const legacyHalfH = s * 0.42;
-    const legacyHalfW = Math.max(
-      s * 0.88,
-      n * s * 0.26 + s * 0.34,
-    );
-    expect(g.halfW).toBeGreaterThan(legacyHalfW);
-    expect((g.extentAboveNumeralAnchor + g.extentBelowNumeralAnchor) / 2).toBeGreaterThan(legacyHalfH);
-    expect(g.halfW / ((g.extentAboveNumeralAnchor + g.extentBelowNumeralAnchor) / 2)).toBeGreaterThan(1.75);
-  });
-
-  it("upper coverage is from explicit clearance above notional ink top, not a shared-center cy offset", () => {
-    const s = 50;
-    const g = noonHighlighted12SwashGeometryFromMarkerContentBox(s);
-    const scaledNumeralSide = s * numeralLayoutScale;
-    const legacySharedCenterOffsetFrac = -0.038;
-    const legacyHalfHAboveFrac = 0.62;
-    const legacyExtentAboveCy =
-      s * legacyHalfHAboveFrac - s * legacySharedCenterOffsetFrac;
-    expect(g.extentAboveNumeralAnchor).toBeGreaterThan(legacyExtentAboveCy);
-    expect(g.extentAboveNumeralAnchor - scaledNumeralSide * 0.43).toBeCloseTo(s * 0.26, 8);
-  });
 });
+
+/** Side of the box the numeral fills as drawn; the frame is sized from this, not from the laid-out box alone. */
+const drawnBox = (layoutSizePx: number) =>
+  layoutSizePx * DEFAULT_DISPLAY_CHROME_LAYOUT_CONFIG.hourMarkers.layout.sizeMultiplier;
 
 describe("tryEmitNoonMidnightIndicatorDiskContent", () => {
   it("textWords midnight strip overlay is MID even when resolver displayLabel is MIDNIGHT", () => {
@@ -221,13 +189,13 @@ describe("tryEmitNoonMidnightIndicatorDiskContent", () => {
     );
     expect(handled).toBe(true);
     const highlight = items.find((i) => i.kind === "rect");
-    const g = noonHighlighted12SwashGeometryFromMarkerContentBox(sizePx);
+    const g = noonHighlighted12SwashGeometryFromMarkerContentBox(drawnBox(sizePx));
     expect(highlight?.kind).toBe("rect");
     if (highlight?.kind === "rect") {
       expect(highlight.width).toBeCloseTo(g.halfW * 2, 5);
       expect(highlight.height).toBeCloseTo(g.extentAboveNumeralAnchor + g.extentBelowNumeralAnchor, 5);
     }
-    const narrow = boxedNumberHighlightHalfExtentsFromMarkerContentBox(sizePx, "15");
+    const narrow = boxedNumberHighlightHalfExtentsFromMarkerContentBox(drawnBox(sizePx), "15");
     expect(g.halfW * 2).toBeGreaterThan(narrow.halfW * 2);
   });
 
@@ -333,7 +301,8 @@ describe("tryEmitNoonMidnightIndicatorDiskContent", () => {
     expect(noonWord?.kind === "text").toBe(true);
     if (noonWord?.kind === "text") {
       expect(noonWord.font.sizePx).toBeGreaterThan(0);
-      expect(noonWord.font.sizePx).toBeLessThanOrEqual(markerSize);
+      // Smaller than the numerals beside it, at whatever size those are set to.
+      expect(noonWord.font.sizePx).toBeLessThanOrEqual(drawnBox(markerSize) * 0.65);
     }
 
     const midItems: PlanItem[] = [];
@@ -362,7 +331,7 @@ describe("tryEmitNoonMidnightIndicatorDiskContent", () => {
     }
   });
 
-  it("boxedNumber uses filled highlight rect (no stroke) with resolved treatment color for text", () => {
+  it("boxedNumber frames the numeral with a fine outline and a faint tint of the resolved treatment color", () => {
     const layout = DEFAULT_DISPLAY_CHROME_LAYOUT_CONFIG;
     const eff = resolveEffectiveTopBandHourMarkers({
       ...layout,
@@ -404,30 +373,10 @@ describe("tryEmitNoonMidnightIndicatorDiskContent", () => {
     const highlight = items.find((i) => i.kind === "rect");
     expect(highlight).toBeDefined();
     if (highlight && highlight.kind === "rect") {
-      expect(highlight.stroke).toBeUndefined();
-      expect(highlight.strokeWidthPx).toBeUndefined();
-      expect(highlight.fill).toMatch(/^rgba\(/);
-      const alpha = Number(/^rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)\s*\)$/.exec(highlight.fill ?? "")?.[1]);
-      expect(alpha).toBeCloseTo(0.72, 5);
-    }
-    if (
-      highlight &&
-      highlight.kind === "rect" &&
-      eff.noonMidnightCustomization.enabled &&
-      eff.noonMidnightCustomization.expressionMode === "boxedNumber"
-    ) {
-      const c = eff.noonMidnightCustomization.boxedNumberBoxColor;
-      expect(c).toBeDefined();
-      if (c === undefined) {
-        return;
-      }
-      const m = /^rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)$/i.exec(c);
-      expect(m).toBeTruthy();
-      if (m && highlight.fill && m[1] !== undefined && m[2] !== undefined && m[3] !== undefined) {
-        expect(highlight.fill).toContain(m[1]);
-        expect(highlight.fill).toContain(m[2]);
-        expect(highlight.fill).toContain(m[3]);
-      }
+      // Default row: the accent.
+      expect(highlight.fill).toBe("rgba(222, 180, 106, 0.14)");
+      expect(highlight.stroke).toBe("rgba(222, 180, 106, 0.7)");
+      expect(highlight.strokeWidthPx).toBe(1);
     }
     const rectIdx = items.findIndex((i) => i.kind === "rect");
     const textIdx = items.findIndex((i) => i.kind === "text");
@@ -567,7 +516,7 @@ describe("tryEmitNoonMidnightIndicatorDiskContent", () => {
     }
   });
 
-  it("boxedNumber highlight is a broad flat swash (not a tight backing plate or strip-scale plaque)", () => {
+  it("boxedNumber frame holds the whole two-digit numeral with room at the sides", () => {
     const layout = DEFAULT_DISPLAY_CHROME_LAYOUT_CONFIG;
     const eff = resolveEffectiveTopBandHourMarkers({
       ...layout,
@@ -605,18 +554,16 @@ describe("tryEmitNoonMidnightIndicatorDiskContent", () => {
       items,
     );
     const highlight = items.find((i) => i.kind === "rect");
-    expect(highlight?.kind === "rect" && highlight.stroke).toBeUndefined();
-    const g = noonHighlighted12SwashGeometryFromMarkerContentBox(size);
-    const meanHalfH = (g.extentAboveNumeralAnchor + g.extentBelowNumeralAnchor) / 2;
-    expect(meanHalfH / size).toBeGreaterThan(0.55);
-    expect(g.halfW).toBeGreaterThan(size * 0.92);
-    expect(g.halfW / meanHalfH).toBeGreaterThan(1.35);
+    expect(highlight?.kind).toBe("rect");
     const textItem = items.find((i) => i.kind === "text");
     expect(textItem?.kind === "text").toBe(true);
     if (textItem?.kind === "text") {
       expect(textItem.text).toBe("12");
-      // Scaled {@link boxedNumberTapeNumeralLayout} increases layout.size; resolved sizePx also applies inset + role typography.
-      expect(textItem.font.sizePx).toBeGreaterThan(size);
+      if (highlight?.kind === "rect") {
+        // Two lining figures are about 1.15 em wide and 0.72 em tall in the widest bundled numerals.
+        expect(highlight.width).toBeGreaterThan(textItem.font.sizePx * 1.15);
+        expect(highlight.height).toBeGreaterThan(textItem.font.sizePx * 0.72);
+      }
     }
   });
 
@@ -761,7 +708,7 @@ describe("tryEmitNoonMidnightIndicatorDiskContent", () => {
     );
     const r = items.find((i): i is Extract<PlanItem, { kind: "rect" }> => i.kind === "rect");
     expect(r?.kind === "rect").toBe(true);
-    const g = noonHighlighted12SwashGeometryFromMarkerContentBox(size);
+    const g = noonHighlighted12SwashGeometryFromMarkerContentBox(drawnBox(size));
     if (r?.kind === "rect") {
       expect(r.x).toBeCloseTo(cx - g.halfW, 8);
       expect(r.y).toBeCloseTo(cy - g.extentAboveNumeralAnchor, 8);
@@ -770,7 +717,7 @@ describe("tryEmitNoonMidnightIndicatorDiskContent", () => {
     }
   });
 
-  it("noon boxedNumber 12 highlight extends materially beyond the scaled tape numeral on all sides (render plan)", () => {
+  it("noon boxedNumber 12 frame is centred on the numeral and follows the numeral size setting", () => {
     const layout = DEFAULT_DISPLAY_CHROME_LAYOUT_CONFIG;
     const eff = resolveEffectiveTopBandHourMarkers({
       ...layout,
@@ -812,14 +759,10 @@ describe("tryEmitNoonMidnightIndicatorDiskContent", () => {
     const rects = items.filter((i): i is Extract<PlanItem, { kind: "rect" }> => i.kind === "rect");
     expect(rects.length).toBe(1);
     expect(textItem?.kind === "text").toBe(true);
-    const g = noonHighlighted12SwashGeometryFromMarkerContentBox(size);
+    const g = noonHighlighted12SwashGeometryFromMarkerContentBox(drawnBox(size));
     const main = rects[0]!;
     expect(main.width).toBeCloseTo(g.halfW * 2, 5);
     expect(main.height).toBeCloseTo(g.extentAboveNumeralAnchor + g.extentBelowNumeralAnchor, 5);
-    // Swash is driven by marker content box `size`; numeral layout is scaled up — highlight should still span well past the glyph.
-    const scaledNumeralLayoutSide = size * 1.12;
-    expect(g.halfW).toBeGreaterThan(scaledNumeralLayoutSide * 0.72);
-    expect((g.extentAboveNumeralAnchor + g.extentBelowNumeralAnchor) / 2).toBeGreaterThan(scaledNumeralLayoutSide * 0.36);
     expect(main.y).toBeCloseTo(cy - g.extentAboveNumeralAnchor, 5);
     if (textItem?.kind === "text") {
       expect(Math.abs(cx - textItem.x)).toBeLessThan(1e-6);
@@ -870,7 +813,7 @@ describe("tryEmitNoonMidnightIndicatorDiskContent", () => {
     expect(main?.kind === "rect").toBe(true);
     if (main?.kind === "rect") {
       const am = Number(/^rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)\s*\)$/.exec(main.fill ?? "")?.[1]);
-      expect(am).toBeCloseTo(0.72, 5);
+      expect(am).toBeCloseTo(0.14, 5);
     }
   });
 });

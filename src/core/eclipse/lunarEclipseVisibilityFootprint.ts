@@ -60,6 +60,12 @@ export type LunarEclipseVisibilityFootprint = {
   readonly endUtcMs: number;
   readonly sampleStepMs: number;
   readonly boundary: readonly GeographicPoint[];
+  /**
+   * The parts of {@link boundary} that are real visibility limits, for drawing. A footprint that reaches every
+   * longitude has no eastern or western edge: its ring closes along an arbitrary meridian and over a pole, and those
+   * stretches are left out here.
+   */
+  readonly limitLines: readonly (readonly GeographicPoint[])[];
   readonly geometryHash: string;
 };
 
@@ -330,6 +336,42 @@ function buildVisibleBandRing(
   return ring;
 }
 
+function limitLinesOf(
+  units: readonly Vec3[],
+  run: { startLon: number; widthDeg: number },
+  boundary: readonly GeographicPoint[],
+): readonly (readonly GeographicPoint[])[] {
+  if (run.widthDeg < 360 - 1.5 * LON_PROBE_STEP_DEG) {
+    return [boundary];
+  }
+  const north: GeographicPoint[] = [];
+  const south: GeographicPoint[] = [];
+  for (const lonDeg of sampleLonPath(run.startLon, run.startLon + 360, LON_PROBE_STEP_DEG)) {
+    const range = latRangeOnMeridian(lonDeg, units);
+    if (range) {
+      north.push({ latDeg: range.north, lonDeg });
+      south.push({ latDeg: range.south, lonDeg });
+    }
+  }
+  return [...splitAwayFromPoles(north), ...splitAwayFromPoles(south)];
+}
+
+/** Drops stretches where the visible band runs to a pole: there is no limit to draw there. */
+function splitAwayFromPoles(line: readonly GeographicPoint[]): GeographicPoint[][] {
+  const out: GeographicPoint[][] = [];
+  let current: GeographicPoint[] = [];
+  for (const p of line) {
+    if (Math.abs(p.latDeg) < 90) {
+      current.push(p);
+    } else if (current.length > 0) {
+      out.push(current);
+      current = [];
+    }
+  }
+  out.push(current);
+  return out.filter((part) => part.length >= 2);
+}
+
 function geometryHash(boundary: readonly GeographicPoint[]): string {
   let h = 2166136261;
   for (const p of boundary) {
@@ -359,6 +401,7 @@ function buildFootprint(
     endUtcMs: event.globalEndMs,
     sampleStepMs,
     boundary,
+    limitLines: run ? limitLinesOf(units, run, boundary) : [],
     geometryHash: geometryHash(boundary),
     units,
   };

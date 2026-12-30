@@ -35,6 +35,13 @@ export type BottomChromeBandRect = {
   height: number;
 };
 
+/** Row heights in em. The clock's figures have no descenders, so its row is tighter than its type size. */
+const CLOCK_ROW_HEIGHT_EM = 0.92;
+const SECONDARY_ROW_HEIGHT_EM = 1.4;
+/** Air between the clock and the line above it. */
+const CLOCK_GAP_EM = 0.4;
+const NOTICE_GAP_EM = 0.1;
+
 function sideReadoutShadowFromStyle(): RenderTextShadowStyle {
   const O = BOTTOM_CHROME_STYLE.overlay;
   return {
@@ -77,12 +84,8 @@ export function buildBottomChromeBandRenderPlan(options: {
   productDefaultFontAssetId: FontAssetId;
 }): RenderPlan {
   const colors = options.colors ?? BOTTOM_CHROME_STYLE.colors;
-  const L = BOTTOM_CHROME_STYLE.layout;
   const O = BOTTOM_CHROME_STYLE.overlay;
   const padX = options.ib.bottomChromeLayout.horizontalPaddingPx;
-  const bh = options.bottomBand.height;
-  const by = options.bottomBand.y;
-  const sideLift = bh * L.sideReadoutVerticalLiftFracOfBandHeight;
   const shadow = sideReadoutShadowFromStyle();
   const band = options.bottomBand;
   const plateFill = options.bandPlateFill ?? O.bottomInstrumentBandPlateFill;
@@ -91,7 +94,7 @@ export function buildBottomChromeBandRenderPlan(options: {
   const pid = options.productDefaultFontAssetId;
   const timePolicy = withInheritedProductFontFace(resolveBottomChromeTimePolicy(colors), pid);
   const datePolicy = withInheritedProductFontFace(resolveBottomChromeDatePolicy(colors), pid);
-  const stackPx = options.typography.primaryTimePx;
+  const timePx = options.typography.primaryTimePx;
 
   const items: RenderPlan["items"] = [
     {
@@ -104,61 +107,41 @@ export function buildBottomChromeBandRenderPlan(options: {
     },
   ];
 
+  /**
+   * The stack stands on the bottom of the band and grows upwards: clock, then date, then notices above it. The clock
+   * therefore never moves when a notice comes or goes.
+   */
   const lines = options.ib.bottomHudReadoutLines;
-  const clockLines = lines.filter((row) => row.role === "date" || row.role === "time");
-  const noticeLines = lines.filter((row) => row.role === "eclipse" || row.role === "eventNotice");
-  const nClock = clockLines.length;
-  const topFrac = 0.12;
-  const botFrac = 0.9;
-  const span = Math.max(0.05, botFrac - topFrac);
-  /** Inter-row advance within the date/time pair: ~half legacy spacing, with a px floor for large stack fonts. */
-  const minRowGapPx = Math.max(4, stackPx * 0.06);
-  let stackSpanFrac = span;
-  if (nClock > 1) {
-    const originalStepFrac = span / (nClock - 1);
-    const newStepFrac = Math.max(
-      minRowGapPx / Math.max(1, bh),
-      originalStepFrac * 0.5,
-    );
-    stackSpanFrac = newStepFrac * (nClock - 1);
-  }
+  const time = lines.filter((row) => row.role === "time");
+  const date = lines.filter((row) => row.role === "date");
+  const notices = lines.filter((row) => row.role === "eclipse" || row.role === "eventNotice");
+  const secondaryPx = options.typography.secondaryReadoutPx;
 
-  const clockCenters: number[] = [];
-  for (let i = 0; i < nClock; i += 1) {
-    const row = clockLines[i]!;
-    const t = nClock === 1 ? 0.5 : i / Math.max(1, nClock - 1);
-    const yFrac = topFrac + t * stackSpanFrac;
-    const cy = by + bh * yFrac - sideLift;
-    clockCenters.push(cy);
-    const text = row.text.length > 0 ? row.text : "\u00a0";
-    const policy = row.role === "date" ? datePolicy : timePolicy;
+  let bottomY = band.y + band.height;
+  const pushRow = (text: string, policy: BottomChromeTextVisualPolicy, sizePx: number, rowHeightEm: number) => {
+    const rowHeightPx = sizePx * rowHeightEm;
     emitGlyphToRenderPlan(
-      createBottomChromeTextGlyph(text, policy, { textAlign: "left", shadow }),
-      { cx: padX, cy, size: stackPx },
+      createBottomChromeTextGlyph(text.length > 0 ? text : "\u00a0", policy, { textAlign: "left", shadow }),
+      { cx: padX, cy: bottomY - rowHeightPx / 2, size: sizePx },
       gctx,
       items,
     );
+    bottomY -= rowHeightPx;
+  };
+  for (const row of [...time].reverse()) {
+    pushRow(row.text, timePolicy, timePx, CLOCK_ROW_HEIGHT_EM);
   }
-
-  if (noticeLines.length > 0) {
-    const clockGapPx =
-      clockCenters.length >= 2
-        ? clockCenters[clockCenters.length - 1]! - clockCenters[clockCenters.length - 2]!
-        : Math.max(minRowGapPx, stackPx * 0.42);
-    const noticeGapPx = Math.max(clockGapPx, stackPx * 0.48);
-    const lastClockCy =
-      clockCenters[clockCenters.length - 1] ?? by + bh * 0.5 - sideLift;
-    for (let i = 0; i < noticeLines.length; i += 1) {
-      const notice = noticeLines[i]!;
-      const cy = lastClockCy + noticeGapPx * (i + 1);
-      const text = notice.text.length > 0 ? notice.text : "\u00a0";
-      emitGlyphToRenderPlan(
-        createBottomChromeTextGlyph(text, datePolicy, { textAlign: "left", shadow }),
-        { cx: padX, cy, size: stackPx * 0.86 },
-        gctx,
-        items,
-      );
-    }
+  if (time.length > 0) {
+    bottomY -= secondaryPx * CLOCK_GAP_EM;
+  }
+  for (const row of [...date].reverse()) {
+    pushRow(row.text, datePolicy, secondaryPx, SECONDARY_ROW_HEIGHT_EM);
+  }
+  if (notices.length > 0 && time.length + date.length > 0) {
+    bottomY -= secondaryPx * NOTICE_GAP_EM;
+  }
+  for (const row of [...notices].reverse()) {
+    pushRow(row.text, datePolicy, secondaryPx, SECONDARY_ROW_HEIGHT_EM);
   }
 
   return { items };

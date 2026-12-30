@@ -33,16 +33,17 @@ import {
   type EquirectRegionOverlayPayload,
   type EquirectRegionPointMarker,
 } from "../../layers/equirectRegionPayload";
+import { PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID } from "../../config/productTextFont.ts";
+import { placeNameSizePx, sceneLabelEdge } from "../../config/sceneLabelStyle";
+import { paletteRgba } from "../../config/visualPalette";
+import { subsolarMarkerRadiusPx } from "./sceneSubsolarSublunarMarkersPlan";
 import { circlePathDescriptor } from "./circlePath2D";
 import { createDescriptorPathItem } from "./pathItemFactories";
 import {
-  RENDER_PLAN_SYSTEM_UI_STACK_ASSET_ID,
   type RenderPlan,
   type RenderTextItem,
 } from "./renderPlanTypes";
 import { equirectPolylineToPathDescriptors, equirectRingToPathDescriptors } from "./equirectSeamRegion";
-
-const LABEL_FONT_STACK = "system-ui, -apple-system, Segoe UI, sans-serif";
 
 export interface EquirectRegionOverlayPlanOptions {
   viewportWidthPx: number;
@@ -64,7 +65,7 @@ function scaleRgba(css: string, opacity: number): string {
 
 function avoidHaloRadiusPx(viewportWidthPx: number, haloMultiplier: number): number {
   const moon = sublunarMarkerRadiusPx(viewportWidthPx, "extraLarge");
-  const sun = Math.min(9, Math.max(4.5, viewportWidthPx * 0.0055));
+  const sun = subsolarMarkerRadiusPx(viewportWidthPx);
   return Math.max(moon, sun) * Math.max(1, haloMultiplier);
 }
 
@@ -183,8 +184,8 @@ export function buildEquirectRegionOverlayRenderPlan(
   }
   const labels = options.payload.labels ?? [];
   if (labels.length > 0) {
-    const sizePx = Math.min(15, Math.max(11, w * 0.011));
-  const copies = sceneCameraHorizontalWorldCopyOffsets(camera, w);
+    const sizePx = placeNameSizePx(w);
+    const copies = sceneCameraHorizontalWorldCopyOffsets(camera, w);
     const avoidDiscs = (options.payload.labelAvoidDiscs ?? []).flatMap((disc) => {
       const y = sceneYFromLatitudeDeg(disc.latDeg, h, camera, frame);
       const baseX = sceneXFromLongitudeDeg(disc.lonDeg, w, camera, frame);
@@ -253,7 +254,7 @@ export function buildEquirectRegionOverlayRenderPlan(
               placement: lunar ? "lunar-glyph" : "solar-path",
             })
           : { x: preferredX, y: preferredY, textAlign: "center" as const, textBaseline: "middle" as const };
-      const fill = label.fill ?? "rgba(245, 248, 255, 0.92)";
+      const fill = label.fill ?? paletteRgba("ivory", 0.92);
       const text: RenderTextItem = {
         kind: "text",
         x: placed.x,
@@ -261,21 +262,15 @@ export function buildEquirectRegionOverlayRenderPlan(
         text: label.text,
         fill: scaleRgba(fill, op),
         font: {
-          assetId: RENDER_PLAN_SYSTEM_UI_STACK_ASSET_ID,
-          displayName: "System UI stack",
-          family: LABEL_FONT_STACK,
+          assetId: PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID,
+          displayName: "Renderer default",
           sizePx,
           weight: 500,
           style: "normal",
         },
         textAlign: placed.textAlign,
         textBaseline: placed.textBaseline,
-        stroke: {
-          color: `rgba(8, 14, 28, ${Math.min(1, op * 0.88).toFixed(4)})`,
-          widthPx: Math.max(2.2, sizePx * 0.26),
-          lineJoin: "round",
-          miterLimit: 2,
-        },
+        stroke: sceneLabelEdge(sizePx, op * 0.66),
         opacity: options.layerOpacity,
       };
       items.push(text);

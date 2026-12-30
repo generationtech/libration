@@ -22,11 +22,11 @@ import {
 describe("bottomChromeVisualPolicy", () => {
   const colors = BOTTOM_CHROME_STYLE.colors;
 
-  it("resolveBottomChromeTimePolicy uses chromeHourPrimary with primary time fill and weight 700", () => {
+  it("resolveBottomChromeTimePolicy uses chromeHourPrimary with primary time fill and weight 300", () => {
     const p = resolveBottomChromeTimePolicy(colors);
     expect(p.role).toBe("chromeHourPrimary");
     expect(p.fill).toBe(colors.primaryTime);
-    expect(p.typographyOverrides?.fontWeight).toBe(700);
+    expect(p.typographyOverrides?.fontWeight).toBe(300);
     expect(p.letterSpacingEm).toBe(0);
   });
 
@@ -38,12 +38,12 @@ describe("bottomChromeVisualPolicy", () => {
     expect(p.letterSpacingEm).toBe(BOTTOM_CHROME_STYLE.layout.leftMicroLabelLetterSpacingEm);
   });
 
-  it("resolveBottomChromeDatePolicy uses chromeZoneLabel with primary time fill and weight 700", () => {
+  it("resolveBottomChromeDatePolicy uses chromeZoneLabel with secondary fill and weight 400", () => {
     const p = resolveBottomChromeDatePolicy(colors);
     expect(p.role).toBe("chromeZoneLabel");
-    expect(p.fill).toBe(colors.primaryTime);
-    expect(p.typographyOverrides?.fontWeight).toBe(700);
-    expect(p.letterSpacingEm).toBe(0);
+    expect(p.fill).toBe(colors.secondaryReadout);
+    expect(p.typographyOverrides?.fontWeight).toBe(400);
+    expect(p.letterSpacingEm).toBe(0.02);
   });
 
 });

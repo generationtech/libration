@@ -94,6 +94,26 @@ describe("lunar eclipse visibility footprint", () => {
     }
   });
 
+  it("draws limits without the closing meridian when the area runs right round the Earth", () => {
+    for (const id of [TOTAL_2022, TOTAL_2029, PARTIAL_2008, PENUMBRAL, DATELINE_2015]) {
+      const { boundary, limitLines } = lunarEclipseVisibilityFootprint(getLunarEclipseEventById(id)!);
+      const lons = boundary.map((p) => p.lonDeg);
+      const wraps = Math.max(...lons) - Math.min(...lons) >= 359;
+      if (!wraps) {
+        expect(limitLines).toEqual([boundary]);
+        continue;
+      }
+      expect(limitLines.length).toBeGreaterThan(0);
+      for (const line of limitLines) {
+        for (let i = 1; i < line.length; i++) {
+          // Every step moves along the limit; a closing meridian would be a long run at one longitude.
+          expect(line[i]!.lonDeg).toBeGreaterThan(line[i - 1]!.lonDeg);
+        }
+        expect(line.every((p) => Math.abs(p.latDeg) < 89.9)).toBe(true);
+      }
+    }
+  });
+
   it("is identical across forecast, start, GE, and end−1s for the same event id", () => {
     const event = getLunarEclipseEventById(TOTAL_2029)!;
     resetLunarEclipseVisibilityFootprintCacheForTests();

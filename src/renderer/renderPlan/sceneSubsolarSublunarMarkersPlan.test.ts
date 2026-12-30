@@ -21,6 +21,8 @@ import {
   buildSublunarMarkerRenderPlan,
   earthShadowCueScreenUnit,
   earthShadowScreenOffsetPx,
+  moonShadePath,
+  subsolarMarkerRadiusPx,
 } from "./sceneSubsolarSublunarMarkersPlan";
 import { DEFAULT_SUBLUNAR_MARKER_APPEARANCE, sublunarMarkerRadiusPx } from "../../core/sublunarMarkerAppearance";
 
@@ -35,61 +37,37 @@ describe("buildSubsolarMarkerRenderPlan", () => {
     expect(plan.items).toHaveLength(0);
   });
 
-  it("places glow, eight rays, disk fill+stroke, and outer ring in order", () => {
+  it("draws separation, disc and ring in order, with nothing radiating from it", () => {
     const plan = buildSubsolarMarkerRenderPlan({
       viewportWidthPx: 800,
       viewportHeightPx: 400,
       lonDeg: 0,
       latDeg: 0,
     });
-    expect(plan.items[0]).toMatchObject({
-      kind: "radialGradientFill",
-      clipR: expect.any(Number),
-    });
+    expect(plan.items).toHaveLength(3);
     expect(plan.items[0]).toMatchObject({
       kind: "radialGradientFill",
       clipCx: 400,
       clipCy: 200,
+      clipR: subsolarMarkerRadiusPx(800) * 2.3,
     });
-
-    const rays = plan.items.slice(1, 9);
-    expect(rays).toHaveLength(8);
-    for (const r of rays) {
-      expect(r).toMatchObject({ kind: "line", lineCap: "round" });
-    }
-
-    expect(plan.items[9]).toMatchObject({
-      kind: "path2d",
-      fill: "rgba(255, 210, 72, 0.96)",
-    });
-    expect(plan.items[10]).toMatchObject({
-      kind: "path2d",
-      stroke: "rgba(255, 255, 255, 0.42)",
-    });
-    expect(plan.items).toHaveLength(11);
+    expect(plan.items[1]).toMatchObject({ kind: "path2d", fill: "rgba(255, 206, 112, 0.98)" });
+    expect(plan.items[2]).toMatchObject({ kind: "path2d", stroke: "rgba(255, 206, 112, 0.9)" });
   });
 
-  it("widens subsolar strokes when readability night veil is high", () => {
-    const base = buildSubsolarMarkerRenderPlan({
-      viewportWidthPx: 800,
-      viewportHeightPx: 400,
-      lonDeg: 0,
-      latDeg: 0,
-    });
-    const hi = buildSubsolarMarkerRenderPlan({
-      viewportWidthPx: 800,
-      viewportHeightPx: 400,
-      lonDeg: 0,
-      latDeg: 0,
-      readability: { nightVeil01: 1 },
-    });
-    const rayB = base.items[1];
-    const rayH = hi.items[1];
-    expect(rayB?.kind).toBe("line");
-    expect(rayH?.kind).toBe("line");
-    if (rayB?.kind === "line" && rayH?.kind === "line") {
-      expect(rayH.strokeWidthPx).toBeGreaterThan(rayB.strokeWidthPx);
-    }
+  it("widens the ring when readability night veil is high", () => {
+    const at = (nightVeil01: number) => {
+      const ring = buildSubsolarMarkerRenderPlan({
+        viewportWidthPx: 800,
+        viewportHeightPx: 400,
+        lonDeg: 0,
+        latDeg: 0,
+        readability: { nightVeil01 },
+      }).items[2];
+      return ring?.kind === "path2d" ? (ring.strokeWidthPx ?? 0) : 0;
+    };
+    expect(at(0)).toBeGreaterThan(0);
+    expect(at(1)).toBeGreaterThan(at(0));
   });
 
   it("maps longitude and latitude to scene coordinates", () => {
@@ -109,7 +87,7 @@ describe("buildSubsolarMarkerRenderPlan", () => {
 });
 
 describe("buildSublunarMarkerRenderPlan", () => {
-  it("emits glow, lit disk, optional shadow quad with disk clip, strokes", () => {
+  it("emits separation, lit disc, shade clipped to the disc, then the limb", () => {
     const plan = buildSublunarMarkerRenderPlan({
       viewportWidthPx: 400,
       viewportHeightPx: 200,
@@ -125,7 +103,7 @@ describe("buildSublunarMarkerRenderPlan", () => {
     const shadow = plan.items[2];
     expect(shadow).toMatchObject({
       kind: "path2d",
-      fill: "rgba(28, 38, 56, 0.9)",
+      fill: "rgba(20, 28, 44, 0.94)",
     });
     expect(shadow).toMatchObject({
       kind: "path2d",
@@ -138,30 +116,30 @@ describe("buildSublunarMarkerRenderPlan", () => {
     const last = plan.items[plan.items.length - 1];
     expect(last).toMatchObject({
       kind: "path2d",
-      stroke: "rgba(255, 255, 255, 0.38)",
+      stroke: "rgba(206, 216, 230, 0.9)",
     });
   });
 
-  it("omits terminator line near full or new moon", () => {
-    const full = buildSublunarMarkerRenderPlan({
-      viewportWidthPx: 400,
-      viewportHeightPx: 200,
-      lonDeg: 0,
-      latDeg: 0,
-      illuminatedFraction: 1,
-      waxing: true,
-    });
-    expect(full.items.some((i) => i.kind === "line")).toBe(false);
+  describe("moonShadePath", () => {
+    /** Unlit share of the disc, from the two arcs the path is made of. */
+    function shadedFraction(path: string, r: number): { fraction: number; limbSweep: string } {
+      const m = /^M \S+ A \S+ \S+ 0 0 ([01]) \S+ A (\S+) \S+ 0 0 ([01]) \S+ Z$/.exec(path)!;
+      const bulge = Number(m[2]) / r;
+      // Turning back the way the limb came encloses less than half the disc.
+      return { fraction: m[1] === m[3] ? (1 + bulge) / 2 : (1 - bulge) / 2, limbSweep: m[1]! };
+    }
 
-    const quarter = buildSublunarMarkerRenderPlan({
-      viewportWidthPx: 400,
-      viewportHeightPx: 200,
-      lonDeg: 0,
-      latDeg: 0,
-      illuminatedFraction: 0.5,
-      waxing: false,
+    it.each([0, 0.1, 0.5, 0.8, 1])("leaves %f of the disc lit, waxing or waning", (lit) => {
+      for (const waxing of [true, false]) {
+        expect(shadedFraction(moonShadePath(50, 40, 10, lit, waxing), 10).fraction).toBeCloseTo(1 - lit, 9);
+      }
     });
-    expect(quarter.items.some((i) => i.kind === "line")).toBe(true);
+
+    it("puts the shade on the west limb while waxing and the east limb while waning", () => {
+      // From the top of the disc, sweep 0 runs down the left (west) side of the screen and sweep 1 down the right.
+      expect(shadedFraction(moonShadePath(50, 40, 10, 0.3, true), 10).limbSweep).toBe("0");
+      expect(shadedFraction(moonShadePath(50, 40, 10, 0.3, false), 10).limbSweep).toBe("1");
+    });
   });
 
   it("omits the libration mark when disabled and keeps the previous phase-only order", () => {
@@ -194,7 +172,7 @@ describe("buildSublunarMarkerRenderPlan", () => {
     expect(on.items.length).toBe(off.items.length + 2);
     expect(off.items[off.items.length - 1]).toMatchObject({
       kind: "path2d",
-      stroke: "rgba(255, 255, 255, 0.38)",
+      stroke: "rgba(206, 216, 230, 0.9)",
     });
   });
 
@@ -234,7 +212,7 @@ describe("buildSublunarMarkerRenderPlan", () => {
       },
     });
     expect(eclipsed.items.length).toBeGreaterThan(base.items.length);
-    const outlineIdx = eclipsed.items.length - 2;
+    const outlineIdx = eclipsed.items.length - 1;
     const librationIdx = eclipsed.items.findIndex(
       (item, i) =>
         item.kind === "path2d" &&
@@ -527,9 +505,9 @@ describe("buildSublunarMarkerRenderPlan", () => {
       lFill?.kind === "radialGradientFill" &&
       sFill?.kind === "radialGradientFill"
     ) {
-      expect(nFill.clipR).toBe(7.5);
-      expect(lFill.clipR).toBeCloseTo(7.5 * 1.42, 5);
-      expect(sFill.clipR).toBe(Math.min(9, Math.max(4.5, 1888 * 0.0055)) * 2.4);
+      expect(nFill.clipR).toBe(sublunarMarkerRadiusPx(1888, "normal"));
+      expect(lFill.clipR).toBeCloseTo(sublunarMarkerRadiusPx(1888, "normal") * 1.42, 5);
+      expect(sFill.clipR).toBe(subsolarMarkerRadiusPx(1888) * 2.3);
     }
   });
 
@@ -665,7 +643,7 @@ describe("executeRenderPlanOnCanvas subsolar + sublunar marker plans", () => {
     return c as unknown as CanvasRenderingContext2D;
   }
 
-  it("executes subsolar plan with radial fills, lines, and path2d", () => {
+  it("executes subsolar plan with radial fill and path2d", () => {
     const ctx = mockCtx();
     const plan = buildSubsolarMarkerRenderPlan({
       viewportWidthPx: 200,
@@ -678,7 +656,6 @@ describe("executeRenderPlanOnCanvas subsolar + sublunar marker plans", () => {
     expect(ctx.arc).toHaveBeenCalled();
     expect(ctx.clip).toHaveBeenCalled();
     expect(ctx.fillRect).toHaveBeenCalled();
-    expect(ctx.lineTo).toHaveBeenCalled();
     expect(ctx.stroke).toHaveBeenCalled();
     expect(ctx.fill).toHaveBeenCalled();
   });

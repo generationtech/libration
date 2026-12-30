@@ -594,7 +594,10 @@ describe("buildTopBandCircleBandHourStackRenderPlan", () => {
     if (highlight?.kind === "rect") {
       const highlightCenterX = highlight.x + highlight.width * 0.5;
       expect(Math.abs(highlightCenterX - expectedFocusedCx)).toBeLessThanOrEqual(0.001);
-      const swash = noonHighlighted12SwashGeometryFromMarkerContentBox(f.diskLabelSizePx);
+      // The box frames the numeral as drawn, so it follows the numeral size setting.
+      const swash = noonHighlighted12SwashGeometryFromMarkerContentBox(
+        f.diskLabelSizePx * SEL_TEXT_DEFAULT.sizeMultiplier,
+      );
       expect(highlight.width).toBeCloseTo(swash.halfW * 2, 5);
       expect(highlight.height).toBeCloseTo(swash.extentAboveNumeralAnchor + swash.extentBelowNumeralAnchor, 5);
       const focusedMarker = f.markers.find((m) => m.currentHourLabel === pad2HourLabel(utcHour))!;
@@ -1649,7 +1652,7 @@ describe("buildTopBandCircleBandHourStackRenderPlan", () => {
       const t = hourDiskTextForStructuralHour(plan, label0);
       expect(t?.kind).toBe("text");
       if (t?.kind === "text") {
-        expect(t.fill).toBe(eff.indicatorEntriesArea.effectiveForegroundColor);
+        expect(t.fill).toBe("#f1ebde");
       }
     });
 

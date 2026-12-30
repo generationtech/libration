@@ -23,7 +23,7 @@ describe("buildBottomHudReadoutLines", () => {
       topBandMode: "local24",
     });
     expect(lines).toHaveLength(2);
-    expect(lines[0]).toEqual({ role: "date", text: "January 1 2024" });
+    expect(lines[0]).toEqual({ role: "date", text: "Monday, January 1, 2024" });
     expect(lines[1]!.role).toBe("time");
     if (lines[1]!.role === "time") {
       expect(lines[1]!.text).toMatch(/14:05\b/);
@@ -166,7 +166,7 @@ describe("buildBottomHudReadoutLines hour-label mode (America/New_York)", () => 
       topBandMode: "utc24",
     });
     const dateLine = lines.find((l) => l.role === "date");
-    expect(dateLine?.text).toMatch(/December 31 2023/);
+    expect(dateLine?.text).toMatch(/^Sunday, December 31, 2023$/);
     const timeLine = lines.find((l) => l.role === "time");
     expect(timeLine?.text).toMatch(/04:30\b/);
     expect(timeLine?.text).not.toMatch(/04:30:00/);
@@ -207,6 +207,6 @@ describe("buildBottomHudReadoutLines hour-label mode (America/New_York)", () => 
 describe("formatBottomHudDateLine", () => {
   it("uses the reference zone civil calendar", () => {
     const t = Date.UTC(2024, 0, 1, 4, 30, 0);
-    expect(formatBottomHudDateLine(t, "America/New_York")).toMatch(/December 31 2023/);
+    expect(formatBottomHudDateLine(t, "America/New_York")).toMatch(/^Sunday, December 31, 2023$/);
   });
 });

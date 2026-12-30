@@ -28,7 +28,7 @@ describe("createTopBandTextGlyph", () => {
     expect(g.role).toBe("chromeZoneLabel");
     expect(g.fill).toBe(TOP_CHROME_STYLE.zoneText.letter);
     expect(g.typographyOverrides).toEqual({
-      fontWeight: 900,
+      fontWeight: 500,
       letterSpacingPx: 0,
       fontAssetId: DEFAULT_TOP_BAND_TEXT_HOUR_MARKER_FONT_ASSET_ID,
     });

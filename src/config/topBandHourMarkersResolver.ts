@@ -20,10 +20,12 @@ import {
   interpolateRgbStringBetweenCssColors,
 } from "../color/halfwayRgbBetweenCssColors.ts";
 import {
+  DEFAULT_INDICATOR_ENTRIES_AREA_BACKGROUND_COLOR,
   type DisplayChromeLayoutConfig,
   resolvedAuthoredIndicatorEntriesAreaBackgroundColor,
   resolvedHourMarkerLayoutSizeMultiplier,
 } from "./appConfig.ts";
+import { paletteHex, paletteRgba } from "./visualPalette.ts";
 import type { DisplayTimeMode } from "../core/chromeTimeDomain.ts";
 import { resolveEffectiveProductTextFontAssetId } from "./productTextFont.ts";
 import type {
@@ -55,6 +57,11 @@ function effectiveHourMarkersRealizationForDisplayMode(
   return hm.realization;
 }
 
+/** On dark rows the markers use the instrument's warm text colour rather than pure white. */
+function defaultMarkerInk(contrastForeground: "#000000" | "#ffffff"): string {
+  return contrastForeground === "#ffffff" ? paletteHex("ivory") : contrastForeground;
+}
+
 /** Same trim/empty semantics as hour-marker selection color normalization in appConfig (invalid → no override). */
 function normalizeMarkerColor(raw: unknown): string | undefined {
   if (typeof raw !== "string") {
@@ -79,7 +86,7 @@ function resolveAnalogClockResolvedAppearance(
   const a = r.appearance;
   const handTint = normalizeMarkerColor(a.handColor);
   const faceFromAppearance = normalizeMarkerColor(a.faceColor);
-  const derivedForeground = indicatorEntriesArea.effectiveForegroundColor;
+  const derivedForeground = defaultMarkerInk(indicatorEntriesArea.effectiveForegroundColor);
   const ringStroke = handTint !== undefined ? handTint : derivedForeground;
   const handStroke = handTint !== undefined ? handTint : derivedForeground;
   const faceFill =
@@ -107,7 +114,7 @@ function resolveRadialLineResolvedAppearance(
 ): EffectiveRadialLineResolvedAppearance {
   const lineFromAppearance = normalizeMarkerColor(r.appearance.lineColor);
   const faceFromAppearance = normalizeMarkerColor(r.appearance.faceColor);
-  const defaultLine = indicatorEntriesArea.effectiveForegroundColor;
+  const defaultLine = defaultMarkerInk(indicatorEntriesArea.effectiveForegroundColor);
   const lineColor = lineFromAppearance !== undefined ? lineFromAppearance : defaultLine;
   const derivedFaceFill = interpolateRgbStringBetweenCssColors(
     indicatorEntriesArea.effectiveBackgroundColor,
@@ -147,13 +154,17 @@ function resolveRadialWedgeResolvedAppearance(
   const fillFromAppearance = normalizeMarkerColor(r.appearance.fillColor);
   const faceFromAppearance = normalizeMarkerColor(r.appearance.faceColor);
   const edgeFromAppearance = normalizeMarkerColor(r.appearance.edgeColor);
-  const fg = indicatorEntriesArea.effectiveForegroundColor;
+  const contrastForeground = indicatorEntriesArea.effectiveForegroundColor;
+  const fg = defaultMarkerInk(contrastForeground);
   const defaultFill = interpolateRgbStringBetweenCssColors(
     indicatorEntriesArea.effectiveBackgroundColor,
     fg,
     RADIAL_WEDGE_DEFAULT_FILL_BLEND_T,
   );
-  const defaultStroke = rgbaForegroundWithAlpha(fg, RADIAL_WEDGE_DEFAULT_STROKE_ALPHA);
+  const defaultStroke =
+    contrastForeground === "#ffffff"
+      ? paletteRgba("ivory", RADIAL_WEDGE_DEFAULT_STROKE_ALPHA)
+      : rgbaForegroundWithAlpha(contrastForeground, RADIAL_WEDGE_DEFAULT_STROKE_ALPHA);
   const defaultFaceFill = interpolateRgbStringBetweenCssColors(
     indicatorEntriesArea.effectiveBackgroundColor,
     fg,
@@ -213,6 +224,16 @@ function normalizeNoonMidnightExpressionMode(
     : undefined;
 }
 
+/** Boxed anchors take the accent; over an authored row colour they blend from that colour so they cannot clash with it. */
+function resolveBoxedNumberColor(
+  area: { effectiveBackgroundColor: string; effectiveForegroundColor: "#000000" | "#ffffff" },
+): string {
+  if (area.effectiveBackgroundColor === DEFAULT_INDICATOR_ENTRIES_AREA_BACKGROUND_COLOR) {
+    return paletteHex("brass");
+  }
+  return halfwayRgbStringBetweenCssColors(area.effectiveBackgroundColor, area.effectiveForegroundColor);
+}
+
 function resolveEffectiveNoonMidnightCustomization(
   hm: HourMarkersConfig,
   indicatorEntriesArea: {
@@ -238,10 +259,7 @@ function resolveEffectiveNoonMidnightCustomization(
     return {
       enabled: true,
       expressionMode,
-      boxedNumberBoxColor: halfwayRgbStringBetweenCssColors(
-        indicatorEntriesArea.effectiveBackgroundColor,
-        indicatorEntriesArea.effectiveForegroundColor,
-      ),
+      boxedNumberBoxColor: resolveBoxedNumberColor(indicatorEntriesArea),
     };
   }
   return { enabled: true, expressionMode };
@@ -268,10 +286,7 @@ function resolveEffectiveTwentyFourHourAnchorCustomization(
   }
   return {
     enabled: true,
-    boxedNumberBoxColor: halfwayRgbStringBetweenCssColors(
-      indicatorEntriesArea.effectiveBackgroundColor,
-      indicatorEntriesArea.effectiveForegroundColor,
-    ),
+    boxedNumberBoxColor: resolveBoxedNumberColor(indicatorEntriesArea),
   };
 }
 
@@ -324,7 +339,7 @@ export function resolveEffectiveTopBandHourMarkers(
       kind: "text",
       fontAssetId,
       resolvedAppearance: {
-        color: textColor !== undefined ? textColor : derivedFg,
+        color: textColor !== undefined ? textColor : defaultMarkerInk(derivedFg),
       },
     };
     return {

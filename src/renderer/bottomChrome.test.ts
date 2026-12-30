@@ -15,7 +15,6 @@ import { describe, expect, it } from "vitest";
 import { BOTTOM_CHROME_STYLE } from "../config/bottomChromeStyle";
 import { resolveBottomChromeTypography } from "./bottomChrome";
 import {
-  BOTTOM_HUD_MAP_FADE_GRADIENT_EXTEND_BELOW_HUD_TOP_PX,
   computeBottomHudMapFadeHeightPx,
   computeBottomHudMapFadeOverlayRect,
 } from "./bottomChromeLayout";
@@ -31,26 +30,22 @@ describe("bottom chrome emphasis and typography", () => {
     const a = resolveBottomChromeTypography(1920);
     const b = resolveBottomChromeTypography(1920);
     expect(a.primaryTimePx).toBe(b.primaryTimePx);
-    expect(a.primaryTimePx).toBeGreaterThanOrEqual(13);
-    expect(a.primaryTimePx).toBeLessThanOrEqual(19);
+    expect(a.primaryTimePx).toBeGreaterThanOrEqual(BOTTOM_CHROME_STYLE.typography.primaryTimeMinPx);
+    expect(a.primaryTimePx).toBeLessThanOrEqual(BOTTOM_CHROME_STYLE.typography.primaryTimeMaxPx);
     const narrow = resolveBottomChromeTypography(640);
     expect(narrow.primaryTimePx).toBeLessThanOrEqual(a.primaryTimePx);
     expect(a.secondaryReadoutPx).toBeGreaterThan(0);
-    expect(a.secondaryReadoutPx).toBeLessThanOrEqual(a.primaryTimePx);
+    // The clock must dominate from across a room.
+    expect(a.primaryTimePx).toBeGreaterThanOrEqual(a.secondaryReadoutPx * 2.5);
   });
 
   it("defines map→HUD boundary fade tokens with ordered depth bounds (no top hairline token)", () => {
     const o = BOTTOM_CHROME_STYLE.overlay;
     expect(o.mapHudBoundaryFadeDepthMinPx).toBeLessThan(o.mapHudBoundaryFadeDepthMaxPx);
     expect(o.mapHudBoundaryFadeColorBottom.length).toBeGreaterThan(12);
-    expect(o.mapHudBoundaryFadeColorBottom).toMatch(/0\.11\)/);
+    expect(o.mapHudBoundaryFadeColorTop).toBe("rgba(6, 9, 16, 0)");
+    expect(o.mapHudBoundaryFadeColorBottom).toBe("rgba(6, 9, 16, 0.88)");
     expect(Object.prototype.hasOwnProperty.call(o, "mapHudBoundaryHighlight")).toBe(false);
-  });
-});
-
-describe("BOTTOM_HUD_MAP_FADE_GRADIENT_EXTEND_BELOW_HUD_TOP_PX", () => {
-  it("extends the linear gradient past the HUD top so the fade fill never samples the final stop at the boundary", () => {
-    expect(BOTTOM_HUD_MAP_FADE_GRADIENT_EXTEND_BELOW_HUD_TOP_PX).toBe(12);
   });
 });
 
@@ -102,7 +97,7 @@ describe("computeBottomHudMapFadeOverlayRect", () => {
     ).toBeNull();
   });
 
-  it("uses fade depth as band height when the map strip is tall enough", () => {
+  it("starts the fade one fade depth above the HUD and runs it to the bottom of the screen", () => {
     const h = 1000;
     const fadeH = computeBottomHudMapFadeHeightPx(h);
     const r = computeBottomHudMapFadeOverlayRect({
@@ -113,11 +108,11 @@ describe("computeBottomHudMapFadeOverlayRect", () => {
     });
     expect(r).not.toBeNull();
     expect(r!.widthPx).toBe(1600);
-    expect(r!.heightPx).toBe(fadeH);
+    expect(r!.heightPx).toBe(h - (900 - fadeH));
     expect(r!.fadeTopYPx).toBe(900 - fadeH);
   });
 
-  it("clamps fade height when the HUD is closer to the seam than the configured fade depth", () => {
+  it("starts the fade at the seam when the HUD is closer to the seam than the configured fade depth", () => {
     const r = computeBottomHudMapFadeOverlayRect({
       seamYPx: 880,
       hudTopYPx: 900,
@@ -126,6 +121,6 @@ describe("computeBottomHudMapFadeOverlayRect", () => {
     });
     expect(r).not.toBeNull();
     expect(r!.fadeTopYPx).toBe(880);
-    expect(r!.heightPx).toBe(20);
+    expect(r!.heightPx).toBe(1080 - 880);
   });
 });

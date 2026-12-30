@@ -67,7 +67,7 @@ export function bottomChromeFontPx(
 }
 
 /**
- * Height of the soft map→HUD fade above the bottom information layout box (CSS px), from viewport height only.
+ * How far the soft fade reaches above the bottom information layout box (CSS px), from viewport height only.
  */
 export function computeBottomHudMapFadeHeightPx(viewportHeightPx: number): number {
   const h = viewportHeightPx > 0 ? viewportHeightPx : 1;
@@ -89,8 +89,8 @@ export interface BottomHudMapFadeOverlayRect {
 }
 
 /**
- * Fade band from {@link BottomHudMapFadeOverlayRect.fadeTopYPx} down to the HUD top: transparent aloft, slightly
- * darkened at the boundary. Returns null when there is no drawable interval.
+ * Fade behind the readouts, from above the HUD band to the bottom of the screen. Returns null when there is no drawable
+ * interval.
  */
 export function computeBottomHudMapFadeOverlayRect(options: {
   seamYPx: number;
@@ -108,15 +108,9 @@ export function computeBottomHudMapFadeOverlayRect(options: {
   }
   const fadeH = computeBottomHudMapFadeHeightPx(viewportHeightPx);
   const fadeTop = Math.max(seamYPx, hudTopYPx - fadeH);
-  const heightPx = hudTopYPx - fadeTop;
+  const heightPx = viewportHeightPx - fadeTop;
   if (!(heightPx > 0)) {
     return null;
   }
   return { fadeTopYPx: fadeTop, heightPx, widthPx: vw };
 }
-
-/**
- * The map→HUD fade fill stops at the HUD top, but the linear gradient’s end Y is placed this many CSS px **below**
- * that line so the bottom of the filled rect samples a color short of the final stop — avoiding a hard horizontal seam.
- */
-export const BOTTOM_HUD_MAP_FADE_GRADIENT_EXTEND_BELOW_HUD_TOP_PX = 12;

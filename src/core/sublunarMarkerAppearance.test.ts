@@ -49,11 +49,12 @@ describe("sublunarMarkerAppearance", () => {
     expect(n.librationUseReferenceCity).toBe(true);
   });
 
-  it("preserves current Moon radius at size normal", () => {
-    expect(sublunarMarkerRadiusPx(1888, "normal")).toBe(7.5);
-    expect(sublunarMarkerRadiusPx(400, "normal")).toBe(3.8);
-    expect(sublunarMarkerRadiusPx(1888, "small")).toBeLessThan(7.5);
-    expect(sublunarMarkerRadiusPx(1888, "large")).toBeGreaterThan(7.5);
+  it("scales the Moon with the viewport between a floor and a ceiling", () => {
+    expect(sublunarMarkerRadiusPx(1888, "normal")).toBeCloseTo(1888 * 0.0055, 6);
+    expect(sublunarMarkerRadiusPx(4000, "normal")).toBe(10.5);
+    expect(sublunarMarkerRadiusPx(400, "normal")).toBe(4.4);
+    expect(sublunarMarkerRadiusPx(1888, "small")).toBeLessThan(sublunarMarkerRadiusPx(1888, "normal"));
+    expect(sublunarMarkerRadiusPx(1888, "large")).toBeGreaterThan(sublunarMarkerRadiusPx(1888, "normal"));
   });
 
   it("maps +longitude east and +latitude north, and keeps the mark inside the disc", () => {

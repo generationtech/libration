@@ -48,8 +48,9 @@ export function resolveBottomChromeTypography(
       m *
       bottomChromeFontPx(vw, T.microLabelMinPx, T.microLabelMaxPx, T.microLabelFracOfViewportWidth),
     primaryTimePx: stackPx,
-    /** Kept for API compatibility; lower-left HUD uses {@link primaryTimePx} for every row. */
-    secondaryReadoutPx: stackPx,
+    /** Date and event notices. */
+    secondaryReadoutPx:
+      m * bottomChromeFontPx(vw, T.secondaryMinPx, T.secondaryMaxPx, T.secondaryFracOfViewportWidth),
   };
 }
 

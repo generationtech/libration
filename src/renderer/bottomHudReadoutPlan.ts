@@ -27,14 +27,16 @@ export function formatBottomHudDateLine(nowMs: number, referenceTimeZone: string
   const d = new Date(nowMs);
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: referenceTimeZone,
+    weekday: "long",
     month: "long",
     day: "numeric",
     year: "numeric",
   }).formatToParts(d);
+  const weekday = parts.find((p) => p.type === "weekday")?.value ?? "";
   const month = parts.find((p) => p.type === "month")?.value ?? "";
   const day = parts.find((p) => p.type === "day")?.value ?? "";
   const year = parts.find((p) => p.type === "year")?.value ?? "";
-  return `${month} ${day} ${year}`.trim();
+  return `${weekday}, ${month} ${day}, ${year}`;
 }
 
 export function buildBottomHudReadoutLines(options: {

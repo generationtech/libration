@@ -343,7 +343,7 @@ describe("librationConfig v2 (Phase 1)", () => {
     expect(effectiveTopBandHourMarkerSelection(DEFAULT_DISPLAY_CHROME_LAYOUT_CONFIG)).toEqual({
       kind: "text",
       fontAssetId: PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID,
-      sizeMultiplier: 1.25,
+      sizeMultiplier: 1.6,
     });
     expect(
       effectiveTopBandHourMarkerSelection(

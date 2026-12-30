@@ -22,6 +22,7 @@ import {
   type FontAssetRegistry,
 } from "../../typography/fontAssetRegistry.ts";
 import { canvasCssPrimaryFamilyForBundledRecord } from "./bundledFontCanvasFamily.ts";
+import { createProductTextFontFace } from "./productTextFontFace.ts";
 
 /** Linux/Vite: `*.ttf` does not match `COMPUTER.TTF`; include uppercase extension. */
 const FONT_GLOB = {
@@ -52,7 +53,7 @@ let loadPromise: Promise<void> | undefined;
 
 /**
  * Registers every font from the bundled manifest with `document.fonts` using the same primary family names
- * as {@link canvasCssPrimaryFamilyForBundledRecord}. Safe to call multiple times (loads once).
+ * as {@link canvasCssPrimaryFamilyForBundledRecord}, plus the product text face. Safe to call multiple times (loads once).
  */
 export async function loadBundledFontFaces(
   registry: FontAssetRegistry = defaultFontAssetRegistry,
@@ -66,7 +67,12 @@ export async function loadBundledFontFaces(
   }
 
   const urlByPath = buildBundledFontSourceUrlByRelativePath();
-  const tasks: Promise<void>[] = [];
+  const productFace = createProductTextFontFace();
+  const tasks: Promise<void>[] = [
+    productFace.load().then(() => {
+      document.fonts.add(productFace);
+    }),
+  ];
 
   for (const record of registry.getAll()) {
     const url = urlByPath.get(record.relativeSourcePath.toLowerCase());

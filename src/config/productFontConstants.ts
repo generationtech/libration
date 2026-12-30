@@ -43,13 +43,12 @@ export const TOP_BAND_HOUR_MARKER_SELECTABLE_FONT_IDS: readonly FontAssetId[] = 
 ];
 
 /**
- * Sentinel: use the rendering environment’s default text font (Canvas 2D / browser stack semantics),
- * not a bundled manifest face.
+ * Sentinel: use the product’s own text face, which the active renderer supplies, not a selectable manifest face.
  */
 export const PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID: FontAssetId = "__rendererDefaultFont";
 
 /** User-visible label for {@link PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID} in config selectors. */
-export const PRODUCT_TEXT_RENDERER_DEFAULT_SELECT_LABEL = "Renderer default (environment)";
+export const PRODUCT_TEXT_RENDERER_DEFAULT_SELECT_LABEL = "Libration (default)";
 
 const _PRODUCT_TEXT_FONT_VALID_IDS = new Set<string>([
   PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID,

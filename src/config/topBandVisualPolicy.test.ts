@@ -48,14 +48,14 @@ describe("topBandVisualPolicy", () => {
     expect(letter.role).toBe("chromeZoneLabel");
     expect(letter.fill).toBe(TOP_CHROME_STYLE.zoneText.letter);
     expect(letter.typographyOverrides).toEqual({
-      fontWeight: 900,
+      fontWeight: 500,
       letterSpacingPx: 0,
       fontAssetId: DEFAULT_TOP_BAND_TEXT_HOUR_MARKER_FONT_ASSET_ID,
     });
 
     const letterComputer = resolveTimezoneStripLetterPolicy(TOP_CHROME_STYLE, "computer");
     expect(letterComputer.typographyOverrides).toEqual({
-      fontWeight: 900,
+      fontWeight: 500,
       letterSpacingPx: 0,
       fontAssetId: "computer",
     });
@@ -63,7 +63,7 @@ describe("topBandVisualPolicy", () => {
     const cap = resolveTimezoneStripCaptionPolicy(TOP_CHROME_STYLE);
     expect(cap.role).toBe("chromeZoneLabel");
     expect(cap.fill).toBe(TOP_CHROME_STYLE.zoneText.geographyCaption);
-    expect(cap.typographyOverrides).toEqual({ fontWeight: 600 });
+    expect(cap.typographyOverrides).toEqual({ fontWeight: 500 });
     expect(cap.textBaseline).toBe("top");
   });
 

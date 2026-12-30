@@ -90,12 +90,14 @@ export function createLunarEclipseLayer(
           const footprint = lunarEclipseVisibilityFootprint(lunarEvent);
           if (footprint.boundary.length >= 4) {
             const paint = resolveLunarEclipsePaint(presentation);
-            strokes.push({
-              points: footprint.boundary,
-              stroke: paint.visibilityFootprintStroke,
-              strokeWidthPx: paint.visibilityFootprintStrokeWidthPx,
-              drawOrder: LUNAR_ECLIPSE_DRAW_VISIBILITY_FOOTPRINT,
-            });
+            for (const points of footprint.limitLines) {
+              strokes.push({
+                points,
+                stroke: paint.visibilityFootprintStroke,
+                strokeWidthPx: paint.visibilityFootprintStrokeWidthPx,
+                drawOrder: LUNAR_ECLIPSE_DRAW_VISIBILITY_FOOTPRINT,
+              });
+            }
           }
         }
       }

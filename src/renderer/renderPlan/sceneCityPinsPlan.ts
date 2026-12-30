@@ -26,6 +26,8 @@ import { PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID } from "../../config/produc
 import { cityPinDiscRadiusPx, type CityPinsPayload } from "../../layers/cityPinsPayload";
 import { effectiveOverlayReadabilityLiftVeil01 } from "../../layers/overlayReadabilityHints";
 import { defaultFontAssetRegistry } from "../../typography/fontAssetRegistry";
+import { placeNameSizePx, sceneLabelEdge } from "../../config/sceneLabelStyle";
+import { paletteRgba } from "../../config/visualPalette";
 import type { RenderPath2DItem, RenderPlan, RenderTextItem } from "./renderPlanTypes";
 import { circlePath2D } from "./circlePath2D";
 
@@ -39,8 +41,8 @@ export interface CityPinsRenderPlanOptions {
 }
 
 /**
- * Builds a {@link RenderPlan} for the city-pins layer: one inner filled+stroked disc,
- * outer halo stroke, then optional stroked+filled labels (name, optional local time).
+ * Builds a {@link RenderPlan} for the city-pins layer: a small ivory dot with an ink edge,
+ * then optional stroked+filled labels (name, optional local time).
  */
 export function buildCityPinsRenderPlan(options: CityPinsRenderPlanOptions): RenderPlan {
   const w = options.viewportWidthPx;
@@ -68,9 +70,9 @@ export function buildCityPinsRenderPlan(options: CityPinsRenderPlanOptions): Ren
     scale === "small" ? 0.82 : scale === "large" ? 1.22 : 1;
 
   const nameSize =
-    scaleFactor * Math.min(13, Math.max(10, w * 0.016));
+    scaleFactor * placeNameSizePx(w);
   const timeSize =
-    scaleFactor * Math.min(11, Math.max(9, nameSize * 0.88));
+    nameSize * 0.86;
   const lineGap = Math.max(1, nameSize * 0.12);
 
   const items: RenderPlan["items"] = [];
@@ -82,7 +84,7 @@ export function buildCityPinsRenderPlan(options: CityPinsRenderPlanOptions): Ren
     const baseX = sceneXFromLongitudeDeg(city.lonDeg, w, camera, frame);
 
     const v = effectiveOverlayReadabilityLiftVeil01(city.readabilityNightVeil01, liftScale);
-    const sw = (base: number) => Math.max(base, base * (1 + 0.65 * v));
+    const lift = 1 + 0.65 * v;
     const a = (alpha: number) => Math.min(1, alpha * (1 + 0.22 * v));
 
     for (const k of copies) {
@@ -95,19 +97,11 @@ export function buildCityPinsRenderPlan(options: CityPinsRenderPlanOptions): Ren
       kind: "path2d",
       pathKind: "path2d",
       path: circlePath2D(x, y, r),
-      fill: `rgba(165, 205, 255, ${a(0.92)})`,
-      stroke: `rgba(18, 28, 48, ${a(0.55)})`,
-      strokeWidthPx: sw(1),
+      fill: paletteRgba("ivory", a(0.96)),
+      stroke: paletteRgba("inkDeep", a(0.7)),
+      strokeWidthPx: 1.4 * lift,
     };
     items.push(inner);
-
-    items.push({
-      kind: "path2d",
-      pathKind: "path2d",
-      path: circlePath2D(x, y, r + 1.5),
-      stroke: `rgba(255, 255, 255, ${a(0.35)})`,
-      strokeWidthPx: sw(1),
-    });
 
     if (!showLabels) {
       continue;
@@ -115,17 +109,16 @@ export function buildCityPinsRenderPlan(options: CityPinsRenderPlanOptions): Ren
 
     const showTimeLine =
       labelMode === "cityAndTime" && city.localTimeLabel.length > 0;
-    const lx = x + r + 7 * scaleFactor;
+    const lx = x + r + 6 * scaleFactor;
     const blockH = showTimeLine ? nameSize + lineGap + timeSize : nameSize;
     let textY = y - blockH / 2;
 
-    const nameStrokeW = sw(Math.max(2.5, nameSize * 0.28));
     const nameText: RenderTextItem = {
       kind: "text",
       x: lx,
       y: textY,
       text: city.name,
-      fill: `rgba(245, 248, 255, ${a(0.94)})`,
+      fill: paletteRgba("ivory", a(0.94)),
       font: {
         assetId: cityNameFontAssetId,
         displayName: cityNameDisplayName,
@@ -135,25 +128,19 @@ export function buildCityPinsRenderPlan(options: CityPinsRenderPlanOptions): Ren
       },
       textAlign: "left",
       textBaseline: "top",
-      stroke: {
-        color: `rgba(8, 14, 28, ${a(0.88)})`,
-        widthPx: nameStrokeW,
-        lineJoin: "round",
-        miterLimit: 2,
-      },
+      stroke: sceneLabelEdge(nameSize, a(0.62), lift),
       opacity: layerOp,
     };
     items.push(nameText);
 
     if (showTimeLine) {
       textY += nameSize + lineGap;
-      const tw = sw(Math.max(2, timeSize * 0.28));
       items.push({
         kind: "text",
         x: lx,
         y: textY,
         text: city.localTimeLabel,
-        fill: `rgba(215, 224, 242, ${a(0.9)})`,
+        fill: paletteRgba("ivory", a(0.72)),
         font: {
           assetId: dateTimeFontAssetId,
           displayName: dateTimeDisplayName,
@@ -163,12 +150,7 @@ export function buildCityPinsRenderPlan(options: CityPinsRenderPlanOptions): Ren
         },
         textAlign: "left",
         textBaseline: "top",
-        stroke: {
-          color: `rgba(6, 12, 22, ${a(0.9)})`,
-          widthPx: tw,
-          lineJoin: "round",
-          miterLimit: 2,
-        },
+        stroke: sceneLabelEdge(timeSize, a(0.62), lift),
         opacity: layerOp,
       });
     }

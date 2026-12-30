@@ -1688,8 +1688,8 @@ export function renderDisplayChrome(
     executeRenderPlanOnCanvas(ctx, zonePlan);
   }
 
-  const minorTickTopY = tickBaselineY - tickH * 0.28;
-  const quarterTickTopY = tickBaselineY - tickH * 0.67;
+  const minorTickTopY = tickBaselineY - tickH * 0.2;
+  const quarterTickTopY = tickBaselineY - tickH * 0.38;
 
   if (showTickTape && tickH > 0) {
     executeRenderPlanOnCanvas(
@@ -1708,6 +1708,8 @@ export function renderDisplayChrome(
         baselineStroke: tape.tapeBaselineStroke,
         baselineStrokeWidthPx: st.ticks.baselineLineWidth,
         tickStroke: tape.tapeTickStroke,
+        quarterTickStroke: tape.tapeQuarterTickStroke,
+        minorTickStroke: tape.tapeMinorTickStroke,
         tickStrokeWidthPx: st.ticks.lineWidth,
       }),
     );

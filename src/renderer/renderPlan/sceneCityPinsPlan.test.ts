@@ -14,7 +14,7 @@
 import { describe, expect, it, vi, type Mock } from "vitest";
 import { DEFAULT_TOP_BAND_TEXT_HOUR_MARKER_FONT_ASSET_ID } from "../../config/appConfig";
 import { mapXFromLongitudeDeg } from "../../core/equirectangularProjection";
-import { CITY_PINS_KIND, type CityPinsPayload } from "../../layers/cityPinsPayload";
+import { CITY_PINS_KIND, cityPinDiscRadiusPx, type CityPinsPayload } from "../../layers/cityPinsPayload";
 import { executeRenderPlanOnCanvas } from "./canvasRenderPlanExecutor";
 import { buildCityPinsRenderPlan } from "./sceneCityPinsPlan";
 
@@ -45,7 +45,7 @@ describe("buildCityPinsRenderPlan", () => {
     ).toEqual([]);
   });
 
-  it("emits inner disc, halo, then stroked name text per city when labels on", () => {
+  it("emits one edged dot, then stroked name text per city when labels on", () => {
     const w = 800;
     const h = 400;
     const plan = buildCityPinsRenderPlan({
@@ -71,17 +71,16 @@ describe("buildCityPinsRenderPlan", () => {
       },
     });
 
-    expect(plan.items.length).toBe(3);
-    expect(plan.items[0]?.kind).toBe("path2d");
-    expect(plan.items[1]?.kind).toBe("path2d");
-    const t0 = plan.items[2];
+    expect(plan.items.length).toBe(2);
+    expect(plan.items[0]).toMatchObject({ kind: "path2d", fill: "rgba(241, 235, 222, 0.96)" });
+    const t0 = plan.items[1];
     expect(t0?.kind).toBe("text");
     if (t0?.kind !== "text") {
       return;
     }
     expect(t0.text).toBe("New York");
     expect(t0.font.assetId).toBe(LABEL_FONT);
-    expect(t0.stroke?.color).toBe("rgba(8, 14, 28, 0.88)");
+    expect(t0.stroke?.color).toBe("rgba(6, 9, 16, 0.62)");
     expect(t0.opacity).toBe(0.9);
   });
 
@@ -125,8 +124,8 @@ describe("buildCityPinsRenderPlan", () => {
     if (innerB?.kind === "path2d" && innerH?.kind === "path2d") {
       expect(innerH.strokeWidthPx).toBeGreaterThan(innerB.strokeWidthPx!);
     }
-    const textB = base.items[2];
-    const textH = hi.items[2];
+    const textB = base.items[1];
+    const textH = hi.items[1];
     expect(textB?.kind).toBe("text");
     expect(textH?.kind).toBe("text");
     if (textB?.kind === "text" && textH?.kind === "text" && textB.stroke && textH.stroke) {
@@ -232,8 +231,7 @@ describe("buildCityPinsRenderPlan", () => {
         dateTimeFontAssetId: LABEL_FONT,
       },
     });
-    expect(plan.items.every((i) => i.kind === "path2d")).toBe(true);
-    expect(plan.items.length).toBe(2);
+    expect(plan.items.map((i) => i.kind)).toEqual(["path2d"]);
   });
 
   it("adds local time line only in cityAndTime when localTimeLabel is non-empty", () => {
@@ -325,13 +323,13 @@ describe("buildCityPinsRenderPlan", () => {
     });
     const x = mapXFromLongitudeDeg(lon, w);
     const y = latToY(lat, h);
-    const r = Math.min(4, Math.max(2.5, w * 0.0028));
-    const lx = x + r + 7;
+    const r = cityPinDiscRadiusPx(w, "medium");
+    const lx = x + r + 6;
     const inner = plan.items[0];
     if (inner?.kind !== "path2d" || inner.pathKind !== "path2d" || !inner.path) {
       throw new Error("expected path2d with Path2D payload");
     }
-    const cap = plan.items[2];
+    const cap = plan.items[1];
     if (cap?.kind !== "text") {
       throw new Error("expected text");
     }

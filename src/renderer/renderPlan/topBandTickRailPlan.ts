@@ -65,7 +65,11 @@ export function buildTopBandTickRailRenderPlan(options: {
   majorBoundaryXs: readonly number[];
   baselineStroke: string;
   baselineStrokeWidthPx: number;
+  /** Hour ticks. */
   tickStroke: string;
+  /** Quarter-hour and finest ticks; each falls back to {@link tickStroke}. */
+  quarterTickStroke?: string;
+  minorTickStroke?: string;
   tickStrokeWidthPx: number;
 }): RenderPlan {
   const vw = options.viewportWidthPx;
@@ -96,7 +100,7 @@ export function buildTopBandTickRailRenderPlan(options: {
     options.minorTickTopY,
     yBot,
     vw,
-    tickStroke,
+    options.minorTickStroke ?? tickStroke,
     tickW,
   );
   pushWrappedVerticalTicks(
@@ -105,7 +109,7 @@ export function buildTopBandTickRailRenderPlan(options: {
     options.quarterMajorTickTopY,
     yBot,
     vw,
-    tickStroke,
+    options.quarterTickStroke ?? tickStroke,
     tickW,
   );
   pushWrappedVerticalTicks(items, options.majorBoundaryXs, options.majorTickTopY, yBot, vw, tickStroke, tickW);

@@ -16,6 +16,8 @@
  * Canvas consumes these today; other backends can reuse the same semantic keys.
  */
 
+import { paletteRgba, TEXT_STRENGTH } from "./visualPalette.ts";
+
 /** rgba(...) / color strings for bottom chrome panels and navigator. */
 export interface BottomChromeColorTokens {
   /** Micro label above the primary clock (e.g. reference-frame caption). */
@@ -56,6 +58,10 @@ export interface BottomChromeTypographyBounds {
   primaryTimeMinPx: number;
   primaryTimeMaxPx: number;
   primaryTimeFracOfViewportWidth: number;
+  /** Date and notices around the clock. */
+  secondaryMinPx: number;
+  secondaryMaxPx: number;
+  secondaryFracOfViewportWidth: number;
   dayCellWeekdayMinPx: number;
   dayCellWeekdayMaxPx: number;
   dayCellWeekdayFracOfViewportWidth: number;
@@ -134,11 +140,6 @@ export interface BottomChromeLayoutTokens {
   /** Day cell date line Y (center strip). */
   centerDayCellDateYFracOfBandHeight: number;
   /**
-   * Subtract from side readout Y positions (fraction of bottom band height) so left/right floats sit higher
-   * over the map — independent of the day-line indicator block.
-   */
-  sideReadoutVerticalLiftFracOfBandHeight: number;
-  /**
    * Subtract from day-line indicator Y positions (fraction of bottom band height) — independent of side readouts.
    */
   dayLineIndicatorVerticalLiftFracOfBandHeight: number;
@@ -180,14 +181,14 @@ export interface BottomChromeOverlayTokens {
   sideReadoutTextShadowOffsetXPx: number;
   sideReadoutTextShadowOffsetYPx: number;
   /**
-   * Vertical fade above the bottom HUD band: darkens map pixels just under the readouts so the lower instrument row
-   * meets the map with a soft bezel (not a floating-text-only edge).
+   * Vertical fade behind the readouts: clear above them, darkest at the bottom edge of the screen, so light text stays
+   * legible over snow and cloud without a panel. The depth is how far it reaches above the band.
    */
   mapHudBoundaryFadeDepthMinPx: number;
   mapHudBoundaryFadeDepthMaxPx: number;
   mapHudBoundaryFadeDepthFracOfViewportHeight: number;
   mapHudBoundaryFadeColorTop: string;
-  /** Darkest sample at the soft fade end; kept subdued so the map→HUD edge does not read as a band or seam. */
+  /** Colour at the bottom edge of the screen. */
   mapHudBoundaryFadeColorBottom: string;
   /**
    * Full-width plate over the bottom instrument layout box (CSS px), drawn before floating readouts.
@@ -214,9 +215,9 @@ export interface BottomChromeStyle {
 
 export const BOTTOM_CHROME_STYLE: BottomChromeStyle = {
   colors: {
-    microLabel: "rgba(112, 124, 156, 0.62)",
-    primaryTime: "rgba(252, 253, 255, 0.99)",
-    secondaryReadout: "rgba(148, 160, 188, 0.72)",
+    microLabel: paletteRgba("ivory", TEXT_STRENGTH.tertiary),
+    primaryTime: paletteRgba("ivory", TEXT_STRENGTH.primary),
+    secondaryReadout: paletteRgba("ivory", 0.82),
     dayCellWeekday: "rgba(162, 176, 206, 0.92)",
     dayCellDate: "rgba(228, 232, 244, 0.96)",
     dayCellBackgroundMuted: "rgba(255, 255, 255, 0.038)",
@@ -233,9 +234,12 @@ export const BOTTOM_CHROME_STYLE: BottomChromeStyle = {
     microLabelMinPx: 7,
     microLabelMaxPx: 9,
     microLabelFracOfViewportWidth: 0.0048,
-    primaryTimeMinPx: 13,
-    primaryTimeMaxPx: 19,
-    primaryTimeFracOfViewportWidth: 0.016,
+    primaryTimeMinPx: 34,
+    primaryTimeMaxPx: 76,
+    primaryTimeFracOfViewportWidth: 0.04,
+    secondaryMinPx: 13,
+    secondaryMaxPx: 23,
+    secondaryFracOfViewportWidth: 0.012,
     dayCellWeekdayMinPx: 7,
     dayCellWeekdayMaxPx: 9,
     dayCellWeekdayFracOfViewportWidth: 0.0048,
@@ -264,9 +268,9 @@ export const BOTTOM_CHROME_STYLE: BottomChromeStyle = {
     navigatorArrowWellPadFracOfViewportWidth: 0.0024,
   },
   layout: {
-    horizontalPaddingMinPx: 14,
-    horizontalPaddingMaxPx: 26,
-    horizontalPaddingFracOfViewportWidth: 0.018,
+    horizontalPaddingMinPx: 16,
+    horizontalPaddingMaxPx: 40,
+    horizontalPaddingFracOfViewportWidth: 0.021,
     centerStripWidthFracOfViewport: 0.36,
     centerStripMinWidthPx: 200,
     centerStripMaxWidthPx: 640,
@@ -288,7 +292,6 @@ export const BOTTOM_CHROME_STYLE: BottomChromeStyle = {
     centerDayLineMidYFracOfBandHeight: 0.52,
     centerDayCellWeekdayYFracOfBandHeight: 0.34,
     centerDayCellDateYFracOfBandHeight: 0.62,
-    sideReadoutVerticalLiftFracOfBandHeight: 1.10,
     dayLineIndicatorVerticalLiftFracOfBandHeight: 0.09,
     dayCellWeekdayAlphaBase: 0.24,
     dayCellWeekdayAlphaSpan: 0.48,
@@ -306,18 +309,18 @@ export const BOTTOM_CHROME_STYLE: BottomChromeStyle = {
     navigatorFrameCornerRadiusMaxPx: 5,
   },
   overlay: {
-    bottomMarginMinPx: 48,
-    bottomMarginMaxPx: 100,
-    bottomMarginFracOfViewportHeight: 0.072,
-    sideReadoutTextShadowColor: "rgba(0, 4, 14, 0.94)",
-    sideReadoutTextShadowBlurPx: 6,
+    bottomMarginMinPx: 12,
+    bottomMarginMaxPx: 34,
+    bottomMarginFracOfViewportHeight: 0.03,
+    sideReadoutTextShadowColor: paletteRgba("inkDeep", 0.7),
+    sideReadoutTextShadowBlurPx: 10,
     sideReadoutTextShadowOffsetXPx: 0,
     sideReadoutTextShadowOffsetYPx: 1,
-    mapHudBoundaryFadeDepthMinPx: 16,
-    mapHudBoundaryFadeDepthMaxPx: 44,
-    mapHudBoundaryFadeDepthFracOfViewportHeight: 0.034,
-    mapHudBoundaryFadeColorTop: "rgba(2, 12, 32, 0)",
-    mapHudBoundaryFadeColorBottom: "rgba(2, 14, 38, 0.11)",
+    mapHudBoundaryFadeDepthMinPx: 40,
+    mapHudBoundaryFadeDepthMaxPx: 110,
+    mapHudBoundaryFadeDepthFracOfViewportHeight: 0.1,
+    mapHudBoundaryFadeColorTop: paletteRgba("inkDeep", 0),
+    mapHudBoundaryFadeColorBottom: paletteRgba("inkDeep", 0.88),
     bottomInstrumentBandPlateFill: "rgba(0, 0, 0, 0)",
   },
   bandHeight: {

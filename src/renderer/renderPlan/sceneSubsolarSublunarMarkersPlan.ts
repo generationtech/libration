@@ -12,8 +12,8 @@
  */
 
 /**
- * Bounded subsolar / sub-lunar equirectangular markers: layout, gradients, rays, and phase shading are resolved here;
- * {@link executeRenderPlanOnCanvas} applies radialGradientFill / path2d / line items only.
+ * Bounded subsolar / sub-lunar equirectangular markers: layout, gradients, and phase shading are resolved here;
+ * {@link executeRenderPlanOnCanvas} applies radialGradientFill / path2d items only.
  */
 
 import { IDENTITY_SCENE_CAMERA, sceneCameraHorizontalWorldCopyOffsets, sceneXFromLongitudeDeg, sceneXShiftForWorldCopy, sceneYFromLatitudeDeg, type SceneCamera } from "../../core/sceneCamera";
@@ -25,7 +25,8 @@ import {
   type OverlayReadabilityHints,
   effectiveOverlayReadabilityLiftVeil01,
 } from "../../layers/overlayReadabilityHints";
-import type { RenderLineItem, RenderPlan, RenderRadialGradientFillItem } from "./renderPlanTypes";
+import { paletteRgba } from "../../config/visualPalette";
+import type { RenderPlan, RenderRadialGradientFillItem } from "./renderPlanTypes";
 import { circlePath2D, circlePathDescriptor } from "./circlePath2D";
 import { clipPayloadDescriptor, createPath2DItem } from "./pathItemFactories";
 import { parseCssColorToRgba8888 } from "../../color/contrastForegroundOnCssBackground";
@@ -47,9 +48,51 @@ import {
 } from "../../core/sublunarMarkerAppearance";
 import type { EarthShadowCueAppearance, EarthShadowOverlayAppearance } from "../../layers/sublunarMarkerPayload";
 
+/** The Sun is the brightest use of the accent; the disc and its ring share one tone. */
+const SUN_RGB = "255, 206, 112";
+const MOON_SHADE_RGB = "20, 28, 44";
+
+/** Soft ink behind a marker. It sets the body apart from bright land without an outline or a glow. */
+function markerSeparation(
+  cx: number,
+  cy: number,
+  outerRadiusPx: number,
+  alpha: number,
+): RenderRadialGradientFillItem {
+  return {
+    kind: "radialGradientFill",
+    x0: cx,
+    y0: cy,
+    r0: outerRadiusPx * 0.35,
+    x1: cx,
+    y1: cy,
+    r1: outerRadiusPx,
+    stops: [
+      { offset: 0, color: paletteRgba("inkDeep", alpha) },
+      { offset: 1, color: paletteRgba("inkDeep", 0) },
+    ],
+    clipCx: cx,
+    clipCy: cy,
+    clipR: outerRadiusPx,
+  };
+}
+
+/**
+ * Unlit part of the disc: the dark limb, closed by the terminator. The terminator is half an ellipse whose semi-minor
+ * axis is r·|1 − 2f| for illuminated fraction f, so the phase reads as crescent, quarter, gibbous or full.
+ */
+export function moonShadePath(cx: number, cy: number, r: number, illuminated01: number, waxing: boolean): string {
+  const bulge = r * (1 - 2 * illuminated01);
+  const top = `${cx},${cy - r}`;
+  const bottom = `${cx},${cy + r}`;
+  const limbSweep = waxing ? 0 : 1;
+  const terminatorSweep = bulge > 0 ? limbSweep : 1 - limbSweep;
+  return `M ${top} A ${r} ${r} 0 0 ${limbSweep} ${bottom} A ${Math.abs(bulge)} ${r} 0 0 ${terminatorSweep} ${top} Z`;
+}
+
 /** Painted Sun-disc radius used by the marker plan and by click-to-track hits. */
 export function subsolarMarkerRadiusPx(viewportWidthPx: number): number {
-  return Math.min(9, Math.max(4.5, viewportWidthPx * 0.0055));
+  return Math.min(10.5, Math.max(4.8, viewportWidthPx * 0.0055));
 }
 
 export function buildSubsolarMarkerRenderPlan(options: {
@@ -88,59 +131,19 @@ export function buildSubsolarMarkerRenderPlan(options: {
       continue;
     }
 
-  const glow: RenderRadialGradientFillItem = {
-    kind: "radialGradientFill",
-    x0: cx,
-    y0: cy,
-    r0: r * 0.15,
-    x1: cx,
-    y1: cy,
-    r1: r * 2.4,
-    stops: [
-      { offset: 0, color: `rgba(255, 228, 140, ${a(0.5)})` },
-      { offset: 0.45, color: `rgba(255, 200, 90, ${a(0.12)})` },
-      { offset: 1, color: "rgba(255, 190, 70, 0)" },
-    ],
-    clipCx: cx,
-    clipCy: cy,
-    clipR: r * 2.4,
-  };
-  items.push(glow);
-
-  const rayStroke = `rgba(255, 240, 200, ${a(0.88)})`;
-  const rayWidth = sw(Math.max(1, r * 0.11));
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2;
-    const inner = r * 1.12;
-    const outer = r * 1.48;
-    const line: RenderLineItem = {
-      kind: "line",
-      x1: cx + Math.cos(a) * inner,
-      y1: cy + Math.sin(a) * inner,
-      x2: cx + Math.cos(a) * outer,
-      y2: cy + Math.sin(a) * outer,
-      stroke: rayStroke,
-      strokeWidthPx: rayWidth,
-      lineCap: "round",
-    };
-    items.push(line);
-  }
-
+  items.push(markerSeparation(cx, cy, r * 2.3, a(0.42)));
   items.push({
     kind: "path2d",
     pathKind: "path2d",
     path: circlePath2D(cx, cy, r),
-    fill: `rgba(255, 210, 72, ${a(0.96)})`,
-    stroke: `rgba(28, 22, 10, ${a(0.78)})`,
-    strokeWidthPx: sw(Math.max(1.1, r * 0.13)),
+    fill: `rgba(${SUN_RGB}, ${a(0.98)})`,
   });
-
   items.push({
     kind: "path2d",
     pathKind: "path2d",
-    path: circlePath2D(cx, cy, r + 1.25),
-    stroke: `rgba(255, 255, 255, ${a(0.42)})`,
-    strokeWidthPx: sw(1),
+    path: circlePath2D(cx, cy, r * 1.62),
+    stroke: `rgba(${SUN_RGB}, ${a(0.9)})`,
+    strokeWidthPx: sw(Math.max(1, r * 0.14)),
   });
   }
 
@@ -148,7 +151,7 @@ export function buildSubsolarMarkerRenderPlan(options: {
 }
 
 /**
- * Sub-lunar disc + halo + terminator (same model as legacy backend; phase inputs are plain numbers).
+ * Sub-lunar disc with its phase (inputs are plain numbers).
  * Optional optical-libration mark is presentation only; astronomy stays upstream.
  */
 export function buildSublunarMarkerRenderPlan(options: {
@@ -193,7 +196,6 @@ export function buildSublunarMarkerRenderPlan(options: {
   const r = sublunarMarkerRadiusPx(w, appearance.size);
   const f = Math.min(1, Math.max(0, options.illuminatedFraction));
   const waxing = options.waxing;
-  const pad = r * 2.5;
   const copies = sceneCameraHorizontalWorldCopyOffsets(camera, w);
 
   for (const k of copies) {
@@ -202,23 +204,7 @@ export function buildSublunarMarkerRenderPlan(options: {
       continue;
     }
 
-  items.push({
-    kind: "radialGradientFill",
-    x0: cx,
-    y0: cy,
-    r0: r * 0.2,
-    x1: cx,
-    y1: cy,
-    r1: r * 2.1,
-    stops: [
-      { offset: 0, color: `rgba(200, 220, 255, ${a(0.35)})` },
-      { offset: 0.5, color: `rgba(140, 175, 220, ${a(0.1)})` },
-      { offset: 1, color: "rgba(100, 140, 190, 0)" },
-    ],
-    clipCx: cx,
-    clipCy: cy,
-    clipR: r * 2.1,
-  });
+  items.push(markerSeparation(cx, cy, r * 2.1, a(0.42)));
 
   if (options.earthShadowCue && options.earthShadowCue.strength01 > 0) {
     pushEarthShadowCue(items, {
@@ -239,57 +225,22 @@ export function buildSublunarMarkerRenderPlan(options: {
     y1: cy,
     r1: r * 1.05,
     stops: [
-      { offset: 0, color: `rgba(235, 242, 255, ${a(0.98)})` },
-      { offset: 0.55, color: `rgba(200, 218, 242, ${a(0.95)})` },
-      { offset: 1, color: `rgba(175, 198, 228, ${a(0.92)})` },
+      { offset: 0, color: `rgba(244, 246, 250, ${a(0.98)})` },
+      { offset: 0.55, color: `rgba(222, 228, 237, ${a(0.97)})` },
+      { offset: 1, color: `rgba(196, 206, 220, ${a(0.96)})` },
     ],
     clipCx: cx,
     clipCy: cy,
     clipR: r,
   });
 
-  const xTerm = waxing ? r * (1 - 2 * f) : r * (2 * f - 1);
-  const shadow = `rgba(28, 38, 56, ${a(0.9)})`;
-
-  let quadPath: Path2D;
-  if (waxing) {
-    quadPath = new Path2D(
-      `M ${cx - pad},${cy - pad} L ${cx + xTerm},${cy - pad} L ${cx + xTerm},${cy + pad} L ${cx - pad},${cy + pad} Z`,
-    );
-  } else {
-    quadPath = new Path2D(
-      `M ${cx + xTerm},${cy - pad} L ${cx + pad},${cy - pad} L ${cx + pad},${cy + pad} L ${cx + xTerm},${cy + pad} Z`,
-    );
-  }
-
   items.push(
     createPath2DItem({
-      path: quadPath,
-      fill: shadow,
+      path: new Path2D(moonShadePath(cx, cy, r, f, waxing)),
+      fill: `rgba(${MOON_SHADE_RGB}, ${a(0.94)})`,
       clip: clipPayloadDescriptor(circlePathDescriptor(cx, cy, r)),
     }),
   );
-
-  if (f > 0.88 && f <= 1) {
-    items.push({
-      kind: "path2d",
-      pathKind: "path2d",
-      path: circlePath2D(cx - r * 0.32, cy - r * 0.3, r * 0.2),
-      fill: `rgba(255, 255, 255, ${a(0.2)})`,
-    });
-  }
-
-  if (f > 0.06 && f < 0.94) {
-    items.push({
-      kind: "line",
-      x1: cx + xTerm,
-      y1: cy - r * 1.02,
-      x2: cx + xTerm,
-      y2: cy + r * 1.02,
-      stroke: `rgba(18, 26, 40, ${a(0.45)})`,
-      strokeWidthPx: sw(Math.max(0.8, r * 0.09)),
-    });
-  }
 
   if (options.earthShadowOverlay) {
     pushEarthShadowOverlay(items, {
@@ -318,15 +269,7 @@ export function buildSublunarMarkerRenderPlan(options: {
     kind: "path2d",
     pathKind: "path2d",
     path: circlePath2D(cx, cy, r),
-    stroke: `rgba(28, 40, 58, ${a(0.78)})`,
-    strokeWidthPx: sw(Math.max(1, r * 0.14)),
-  });
-
-  items.push({
-    kind: "path2d",
-    pathKind: "path2d",
-    path: circlePath2D(cx, cy, r + 1.1),
-    stroke: `rgba(255, 255, 255, ${a(0.38)})`,
+    stroke: paletteRgba("silver", a(0.9)),
     strokeWidthPx: sw(1),
   });
   }

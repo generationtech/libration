@@ -19,6 +19,8 @@
  * {@link computeUtcCircleMarkerRadius}; this module is color, weight, and layout tokens for the circle stack.
  */
 
+import { paletteRgba, TEXT_STRENGTH } from "./visualPalette.ts";
+
 /** rgba(...) strings — stable for canvas and future GPU uniform packing. */
 export interface TopChromeRgbaTokens {
   /** Full top band backdrop (deep instrument blue). */
@@ -94,7 +96,11 @@ export interface TopChromeTickTokens {
    * Single stroke for every mark in the upper tick rail (hour boundaries, quarter majors, quarter minors).
    * Hierarchy is length-only — same {@link lineWidth} and {@link stroke} for all tick classes.
    */
+  /** Hour ticks. */
   stroke: string;
+  /** Half-hour and quarter ticks: progressively quieter, so the hours carry the rail. */
+  quarterStroke: string;
+  minorStroke: string;
   lineWidth: number;
   /** Horizontal baseline under the ticks (softer than tick strokes so length hierarchy reads clearly). */
   baseline: string;
@@ -175,6 +181,8 @@ export interface TopChromeMarkerAnnotationTokens {
 export interface TopChromeZoneTextTokens {
   /** NATO zone letter — matches {@link TopChromeHourPaddleTokens.headFill} (bright solid). */
   letter: string;
+  /** Letter on the default active column. */
+  letterActive: string;
   /** Small geography caption under the active column’s letter (reference label). */
   geographyCaption: string;
 }
@@ -273,24 +281,21 @@ export const TOP_CHROME_CIRCLE_STACK_LAYOUT = {
  */
 export const TOP_CHROME_STYLE = {
   instrument: {
-    stripBackground: "rgba(2, 14, 38, 0.995)",
-    tickRailBackground: "rgba(8, 26, 58, 0.98)",
-    circleBandBedDeep: "rgba(4, 22, 58, 0.99)",
-    circleBandBedMid: "rgba(6, 32, 72, 0.97)",
-    circleBandShelfHighlight: "rgba(100, 168, 220, 0.075)",
-    circleBandShelfShadow: "rgba(0, 0, 0, 0.42)",
-    verticalEdgeBezel: "rgba(100, 175, 220, 0.07)",
+    stripBackground: paletteRgba("inkDeep", 1),
+    tickRailBackground: paletteRgba("ink", 1),
+    circleBandBedDeep: paletteRgba("ink", 1),
+    circleBandBedMid: paletteRgba("ink", 1),
+    circleBandShelfHighlight: paletteRgba("ivory", 0),
+    circleBandShelfShadow: paletteRgba("inkDeep", 0),
+    verticalEdgeBezel: paletteRgba("ivory", 0.05),
     /** Continuation of the side bezel on the map strip (slightly softer than {@link TopChromeRgbaTokens.verticalEdgeBezel}). */
-    viewportSideBezelOnMap: "rgba(100, 175, 220, 0.046)",
+    viewportSideBezelOnMap: paletteRgba("ivory", 0.035),
   },
   timezoneTab: {
-    fillEven: "rgba(20, 108, 132, 0.9)",
-    fillOdd: "rgba(16, 94, 118, 0.88)",
-    /**
-     * Selected column: reference meridian / map anchor. Midpoint between the prior strong
-     * `rgba(0, 52, 78, 0.96)` and fillOdd so the highlight stays obvious but less heavy.
-     */
-    fillActive: "rgba(14, 78, 102, 0.92)",
+    fillEven: paletteRgba("inkRaised", 1),
+    fillOdd: paletteRgba("ink", 1),
+    /** Selected column (reference meridian / map anchor): the accent, so the present-time tick lands on its own zone. */
+    fillActive: paletteRgba("brass", 1),
     strokeOuter: "rgba(190, 228, 248, 0.2)",
     highlightTop: "rgba(210, 242, 255, 0.32)",
     innerBottomShadow: "rgba(0, 24, 40, 0.45)",
@@ -310,24 +315,26 @@ export const TOP_CHROME_STYLE = {
     neckShoulderFilletMinPx: 0.42,
   },
   /** Vertical lines at UTC hour boundaries through the timezone band. */
-  zoneBoundary: "rgba(6, 38, 52, 0.38)",
+  zoneBoundary: paletteRgba("ivory", 0.05),
   ticks: {
-    stroke: "rgba(218, 235, 252, 0.88)",
+    stroke: paletteRgba("ivory", 0.86),
+    quarterStroke: paletteRgba("ivory", 0.5),
+    minorStroke: paletteRgba("ivory", 0.28),
     lineWidth: TOP_TAPE_TICK_LINE_WIDTH,
-    baseline: "rgba(128, 176, 214, 0.26)",
+    baseline: paletteRgba("ivory", 0.2),
     baselineLineWidth: 0.78,
     presentTimeTickWidthMulTapeTick: TOP_PRESENT_TIME_TICK_WIDTH_MUL_TAPE_TICK,
-    presentTimeStroke: "rgba(248, 252, 255, 0.97)",
-    presentTimeHaloStroke: "rgba(4, 18, 48, 0.62)",
-    presentTimeHaloWidthMul: 2.35,
+    presentTimeStroke: paletteRgba("brass", 1),
+    presentTimeHaloStroke: paletteRgba("ink", 1),
+    presentTimeHaloWidthMul: 2.6,
     referenceMeridianMapLineWidthMulTapeTick: 1.05,
     referenceMeridianMapHaloWidthMul: 2.6,
-    referenceMeridianMapCoreStroke: "rgba(198, 228, 255, 0.28)",
-    referenceMeridianMapHaloStroke: "rgba(0, 10, 28, 0.42)",
+    referenceMeridianMapCoreStroke: paletteRgba("brass", 0.3),
+    referenceMeridianMapHaloStroke: paletteRgba("inkDeep", 0.4),
   },
   bandSeams: {
-    circleToTick: "rgba(120, 178, 235, 0.085)",
-    tickToZone: "rgba(48, 98, 142, 0.17)",
+    circleToTick: paletteRgba("ivory", 0),
+    tickToZone: paletteRgba("ivory", 0.07),
   },
   hourDisk: {
     dropShadow: "rgba(0, 8, 22, 0.56)",
@@ -352,33 +359,35 @@ export const TOP_CHROME_STYLE = {
     maxFracOfViewportWidth: 0.013,
   },
   topHourNumeral: {
-    color: "rgba(188, 210, 238, 0.94)",
+    color: paletteRgba("ivory", TEXT_STRENGTH.secondary),
     sizeFracOfDiskLabel: 0.96,
-    fontWeight: 700,
+    fontWeight: 400,
   },
   markerAnnotation: {
-    color: "rgba(220, 235, 252, 0.94)",
+    color: paletteRgba("ivory", TEXT_STRENGTH.secondary),
     sizeFracOfDiskLabel: 0.635,
-    fontWeight: 750,
+    fontWeight: 500,
   },
   /**
    * Default ink for 24-hour indicator entries (text / radial line) on the circle-band instrument bed
    * ({@link instrument.circleBandBed*}). Distinct from {@link hourDisk.label}, which targets white disk fills.
    */
   hourIndicatorEntries: {
-    defaultForeground: "rgba(225, 238, 252, 0.94)",
-    defaultRadialWedgeFill: "rgba(210, 232, 255, 0.42)",
+    defaultForeground: paletteRgba("ivory", TEXT_STRENGTH.primary),
+    defaultRadialWedgeFill: paletteRgba("ivory", 0.42),
   },
   zoneText: {
-    letter: "rgba(235, 246, 255, 0.98)",
-    geographyCaption: "rgba(255, 255, 255, 0.82)",
+    letter: paletteRgba("ivory", 0.62),
+    /** On {@link timezoneTab.fillActive}. */
+    letterActive: paletteRgba("inkDeep", 1),
+    geographyCaption: paletteRgba("inkDeep", 0.8),
   },
   seams: {
-    bottomShadow: "rgba(0, 0, 0, 0.48)",
-    bottomHighlight: "rgba(120, 200, 255, 0.12)",
-    mapFaceBezelDepthPx: 5,
-    mapFaceBezelColorTop: "rgba(0, 10, 28, 0.42)",
-    mapFaceBezelColorBottom: "rgba(0, 4, 12, 0)",
+    bottomShadow: paletteRgba("inkDeep", 1),
+    bottomHighlight: paletteRgba("ivory", 0),
+    mapFaceBezelDepthPx: 14,
+    mapFaceBezelColorTop: paletteRgba("inkDeep", 0.5),
+    mapFaceBezelColorBottom: paletteRgba("inkDeep", 0),
   },
 } as const;
 
@@ -394,6 +403,8 @@ export const TOP_CHROME_ZONE_LETTER_AUTOMATIC_FOREGROUND_ALPHA = 0.98 as const;
  */
 export const TOP_CHROME_TICK_TAPE_CONTRAST_INK_ALPHAS = {
   tickStroke: 0.88,
+  quarterTickStroke: 0.5,
+  minorTickStroke: 0.3,
   baselineStroke: 0.26,
 } as const;
 

@@ -16,6 +16,7 @@
  * Canvas executes primitives only.
  */
 
+import { featureLabelSizePx, sceneLabelEdge } from "../../config/sceneLabelStyle";
 import { parseCssColorToRgba8888 } from "../../color/contrastForegroundOnCssBackground";
 import { PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID } from "../../config/productTextFont";
 import { cityPinNameLabelScreenBox } from "../../layers/cityPinsPayload";
@@ -340,7 +341,7 @@ export function buildMilkyWayRenderPlan(options: MilkyWayRenderPlanOptions): Ren
       );
     }
     if (pres.showVisibilityContourLabels) {
-      const contourLabelSize = Math.min(10, Math.max(7, w * 0.011));
+      const contourLabelSize = featureLabelSizePx(w) * 0.92;
       const preferredLon = vis.galacticCenter.lonDeg + 50;
       for (const contour of vis.contours) {
         const unique = contour.points.slice(0, Math.max(0, contour.points.length - 1));
@@ -387,12 +388,7 @@ export function buildMilkyWayRenderPlan(options: MilkyWayRenderPlanOptions): Ren
           },
           textAlign: "left",
           textBaseline: "bottom",
-          stroke: {
-            color: `rgba(12, 20, 28, ${a(0.62)})`,
-            widthPx: Math.max(1.6, contourLabelSize * 0.24),
-            lineJoin: "round",
-            miterLimit: 2,
-          },
+          stroke: sceneLabelEdge(contourLabelSize, a(0.62)),
           opacity: op,
           };
           items.push(text);
@@ -515,7 +511,7 @@ export function buildMilkyWayRenderPlan(options: MilkyWayRenderPlanOptions): Ren
   );
 
   if (pres.galacticCenterEnabled && pres.galacticCenterLabelEnabled && centerScreen) {
-    const labelSize = Math.min(11, Math.max(8, w * 0.012));
+    const labelSize = featureLabelSizePx(w);
     const placed = placeEclipseMapLabel({
       preferredX: centerScreen.x,
       preferredY: centerScreen.y,
@@ -543,12 +539,7 @@ export function buildMilkyWayRenderPlan(options: MilkyWayRenderPlanOptions): Ren
       },
       textAlign: placed.textAlign,
       textBaseline: placed.textBaseline === "middle" ? "middle" : placed.textBaseline,
-      stroke: {
-        color: `rgba(12, 20, 28, ${a(0.7)})`,
-        widthPx: Math.max(2, labelSize * 0.28),
-        lineJoin: "round",
-        miterLimit: 2,
-      },
+      stroke: sceneLabelEdge(labelSize, a(0.62)),
       opacity: op,
     };
     items.push(text);
@@ -573,7 +564,7 @@ export function buildMilkyWayRenderPlan(options: MilkyWayRenderPlanOptions): Ren
         const r = milkyWayPointGlyphRadiusPx(w, "center") + 3;
         avoidDiscs.push({ x: preferredX, y: preferredY, radiusPx: r });
       }
-      const labelSize = Math.min(11, Math.max(8, w * 0.012));
+      const labelSize = featureLabelSizePx(w);
       const placed = placeEclipseMapLabel({
         preferredX,
         preferredY,
@@ -601,12 +592,7 @@ export function buildMilkyWayRenderPlan(options: MilkyWayRenderPlanOptions): Ren
         },
         textAlign: placed.textAlign,
         textBaseline: placed.textBaseline === "middle" ? "middle" : placed.textBaseline,
-        stroke: {
-          color: `rgba(12, 20, 28, ${a(0.72)})`,
-          widthPx: Math.max(2, labelSize * 0.28),
-          lineJoin: "round",
-          miterLimit: 2,
-        },
+        stroke: sceneLabelEdge(labelSize, a(0.62)),
         opacity: op,
       });
     }

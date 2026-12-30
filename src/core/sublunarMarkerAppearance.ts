@@ -143,7 +143,7 @@ export function sublunarMarkerRadiusPx(
   viewportWidthPx: number,
   size: SublunarMarkerSizeId = DEFAULT_SUBLUNAR_MARKER_SIZE,
 ): number {
-  const base = Math.min(7.5, Math.max(3.8, viewportWidthPx * 0.0046));
+  const base = Math.min(10.5, Math.max(4.4, viewportWidthPx * 0.0055));
   return base * SIZE_SCALE[normalizeSublunarMarkerSizeId(size)];
 }
 

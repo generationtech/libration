@@ -30,7 +30,7 @@ export function cityPinDiscRadiusPx(
   viewportWidthPx: number,
   scale: CityPinsScale = "medium",
 ): number {
-  return cityPinScaleFactor(scale) * Math.min(4, Math.max(2.5, viewportWidthPx * 0.0028));
+  return cityPinScaleFactor(scale) * Math.min(3.2, Math.max(2.2, viewportWidthPx * 0.0018));
 }
 
 /**
@@ -47,13 +47,14 @@ export function cityPinNameLabelScreenBox(args: {
 }): { readonly left: number; readonly right: number; readonly top: number; readonly bottom: number } {
   const scaleFactor = cityPinScaleFactor(args.scale ?? "medium");
   const r = cityPinDiscRadiusPx(args.viewportWidthPx, args.scale ?? "medium");
-  const nameSize = scaleFactor * Math.min(13, Math.max(10, args.viewportWidthPx * 0.016));
-  const left = args.pinX + r + 7 * scaleFactor;
+  const nameSize = scaleFactor * placeNameSizePx(args.viewportWidthPx);
+  const left = args.pinX + r + 6 * scaleFactor;
   const width = Math.max(nameSize, args.name.length * nameSize * CITY_PIN_LABEL_WIDTH_PER_EM);
   const top = args.pinY - nameSize / 2;
   return { left, right: left + width, top, bottom: top + nameSize };
 }
 
+import { placeNameSizePx } from "../config/sceneLabelStyle";
 import type { PinDateTimeDisplayMode } from "../config/appConfig";
 import type { DisplayTimeMode } from "../core/chromeTimeDomain";
 import type { FontAssetId } from "../typography/fontAssetTypes";

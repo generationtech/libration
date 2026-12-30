@@ -69,6 +69,7 @@ export type EffectiveTimezoneLetterRowArea = {
 /**
  * Resolves alternating NATO strip fills and letter ink from {@link DisplayChromeLayoutConfig}.
  * With no cell overrides and no letter override, letter ink matches {@link TOP_CHROME_STYLE.zoneText.letter} exactly.
+ * The active column is the accent colour with its own ink; an authored active cell gets black or white ink instead.
  * With cell overrides and no letter override, ink is black or white at
  * {@link TOP_CHROME_ZONE_LETTER_AUTOMATIC_FOREGROUND_ALPHA} against both resolved backgrounds.
  */
@@ -91,6 +92,8 @@ export function resolveEffectiveTimezoneLetterRowArea(
   let effectiveBackgroundColorActive: string;
   if (usesAuthoredActiveCellBackgroundOverride) {
     effectiveBackgroundColorActive = activeAuth!;
+  } else if (!usesAuthoredCellBackgroundOverride) {
+    effectiveBackgroundColorActive = DEFAULT_TIMEZONE_LETTER_ROW_ACTIVE_CELL_BACKGROUND_COLOR;
   } else {
     effectiveBackgroundColorActive = deriveDarkerNatoActiveCellBackgroundFromEvenOdd(
       effectiveBackgroundColorEven,
@@ -120,7 +123,14 @@ export function resolveEffectiveTimezoneLetterRowArea(
   }
 
   let effectiveLetterForegroundColorActiveCell: string | undefined = undefined;
-  if (
+  if (!usesAuthoredLetterForegroundOverride && !usesAuthoredCellBackgroundOverride) {
+    effectiveLetterForegroundColorActiveCell = usesAuthoredActiveCellBackgroundOverride
+      ? rgbaForegroundWithAlpha(
+          blackOrWhiteForegroundForBackgroundCss(effectiveBackgroundColorActive),
+          TOP_CHROME_ZONE_LETTER_AUTOMATIC_FOREGROUND_ALPHA,
+        )
+      : st.zoneText.letterActive;
+  } else if (
     sharedBwForAlternating !== undefined &&
     sharedBwForAlternating !== blackOrWhiteForegroundForBackgroundCss(effectiveBackgroundColorActive)
   ) {

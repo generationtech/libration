@@ -40,7 +40,7 @@ The npm package name is `libration`. `index.html` and `tauri.conf.json` (`produc
 
 ### Offline behaviour
 
-The application is usable with no network. All base-map rasters, the emissive night-lights raster, and the font assets are bundled and served from `public/`. Clouds, earthquakes, and ISS hide when their live sources are unavailable; they never present fixture data as live. DEV `?scenario=clouds` may paint a labeled fixture. Nothing in the render path requires the network.
+The application is usable with no network. All base-map rasters, and the emissive night-lights raster are bundled and served from `public/`; the typefaces are bundled from `src/assets/fonts/`. Clouds, earthquakes, and ISS hide when their live sources are unavailable; they never present fixture data as live. DEV `?scenario=clouds` may paint a labeled fixture. Nothing in the render path requires the network.
 
 ## Startup
 

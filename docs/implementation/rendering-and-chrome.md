@@ -102,7 +102,8 @@ Plan builders live in `src/renderer/renderPlan/`, one per product concern (`scen
 - `canvasTextFontBridge` — resolves a font descriptor to a Canvas font string.
 - `canvasPaintBridge` — fills and strokes.
 - `canvasPathBridge` — path construction.
-- `bundledFontFaceLoader` / `bundledFontCanvasFamily` — font registration.
+- `bundledFontFaceLoader` / `bundledFontCanvasFamily` — registration of the selectable display fonts.
+- `productTextFontFace` — registration of Jost, the variable face used for all other text on the canvas. Font files and their licences are in `src/assets/fonts/product/`.
 - `canvasGammaRasterCache` — an offscreen cache keyed by image URL, natural pixel dimensions, and effective gamma, so a gamma-corrected base map is recomputed only when one of those changes. It keeps one surface, the map in use.
 - `canvasScaledRasterCache` — a copy of a large raster at the device size it is drawn at, made once the same size has been asked for several times in a row. Drawing a 5400-pixel map every frame costs several milliseconds; drawing the copy does not. While the camera zooms, the original is drawn.
 

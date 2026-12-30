@@ -14,7 +14,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { BOTTOM_CHROME_STYLE } from "../../config/bottomChromeStyle";
 import {
-  BOTTOM_HUD_MAP_FADE_GRADIENT_EXTEND_BELOW_HUD_TOP_PX,
   computeBottomHudMapFadeHeightPx,
   computeBottomHudMapFadeOverlayRect,
 } from "../bottomChromeLayout";
@@ -60,7 +59,6 @@ describe("buildBottomHudMapFadeRenderPlan", () => {
       x1: 0,
       y1: fadeRect!.fadeTopYPx,
       x2: 0,
-      y2: hudTop + BOTTOM_HUD_MAP_FADE_GRADIENT_EXTEND_BELOW_HUD_TOP_PX,
       stops: [
         { offset: 0, color: o.mapHudBoundaryFadeColorTop },
         { offset: 1, color: o.mapHudBoundaryFadeColorBottom },
@@ -92,7 +90,7 @@ describe("buildBottomHudMapFadeRenderPlan", () => {
     expect(plan.items).toHaveLength(0);
   });
 
-  it("matches computeBottomHudMapFadeOverlayRect vertical span (fade top through HUD top)", () => {
+  it("matches computeBottomHudMapFadeOverlayRect vertical span (fade top to the bottom of the screen)", () => {
     const seamY = 110;
     const hudTop = 880;
     const vw = 1000;
@@ -106,7 +104,7 @@ describe("buildBottomHudMapFadeRenderPlan", () => {
     expect(rect).not.toBeNull();
     const fadeH = computeBottomHudMapFadeHeightPx(vh);
     expect(rect!.fadeTopYPx).toBe(Math.max(seamY, hudTop - fadeH));
-    expect(rect!.fadeTopYPx + rect!.heightPx).toBe(hudTop);
+    expect(rect!.fadeTopYPx + rect!.heightPx).toBe(vh);
 
     const plan = buildBottomHudMapFadeRenderPlan({
       seamYPx: seamY,
@@ -121,12 +119,12 @@ describe("buildBottomHudMapFadeRenderPlan", () => {
     if (g.kind !== "linearGradientRect") {
       return;
     }
-    expect(g.y + g.height).toBe(hudTop);
+    expect(g.y + g.height).toBe(vh);
   });
 });
 
 describe("executeRenderPlanOnCanvas bottom HUD map fade", () => {
-  it("applies linearGradientRect with gradient endpoints past the HUD top (mechanical executor)", () => {
+  it("applies linearGradientRect with the gradient spanning the painted rect (mechanical executor)", () => {
     const addColorStop = vi.fn();
     const gradient = { addColorStop };
     const createLinearGradient = vi.fn(() => gradient);
@@ -165,7 +163,7 @@ describe("executeRenderPlanOnCanvas bottom HUD map fade", () => {
       0,
       fadeRect!.fadeTopYPx,
       0,
-      hudTop + BOTTOM_HUD_MAP_FADE_GRADIENT_EXTEND_BELOW_HUD_TOP_PX,
+      vh,
     );
     expect(addColorStop).toHaveBeenCalledWith(0, "#f00");
     expect(addColorStop).toHaveBeenCalledWith(1, "#00f");

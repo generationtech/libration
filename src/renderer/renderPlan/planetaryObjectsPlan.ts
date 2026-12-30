@@ -16,6 +16,7 @@
  * Canvas executes primitives only.
  */
 
+import { featureLabelSizePx, sceneLabelEdge } from "../../config/sceneLabelStyle";
 import { parseCssColorToRgba8888 } from "../../color/contrastForegroundOnCssBackground";
 import { PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID } from "../../config/productTextFont";
 import {
@@ -236,7 +237,7 @@ export function buildPlanetaryObjectsRenderPlan(
     }
   }
 
-  const labelSize = Math.min(11, Math.max(8, w * 0.012));
+  const labelSize = featureLabelSizePx(w);
   const placedBoxes: LabelAvoidBox[] = [];
   for (const glyph of glyphCenters) {
     if (!glyph.showLabel) {
@@ -283,12 +284,7 @@ export function buildPlanetaryObjectsRenderPlan(
       },
       textAlign: placed.textAlign,
       textBaseline: placed.textBaseline === "middle" ? "middle" : placed.textBaseline,
-      stroke: {
-        color: `rgba(12, 20, 28, ${a(0.7)})`,
-        widthPx: Math.max(2, labelSize * 0.28),
-        lineJoin: "round",
-        miterLimit: 2,
-      },
+      stroke: sceneLabelEdge(labelSize, a(0.62)),
       opacity: op,
     };
     items.push(text);

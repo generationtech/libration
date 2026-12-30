@@ -15,6 +15,7 @@
 
 import type { MutableRefObject } from "react";
 import type { AppConfig } from "../config/appConfig";
+import { paletteHex } from "../config/visualPalette";
 import { getEquirectBaseMapCatalogEntry } from "../config/baseMapAssetResolve";
 import { resolveEffectiveBaseMapPresentation } from "../config/baseMapPresentation";
 import type { LibrationConfigV2 } from "../config/v2/librationConfig";
@@ -205,7 +206,7 @@ export function renderAppFrame(
     frame,
     viewport,
     layers: layersForRender,
-    scene: { backgroundColor: "#1a1a1a" },
+    scene: { backgroundColor: paletteHex("inkDeep") },
     topChromeReservedHeightPx: chromeState.topBand.height,
     sceneCamera: view.camera,
     sceneReferenceFrame: view.frame,

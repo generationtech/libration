@@ -41,6 +41,9 @@ export type EffectiveTickTapeArea = {
   effectiveForegroundColor: "#000000" | "#ffffff";
   /** Ordinary tape ticks + (when override) thick present-time tick core — same contrast-derived stroke family. */
   tapeTickStroke: string;
+  /** Ticks between the hours: the quarter-hour majors and the finest divisions. */
+  tapeQuarterTickStroke: string;
+  tapeMinorTickStroke: string;
   tapeBaselineStroke: string;
 };
 
@@ -64,6 +67,8 @@ export function resolveEffectiveTickTapeArea(layout: DisplayChromeLayoutConfig):
       effectiveBackgroundColor,
       effectiveForegroundColor,
       tapeTickStroke: st.ticks.stroke,
+      tapeQuarterTickStroke: st.ticks.quarterStroke,
+      tapeMinorTickStroke: st.ticks.minorStroke,
       tapeBaselineStroke: st.ticks.baseline,
     };
   }
@@ -75,6 +80,14 @@ export function resolveEffectiveTickTapeArea(layout: DisplayChromeLayoutConfig):
     tapeTickStroke: rgbaForegroundWithAlpha(
       effectiveForegroundColor,
       TOP_CHROME_TICK_TAPE_CONTRAST_INK_ALPHAS.tickStroke,
+    ),
+    tapeQuarterTickStroke: rgbaForegroundWithAlpha(
+      effectiveForegroundColor,
+      TOP_CHROME_TICK_TAPE_CONTRAST_INK_ALPHAS.quarterTickStroke,
+    ),
+    tapeMinorTickStroke: rgbaForegroundWithAlpha(
+      effectiveForegroundColor,
+      TOP_CHROME_TICK_TAPE_CONTRAST_INK_ALPHAS.minorTickStroke,
     ),
     tapeBaselineStroke: rgbaForegroundWithAlpha(
       effectiveForegroundColor,

@@ -191,9 +191,9 @@ export const DEFAULT_HOUR_MARKERS_CONFIG: HourMarkersConfig = {
     appearance: {},
   },
   layout: {
-    sizeMultiplier: 1.25,
-    contentPaddingTopPx: 5,
-    contentPaddingBottomPx: 5,
+    sizeMultiplier: 1.6,
+    contentPaddingTopPx: 15,
+    contentPaddingBottomPx: 9,
   },
   noonMidnightCustomization: { enabled: true, expressionMode: "boxedNumber" },
 };

@@ -36,7 +36,7 @@ function sampleInformationBar(vw: number): BottomInformationBarState {
 }
 
 describe("buildBottomChromeBandRenderPlan", () => {
-  it("emits band plate then left-aligned date then time (same x, no labels)", () => {
+  it("emits band plate then the clock and the date above it, left-aligned (same x, no labels)", () => {
     const vw = 960;
     const ib = sampleInformationBar(vw);
     const typo = resolveBottomChromeTypography(vw);
@@ -62,15 +62,16 @@ describe("buildBottomChromeBandRenderPlan", () => {
     }
 
     const textItems = texts.filter((it): it is Extract<typeof it, { kind: "text" }> => it.kind === "text");
-    expect(textItems[0]!.text).toBe("Monday, April 7, 2026");
+    expect(textItems.map((t) => t.text)).toEqual(["3:45:00 PM", "Monday, April 7, 2026"]);
+    expect(textItems[1]!.y).toBeLessThan(textItems[0]!.y);
     expect(textItems[0]!.textAlign).toBe("left");
     expect(textItems[0]!.x).toBe(ib.bottomChromeLayout.horizontalPaddingPx);
 
     const colors = BOTTOM_CHROME_STYLE.colors;
     const timePolicy = resolveBottomChromeTimePolicy(colors);
     const datePolicy = resolveBottomChromeDatePolicy(colors);
-    expect(textItems[0]!.fill).toBe(datePolicy.fill);
-    expect(textItems[1]!.fill).toBe(timePolicy.fill);
+    expect(textItems[0]!.fill).toBe(timePolicy.fill);
+    expect(textItems[1]!.fill).toBe(datePolicy.fill);
     expect(textItems[1]!.x).toBe(ib.bottomChromeLayout.horizontalPaddingPx);
   });
 
@@ -119,35 +120,28 @@ describe("buildBottomChromeBandRenderPlan", () => {
     }
   });
 
-  it("tightens vertical spacing between date and time rows (~half legacy band span) while keeping date above time", () => {
-    const vw = 800;
-    const ib = sampleInformationBar(vw);
+  it("stands the clock on the bottom of the band with the date close above it", () => {
+    const vw = 1920;
     const typo = resolveBottomChromeTypography(vw);
-    const bh = 72;
-    const bottomBand = { x: 0, y: 400, width: vw, height: bh };
+    const bottomBand = { x: 0, y: 970, width: vw, height: 78 };
     const plan = buildBottomChromeBandRenderPlan({
       viewportWidthPx: vw,
       bottomBand,
-      ib,
+      ib: sampleInformationBar(vw),
       typography: typo,
       glyphRenderContext: GLYPH_CTX,
       productDefaultFontAssetId: PRODUCT_FONT,
     });
-    const texts = plan.items.filter(
+    const [time, date] = plan.items.filter(
       (it): it is Extract<typeof it, { kind: "text" }> => it.kind === "text",
     );
-    expect(texts[0]!.text).toBe("Monday, April 7, 2026");
-    expect(texts[1]!.text).toBe("3:45:00 PM");
-    const topFrac = 0.12;
-    const botFrac = 0.9;
-    const span = Math.max(0.05, botFrac - topFrac);
-    const legacyCenterGapPx = span * bh;
-    const gapY = texts[1]!.y - texts[0]!.y;
-    expect(gapY).toBeGreaterThan(0);
-    expect(gapY).toBeLessThan(legacyCenterGapPx * 0.55);
-    const stackPx = typo.primaryTimePx;
-    const minRowGapPx = Math.max(4, stackPx * 0.06);
-    expect(gapY).toBeGreaterThanOrEqual(minRowGapPx * 0.85);
+    const bandBottom = bottomBand.y + bottomBand.height;
+    expect(time!.y).toBeLessThan(bandBottom);
+    expect(time!.y).toBeGreaterThan(bandBottom - typo.primaryTimePx);
+    // The rows neither overlap nor drift apart.
+    const gap = time!.y - date!.y;
+    expect(gap).toBeGreaterThan((typo.primaryTimePx * 0.75 + typo.secondaryReadoutPx) / 2);
+    expect(gap).toBeLessThan(typo.primaryTimePx + typo.secondaryReadoutPx);
   });
 
   it("allows overriding band plate fill without affecting text items", () => {
@@ -172,7 +166,7 @@ describe("buildBottomChromeBandRenderPlan", () => {
     }
   });
 
-  it("keeps date/time spacing when eclipse status is added and places status below with a gap", () => {
+  it("keeps the clock and date still when eclipse status is added, and places the status above them", () => {
     const vw = 800;
     const typo = resolveBottomChromeTypography(vw);
     const bh = 72;
@@ -211,11 +205,9 @@ describe("buildBottomChromeBandRenderPlan", () => {
     expect(withTexts).toHaveLength(3);
     expect(withTexts[0]!.y).toBe(withoutTexts[0]!.y);
     expect(withTexts[1]!.y).toBe(withoutTexts[1]!.y);
-    const clockGap = withTexts[1]!.y - withTexts[0]!.y;
-    const statusGap = withTexts[2]!.y - withTexts[1]!.y;
-    expect(statusGap).toBeGreaterThanOrEqual(clockGap);
     expect(withTexts[2]!.text).toBe("Eclipse not visible from Knoxville");
-    expect(withTexts[2]!.font.sizePx).toBeLessThan(withTexts[1]!.font.sizePx);
+    expect(withTexts[1]!.y - withTexts[2]!.y).toBeGreaterThan(withTexts[2]!.font.sizePx);
+    expect(withTexts[2]!.font.sizePx).toBeLessThan(withTexts[0]!.font.sizePx);
   });
 
   it("omits the eclipse row when status is absent", () => {
@@ -231,10 +223,10 @@ describe("buildBottomChromeBandRenderPlan", () => {
     const texts = plan.items.filter(
       (it): it is Extract<typeof it, { kind: "text" }> => it.kind === "text",
     );
-    expect(texts.map((t) => t.text)).toEqual(["Monday, April 7, 2026", "3:45:00 PM"]);
+    expect(texts.map((t) => t.text)).toEqual(["3:45:00 PM", "Monday, April 7, 2026"]);
   });
 
-  it("uses the same font size for date and time rows", () => {
+  it("sets the clock large and the date small", () => {
     const vw = 700;
     const ib = sampleInformationBar(vw);
     const typo = resolveBottomChromeTypography(vw);
@@ -249,8 +241,6 @@ describe("buildBottomChromeBandRenderPlan", () => {
     const sizes = plan.items
       .filter((it): it is Extract<typeof it, { kind: "text" }> => it.kind === "text")
       .map((it) => it.font.sizePx);
-    const u = new Set(sizes);
-    expect(u.size).toBe(1);
-    expect(sizes[0]).toBe(typo.primaryTimePx);
+    expect(sizes).toEqual([typo.primaryTimePx, typo.secondaryReadoutPx]);
   });
 });

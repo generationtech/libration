@@ -23,8 +23,8 @@
  * | Readout              | Role               | Notes                                      |
  * | -------------------- | ------------------ | ------------------------------------------ |
  * | Left micro label     | `chromeZoneLabel`  | Weight 600; layout `leftMicroLabelLetterSpacingEm` |
- * | Reference time (primary) | `chromeHourPrimary`| Weight 700; zero extra tracking            |
- * | Right date line      | `chromeZoneLabel`  | Weight 700; fill matches primary time     |
+ * | Reference time (primary) | `chromeHourPrimary`| Weight 300; the hero of the readout          |
+ * | Date and notices     | `chromeZoneLabel`  | Weight 400; secondary fill                 |
  * | System-local info    | `chromeZoneLabel`  | Weight 600; subdued fill                   |
  */
 
@@ -62,12 +62,12 @@ export function resolveBottomChromeSecondaryReadoutPolicy(
   };
 }
 
-/** Reference-frame primary clock — weight 700 and zero extra tracking vs raw canvas defaults. */
+/** Reference-frame primary clock: large and light, the first thing read from across a room. */
 export function resolveBottomChromeTimePolicy(colors: BottomChromeColorTokens): BottomChromeTextVisualPolicy {
   return {
     role: "chromeHourPrimary",
     fill: colors.primaryTime,
-    typographyOverrides: { fontWeight: 700 },
+    typographyOverrides: { fontWeight: 300 },
     letterSpacingEm: 0,
   };
 }
@@ -82,12 +82,12 @@ export function resolveBottomChromeLabelPolicy(colors: BottomChromeColorTokens):
   };
 }
 
-/** Right date — same face weight as the primary clock (700); fill follows primary time token. */
+/** Date above the clock: small, regular weight, slightly open. */
 export function resolveBottomChromeDatePolicy(colors: BottomChromeColorTokens): BottomChromeTextVisualPolicy {
   return {
     role: "chromeZoneLabel",
-    fill: colors.primaryTime,
-    typographyOverrides: { fontWeight: 700 },
-    letterSpacingEm: 0,
+    fill: colors.secondaryReadout,
+    typographyOverrides: { fontWeight: 400 },
+    letterSpacingEm: 0.02,
   };
 }

@@ -11,14 +11,11 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
-import {
-  BOTTOM_HUD_MAP_FADE_GRADIENT_EXTEND_BELOW_HUD_TOP_PX,
-  computeBottomHudMapFadeOverlayRect,
-} from "../bottomChromeLayout";
+import { computeBottomHudMapFadeOverlayRect } from "../bottomChromeLayout";
 import type { RenderPlan } from "./renderPlanTypes";
 
 /**
- * Map→HUD soft fade above the bottom instrument band: resolved geometry and vertical gradient stops.
+ * Soft fade behind the bottom readouts: resolved geometry and vertical gradient stops.
  * Ordering: single fill, drawn before {@link renderBottomChrome} in {@link renderDisplayChrome}.
  */
 export function buildBottomHudMapFadeRenderPlan(options: {
@@ -28,11 +25,7 @@ export function buildBottomHudMapFadeRenderPlan(options: {
   viewportHeightPx: number;
   fadeColorTop: string;
   fadeColorBottom: string;
-  /** Legacy seam-softening: gradient line extends past HUD top (see {@link BOTTOM_HUD_MAP_FADE_GRADIENT_EXTEND_BELOW_HUD_TOP_PX}). */
-  gradientExtendBelowHudTopPx?: number;
 }): RenderPlan {
-  const extend =
-    options.gradientExtendBelowHudTopPx ?? BOTTOM_HUD_MAP_FADE_GRADIENT_EXTEND_BELOW_HUD_TOP_PX;
   const fadeRect = computeBottomHudMapFadeOverlayRect({
     seamYPx: options.seamYPx,
     hudTopYPx: options.hudTopYPx,
@@ -42,7 +35,6 @@ export function buildBottomHudMapFadeRenderPlan(options: {
   if (!fadeRect) {
     return { items: [] };
   }
-  const hudTop = options.hudTopYPx;
   return {
     items: [
       {
@@ -54,7 +46,7 @@ export function buildBottomHudMapFadeRenderPlan(options: {
         x1: 0,
         y1: fadeRect.fadeTopYPx,
         x2: 0,
-        y2: hudTop + extend,
+        y2: fadeRect.fadeTopYPx + fadeRect.heightPx,
         stops: [
           { offset: 0, color: options.fadeColorTop },
           { offset: 1, color: options.fadeColorBottom },

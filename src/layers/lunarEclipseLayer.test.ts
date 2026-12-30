@@ -344,8 +344,8 @@ describe("lunar eclipse visibility footprint presentation color", () => {
     expect(magentaState.payload.fills).toHaveLength(0);
     expect(factoryState.payload.strokes).toHaveLength(1);
     expect(magentaState.payload.strokes).toHaveLength(1);
-    expect(factoryState.payload.strokes[0]!.points).toBe(footprint.boundary);
-    expect(magentaState.payload.strokes[0]!.points).toBe(footprint.boundary);
+    expect(factoryState.payload.strokes[0]!.points).toBe(footprint.limitLines[0]);
+    expect(magentaState.payload.strokes[0]!.points).toBe(footprint.limitLines[0]);
     expect(magentaState.payload.strokes[0]!.points).toBe(factoryState.payload.strokes[0]!.points);
     expect(lunarEclipseVisibilityFootprint(event).geometryHash).toBe(footprint.geometryHash);
     const factoryPaint = resolveLunarEclipsePaint(normalizeLunarEclipsePresentation(undefined));

@@ -30,7 +30,7 @@
  * **boxedNumber**: Filled highlight rectangle behind the tape numeral uses
  * {@link boxedNumberHighlightHalfExtentsFromMarkerContentBox} for most labels (broad horizontal swash vs the numeral).
  * Noon tape `"12"` uses {@link noonHighlighted12SwashGeometryFromMarkerContentBox}: one oversized rect from the entry
- * content box (`layout.size`), with vertical edges anchored to the tape numeral center — notional ink bounds from the
+ * content box (`layout.size` times the numeral size setting, so the box follows the numeral), with vertical edges anchored to the tape numeral center — notional ink bounds from the
  * scaled numeral layout ({@link BOXED_NUMBER_NUMERAL_LAYOUT_SIZE_SCALE} × `size`) plus explicit clearance — not
  * label-length–driven and not a second shared center inflated around `(cx, cy)`.
  * Color is the resolver’s derived treatment color.
@@ -120,23 +120,25 @@ const BOXED_NUMBER_HIGHLIGHT_HALF_W_PER_CHAR_FRAC = 0.2;
  * derived from the scaled tape numeral box ({@link BOXED_NUMBER_NUMERAL_LAYOUT_SIZE_SCALE} × `size`), not a swash
  * center offset from `cy`.
  */
-const NOON_HIGHLIGHTED_12_ENTRY_SWASH_HALF_W_FRAC = 1.28;
+const NOON_HIGHLIGHTED_12_ENTRY_SWASH_HALF_W_FRAC = 0.74;
 /**
  * Notional distance from numeral anchor to top / bottom of `"12"` ink, as fractions of the scaled numeral layout side
  * (`{@link BOXED_NUMBER_NUMERAL_LAYOUT_SIZE_SCALE}` × marker content box). Used only to place the swash relative to the
  * numeral presentation, not for text measurement.
  */
-const NOON_12_INK_TOP_FRAC_OF_SCALED_NUMERAL = 0.43;
-const NOON_12_INK_BOTTOM_FRAC_OF_SCALED_NUMERAL = 0.41;
+const NOON_12_INK_TOP_FRAC_OF_SCALED_NUMERAL = 0.4;
+const NOON_12_INK_BOTTOM_FRAC_OF_SCALED_NUMERAL = 0.38;
 /** Extra highlight above the notional top of the ink (fraction of marker content box `s`). Creates visible field above "12". */
-const NOON_12_SWASH_CLEAR_ABOVE_INK_FRAC = 0.26;
+const NOON_12_SWASH_CLEAR_ABOVE_INK_FRAC = 0.1;
 /** Extra pad below the notional ink bottom (fraction of `s`). */
-const NOON_12_SWASH_PAD_BELOW_INK_FRAC = 0.12;
+const NOON_12_SWASH_PAD_BELOW_INK_FRAC = 0.1;
 
-/** Highlight fill alpha (treatment color is resolver-derived rgb/hex). */
-const BOXED_NUMBER_HIGHLIGHT_FILL_ALPHA = 0.72;
-/** Slightly larger tape numeral over the highlight (layout.size drives glyph metrics). */
-const BOXED_NUMBER_NUMERAL_LAYOUT_SIZE_SCALE = 1.12;
+/** The box is a fine outline with a faint tint, so the numeral stays the thing being read. */
+const BOXED_NUMBER_HIGHLIGHT_FILL_ALPHA = 0.14;
+const BOXED_NUMBER_OUTLINE_ALPHA = 0.7;
+const BOXED_NUMBER_OUTLINE_WIDTH_PX = 1;
+/** Tape numeral inside the box, relative to its neighbours. */
+const BOXED_NUMBER_NUMERAL_LAYOUT_SIZE_SCALE = 1;
 
 const SOLAR_DISK_R_FRAC = 0.46;
 const SOLAR_RAY_FRAC = 0.12;
@@ -279,6 +281,8 @@ function pushHighlightBehindTapeNumeral(
       width: g.halfW * 2,
       height: g.extentAboveNumeralAnchor + g.extentBelowNumeralAnchor,
       fill: cssColorToRgbaFill(treatmentColor, BOXED_NUMBER_HIGHLIGHT_FILL_ALPHA),
+      stroke: cssColorToRgbaFill(treatmentColor, BOXED_NUMBER_OUTLINE_ALPHA),
+      strokeWidthPx: BOXED_NUMBER_OUTLINE_WIDTH_PX,
     });
     return;
   }
@@ -290,6 +294,8 @@ function pushHighlightBehindTapeNumeral(
     width: halfW * 2,
     height: halfH * 2,
     fill: cssColorToRgbaFill(treatmentColor, BOXED_NUMBER_HIGHLIGHT_FILL_ALPHA),
+    stroke: cssColorToRgbaFill(treatmentColor, BOXED_NUMBER_OUTLINE_ALPHA),
+    strokeWidthPx: BOXED_NUMBER_OUTLINE_WIDTH_PX,
   });
 }
 
@@ -327,6 +333,11 @@ function typographyOverridesFor(args: NoonMidnightEmitArgs) {
   return resolveTopBandHourMarkerTextTypographyOverridesFromEffectiveSelection(
     args.effectiveTopBandHourMarkerSelection,
   );
+}
+
+/** Side of the box the tape numeral fills as drawn: the laid-out box times the user's numeral size. */
+function drawnNumeralBoxSizePx(args: NoonMidnightEmitArgs): number {
+  return args.layout.size * (typographyOverridesFor(args)?.fontSizeMultiplier ?? 1);
 }
 
 function pushGlyphContent(
@@ -400,11 +411,11 @@ export function tryEmitNoonMidnightIndicatorDiskContent(
     if (!anchor24.active || args.realizationKind !== "text") {
       return false;
     }
-    const { cx, cy, size } = args.layout;
+    const { cx, cy } = args.layout;
     const tape = args.tapeHourLabel;
     /** UTC focused current hour: same strip-scale swash as native 24hr `00`/`12` anchor highlights (not generic two-char fit). */
     const useNoonStripScaleGeometry = args.forcedTwentyFourHourAnchor !== undefined;
-    pushHighlightBehindTapeNumeral(cx, cy, tape, size, anchor24.boxedNumberBoxColor, out, {
+    pushHighlightBehindTapeNumeral(cx, cy, tape, drawnNumeralBoxSizePx(args), anchor24.boxedNumberBoxColor, out, {
       useNoonStripScaleGeometry,
     });
     pushGlyphContent(
@@ -450,7 +461,7 @@ export function tryEmitNoonMidnightIndicatorDiskContent(
 
   if (mode === "boxedNumber") {
     const highlightColor = boxedNumberTreatmentColor;
-    pushHighlightBehindTapeNumeral(cx, cy, tape, size, highlightColor, out);
+    pushHighlightBehindTapeNumeral(cx, cy, tape, drawnNumeralBoxSizePx(args), highlightColor, out);
     pushGlyphContent(
       args,
       { structuralHour0To23: args.structuralHour0To23, displayLabel: tape },

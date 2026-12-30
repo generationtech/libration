@@ -23,9 +23,10 @@ import { PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID } from "../../config/produc
 import type { ResolvedTextStyle } from "../../typography/typographyTypes.ts";
 import type { RenderFontStyle, RenderTextItem } from "../renderPlan/renderPlanTypes.ts";
 import { canvasCssFontFamilyStackForBundledAssetId } from "./bundledFontCanvasFamily.ts";
+import { PRODUCT_TEXT_FONT_FAMILY_STACK } from "./productTextFontFace.ts";
 
-/** Minimal CSS family stack so Canvas 2D uses the host environment’s default sans-serif (not a bundled face). */
-export const CANVAS_RENDERER_DEFAULT_FONT_FAMILY_STACK = "sans-serif";
+/** What the “default font” choice means on Canvas: the bundled product face, then the host’s sans-serif. */
+export const CANVAS_RENDERER_DEFAULT_FONT_FAMILY_STACK = PRODUCT_TEXT_FONT_FAMILY_STACK;
 
 function cssFontFamilyFromDisplayName(displayName: string): string {
   const escaped = displayName.includes(" ") ? `"${displayName.replace(/"/g, '\\"')}"` : displayName;

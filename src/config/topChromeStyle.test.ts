@@ -21,7 +21,7 @@ import {
 describe("TOP_CHROME_STYLE", () => {
   it("exposes stable instrument field colors for the fixed top strip", () => {
     expect(TOP_CHROME_STYLE.instrument.stripBackground.length).toBeGreaterThan(10);
-    expect(TOP_CHROME_STYLE.zoneText.geographyCaption).toBe("rgba(255, 255, 255, 0.82)");
+    expect(TOP_CHROME_STYLE.zoneText.geographyCaption).toBe("rgba(6, 9, 16, 0.8)");
   });
 
   it("uses unified tick stroke width token", () => {

@@ -32,6 +32,7 @@ import {
 } from "./types/hourMarkerRepresentationSpec.ts";
 import type { FontAssetId } from "../typography/fontAssetTypes.ts";
 import type { ResolveTextStyleOverrides, TypographyRole } from "../typography/typographyTypes.ts";
+import { PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID } from "./productFontConstants.ts";
 import type { TopChromeStyle } from "./topChromeStyle.ts";
 import { TOP_CHROME_CIRCLE_STACK_LAYOUT } from "./topChromeStyle.ts";
 
@@ -92,7 +93,6 @@ export function resolveTopBandAnnotationPolicy(
 
 /**
  * NATO / structural zone letter in the timezone strip (single column glyph).
- * Default weight is heavier than the base `chromeZoneLabel` role so single-letter cells read clearly.
  * Pass the **resolved** bundled {@link FontAssetId} (local NATO override or global default from
  * {@link resolveEffectiveProductTextFontAssetId}); face selection is not inferred inside this helper.
  */
@@ -101,7 +101,7 @@ export function resolveTimezoneStripLetterPolicy(
   letterFontAssetId: FontAssetId,
 ): TopBandTextVisualPolicy {
   const typographyOverrides: ResolveTextStyleOverrides = {
-    fontWeight: 900,
+    fontWeight: 500,
     letterSpacingPx: 0,
     fontAssetId: letterFontAssetId,
   };
@@ -117,7 +117,7 @@ export function resolveTimezoneStripCaptionPolicy(chrome: TopChromeStyle): TopBa
   return {
     role: "chromeZoneLabel",
     fill: chrome.zoneText.geographyCaption,
-    typographyOverrides: { fontWeight: 600 },
+    typographyOverrides: { fontWeight: 500 },
     textBaseline: "top",
   };
 }
@@ -152,6 +152,10 @@ export function resolveTopBandHourMarkerTextTypographyOverridesFromEffectiveSele
   const out: ResolveTextStyleOverrides = {
     fontAssetId: sel.fontAssetId,
   };
+  if (sel.fontAssetId === PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID) {
+    /** The product face is variable: hour numerals sit at its regular weight. Selected faces keep the role weight. */
+    out.fontWeight = 400;
+  }
   if (sel.sizeMultiplier !== 1.0) {
     out.fontSizeMultiplier = sel.sizeMultiplier;
   }

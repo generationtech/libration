@@ -28,8 +28,13 @@ import {
 } from "../../core/earthquakeMarkerHover";
 import type { DynamicPointFeaturesPayload } from "../../layers/dynamicPointFeaturesPayload";
 import { effectiveOverlayReadabilityLiftVeil01 } from "../../layers/overlayReadabilityHints";
+import { featureLabelSizePx, sceneLabelEdge } from "../../config/sceneLabelStyle";
+import { paletteRgba } from "../../config/visualPalette";
 import type { RenderPath2DItem, RenderPlan, RenderTextItem } from "./renderPlanTypes";
 import { circlePath2D } from "./circlePath2D";
+
+/** Seismic events: an open ring sized by magnitude around a solid epicentre, so the land beneath stays visible. */
+const SEISMIC_RGB = "240, 116, 78";
 
 export interface DynamicPointFeaturesRenderPlanOptions {
   viewportWidthPx: number;
@@ -57,7 +62,7 @@ export function buildDynamicPointFeaturesRenderPlan(
   const layerOp = Math.max(0, Math.min(1, options.layerOpacity));
   const liftScale = options.payload.overlayReadabilityLiftScale01;
   const items: RenderPlan["items"] = [];
-  const labelSize = Math.min(11, Math.max(8, w * 0.012));
+  const labelSize = featureLabelSizePx(w);
   const copies = sceneCameraHorizontalWorldCopyOffsets(camera, w);
 
   for (const feature of options.payload.features) {
@@ -83,18 +88,17 @@ export function buildDynamicPointFeaturesRenderPlan(
       kind: "path2d",
       pathKind: "path2d",
       path: circlePath2D(x, y, r),
-      fill: `rgba(255, 120, 72, ${a(0.88)})`,
-      stroke: `rgba(40, 18, 12, ${a(0.65)})`,
-      strokeWidthPx: sw(1.1),
+      fill: `rgba(${SEISMIC_RGB}, ${a(0.26)})`,
+      stroke: `rgba(${SEISMIC_RGB}, ${a(0.95)})`,
+      strokeWidthPx: sw(1.3),
     };
     items.push(inner);
 
     items.push({
       kind: "path2d",
       pathKind: "path2d",
-      path: circlePath2D(x, y, r + 1.6),
-      stroke: `rgba(255, 230, 200, ${a(0.4)})`,
-      strokeWidthPx: sw(1),
+      path: circlePath2D(x, y, Math.max(1.2, r * 0.24)),
+      fill: `rgba(${SEISMIC_RGB}, ${a(1)})`,
     });
 
     const persistentLabel =
@@ -107,7 +111,7 @@ export function buildDynamicPointFeaturesRenderPlan(
         x: x + r + 4,
         y: y - labelSize * 0.35,
         text: persistentLabel,
-        fill: `rgba(255, 236, 220, ${a(0.92)})`,
+        fill: paletteRgba("ivory", a(0.9)),
         font: {
           assetId: PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID,
           displayName: "Renderer default",
@@ -117,12 +121,7 @@ export function buildDynamicPointFeaturesRenderPlan(
         },
         textAlign: "left",
         textBaseline: "top",
-        stroke: {
-          color: `rgba(20, 12, 8, ${a(0.7)})`,
-          widthPx: sw(Math.max(2, labelSize * 0.28)),
-          lineJoin: "round",
-          miterLimit: 2,
-        },
+        stroke: sceneLabelEdge(labelSize, a(0.62), sw(1)),
         opacity: layerOp,
       };
       items.push(text);
@@ -148,7 +147,7 @@ export function buildDynamicPointFeaturesRenderPlan(
         x: placed.x,
         y: placed.y,
         text: hoverText,
-        fill: `rgba(255, 236, 220, ${a(0.98)})`,
+        fill: paletteRgba("ivory", a(0.98)),
         font: {
           assetId: PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID,
           displayName: "Renderer default",
@@ -158,12 +157,7 @@ export function buildDynamicPointFeaturesRenderPlan(
         },
         textAlign: placed.textAlign,
         textBaseline: placed.textBaseline,
-        stroke: {
-          color: `rgba(20, 12, 8, ${a(0.78)})`,
-          widthPx: sw(Math.max(2, labelSize * 0.3)),
-          lineJoin: "round",
-          miterLimit: 2,
-        },
+        stroke: sceneLabelEdge(labelSize, a(0.72), sw(1)),
         opacity: layerOp,
       };
       items.push(text);

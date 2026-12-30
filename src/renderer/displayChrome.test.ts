@@ -1011,7 +1011,7 @@ describe("computeBottomChromeLayout", () => {
       const r = computeBottomChromeLayout(w);
       expect(r.viewportWidthPx).toBe(w);
       expect(r.horizontalPaddingPx).toBeGreaterThanOrEqual(14);
-      expect(r.horizontalPaddingPx).toBeLessThanOrEqual(26);
+      expect(r.horizontalPaddingPx).toBeLessThanOrEqual(40);
     }
   });
 });
@@ -1026,7 +1026,7 @@ describe("buildBottomInformationBarState", () => {
       topBandMode: "local24",
     });
     expect(ib.bottomHudReadoutLines).toHaveLength(2);
-    expect(ib.bottomHudReadoutLines[0]!).toEqual({ role: "date", text: "January 1 2024" });
+    expect(ib.bottomHudReadoutLines[0]!).toEqual({ role: "date", text: "Monday, January 1, 2024" });
     expect(ib.bottomHudReadoutLines[1]!.role).toBe("time");
     if (ib.bottomHudReadoutLines[1]!.role === "time") {
       expect(ib.bottomHudReadoutLines[1]!.text).toMatch(/00:00\b/);
@@ -1145,7 +1145,7 @@ describe("buildBottomInformationBarState", () => {
     });
     expect(ib.bottomHudReadoutLines[0]!.role).toBe("date");
     if (ib.bottomHudReadoutLines[0]!.role === "date") {
-      expect(ib.bottomHudReadoutLines[0]!.text).toMatch(/December 31 2023/);
+      expect(ib.bottomHudReadoutLines[0]!.text).toMatch(/^Sunday, December 31, 2023$/);
     }
   });
 
@@ -1218,11 +1218,13 @@ describe("buildDisplayChromeState", () => {
     expect(chrome.effectiveTimezoneLetterRowArea).toEqual(
       resolveEffectiveTimezoneLetterRowArea(chrome.displayChromeLayout),
     );
-    expect(chrome.topBand).toEqual({ x: 0, y: 0, width: 1920, height: 78 });
+    // No canvas here, so the hour row is sized from typography; measured ink makes it shorter in the app.
+    expect(chrome.topBand).toEqual({ x: 0, y: 0, width: 1920, height: 137 });
     expect(chrome.bottomBand.x).toBe(0);
     expect(chrome.bottomBand.width).toBe(1920);
     expect(chrome.bottomBand.y + chrome.bottomBand.height).toBe(1080 - margin);
-    expect(margin).toBeGreaterThanOrEqual(36);
+    // Close to the edge, but clear of a screen that crops its last few pixels.
+    expect(margin).toBeGreaterThanOrEqual(24);
     expect(chrome.bottomBand.height).toBe(computeBottomChromeBandHeightPx(1080));
   });
 
@@ -1272,7 +1274,7 @@ describe("buildDisplayChromeState", () => {
         chrome.utcTopScale.hourMarkerDiskRowIntrinsicContentHeightPx,
       ),
     ).toEqual(chrome.utcTopScale);
-    expect(chrome.informationBar.bottomHudReadoutLines[0]?.text).toBe("January 1 2024");
+    expect(chrome.informationBar.bottomHudReadoutLines[0]?.text).toBe("Monday, January 1, 2024");
     expect(chrome.informationBar.bottomChromeLayout.viewportWidthPx).toBe(800);
     expect(chrome.frameNumber).toBe(1);
   });
@@ -1544,7 +1546,8 @@ describe("chrome map integration layout (top/bottom seams vs chrome visibility)"
     });
     expect(rect).not.toBeNull();
     expect(rect!.fadeTopYPx).toBeGreaterThanOrEqual(seamY);
-    expect(rect!.fadeTopYPx + rect!.heightPx).toBe(hudTop);
+    expect(rect!.fadeTopYPx).toBeLessThan(hudTop);
+    expect(rect!.fadeTopYPx + rect!.heightPx).toBe(viewport.height);
     expect(rect!.widthPx).toBe(viewport.width);
   });
 
