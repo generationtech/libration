@@ -22,9 +22,26 @@ A theme on this page is direction. It becomes work when the human owner asks for
 
 These themes are the product’s intended future shape. Details and extras live in [`docs/FUTURE_FEATURES.md`](FUTURE_FEATURES.md).
 
-### Preferred next development direction
+### Planned phases
 
-**Scene camera, then scene reference frame**, after the Libration **2.0.0** baseline. Architecture: [`docs/specs/scene/camera-and-reference-frame.md`](specs/scene/camera-and-reference-frame.md), [ADR 0026](decisions/0026-scene-camera-independent-of-projection-and-reference-frame.md). Earth-fixed full-world presentation remains the default (identity camera and Earth-fixed identity frame).
+The plan the owner approved in December 2026. The owner starts each phase; the agent then writes its work items.
+
+| Phase | Contents | State |
+|-------|----------|-------|
+| 1–3 | Tooling and baselines, cleanup, performance | Complete |
+| 4 | Finishing the scene view: pinch zoom, saved and linkable view | Complete, except animated moves between frames, a generic target picker, and click to inspect latitude, longitude, and time |
+| 5 | Zoom fidelity: detail tiles, density by zoom, zoomed-view artifacts | Complete |
+| 6 | Time navigation: a timeline to scrub, and past clouds, earthquakes, and ISS so that live layers follow product time | Next |
+| 7 | Observer astronomy: Sun and Moon altitude, azimuth, rise, and set for the reference city; lunar horizon and moonlight geometry; then perigee, apogee, and nodes | |
+| 8 | Astronomical events: playback of solstices, equinoxes, conjunctions, and perigee full moons, with an event browser | |
+| 9 | Presets and configuration: composable named presets, export and import, settings search, undo and redo, a first-run path | |
+| 10 | Distribution and display: the Tauri decision, a kiosk mode, a packaged release | |
+
+Not in the plan: a GPU backend, globe, or other projections; weather beyond clouds; more base-map families.
+
+### Scene camera and reference frame
+
+The scene camera, then the scene reference frame, followed the Libration **2.0.0** baseline. Architecture: [`docs/specs/scene/camera-and-reference-frame.md`](specs/scene/camera-and-reference-frame.md), [ADR 0026](decisions/0026-scene-camera-independent-of-projection-and-reference-frame.md). Earth-fixed full-world presentation remains the default (identity camera and Earth-fixed identity frame).
 
 | Phase | Slice | Work item |
 |-------|--------|-----------|
@@ -44,11 +61,13 @@ These themes are the product’s intended future shape. Details and extras live 
 | D3 | City and planet tracking targets | [LIB-092](work/LIB-092-city-and-planet-tracking-targets.md) complete |
 | D3.1 | Galactic Center and Galactic Anticenter tracking targets | [LIB-093](work/LIB-093-galactic-center-and-anticenter-tracking-targets.md) complete |
 | D3.2 | Further trackable targets (generic picker) | Unscoped |
-| E | Persistence, URL view, rotation, semantic zoom, tiles, globe, … | Unscoped; [`docs/FUTURE_FEATURES.md`](FUTURE_FEATURES.md#scene-view-and-projection) |
+| E1 | Pinch to zoom; saved view and view in the address | [LIB-110](work/LIB-110-pinch-zoom.md), [LIB-111](work/LIB-111-saved-and-linkable-view.md) complete |
+| E2 | Detail tiles; grid and earthquake labels that adapt to zoom | [LIB-112](work/LIB-112-sharp-zoomed-map.md), [LIB-113](work/LIB-113-density-by-zoom.md) complete |
+| E3 | Rotation, further semantic zoom, globe, … | Unscoped; [`docs/FUTURE_FEATURES.md`](FUTURE_FEATURES.md#scene-view-and-projection) |
 
 Moon visual development through [LIB-011](work/LIB-011-observer-oriented-lunar-libration.md) is complete. The Eclipse System sequence is complete: architecture ([LIB-012](work/LIB-012-eclipse-system-architecture.md)), authority selection ([LIB-013](work/LIB-013-eclipse-authority-evaluation.md)), E1 live solar footprint ([LIB-014](work/LIB-014-solar-eclipse-live-footprint.md)), E2 solar forecast window ([LIB-015](work/LIB-015-solar-eclipse-forecast.md)), E3 lunar eclipse truth/visibility ([LIB-016](work/LIB-016-lunar-eclipse-truth-and-visibility.md)), E4 reference-city eclipse circumstances ([LIB-017](work/LIB-017-reference-city-eclipse-circumstances.md)), E5 live alignment / beam ([LIB-018](work/LIB-018-eclipse-alignment-beam.md)), and E6 configuration completeness / event information / product polish ([LIB-019](work/LIB-019-eclipse-product-polish.md)). [LIB-020](work/LIB-020-eclipse-reconciliation-and-lunar-forecast.md) is a post-completion reconciliation (label toggle, HUD spacing, factory-default diagnosis, lunar forecast on the existing service). [LIB-021](work/LIB-021-lunar-eclipse-visual-reconciliation.md) is a further presentation reconciliation (map info panel, moonlight attenuation, spatial Earth-shadow, label avoidance). Neither is E7. No further eclipse LIB work is approved.
 
-**Lunar visibility and moonlight geometry** (an ambient overlay, not a continuation of the Eclipse System) remains a candidate in that family, not the preferred next direction. Product intent: [`docs/FUTURE_FEATURES.md`](FUTURE_FEATURES.md#lunar-visibility-and-moonlight-geometry). It is **not** approved. Other lunar and Sun–Moon–Earth ideas, and deferred eclipse extras, remain unapproved backlog.
+**Lunar visibility and moonlight geometry** (an ambient overlay, not a continuation of the Eclipse System) is part of phase 7 of the plan above. Product intent: [`docs/FUTURE_FEATURES.md`](FUTURE_FEATURES.md#lunar-visibility-and-moonlight-geometry). It is **not** approved. Other lunar and Sun–Moon–Earth ideas, and deferred eclipse extras, remain unapproved backlog.
 
 ### Visual verification and contributor workflow
 
@@ -68,7 +87,7 @@ Deepen the existing upstream illumination and overlay-readability model: per-lay
 
 ### Scene view and projection (Phase 11)
 
-Zoom, pan, and a scene camera independent of projection and of a later entity-fixed map frame are the **preferred next development direction** (see above). Globe, perspective, alternate projections, tiles, and pointer inspection remain unapproved extras in [`docs/FUTURE_FEATURES.md`](FUTURE_FEATURES.md#scene-view-and-projection). Not an invitation to start those extras.
+Zoom, pan, the scene camera, and entity-fixed map frames are built (see above). Globe, perspective, alternate projections, and pointer inspection remain unapproved extras in [`docs/FUTURE_FEATURES.md`](FUTURE_FEATURES.md#scene-view-and-projection). Not an invitation to start those extras.
 
 ### Presets (Phase 12)
 

@@ -5,7 +5,7 @@ Status: IDLE
 
 ## Active work item
 
-None. Phase 4, finishing the scene view, is complete.
+None. Phase 5 of the [plan](ROADMAP.md#planned-phases), zoom fidelity, is complete. Phase 6, time navigation, is next when the owner starts it.
 
 ## Queue
 
@@ -19,9 +19,13 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-111](work/LIB-111-saved-and-linkable-view.md) — the map view is remembered, and its address is a link to it.
+[LIB-113](work/LIB-113-density-by-zoom.md) — a finer grid and more earthquake labels as the map is zoomed in.
 
-Previous: [LIB-110](work/LIB-110-pinch-zoom.md) — pinch to zoom on touch screens.
+Previous: [LIB-112](work/LIB-112-sharp-zoomed-map.md) — the map, city lights, and shading are sharp when zoomed in.
+
+Earlier: [LIB-111](work/LIB-111-saved-and-linkable-view.md) — the map view is remembered, and its address is a link to it.
+
+Then: [LIB-110](work/LIB-110-pinch-zoom.md) — pinch to zoom on touch screens.
 
 Before that: [LIB-109](work/LIB-109-map-credit-and-phone-layout.md) — the miscredited map removed and the phone layout cleared.
 
@@ -41,6 +45,6 @@ None.
 
 ## Waiting on the human
 
-- **Direction.** The product themes to work on next ([`docs/ROADMAP.md`](ROADMAP.md)).
+- **Direction.** Starting phase 6, or going back for the parts of phase 4 that were not built ([`docs/ROADMAP.md`](ROADMAP.md#planned-phases)).
 - **Firewall.** `ufw` is active on the development host; if the LAN URL does not load, opening ports 1420 and 4173 needs root.
 - **2.0.0 release.** Tag `v2.0.0` is on the remote (checked 2026-12-29); `main` is 15 commits ahead of it. Whether a GitHub Release was published was not checked.
