@@ -17,17 +17,12 @@ import type { LibrationConfigV2 } from "../../config/v2/librationConfig";
 import { ConfigControlRow } from "./ConfigControlRow";
 
 export type FactoryLookUiProps = {
-  /** Whether a look replaced by the factory one can still be put back. */
-  canUndo: boolean;
   onRestore: () => void;
-  onUndo: () => void;
 };
 
 export function FactoryLookSection({
   config,
-  canUndo,
   onRestore,
-  onUndo,
 }: FactoryLookUiProps & { config: LibrationConfigV2 }): ReactElement {
   const factory = useMemo(factoryLook, []);
   const isFactory = sameLook(lookOf(config), factory);
@@ -41,16 +36,9 @@ export function FactoryLookSection({
         zone, hour format, pins, and saved configurations stay.
       </p>
       <ConfigControlRow label={isFactory ? "In use now" : "Changed from factory"}>
-        {/* Undo is offered only until the look is edited again, so it never discards newer edits. */}
-        {isFactory && canUndo ? (
-          <button type="button" className="config-button" onClick={onUndo}>
-            Undo restore
-          </button>
-        ) : (
-          <button type="button" className="config-button" disabled={isFactory} onClick={onRestore}>
-            Restore factory look
-          </button>
-        )}
+        <button type="button" className="config-button" disabled={isFactory} onClick={onRestore}>
+          Restore factory look
+        </button>
       </ConfigControlRow>
     </section>
   );

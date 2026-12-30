@@ -388,10 +388,52 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
     expect((grid() as HTMLInputElement).checked).toBe(factoryGrid);
 
     await user.click(screen.getByRole("tab", { name: "General" }));
-    await user.click(screen.getByRole("button", { name: "Undo restore" }));
+    await user.click(screen.getByRole("button", { name: "Undo" }));
     await user.click(screen.getByRole("tab", { name: "Layers" }));
     expect((grid() as HTMLInputElement).checked).toBe(!factoryGrid);
     expect(stored().chrome.displayTime.referenceTimeZone.source).toBe("fixed");
+  });
+
+  it("takes settings back and puts them in again, by key and by button", async () => {
+    const user = userEvent.setup();
+    localStorage.removeItem(WORKING_V2_LOCAL_STORAGE_KEY);
+    render(<App />);
+    await user.keyboard("c");
+    const grid = () => screen.getByRole<HTMLInputElement>("checkbox", { name: "Grid" });
+    const atFirst = grid().checked;
+    expect(screen.getByRole("button", { name: "Undo" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Redo" })).toBeDisabled();
+
+    await user.click(grid());
+    await user.keyboard("{Control>}z{/Control}");
+    expect(grid().checked).toBe(atFirst);
+    await user.keyboard("{Control>}{Shift>}z{/Shift}{/Control}");
+    expect(grid().checked).toBe(!atFirst);
+    await user.click(screen.getByRole("button", { name: "Undo" }));
+    expect(grid().checked).toBe(atFirst);
+    await user.click(screen.getByRole("button", { name: "Redo" }));
+    expect(grid().checked).toBe(!atFirst);
+  });
+
+  it("leaves Ctrl+Z to a text field, but not to a list", async () => {
+    const user = userEvent.setup();
+    localStorage.removeItem(WORKING_V2_LOCAL_STORAGE_KEY);
+    render(<App />);
+    await user.keyboard("c");
+    await user.click(screen.getByRole("tab", { name: "Instrument" }));
+    const source = () =>
+      screen.getByRole<HTMLSelectElement>("combobox", { name: "Time zone source" });
+    const atFirst = source().value;
+    const other = atFirst === "fixed" ? "system" : "fixed";
+    await user.selectOptions(source(), other);
+
+    fireEvent.keyDown(screen.getByRole("textbox", { name: "New configuration name", hidden: true }), {
+      key: "z",
+      ctrlKey: true,
+    });
+    expect(source().value).toBe(other);
+    fireEvent.keyDown(source(), { key: "z", ctrlKey: true });
+    expect(source().value).toBe(atFirst);
   });
 
   it("p toggles the performance overlay and leaves the configuration panel alone", async () => {

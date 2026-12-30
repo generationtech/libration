@@ -45,6 +45,14 @@ export type { UserPresetsUiProps } from "./userPresetsPanelTypes";
 
 export type { DemoTransportUiProps };
 
+/** Taking settings back, and putting them in again. */
+export type ConfigHistoryUiProps = {
+  canUndo: boolean;
+  canRedo: boolean;
+  onUndo: () => void;
+  onRedo: () => void;
+};
+
 export type ConfigShellProps = {
   /** DOM id for the panel root (dialog labelling / launcher `aria-controls`). */
   panelDomId?: string;
@@ -54,6 +62,8 @@ export type ConfigShellProps = {
   workingV2Ref: RefObject<LibrationConfigV2 | null>;
   /** Optional guarded updater; inactive while {@link ALLOW_PHASE3_MUTATIONS} is false in App. */
   updateConfig?: (updater: (draft: LibrationConfigV2) => void) => void;
+  /** Adds the Undo and Redo buttons to the header. */
+  historyUi?: ConfigHistoryUiProps;
   /** Product instant for month-aware base-map selector copy (matches render-loop clock). */
   productInstantMs?: number;
   /**
@@ -137,11 +147,47 @@ function renderActiveTabContent(
   }
 }
 
+function HeaderButton({
+  label,
+  title,
+  path,
+  disabled,
+  onClick,
+}: {
+  label: string;
+  title?: string;
+  path: string;
+  disabled?: boolean;
+  onClick: () => void;
+}): ReactNode {
+  return (
+    <button
+      type="button"
+      className="config-shell__header-button"
+      aria-label={label}
+      title={title}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      <svg viewBox="0 0 14 14" fill="none" aria-hidden>
+        <path
+          d={path}
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </button>
+  );
+}
+
 export function ConfigShell({
   panelDomId = "libration-config-shell",
   onClose,
   workingV2Ref,
   updateConfig,
+  historyUi,
   productInstantMs,
   productTimeLiveEnough,
   issConfigStatusHint,
@@ -197,12 +243,26 @@ export function ConfigShell({
         <h1 id={titleId} className="config-shell__title">
           Configuration
         </h1>
+        {historyUi ? (
+          <>
+            <HeaderButton
+              label="Undo"
+              title="Undo (Ctrl+Z)"
+              path="M5 2L2 5l3 3M2 5h6.5a3.5 3.5 0 0 1 0 7H5"
+              disabled={!historyUi.canUndo}
+              onClick={historyUi.onUndo}
+            />
+            <HeaderButton
+              label="Redo"
+              title="Redo (Ctrl+Shift+Z)"
+              path="M9 2l3 3-3 3M12 5H5.5a3.5 3.5 0 0 0 0 7H9"
+              disabled={!historyUi.canRedo}
+              onClick={historyUi.onRedo}
+            />
+          </>
+        ) : null}
         {onClose ? (
-          <button type="button" className="config-shell__close" aria-label="Close" onClick={onClose}>
-            <svg viewBox="0 0 14 14" aria-hidden>
-              <path d="M2 2l10 10M12 2L2 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-            </svg>
-          </button>
+          <HeaderButton label="Close" path="M2 2l10 10M12 2L2 12" onClick={onClose} />
         ) : null}
       </header>
       <ConfigTabStrip

@@ -26,11 +26,12 @@
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 0.125rem;
   padding: 1rem 1rem 0.5rem 1.375rem;
 }
 
 .config-shell__title {
+  flex: 1;
   margin: 0;
   font-family: var(--config-shell-body-font, var(--display-font));
   font-size: 1.375rem;
@@ -38,7 +39,7 @@
   line-height: 1.3;
 }
 
-.config-shell__close {
+.config-shell__header-button {
   display: grid;
   place-items: center;
   width: 2rem;
@@ -52,12 +53,18 @@
   cursor: pointer;
 }
 
-.config-shell__close:hover {
+.config-shell__header-button:disabled {
+  color: var(--ivory-faint);
+  opacity: 0.5;
+  cursor: default;
+}
+
+.config-shell__header-button:hover:not(:disabled) {
   color: var(--ivory);
   background: rgba(206, 216, 230, 0.09);
 }
 
-.config-shell__close svg {
+.config-shell__header-button svg {
   width: 0.875rem;
   height: 0.875rem;
 }

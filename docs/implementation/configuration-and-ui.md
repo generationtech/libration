@@ -44,6 +44,10 @@ Normalizing on both sides of the updater means a caller cannot leave the documen
 
 Applying a commit does four things: swap the working document, re-derive `AppConfig`, conditionally rebuild the layer registry, and persist to `localStorage`. Persistence is skipped when a DEV visual scenario is active (see §2).
 
+### Undo and redo
+
+`updateConfig` in `App.tsx` records each user's change in a session-only history (`src/app/configHistory.ts`, [ADR 0050](../decisions/0050-undo-reverses-the-settings-a-change-touched.md)). A step holds only the settings that changed, found by comparing the documents. Undo and redo commit through the same path without being recorded. The time shown and the Sky panel are left out. `Ctrl+Z`, `Ctrl+Shift+Z`, and `Ctrl+Y` work with the panel open or closed, except in a text field, which keeps its own undo.
+
 ### When the layer registry is rebuilt
 
 A layer keeps the values it was constructed with, so changing one of them needs a new layer. The commit path decides that by comparison, not by a list of fields ([ADR 0038](../decisions/0038-layer-plans-decide-registry-rebuilds.md)):
@@ -108,7 +112,7 @@ Panel wording is written for the person using the instrument, not for the code: 
 
 Each Layers topic is a module in `src/components/config/layersTopics/`, or one of the `*Section.tsx` files for the larger subjects. `LayersTab.tsx` only selects between them. Single-value controls use the rows in `ConfigFieldRows.tsx`, and scene edits go through `sceneEdit.ts`; a read-only panel has no editor, so its controls are disabled.
 
-**Factory look.** `src/config/factoryLook.ts` defines which part of a configuration is its look: `scene`, `chrome.layout`, and `pins.presentation`. Restoring replaces only those with the ones a fresh install has; `chrome.displayTime`, chosen and custom pins, geography, data mode, and saved configurations stay. `App` keeps the replaced look for the session, and the panel offers to put it back until the look is edited again.
+**Factory look.** `src/config/factoryLook.ts` defines which part of a configuration is its look: `scene`, `chrome.layout`, and `pins.presentation`. Restoring replaces only those with the ones a fresh install has; `chrome.displayTime`, chosen and custom pins, geography, data mode, and saved configurations stay.
 
 Every edit routes through `updateConfig` → `commitWorkingV2Update`, so the panel cannot bypass normalization or persistence. Changes are saved immediately; there is no explicit save action.
 

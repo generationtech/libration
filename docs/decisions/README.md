@@ -55,6 +55,7 @@ An ADR belongs here when a future developer could plausibly reconsider the decis
 | [0047](0047-slim-top-band-by-default.md) | The top band is slim by default, and the full one is a setting | Superseded by 0048 |
 | [0048](0048-ticks-in-the-hour-row.md) | The slim top band is the hour row with the ticks in it | Accepted |
 | [0049](0049-seasons-supermoons-and-conjunctions-defined.md) | What counts as a season, a supermoon, and a conjunction | Accepted |
+| [0050](0050-undo-reverses-the-settings-a-change-touched.md) | Undo reverses the settings a change touched | Accepted |
 
 Format: `NNNN-short-title.md`, with Context, Decision, Consequences, and Status.
 

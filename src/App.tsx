@@ -23,6 +23,12 @@ import {
 } from "react";
 import { createAppSession, type AppFrameListener } from "./app/appFrame";
 import { startCanvasSession } from "./app/canvasSession";
+import {
+  createConfigHistory,
+  recordConfigChange,
+  redoConfigChange,
+  undoConfigChange,
+} from "./app/configHistory";
 import { followPresentationScale } from "./app/documentScale";
 import { NO_LIVE_DATA_STATUS } from "./app/liveDataStatus";
 import { keepMapView } from "./app/keepMapView";
@@ -51,7 +57,7 @@ import { PerformanceOverlay } from "./components/performance/PerformanceOverlay"
 import { Timeline } from "./components/timeline/Timeline";
 import { calendarMonthUtc1To12FromUnixMs } from "./config/baseMapMonthResolve";
 import { getActiveAppConfig } from "./config/displayPresets";
-import { applyLook, factoryLook, lookOf, type ConfigLook } from "./config/factoryLook";
+import { applyLook, factoryLook } from "./config/factoryLook";
 import { appConfigToV2, type LibrationConfigV2 } from "./config/v2/librationConfig";
 import { isSceneLayerEnabled } from "./config/v2/sceneConfig";
 import { showSkyEventOnMap } from "./config/v2/skyEventLayers";
@@ -127,6 +133,11 @@ function isTextEntryElement(target: EventTarget | null): boolean {
   return Boolean(
     target.closest("input, textarea, select, [contenteditable='true']"),
   );
+}
+
+/** Whether Ctrl+Z belongs to the field in use, which then takes back typing rather than a setting. */
+function hasItsOwnUndo(target: EventTarget | null): boolean {
+  return isTextEntryElement(target) && !(target instanceof HTMLSelectElement);
 }
 
 const NO_TARGETS: TrackableTargetCatalog = { cities: [], planets: [], milkyWayPoints: [] };
@@ -247,7 +258,9 @@ export default function App() {
     });
   }, [clock, derivedAppConfigRef, lifecycleHostRef, scenario, workingV2Ref]);
 
-  const updateConfig = useCallback(
+  const [configHistory] = useState(createConfigHistory);
+
+  const commitConfig = useCallback(
     (updater: (draft: LibrationConfigV2) => void) => {
       if (!ALLOW_PHASE3_MUTATIONS) {
         return;
@@ -262,31 +275,32 @@ export default function App() {
     [workingV2Ref, derivedAppConfigRef, registryRef, syncLifecycleConsumers],
   );
 
+  const updateConfig = useCallback(
+    (updater: (draft: LibrationConfigV2) => void) => {
+      const before = workingV2Ref.current;
+      commitConfig(updater);
+      recordConfigChange(configHistory, before, workingV2Ref.current, performance.now());
+    },
+    [commitConfig, configHistory, workingV2Ref],
+  );
+
+  const undo = useCallback(() => {
+    if (configHistory.done.length > 0) {
+      commitConfig((draft) => undoConfigChange(configHistory, draft));
+    }
+  }, [commitConfig, configHistory]);
+  const redo = useCallback(() => {
+    if (configHistory.undone.length > 0) {
+      commitConfig((draft) => redoConfigChange(configHistory, draft));
+    }
+  }, [commitConfig, configHistory]);
+
   const eventPlayback = useEventPlayback(clock, workingV2Ref, updateConfig);
   const publishEventPlayback = eventPlayback.publish;
 
-  /** What the last factory-look restore replaced, for the rest of this session. */
-  const [replacedLook, setReplacedLook] = useState<ConfigLook | null>(null);
   const factoryLookUi = useMemo(
-    () => ({
-      canUndo: replacedLook !== null,
-      onRestore: () => {
-        const current = workingV2Ref.current;
-        if (!current) {
-          return;
-        }
-        setReplacedLook(lookOf(current));
-        updateConfig((draft) => applyLook(draft, factoryLook()));
-      },
-      onUndo: () => {
-        if (replacedLook === null) {
-          return;
-        }
-        updateConfig((draft) => applyLook(draft, replacedLook));
-        setReplacedLook(null);
-      },
-    }),
-    [replacedLook, updateConfig, workingV2Ref],
+    () => ({ onRestore: () => updateConfig((draft) => applyLook(draft, factoryLook())) }),
+    [updateConfig],
   );
 
   const userPresetsUi = useMemo(
@@ -302,6 +316,7 @@ export default function App() {
         return r;
       },
       onLoadPreset: (id: string) => {
+        const before = workingV2Ref.current;
         if (
           !loadUserStoredPresetIntoWorking(
             storage,
@@ -313,6 +328,7 @@ export default function App() {
         ) {
           return;
         }
+        recordConfigChange(configHistory, before, workingV2Ref.current, performance.now());
         syncLifecycleConsumers();
         setActivePresetId(id);
         setIsDirtyFromPreset(false);
@@ -344,6 +360,7 @@ export default function App() {
       registryRef,
       bumpUserPresets,
       bumpConfigView,
+      configHistory,
       syncLifecycleConsumers,
     ],
   );
@@ -393,6 +410,17 @@ export default function App() {
         return;
       }
       const key = e.key.toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && (key === "z" || key === "y")) {
+        if (!hasItsOwnUndo(e.target)) {
+          e.preventDefault();
+          if (key === "y" || e.shiftKey) {
+            redo();
+          } else {
+            undo();
+          }
+        }
+        return;
+      }
       if (key !== "c" && key !== "p" && key !== "t" && key !== "e") {
         return;
       }
@@ -420,7 +448,7 @@ export default function App() {
     return () => {
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [isConfigOpen, view]);
+  }, [isConfigOpen, redo, undo, view]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -715,6 +743,12 @@ export default function App() {
             onClose={() => setIsConfigOpen(false)}
             workingV2Ref={workingV2Ref}
             updateConfig={updateConfig}
+            historyUi={{
+              canUndo: configHistory.done.length > 0,
+              canRedo: configHistory.undone.length > 0,
+              onUndo: undo,
+              onRedo: redo,
+            }}
             productInstantMs={configPanelInstantMs}
             productTimeLiveEnough={liveEnough}
             issConfigStatusHint={liveDataStatus.issHint}
