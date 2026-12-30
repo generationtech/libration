@@ -65,7 +65,8 @@ export {
 export { zonedCalendarDayStartMs } from "../core/wallTimeInZone";
 
 export { longitudeDegFromMapX, mapXFromLongitudeDeg };
-import { renderBottomChrome } from "./bottomChrome";
+import { renderBottomChrome, resolveBottomChromeTypography } from "./bottomChrome";
+import { bottomReadoutTopPx } from "./renderPlan/bottomChromeBandPlan";
 import type { BottomInformationBarState } from "./bottomChromeTypes";
 import { buildBottomHudReadoutLines } from "./bottomHudReadoutPlan";
 import { alignCrispLineX } from "./crispLines";
@@ -1548,6 +1549,22 @@ export function chromeMapSideBezelCrispXs(
     return null;
   }
   return [alignCrispLineX(topBandOriginXPx + 0.5), alignCrispLineX(topBandOriginXPx + vw - 0.5)];
+}
+
+/** Top edge, in layout px, of the clock and what is stacked on it; the viewport's bottom edge when hidden. */
+export function lowerLeftReadoutTopPx(chrome: DisplayChromeState): number {
+  const { bottomBand, displayChromeLayout, informationBar, viewport } = chrome;
+  if (!displayChromeLayout.bottomInformationBarVisible) {
+    return viewport.height;
+  }
+  return bottomReadoutTopPx(
+    informationBar.bottomHudReadoutLines,
+    resolveBottomChromeTypography(
+      viewport.width,
+      resolvedBottomTimeStackSizeMultiplier(displayChromeLayout),
+    ),
+    bottomBand.y + bottomBand.height,
+  );
 }
 
 /**

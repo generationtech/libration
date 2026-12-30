@@ -30,7 +30,7 @@ Strategic pointer: [`docs/ROADMAP.md`](ROADMAP.md) (phase 7 of the plan). Curren
 | Rank | Role | Entry |
 |------|------|--------|
 | 1 | Preferred remaining direction | [Lunar visibility and moonlight geometry](#lunar-visibility-and-moonlight-geometry) |
-| 2 | High-value follow-on | [Reference-city Moon altitude and azimuth](#reference-city-moon-altitude-and-azimuth) |
+| 2 | High-value follow-on | [Reference-city Moon altitude and azimuth](#reference-city-moon-altitude-and-azimuth), shipped except the always-visible status |
 | 3 | High-value follow-on | [Lunar nodes and eclipse relationships](#lunar-nodes-and-eclipse-relationships) |
 | 4 | Later Moon enhancement | [Earth-Moon distance, perigee, and apogee](#earth-moon-distance-perigee-and-apogee) |
 | 5 | Later Moon enhancement | [Symbolic lunar surface and face orientation](#symbolic-lunar-surface-and-face-orientation) |
@@ -120,18 +120,9 @@ Do not implement stars, constellations, photographic Milky Way imagery, or star 
 
 ### Reference-city Moon altitude and azimuth
 
-**Candidate.** High-value follow-on. Observer information for the existing reference-city concept — the same city already used by chrome time presentation and by LIB-011 observer-oriented libration. Do not create a separate Moon observer location.
+The sky panel ([LIB-121](work/LIB-121-sky-panel.md)) shows altitude, direction, rise, and set of the Sun and Moon for the reference city. It uses the same city as the chrome and the libration; do not create a separate Moon observer location.
 
-At minimum, preserve: Moon altitude; Moon azimuth; compass direction; above/below horizon state.
-
-Possible later extensions: Moon rise time; Moon set time; rise/set direction; additional observer circumstances. The existing [sunrise/sunset for selected city](#time-and-reference-frame-features) idea remains a sibling, not a replacement.
-
-Two independently configurable presentation modes are desired:
-
-- **Inspectable / detail presentation.** A richer Moon information surface, tooltip, or inspection view. Possible contents, not a frozen list: altitude; azimuth; above/below horizon; phase; illumination percentage; distance; rise/set information.
-- **Persistent chrome presentation.** Optional compact always-visible status associated with the reference city. Conceptual example only, not syntax or placement: `☾ +38° · SE`. Related chrome inventory: [status readouts](#display-chrome) and [current reference city readout](#display-chrome).
-
-A possible later sibling is equivalent **Sun** altitude/azimuth information. That is not a complete solar-observer design and should not expand this item into one.
+Still a **candidate**: an optional compact status that is always visible, associated with the reference city. Conceptual example only, not syntax or placement: `☾ +38° · SE`. Related chrome inventory: [status readouts](#display-chrome) and [current reference city readout](#display-chrome). The panel could also gain the Moon's phase, illuminated percentage, and distance.
 
 ### Lunar nodes and eclipse relationships
 
@@ -392,8 +383,7 @@ Candidates:
 - UTC-style display mode clarity.
 - compare two reference cities.
 - meeting-planning mode.
-- sunrise/sunset for selected city. See also [Reference-city Moon altitude and azimuth](#reference-city-moon-altitude-and-azimuth) for Moon altitude, azimuth, and possible later rise/set information using the same reference city.
-- Moon altitude / azimuth / compact chrome status for the reference city — see [Reference-city Moon altitude and azimuth](#reference-city-moon-altitude-and-azimuth).
+- compact chrome status of the Moon's altitude and azimuth for the reference city — see [Reference-city Moon altitude and azimuth](#reference-city-moon-altitude-and-azimuth).
 - civil-date boundary visualization.
 - date-line explanation aids.
 - leap second and time standard notes if ever needed.

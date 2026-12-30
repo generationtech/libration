@@ -94,6 +94,7 @@ import {
   buildDisplayChromeState,
   buildSceneRenderInput,
   createViewportFromCanvas,
+  lowerLeftReadoutTopPx,
   renderDisplayChrome,
 } from "./renderBridge";
 import { commitWorkingV2Update, deriveAppConfigFromV2 } from "./workingV2Commit";
@@ -113,6 +114,7 @@ export type AppSession = {
     targetCatalogKey: string;
     issTrackable: boolean;
     mapTopPx: number;
+    readoutTopPx: number;
   };
 };
 
@@ -137,6 +139,7 @@ export function createAppSession(options: {
       targetCatalogKey: "",
       issTrackable: false,
       mapTopPx: 0,
+      readoutTopPx: 0,
     },
   };
 }
@@ -152,8 +155,10 @@ export type AppFrameListener = {
   onLiveDataStatus: (status: LiveDataStatus) => void;
   onIssTrackable: (trackable: boolean) => void;
   onTargetCatalog: (catalog: TrackableTargetCatalog) => void;
-  /** Where the map starts below the top band, in CSS pixels. */
+  /** Where the map starts below the top band, in page pixels. */
   onMapTop: (px: number) => void;
+  /** Top edge of the clock and the lines stacked on it, in page pixels; the page's bottom edge when hidden. */
+  onReadoutTop: (px: number) => void;
   /**
    * Every frame. The clicked place as text, or null when there is none, and where it is on the
    * canvas in fractions of its size, or null when it is out of view.
@@ -205,9 +210,17 @@ export function renderAppFrame(
     }),
   );
   const sceneRect = sceneLayerViewportRectPx(viewport, chromeState.topBand.height);
-  if (sceneRect.y !== session.reported.mapTopPx) {
-    session.reported.mapTopPx = sceneRect.y;
-    listener.onMapTop(sceneRect.y);
+  // The page is not laid out at the presentation scale, only the canvas is.
+  const pagePxPerLayoutPx = canvas.clientHeight / viewport.height;
+  const mapTopPx = sceneRect.y * pagePxPerLayoutPx;
+  if (mapTopPx !== session.reported.mapTopPx) {
+    session.reported.mapTopPx = mapTopPx;
+    listener.onMapTop(mapTopPx);
+  }
+  const readoutTopPx = Math.round(lowerLeftReadoutTopPx(chromeState) * pagePxPerLayoutPx);
+  if (readoutTopPx !== session.reported.readoutTopPx) {
+    session.reported.readoutTopPx = readoutTopPx;
+    listener.onReadoutTop(readoutTopPx);
   }
   view.layout = {
     canvasCssWidth: viewport.width,

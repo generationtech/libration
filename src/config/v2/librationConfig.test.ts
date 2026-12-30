@@ -113,6 +113,15 @@ describe("librationConfig v2 (Phase 1)", () => {
     });
   });
 
+  it("keeps the sky panel off unless it was turned on, and keeps it on when saved", () => {
+    expect(normalizeDisplayChromeLayout({ skyPanelVisible: "yes" }).skyPanelVisible).toBe(false);
+    const config = defaultLibrationConfigV2();
+    expect(config.chrome.layout.skyPanelVisible).toBe(false);
+    config.chrome.layout.skyPanelVisible = true;
+    const saved: unknown = JSON.parse(JSON.stringify(config));
+    expect(normalizeLibrationConfig(saved as typeof config).chrome.layout.skyPanelVisible).toBe(true);
+  });
+
   it("normalizeDisplayChromeLayout defaults bottomTimeShowSeconds to false and accepts true", () => {
     expect(normalizeDisplayChromeLayout({}).bottomTimeShowSeconds).toBe(false);
     expect(

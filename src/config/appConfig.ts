@@ -333,6 +333,8 @@ export interface DisplayChromeLayoutConfig {
    * Same inclusive bounds as top-band hour-marker size multiplier; default 1 when omitted.
    */
   bottomTimeStackSizeMultiplier?: number;
+  /** Panel with the Sun and Moon in the reference city's sky. Omitted means hidden. */
+  skyPanelVisible?: boolean;
   /** Center tickmark tape (baseline + ticks) between the circle band and NATO row. */
   tickTapeVisible: boolean;
   /**
@@ -402,6 +404,7 @@ export const DEFAULT_DISPLAY_CHROME_LAYOUT_CONFIG: DisplayChromeLayoutConfig = {
   bottomTimeStackShowTime: true,
   bottomTimeShowSeconds: false,
   bottomTimeStackSizeMultiplier: 1,
+  skyPanelVisible: false,
   tickTapeVisible: true,
   timezoneLetterRowVisible: true,
   hourMarkers: cloneHourMarkersConfig(DEFAULT_HOUR_MARKERS_CONFIG),

@@ -66,6 +66,53 @@ function withInheritedProductFontFace(
   };
 }
 
+type ReadoutTypography = { primaryTimePx: number; secondaryReadoutPx: number };
+
+type ReadoutRow = { text: string; isClock: boolean; sizePx: number; topPx: number; heightPx: number };
+
+/**
+ * The stack stands on the bottom of the band and grows upwards: clock, then date, then notices above it. The clock
+ * therefore never moves when a notice comes or goes. Rows are listed from the bottom up.
+ */
+function readoutRows(
+  lines: BottomInformationBarState["bottomHudReadoutLines"],
+  { primaryTimePx, secondaryReadoutPx }: ReadoutTypography,
+  bottomPx: number,
+): ReadoutRow[] {
+  const time = lines.filter((row) => row.role === "time");
+  const date = lines.filter((row) => row.role === "date");
+  const notices = lines.filter((row) => row.role === "eclipse" || row.role === "eventNotice");
+  const rows: ReadoutRow[] = [];
+  let edgePx = bottomPx;
+  const stack = (group: typeof lines, isClock: boolean): void => {
+    const sizePx = isClock ? primaryTimePx : secondaryReadoutPx;
+    const heightPx = sizePx * (isClock ? CLOCK_ROW_HEIGHT_EM : SECONDARY_ROW_HEIGHT_EM);
+    for (const { text } of [...group].reverse()) {
+      edgePx -= heightPx;
+      rows.push({ text, isClock, sizePx, topPx: edgePx, heightPx });
+    }
+  };
+  stack(time, true);
+  if (time.length > 0) {
+    edgePx -= secondaryReadoutPx * CLOCK_GAP_EM;
+  }
+  stack(date, false);
+  if (notices.length > 0 && time.length + date.length > 0) {
+    edgePx -= secondaryReadoutPx * NOTICE_GAP_EM;
+  }
+  stack(notices, false);
+  return rows;
+}
+
+/** Top edge of the readouts, or the bottom of the band when there are none. */
+export function bottomReadoutTopPx(
+  lines: BottomInformationBarState["bottomHudReadoutLines"],
+  typography: ReadoutTypography,
+  bottomPx: number,
+): number {
+  return readoutRows(lines, typography, bottomPx).pop()?.topPx ?? bottomPx;
+}
+
 /**
  * Full bottom-band overlay: resolved band plate (structural rect) then lower-left readouts.
  * Band fill defaults to transparent so the map-backed appearance matches the pre–Phase 2 text-only path.
@@ -94,7 +141,6 @@ export function buildBottomChromeBandRenderPlan(options: {
   const pid = options.productDefaultFontAssetId;
   const timePolicy = withInheritedProductFontFace(resolveBottomChromeTimePolicy(colors), pid);
   const datePolicy = withInheritedProductFontFace(resolveBottomChromeDatePolicy(colors), pid);
-  const timePx = options.typography.primaryTimePx;
 
   const items: RenderPlan["items"] = [
     {
@@ -107,41 +153,14 @@ export function buildBottomChromeBandRenderPlan(options: {
     },
   ];
 
-  /**
-   * The stack stands on the bottom of the band and grows upwards: clock, then date, then notices above it. The clock
-   * therefore never moves when a notice comes or goes.
-   */
-  const lines = options.ib.bottomHudReadoutLines;
-  const time = lines.filter((row) => row.role === "time");
-  const date = lines.filter((row) => row.role === "date");
-  const notices = lines.filter((row) => row.role === "eclipse" || row.role === "eventNotice");
-  const secondaryPx = options.typography.secondaryReadoutPx;
-
-  let bottomY = band.y + band.height;
-  const pushRow = (text: string, policy: BottomChromeTextVisualPolicy, sizePx: number, rowHeightEm: number) => {
-    const rowHeightPx = sizePx * rowHeightEm;
+  for (const row of readoutRows(options.ib.bottomHudReadoutLines, options.typography, band.y + band.height)) {
+    const policy = row.isClock ? timePolicy : datePolicy;
     emitGlyphToRenderPlan(
-      createBottomChromeTextGlyph(text.length > 0 ? text : "\u00a0", policy, { textAlign: "left", shadow }),
-      { cx: padX, cy: bottomY - rowHeightPx / 2, size: sizePx },
+      createBottomChromeTextGlyph(row.text.length > 0 ? row.text : "\u00a0", policy, { textAlign: "left", shadow }),
+      { cx: padX, cy: row.topPx + row.heightPx / 2, size: row.sizePx },
       gctx,
       items,
     );
-    bottomY -= rowHeightPx;
-  };
-  for (const row of [...time].reverse()) {
-    pushRow(row.text, timePolicy, timePx, CLOCK_ROW_HEIGHT_EM);
-  }
-  if (time.length > 0) {
-    bottomY -= secondaryPx * CLOCK_GAP_EM;
-  }
-  for (const row of [...date].reverse()) {
-    pushRow(row.text, datePolicy, secondaryPx, SECONDARY_ROW_HEIGHT_EM);
-  }
-  if (notices.length > 0 && time.length + date.length > 0) {
-    bottomY -= secondaryPx * NOTICE_GAP_EM;
-  }
-  for (const row of [...notices].reverse()) {
-    pushRow(row.text, datePolicy, secondaryPx, SECONDARY_ROW_HEIGHT_EM);
   }
 
   return { items };

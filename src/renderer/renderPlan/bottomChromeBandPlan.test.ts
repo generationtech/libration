@@ -18,7 +18,7 @@ import { BOTTOM_CHROME_STYLE } from "../../config/bottomChromeStyle";
 import { computeBottomChromeLayout } from "../bottomChromeLayout";
 import { resolveBottomChromeTypography } from "../bottomChrome";
 import type { BottomInformationBarState } from "../bottomChromeTypes";
-import { buildBottomChromeBandRenderPlan } from "./bottomChromeBandPlan";
+import { bottomReadoutTopPx, buildBottomChromeBandRenderPlan } from "./bottomChromeBandPlan";
 import { DEFAULT_TOP_BAND_TEXT_HOUR_MARKER_FONT_ASSET_ID } from "../../config/appConfig";
 
 const GLYPH_CTX = { fontRegistry: loadBundledFontAssetRegistry() };
@@ -208,6 +208,22 @@ describe("buildBottomChromeBandRenderPlan", () => {
     expect(withTexts[2]!.text).toBe("Eclipse not visible from Knoxville");
     expect(withTexts[1]!.y - withTexts[2]!.y).toBeGreaterThan(withTexts[2]!.font.sizePx);
     expect(withTexts[2]!.font.sizePx).toBeLessThan(withTexts[0]!.font.sizePx);
+  });
+
+  it("reports the top of the readouts, higher with each line stacked on the clock", () => {
+    const typo = resolveBottomChromeTypography(800);
+    const [date, time] = sampleInformationBar(800).bottomHudReadoutLines;
+    const clockOnly = bottomReadoutTopPx([time!], typo, 472);
+    const withDate = bottomReadoutTopPx([date!, time!], typo, 472);
+    const withStatus = bottomReadoutTopPx(
+      [date!, time!, { role: "eclipse", text: "Eclipse not visible from Knoxville" }],
+      typo,
+      472,
+    );
+    expect(clockOnly).toBeLessThan(472);
+    expect(withDate).toBeLessThan(clockOnly);
+    expect(withStatus).toBeLessThan(withDate);
+    expect(bottomReadoutTopPx([], typo, 472)).toBe(472);
   });
 
   it("omits the eclipse row when status is absent", () => {

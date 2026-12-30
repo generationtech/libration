@@ -42,6 +42,7 @@ import {
 import { commitWorkingV2Update } from "./app/workingV2Commit";
 import { ConfigShell } from "./components/config/ConfigShell";
 import { ALLOW_PHASE3_MUTATIONS } from "./components/config/phase3Flags";
+import { SkyPanel } from "./components/sky/SkyPanel";
 import { EclipseInfoPanel } from "./components/eclipse/EclipseInfoPanel";
 import { MapPointReadout, placeMapPointReadout } from "./components/mapPoint/MapPointReadout";
 import { PerformanceOverlay } from "./components/performance/PerformanceOverlay";
@@ -184,6 +185,7 @@ export default function App() {
   const [issTrackable, setIssTrackable] = useState(false);
   const [targetCatalog, setTargetCatalog] = useState(NO_TARGETS);
   const [mapTopPx, setMapTopPx] = useState(0);
+  const [readoutTopPx, setReadoutTopPx] = useState(0);
   const [clickedPlace, setClickedPlace] = useState<MapPointText | null>(null);
   const clickedPlaceRef = useRef<HTMLDivElement | null>(null);
   const controlsRef = useRef<HTMLDivElement | null>(null);
@@ -435,6 +437,7 @@ export default function App() {
       onIssTrackable: setIssTrackable,
       onTargetCatalog: setTargetCatalog,
       onMapTop: setMapTopPx,
+      onReadoutTop: setReadoutTopPx,
       onClickedPlace: (text, at) => {
         setClickedPlace((shown) =>
           shown?.position === text?.position && shown?.solarTime === text?.solarTime ? shown : text,
@@ -458,7 +461,12 @@ export default function App() {
     trackableTargetAvailabilityFromCatalog(targetCatalog, issTrackable),
   );
 
-  const { displayTime } = derivedAppConfigRef.current;
+  const { displayTime, displayChromeLayout } = derivedAppConfigRef.current;
+  const isSkyShown = displayChromeLayout.skyPanelVisible === true;
+  const toggleSky = (): void =>
+    updateConfig((draft) => {
+      draft.chrome.layout.skyPanelVisible = !isSkyShown;
+    });
 
   const shellClass = [
     "app-shell",
@@ -474,6 +482,7 @@ export default function App() {
       style={
         {
           "--map-top": `${mapTopPx}px`,
+          "--readout-top": `${readoutTopPx}px`,
           "--controls-height": `${controlsHeightPx}px`,
         } as CSSProperties
       }
@@ -516,6 +525,13 @@ export default function App() {
         productInstantMs={eclipsePanelInstantMs}
         configOpen={isConfigOpen}
       />
+      {isSkyShown ? (
+        <SkyPanel
+          displayTime={displayTime}
+          productInstantMs={eclipsePanelInstantMs}
+          onClose={toggleSky}
+        />
+      ) : null}
       <div ref={controlsRef} className="scene-controls">
         <div className="scene-controls__panel scene-toolbar">
           <label className="scene-toolbar__field">
@@ -578,6 +594,15 @@ export default function App() {
             onClick={() => view.resetCamera()}
           >
             Reset view
+          </button>
+          <button
+            type="button"
+            className="scene-toolbar__button"
+            aria-label={isSkyShown ? "Hide the sky panel" : "Show the sky over the reference city"}
+            aria-expanded={isSkyShown}
+            onClick={toggleSky}
+          >
+            Sky
           </button>
           <button
             type="button"

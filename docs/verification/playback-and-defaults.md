@@ -23,6 +23,14 @@ Needs `./dev visual-run`; no scenario opens the timeline.
 3. Pause, step, each speed, and a typed date work from live and from another time without a jump.
 4. Editing Demo time or starting event playback takes over. Live returns to the present; so does a reload.
 
+## Sky panel (LIB-121)
+
+Needs `./dev visual-run`; no scenario opens the panel.
+
+1. It stands clear of the clock and every line above it, with its whole table visible, at 390×844, 844×390, 1366×768, 1920×1080, and 3840×2160.
+2. The dots sit on the lines, at the time shown. Pointing at the chart moves them and the table to that time; leaving returns them.
+3. It clears the eclipse panel, the timeline, and an open Config panel. At 390 px wide, opening the eclipse panel hides it until that is closed.
+
 ## Default HUD and pin presentation
 
 Factory/fresh config (missing `libration.workingConfigV2.v1`, or reset to defaults), ordinary mode:

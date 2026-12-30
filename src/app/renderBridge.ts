@@ -26,6 +26,7 @@ import type {
 
 export {
   buildDisplayChromeState,
+  lowerLeftReadoutTopPx,
   renderDisplayChrome,
   type DisplayChromeState,
 } from "../renderer/displayChrome";

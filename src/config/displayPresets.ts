@@ -84,6 +84,7 @@ function cloneConfig(config: AppConfig): AppConfig {
       bottomTimeStackShowTime: dcl.bottomTimeStackShowTime !== false,
       bottomTimeShowSeconds: dcl.bottomTimeShowSeconds === true,
       bottomTimeStackSizeMultiplier: resolvedBottomTimeStackSizeMultiplier(dcl),
+      skyPanelVisible: dcl.skyPanelVisible === true,
       tickTapeVisible: dcl.tickTapeVisible,
       timezoneLetterRowVisible: dcl.timezoneLetterRowVisible,
       hourMarkers: cloneHourMarkersConfig(dcl.hourMarkers),
