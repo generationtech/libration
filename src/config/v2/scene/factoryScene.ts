@@ -69,6 +69,7 @@ import { normalizeSolarMeridiansPresentation } from "../../../core/solarMeridian
 import { normalizeCountryBordersPresentation } from "../../../core/countryBordersPresentation";
 import { normalizeClimateBandsPresentation } from "../../../core/climateBandsPresentation";
 import { normalizeTectonicPlatesPresentation } from "../../../core/tectonicPlatesPresentation";
+import { normalizeOceanCurrentsPresentation } from "../../../core/oceanCurrentsPresentation";
 import { normalizeTimeZonesPresentation } from "../../../core/timeZonesPresentation";
 import { DEFAULT_LUNAR_LOCUS_STROKE_RGB } from "../../../core/lunarLocus";
 import {
@@ -366,6 +367,19 @@ const TECTONIC_PLATES: SceneLayerInstance = {
   },
 };
 
+const OCEAN_CURRENTS: SceneLayerInstance = {
+  id: "oceanCurrents",
+  family: "reference",
+  type: "referenceGrid",
+  enabled: false,
+  order: 2.54,
+  source: {
+    kind: "derived",
+    product: "oceanCurrents",
+    parameters: { ...normalizeOceanCurrentsPresentation(undefined) },
+  },
+};
+
 const LUNAR_HORIZON: SceneLayerInstance = {
   id: "lunarHorizon",
   family: "astronomy",
@@ -454,6 +468,7 @@ const DEFAULT_STACK: readonly SceneLayerInstance[] = [
   CIVIL_DATES,
   SOLAR_MERIDIANS,
   CLIMATE_BANDS,
+  OCEAN_CURRENTS,
   TECTONIC_PLATES,
   COUNTRY_BORDERS,
   LUNAR_HORIZON,

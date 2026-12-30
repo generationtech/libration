@@ -29,3 +29,17 @@ Kinds of line follow the step classes: `spreading` (OSR, CRB), `transform` (OTF,
 ```bash
 ./dev npm run earth:plates -- path/to/PB2002_steps.json path/to/PB2002_plates.json
 ```
+
+## `ocean-currents.bin`
+
+| | |
+|---|---|
+| Source | Variables `U`, `V`, `SST`, and `N` of [`drifter_annualmeans`](https://erddap.aoml.noaa.gov/gdp/erddap/griddap/drifter_annualmeans.html), one NetCDF file each, data through 28 February 2023. L. C. Laurindo, A. J. Mariano, and R. Lumpkin, "An improved near-surface velocity climatology for the global ocean from drifter observations", *Deep-Sea Research I* 124, 2017, [doi:10.1016/j.dsr.2017.04.009](https://doi.org/10.1016/j.dsr.2017.04.009) |
+| SHA-256 | `U.nc` `d85621d07001fcd04a943175300fec16c160e195253608fa180a12e34432049f`, `V.nc` `9ef42292e18b439bea1d978e51379fc9630c94051147a01b512ab261568df3b7`, `SST.nc` `8b71a55fa3090c58dcce4d79191046d93badca685eed7b75ab16fd8221e08b4b`, `N.nc` `83f8f84f9431384fabc6b60f4d46e101d1c41352fbe521b700038f0c61987195` |
+| Licence | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit the NOAA Global Drifter Program; the layer draws it on the map |
+
+The file is made from the data, not a copy of it: the flow is smoothed, and traced as evenly spaced lines that run the way the water does. Kinds are `warm`, `cold`, and `even`, by how the water compares with the mean of the sea at its latitude, with `Strong` added from 25 cm/s. Flow below 3.5 cm/s is left out. Names are ours (`tools/earth/oceanCurrentNames.ts`).
+
+```bash
+./dev npm run earth:currents -- path/to/folder
+```

@@ -61,6 +61,10 @@ import {
   normalizeTectonicPlatesPresentation,
 } from "../../../core/tectonicPlatesPresentation";
 import {
+  type OceanCurrentsPresentation,
+  normalizeOceanCurrentsPresentation,
+} from "../../../core/oceanCurrentsPresentation";
+import {
   type TimeZonesPresentation,
   normalizeTimeZonesPresentation,
 } from "../../../core/timeZonesPresentation";
@@ -446,6 +450,21 @@ export function applyTectonicPlatesPresentationToScene(
     ...patch,
   });
   return mergeLayerParameters(scene, "tectonicPlates", "derived", { ...next });
+}
+
+export function oceanCurrentsPresentationFromScene(scene: SceneConfig): OceanCurrentsPresentation {
+  return normalizeOceanCurrentsPresentation(layerParameters(scene, "oceanCurrents", "derived"));
+}
+
+export function applyOceanCurrentsPresentationToScene(
+  scene: SceneConfig,
+  patch: { [K in keyof OceanCurrentsPresentation]?: unknown },
+): SceneConfig {
+  const next = normalizeOceanCurrentsPresentation({
+    ...oceanCurrentsPresentationFromScene(scene),
+    ...patch,
+  });
+  return mergeLayerParameters(scene, "oceanCurrents", "derived", { ...next });
 }
 
 export function lunarHorizonPresentationFromScene(scene: SceneConfig): LunarHorizonPresentation {

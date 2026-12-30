@@ -43,6 +43,8 @@ import {
   solarMeridiansPresentationFromScene,
   applyClimateBandsPresentationToScene,
   climateBandsPresentationFromScene,
+  applyOceanCurrentsPresentationToScene,
+  oceanCurrentsPresentationFromScene,
   applyTectonicPlatesPresentationToScene,
   tectonicPlatesPresentationFromScene,
   applyCountryBordersPresentationToScene,
@@ -141,7 +143,7 @@ describe("SceneConfig (Phase 1)", () => {
     } as LibrationConfigV2);
     expect(v2.scene?.orderingMode).toBe("user");
     expect(v2.scene?.baseMap.opacity).toBe(1);
-    expect(v2.scene?.layers).toHaveLength(23);
+    expect(v2.scene?.layers).toHaveLength(24);
     expect(v2.scene?.layers.some((l) => l.id === "lunarEclipse")).toBe(true);
     expect(v2.scene?.layers.some((l) => l.id === "planetaryObjects")).toBe(true);
     expect(v2.scene?.layers.some((l) => l.id === "milkyWay")).toBe(true);
@@ -1005,6 +1007,25 @@ describe("SceneConfig (Phase 1)", () => {
       strokeThickness: "normal",
       showNames: true,
       showTint: false,
+    });
+  });
+
+  it("adds oceanCurrents off to a scene saved before it existed, and repairs its values", () => {
+    const base = defaultLibrationConfigV2();
+    const added = normalizeLibrationConfig({
+      ...base,
+      scene: { ...base.scene, layers: base.scene.layers.filter((row) => row.id !== "oceanCurrents") },
+    });
+    expect(isSceneLayerEnabled(added.scene, "oceanCurrents")).toBe(false);
+    const repaired = normalizeLibrationConfig({
+      ...base,
+      scene: applyOceanCurrentsPresentationToScene(base.scene, { coldColor: "icy", showNames: false }),
+    });
+    expect(oceanCurrentsPresentationFromScene(repaired.scene)).toEqual({
+      warmColor: "#ff9478",
+      coldColor: "#6fc8ff",
+      strokeThickness: "normal",
+      showNames: false,
     });
   });
 

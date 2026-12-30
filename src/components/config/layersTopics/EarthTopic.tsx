@@ -15,9 +15,11 @@ import type { ReactElement } from "react";
 import {
   applyClimateBandsPresentationToScene,
   applyCountryBordersPresentationToScene,
+  applyOceanCurrentsPresentationToScene,
   applyTectonicPlatesPresentationToScene,
   climateBandsPresentationFromScene,
   countryBordersPresentationFromScene,
+  oceanCurrentsPresentationFromScene,
   tectonicPlatesPresentationFromScene,
   type SceneConfig,
 } from "../../../config/v2/sceneConfig";
@@ -35,6 +37,7 @@ const THICKNESS_OPTIONS = capitalizedOptions(ASTRONOMY_PATH_THICKNESS_IDS);
 export function EarthTopic(props: { scene: SceneConfig; edit?: EditScene }): ReactElement {
   const { scene, edit } = props;
   const bands = climateBandsPresentationFromScene(scene);
+  const currents = oceanCurrentsPresentationFromScene(scene);
   const plates = tectonicPlatesPresentationFromScene(scene);
   const borders = countryBordersPresentationFromScene(scene);
   return (
@@ -76,6 +79,41 @@ export function EarthTopic(props: { scene: SceneConfig; edit?: EditScene }): Rea
         checked={bands.showNames}
         onChange={
           edit && ((showNames) => edit((s) => applyClimateBandsPresentationToScene(s, { showNames })))
+        }
+      />
+      <ConfigColorRow
+        label="Warm currents color"
+        title="Where the water is warmer than the sea usually is at that latitude."
+        value={currents.warmColor}
+        onChange={
+          edit &&
+          ((warmColor) => edit((s) => applyOceanCurrentsPresentationToScene(s, { warmColor })))
+        }
+      />
+      <ConfigColorRow
+        label="Cold currents color"
+        title="Where the water is colder than the sea usually is at that latitude."
+        value={currents.coldColor}
+        onChange={
+          edit &&
+          ((coldColor) => edit((s) => applyOceanCurrentsPresentationToScene(s, { coldColor })))
+        }
+      />
+      <ConfigSelectRow
+        label="Current thickness"
+        value={currents.strokeThickness}
+        options={THICKNESS_OPTIONS}
+        onChange={
+          edit &&
+          ((strokeThickness) =>
+            edit((s) => applyOceanCurrentsPresentationToScene(s, { strokeThickness })))
+        }
+      />
+      <ConfigCheckboxRow
+        label="Name currents"
+        checked={currents.showNames}
+        onChange={
+          edit && ((showNames) => edit((s) => applyOceanCurrentsPresentationToScene(s, { showNames })))
         }
       />
       <ConfigColorRow

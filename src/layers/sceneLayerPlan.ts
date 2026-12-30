@@ -37,6 +37,7 @@ import {
   countryBordersPresentationFromScene,
   climateBandsPresentationFromScene,
   tectonicPlatesPresentationFromScene,
+  oceanCurrentsPresentationFromScene,
   timeZonesPresentationFromScene,
   civilDatesPresentationFromScene,
   solarMeridiansPresentationFromScene,
@@ -189,6 +190,7 @@ export function resolveSceneOverlaySpec(
 const CREDIT_ROWS: readonly (readonly SceneContentId[])[] = [
   ["timeZones", "civilDates"],
   ["tectonicPlates"],
+  ["oceanCurrents"],
 ];
 
 /** How many credits stand above that of a layer. */
@@ -430,6 +432,16 @@ function resolveDerivedOverlaySpec(
           opacity,
           presentation: tectonicPlatesPresentationFromScene(config.scene),
           creditRow: creditRowOf(config.scene, "tectonicPlates"),
+        },
+      };
+    case "oceanCurrents":
+      return {
+        kind: "oceanCurrents",
+        input: {
+          zIndex,
+          opacity,
+          presentation: oceanCurrentsPresentationFromScene(config.scene),
+          creditRow: creditRowOf(config.scene, "oceanCurrents"),
         },
       };
     case "lunarHorizon":

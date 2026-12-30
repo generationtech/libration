@@ -88,6 +88,7 @@ export const VISUAL_SCENARIO_IDS = [
   "civil-dates",
   "solar-noon-midnight",
   "climate-bands",
+  "ocean-currents",
   "tectonic-plates",
   "country-borders",
   "full-top-band",
@@ -128,6 +129,7 @@ export const VISUAL_SCENARIO_UTC = {
   "time-zones": "2026-07-15T09:40:00.000Z",
   "civil-dates": "2026-07-15T17:20:00.000Z",
   "solar-noon-midnight": "2026-07-15T09:40:00.000Z",
+  "ocean-currents": "2026-04-10T17:00:00.000Z",
   "tectonic-plates": "2026-04-10T04:00:00.000Z",
   "climate-bands": "2026-06-21T12:00:00.000Z",
   "country-borders": "2026-04-10T12:00:00.000Z",
@@ -513,6 +515,20 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
           solarShading: true,
           grid: false,
           climateBands: true,
+          cityPins: false,
+        });
+      }),
+  },
+  "ocean-currents": {
+    id: "ocean-currents",
+    startIsoUtc: VISUAL_SCENARIO_UTC["ocean-currents"],
+    purpose: "Ocean currents with their names, the Atlantic and the Americas by day.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC["ocean-currents"], (draft) => {
+        draft.scene = applyLayerEnablementToScene(draft.scene, {
+          solarShading: true,
+          grid: false,
+          oceanCurrents: true,
           cityPins: false,
         });
       }),

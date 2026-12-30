@@ -123,6 +123,14 @@ Scenario `climate-bands`; switch it on under Config → Layers → Show or hide.
 - Names stand on their lines and clear of the clock, and can be seen with the settings open.
 - The tints end at the lines, and the map reads through them.
 
+## Ocean currents (LIB-143)
+
+Scenario `ocean-currents`; switch it on under Config → Layers → Show or hide.
+
+- The Gulf Stream, Kuroshio, and Agulhas Current are thick and coral; the California, Humboldt, and Benguela currents are blue and run toward the equator.
+- Arrowheads keep their size and spacing when zoomed in.
+- Lines can be read by day and at night, and stay off the land.
+
 ## Tectonic plates (LIB-142)
 
 Scenario `tectonic-plates`; switch it on under Config → Layers → Show or hide.

@@ -1,16 +1,17 @@
 # Development state
 
 Updated: 2026-12-30
-Status: ACTIVE
+Status: IDLE
 
 ## Active work item
 
-[LIB-143](work/LIB-143-ocean-currents.md) — ocean currents, the last of the four Earth layers.
+None. The four Earth layers the owner asked for are built (LIB-140 to LIB-143). Next: owner direction, either another group from the map layer backlog or phase 10.
 
 ## Queue
 
 Candidates, not yet written up:
 
+- Keep the names of different map layers clear of each other when several are on (LIB-143).
 - Say "tomorrow" by local date in eclipse and Milky Way lines (LIB-131).
 - Show some planets when the Planets layer is switched on and none is chosen (LIB-133).
 - A test in `lunarEclipseVisibilityFootprint.test.ts` limits wall time to 200 ms and can fail on a busy machine (LIB-135).
@@ -22,11 +23,13 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-142](work/LIB-142-tectonic-plates.md) — the map can show the tectonic plates, what happens at each boundary, and which plate stays up
+[LIB-143](work/LIB-143-ocean-currents.md) — the map can show the currents of the sea, and whether their water is warm or cold
 
-Previous: [LIB-141](work/LIB-141-climate-bands.md) — the map can show the tropical, temperate, and polar bands
+Previous: [LIB-142](work/LIB-142-tectonic-plates.md) — the map can show the tectonic plates, what happens at each boundary, and which plate stays up
 
-Before that: [LIB-140](work/LIB-140-country-borders.md) — the map can show country borders, dashed where they are disputed
+Before that: [LIB-141](work/LIB-141-climate-bands.md) — the map can show the tropical, temperate, and polar bands
+
+Then: [LIB-140](work/LIB-140-country-borders.md) — the map can show country borders, dashed where they are disputed
 
 Then: [LIB-139](work/LIB-139-solar-noon-and-midnight.md) — the map can show where it is noon and midnight by the Sun; the Time layers are complete
 
@@ -39,8 +42,6 @@ Then: [LIB-136](work/LIB-136-first-run.md) — a first visit starts with the tim
 Then: [LIB-135](work/LIB-135-settings-search.md) — settings can be found by a word, from the panel or with the / key
 
 Then: [LIB-134](work/LIB-134-settings-files.md) — settings and presets can be saved to a file and opened in another browser
-
-Then: [LIB-133](work/LIB-133-partial-presets.md) — presets hold chosen parts of the settings and can be combined; six come with Libration
 
 ## Blockers
 

@@ -66,7 +66,7 @@ const LAYER_GROUPS: readonly { title: string; keys: readonly SceneContentId[] }[
     ],
   },
   { title: "Planets and stars", keys: ["planetaryObjects", "milkyWay"] },
-  { title: "Earth", keys: ["tectonicPlates", "climateBands", "countryBorders"] },
+  { title: "Earth", keys: ["climateBands", "oceanCurrents", "tectonicPlates", "countryBorders"] },
   { title: "Time", keys: ["timeZones", "civilDates", "solarMeridians"] },
   { title: "Live data", keys: ["globalCloudsIr", "earthquakes", "orbitalTracks"] },
 ];
@@ -89,6 +89,7 @@ const LAYER_LABELS: Record<SceneContentId, string> = {
   countryBorders: "Country borders",
   climateBands: "Climate bands",
   tectonicPlates: "Tectonic plates",
+  oceanCurrents: "Ocean currents",
   timeZones: "Time zones",
   civilDates: "Dates",
   solarMeridians: "Solar noon and midnight",
@@ -109,6 +110,8 @@ const LAYER_TITLES: Partial<Record<SceneContentId, string>> = {
     "The tropical, temperate, and polar parts of the world, by how high the Sun can stand. For climates by weather, choose the Köppen base map.",
   tectonicPlates:
     "Where the plates of Earth part, meet, and slide past each other. Teeth point from the plate that goes under to the one that stays up.",
+  oceanCurrents:
+    "The mean flow at the surface of the sea over a year, from drifting buoys. Coral where the water is warmer than usual for its latitude, blue where it is colder.",
   timeZones: "Lines where clocks change at the time shown, and what they are set to.",
   civilDates: "The date line, where it is midnight by the clock, and the date on each side.",
   solarMeridians:

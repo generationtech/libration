@@ -64,6 +64,7 @@ const COMPOSITION_ELIGIBLE_DERIVED_PRODUCTS = new Set<string>([
   "countryBorders",
   "climateBands",
   "tectonicPlates",
+  "oceanCurrents",
   "timeZones",
   "civilDates",
   "solarMeridians",

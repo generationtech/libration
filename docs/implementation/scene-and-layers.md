@@ -21,10 +21,10 @@ The registry is **rebuilt, not mutated**, when composition-relevant configuratio
 
 ## The default scene stack
 
-`SCENE_STACK_LAYER_IDS` in `src/config/v2/scene/sceneTypes.ts` defines the twenty-three known overlay ids, in canonical order:
+`SCENE_STACK_LAYER_IDS` in `src/config/v2/scene/sceneTypes.ts` defines the twenty-four known overlay ids, in canonical order:
 
 ```
-solarShading, grid, staticEquirectOverlay, globalCloudsIr, milkyWay, timeZones, civilDates, solarMeridians, climateBands, tectonicPlates, countryBorders, lunarHorizon, solarEclipse, lunarEclipse,
+solarShading, grid, staticEquirectOverlay, globalCloudsIr, milkyWay, timeZones, civilDates, solarMeridians, climateBands, oceanCurrents, tectonicPlates, countryBorders, lunarHorizon, solarEclipse, lunarEclipse,
 earthquakes, orbitalTracks, planetaryObjects, cityPins, subsolarMarker, lunarGroundTrack,
 lunarLocus, sublunarMarker, solarAnalemma
 ```
@@ -46,6 +46,7 @@ The base map is separate; it is the foundational part of the composition, not an
 | Dates | `civilDatesLayer.ts` | The date line, midnight by the clock, the date on each side, and a tint over every other date. It uses the map of the time zones row and is loaded and credited like it; with both layers on, only the time zones credit is drawn. `src/core/civilDates.ts` finds the dates and tells the two lines apart: clocks more than 12 hours apart meet only at the date line. `src/core/timeZoneMapOutline.ts` joins lines into closed outlines for the tint. The tinted dates are those with an odd day number, so a place changes only at its own midnight. The date line is that of today at every time shown. Around the South Pole station, which keeps New Zealand time, the date changes too. Factory **off**. |
 | Solar noon and midnight | `solarMeridiansLayer.ts` | The meridian of the subsolar point and the one opposite, from pole to pole, with names. By the Sun, not by any clock. Needs no map data. Factory **off**. |
 | Climate bands | `climateBandsLayer.ts` | The equator, tropics, and polar circles, with a tint over the tropical and polar bands. `src/core/climateBands.ts` places them by the tilt of the axis that the Sun marker uses. By the Sun, not by weather. Factory **off**. |
+| Ocean currents | `oceanCurrentsLayer.ts` | The mean flow at the surface over a year: lines with arrowheads, thicker from 25 cm/s, colored by whether the water is at least 0.8 °C warmer or colder than the sea at that latitude, and names. The bundled lines run the way the water does. `tools/earth/oceanCurrentsLib.ts` traces them and moves the names off the lines, toward the sea. Loaded and credited like tectonic plates. Factory **off**. |
 | Tectonic plates | `tectonicPlatesLayer.ts` | Plate boundaries by what happens there, with teeth toward the plate that stays up, and the names of the plates. The bundled lines of a subduction run with that plate on their left; `tools/earth/tectonicPlatesLib.ts` sees to it. Loaded like country borders. The credit its licence asks for is on the map; `CREDIT_ROWS` in `sceneLayerPlan.ts` gives each source a row. Factory **off**. |
 | Country borders | `countryBordersLayer.ts` | Borders on land, dashed where Natural Earth marks them as disputed or never fixed. Today's, whatever the time shown. The lines come from a bundled file ([ADR 0053](../decisions/0053-bundled-maps-of-earth.md); format in `src/core/earthMap.ts`, made by `tools/earth/`) that `App.tsx` loads when the layer is first on. Factory **off**. |
 | Lunar horizon | `lunarHorizonLayer.ts` | The line where the Moon is on the horizon, named Moonrise and Moonset on the side where it is up, and a tint where it is up in a dark sky. Geometry in `src/core/lunarHorizon.ts`: the Moon-up hemisphere, and its overlap with the cap where the Sun is below `MOONLIGHT_NIGHT_ELIGIBILITY_START_DEG`, the altitude at which the illumination raster lets moonlight begin. The tint shows where moonlight can take part, not how bright it is, and does not change the raster. `source.parameters`: `strokeColor`, `strokeThickness`, `moonlitAreaVisible`. Default off. |

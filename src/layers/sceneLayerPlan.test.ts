@@ -663,5 +663,10 @@ describe("credits on the map", () => {
     expect(rowsWith({ tectonicPlates: true, civilDates: true, timeZones: true })).toEqual({
       tectonicPlates: 1,
     });
+    expect(rowsWith({ oceanCurrents: true })).toEqual({ oceanCurrents: 0 });
+    expect(rowsWith({ oceanCurrents: true, tectonicPlates: true, civilDates: true })).toEqual({
+      tectonicPlates: 1,
+      oceanCurrents: 2,
+    });
   });
 });

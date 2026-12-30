@@ -33,6 +33,7 @@ import { normalizeSolarMeridiansPresentation } from "../../../core/solarMeridian
 import { normalizeCountryBordersPresentation } from "../../../core/countryBordersPresentation";
 import { normalizeClimateBandsPresentation } from "../../../core/climateBandsPresentation";
 import { normalizeTectonicPlatesPresentation } from "../../../core/tectonicPlatesPresentation";
+import { normalizeOceanCurrentsPresentation } from "../../../core/oceanCurrentsPresentation";
 import { normalizeTimeZonesPresentation } from "../../../core/timeZonesPresentation";
 import {
   DEFAULT_LUNAR_LOCUS_STROKE_RGB,
@@ -94,6 +95,7 @@ const DERIVED_PARAMETER_NORMALIZERS: ReadonlyMap<string, (p: Parameters) => Para
   ["countryBorders", (p) => ({ ...p, ...normalizeCountryBordersPresentation(p) })],
   ["climateBands", (p) => ({ ...p, ...normalizeClimateBandsPresentation(p) })],
   ["tectonicPlates", (p) => ({ ...p, ...normalizeTectonicPlatesPresentation(p) })],
+  ["oceanCurrents", (p) => ({ ...p, ...normalizeOceanCurrentsPresentation(p) })],
   ["timeZones", (p) => ({ ...p, ...normalizeTimeZonesPresentation(p) })],
   ["civilDates", (p) => ({ ...p, ...normalizeCivilDatesPresentation(p) })],
   ["solarMeridians", (p) => ({ ...p, ...normalizeSolarMeridiansPresentation(p) })],
