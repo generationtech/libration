@@ -18,6 +18,7 @@
  * @see docs/specs/scene/dynamic-data-lifecycle-plan.md
  */
 
+import type { ArchiveStatus, FollowedTime } from "./productTimeArchive";
 import type {
   DynamicAcquisitionController,
   DynamicAcquisitionTimerHooks,
@@ -94,6 +95,8 @@ export type DynamicDataLifecycleAttachment = Readonly<{
    * Returns null when no materialized version is available — never fetches.
    */
   getPreparedTracks(sourceId: DynamicSourceId): PreparedTracksView | null;
+  /** How a source's archive stands at this instant; null while live data is in use. */
+  getArchiveStatus?(sourceId: DynamicSourceId): ArchiveStatus | null;
 }>;
 
 /**
@@ -160,6 +163,12 @@ export interface DynamicDataLifecycleHost {
   stopOrbitalTracksConsumer(): void;
 
   /**
+   * Follows the shown time through the archives of these sources, and stops the others.
+   * An empty list stops them all. Idempotent; from config and effect paths, never from a frame.
+   */
+  followArchives(sourceIds: readonly DynamicSourceId[], readTime: () => FollowedTime): void;
+
+  /**
    * True after {@link dispose}. `ensure*` is a no-op on a disposed host;
    * the shell must replace it via `reviveDisposedDynamicLifecycleHost`.
    */
@@ -192,6 +201,11 @@ export type DynamicLifecycleConsumerFlags = Readonly<{
    * the matching SceneConfig enable flag is on. Defaults to true when omitted.
    */
   productTimeLiveEnough?: boolean;
+  /**
+   * Reads the shown time. When given, sources with an archive follow it while product time is
+   * not live-enough. Without it nothing is loaded for other times.
+   */
+  followedTime?: () => FollowedTime;
 }>;
 
 export type DynamicDataLifecycleHostDeps = Readonly<{

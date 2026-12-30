@@ -26,9 +26,10 @@ export const EARTHQUAKE_SNAPSHOT_STALE_MAX_AGE_MS = 60 * 60 * 1000;
 
 export const EARTHQUAKE_ORIGIN_PROPERTY = "earthquakeOrigin";
 
-export type EarthquakeOriginStamp = "live" | "fixture";
+/** `archive` is a past time read from the USGS catalogue. */
+export type EarthquakeOriginStamp = "live" | "archive" | "fixture";
 
-export type EarthquakeOrigin = "live" | "cached-live" | "fixture";
+export type EarthquakeOrigin = "live" | "cached-live" | "archive" | "fixture";
 
 export type EarthquakeSnapshotFreshnessBand = "fresh" | "stale" | "excessively-stale";
 
@@ -50,7 +51,7 @@ export type EarthquakeConfigStatusHint =
 export function isEarthquakeOriginStamp(
   value: unknown,
 ): value is EarthquakeOriginStamp {
-  return value === "live" || value === "fixture";
+  return value === "live" || value === "archive" || value === "fixture";
 }
 
 export function earthquakeSnapshotFreshnessBandFromAgeMs(
@@ -68,6 +69,7 @@ export function earthquakeSnapshotFreshnessBandFromAgeMs(
  */
 export function earthquakeShouldPaint(provenance: EarthquakeProvenance): boolean {
   if (provenance.origin === "fixture") return false;
+  if (provenance.origin === "archive") return true;
   return (
     provenance.freshnessBand === "fresh" || provenance.freshnessBand === "stale"
   );

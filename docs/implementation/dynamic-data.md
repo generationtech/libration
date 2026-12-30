@@ -17,12 +17,30 @@ Three live feeds are wired, each classified `timePolicy: "wallClockCurrent"` und
 | Durable `sourceId` | Feed | When product time is not live-enough |
 |--------------------|------|--------------------------------------|
 | `global-clouds-ir-v1` | Best-current GEO IR composite: GIBS GOES-East/West + Himawari Band13, EUMETView `msg_fes:ir108`, EUMET ring `mumi:worldcloudmap_ir108` backstop (explicit per-sector `TIME`) | Overlay suppressed (Clouds remain current-only; no historical TIME query) |
-| `usgs-earthquakes-v1` | USGS `all_day.geojson` | Presentation suppressed |
+| `usgs-earthquakes-v1` | USGS `all_day.geojson` | Read from the USGS catalogue (`fdsnws/event/1/query`); see [Other times](#other-times) |
 | `iss-orbital-track-v1` | CelesTrak GP TLE (CATNR 25544) primary, Where the ISS at TLE secondary; SGP4 via `satellite.js` | Track and current marker suppressed (current TLE is not a historical reconstruction) |
 
 Physical cloud illumination participation is **off** for Clouds v3. Enabling the Clouds overlay arms acquisition; a stored `cloudParticipation` mode does not. The overlay factory forces `cloudParticipationMode: "off"`.
 
-Show or hide checkboxes (`globalCloudsIr` labeled **Clouds**, `earthquakes`, `orbitalTracks`) are the production enablement path. They mutate SceneConfig through `updateConfig` → `commitWorkingV2Update`, rebuild the registry, and call `syncLifecycleConsumers()`. Factory defaults keep all three off, so ordinary startup fetches nothing. Durable checked state is **not** cleared when Demo time is historical; Layers shows “Live-only data is hidden while viewing another product time.” while suppressed.
+Show or hide checkboxes (`globalCloudsIr` labeled **Clouds**, `earthquakes`, `orbitalTracks`) are the production enablement path. They mutate SceneConfig through `updateConfig` → `commitWorkingV2Update`, rebuild the registry, and call `syncLifecycleConsumers()`. Factory defaults keep all three off, so ordinary startup fetches nothing. Durable checked state is **not** cleared when Demo time is historical; Layers says what is shown instead: the archive’s state for a source that has one, otherwise “Live data is hidden while another time is shown.”
+
+## Other times
+
+Outside the live-enough window, `armDynamicLifecycleConsumers` stops the live feeds and calls `host.followArchives(sourceIds, readTime)` for the layers that are on ([ADR 0045](../decisions/0045-archives-followed-by-product-time.md)). `App.tsx` passes `followedTime` only outside DEV scenarios.
+
+`createProductTimeArchive` (`productTimeArchive.ts`) is the shared loader. Every 250 ms it asks its `ArchiveSource` which slots of time are wanted for the instant and speed on screen, and loads the first one missing. It waits until that slot has been the same for two ticks, runs one request at a time, aborts one that is no longer wanted, retries a failure after 30 s, and lets go of the slots furthest from the shown time. `viewAt` returns the slot containing the instant, or the nearest within the source’s `holdMs` while the next loads. `statusAt` says `shown`, `loading`, `error`, `missing`, `before`, or `future`; the copy for each is in `src/app/archiveStatus.ts`.
+
+**Earthquakes** (`earthquakeArchive.ts`). A slot covers its own span plus the 24 hours before it, so every instant in it has its full day of events.
+
+| Speed | Slot | Events |
+|-------|------|--------|
+| Up to 1 h/s | 1 day | all |
+| Up to 1 day/s | 8 days | M2.5 and up |
+| Faster | 32 days | M4.5 and up |
+
+The live feed’s last day stands in while the catalogue loads. In a crowded region `arrangeEarthquakeMarkers` gives ring and label to the largest events; a smaller one inside another’s ring keeps only its centre, and an earthquake without a label still shows one when pointed at.
+
+## Arming
 
 When every current-only consumer of a source is suppressed, `armDynamicLifecycleConsumers` **stops** periodic acquisition. Returning inside the live-enough window re-arms immediately (`runImmediately: true`) from a React effect driven by an eligibility flag — not from rAF.
 

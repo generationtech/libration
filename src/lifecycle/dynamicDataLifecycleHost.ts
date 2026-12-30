@@ -66,8 +66,18 @@ import type { DynamicSourceId } from "./dynamicSnapshotTypes";
 import type { TimeContext } from "../layers/types";
 import { isProductTimeLiveEnough } from "../core/liveProductTimePolicy";
 import { isWallClockCurrentSource } from "./dynamicSourceTimePolicy";
+import { earthquakeArchiveSource } from "./earthquakeArchive";
+import {
+  createProductTimeArchive,
+  type ArchiveStatus,
+  type FollowedTime,
+  type ProductTimeArchive,
+} from "./productTimeArchive";
 
 const CLOUDS_SNAPSHOT_RETENTION = 4;
+
+/** The live feed holds a day of earthquakes. */
+const LIVE_EARTHQUAKES_REACH_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Create a process-local lifecycle host for the app shell.
@@ -100,6 +110,14 @@ export function createDynamicDataLifecycleHost(
   const tracksMaterializer =
     deps.tracksMaterializer ??
     createDynamicTracksMaterializer({ lifecycle });
+
+  const earthquakeArchive = createProductTimeArchive(
+    earthquakeArchiveSource({ nowMs: deps.nowMs, fetchFn: deps.earthquakesLiveFetchFn }),
+    deps,
+  );
+  const archives = new Map<DynamicSourceId, ProductTimeArchive<unknown>>([
+    [USGS_EARTHQUAKES_SOURCE_ID, earthquakeArchive],
+  ]);
 
   let disposed = false;
   let cloudsIrArmed = false;
@@ -188,6 +206,30 @@ export function createDynamicDataLifecycleHost(
       return !isWallClockCurrentSource(sourceId);
     }
 
+    /** The source's archive, when this instant is to be read from it. */
+    function archiveInUse(sourceId: DynamicSourceId): ProductTimeArchive<unknown> | null {
+      if (allowCurrentOnly) return null;
+      const archive = archives.get(sourceId);
+      return archive?.isFollowing() === true ? archive : null;
+    }
+
+    function archiveStatus(sourceId: DynamicSourceId): ArchiveStatus | null {
+      return archiveInUse(sourceId)?.statusAt(instant, wallClockUtcMs ?? instant) ?? null;
+    }
+
+    /** What the archive holds, or live data while it loads if the instant is `liveReachMs` back. */
+    function fromArchive<View>(
+      archive: ProductTimeArchive<View>,
+      liveReachMs: number,
+      live: () => View | null,
+    ): View | null {
+      const wallMs = wallClockUtcMs ?? instant;
+      const view = archive.viewAt(instant, wallMs);
+      if (view !== null) return view;
+      const isNear = instant <= wallMs && wallMs - instant <= liveReachMs;
+      return isNear && archive.statusAt(instant, wallMs) === "loading" ? live() : null;
+    }
+
     return {
       productInstantMs: instant,
       resolveSnapshot(sourceId) {
@@ -195,8 +237,12 @@ export function createDynamicDataLifecycleHost(
         return resolver.resolveSnapshot(sourceId, instant);
       },
       getLifecycleState(sourceId) {
-        return lifecycle.getState(sourceId);
+        const status = archiveStatus(sourceId);
+        if (status === null) return lifecycle.getState(sourceId);
+        const state = status === "shown" ? "ready" : status === "loading" ? "loading" : "idle";
+        return { sourceId, state, revision: 0 };
       },
+      getArchiveStatus: archiveStatus,
       getPreparedEquirectRaster(sourceId) {
         if (!allowPreparedView(sourceId)) return null;
         return materializer.selectForProductInstant(sourceId, instant);
@@ -206,11 +252,11 @@ export function createDynamicDataLifecycleHost(
         return cloudOpacityMaterializer.selectForProductInstant(sourceId, instant);
       },
       getPreparedPointFeatures(sourceId) {
-        if (!allowPreparedView(sourceId)) return null;
-        return pointFeaturesMaterializer.selectForProductInstant(
-          sourceId,
-          instant,
-        );
+        const live = () => pointFeaturesMaterializer.selectForProductInstant(sourceId, instant);
+        if (sourceId === USGS_EARTHQUAKES_SOURCE_ID && archiveInUse(sourceId) !== null) {
+          return fromArchive(earthquakeArchive, LIVE_EARTHQUAKES_REACH_MS, live);
+        }
+        return allowPreparedView(sourceId) ? live() : null;
       },
       getPreparedTracks(sourceId) {
         if (!allowPreparedView(sourceId)) return null;
@@ -391,9 +437,20 @@ export function createDynamicDataLifecycleHost(
     acquisition.stopPeriodic(ISS_ORBITAL_TRACK_SOURCE_ID);
   }
 
+  function followArchives(
+    sourceIds: readonly DynamicSourceId[],
+    readTime: () => FollowedTime,
+  ): void {
+    if (disposed) return;
+    for (const [sourceId, archive] of archives) {
+      archive.follow(sourceIds.includes(sourceId) ? readTime : null);
+    }
+  }
+
   function dispose(): void {
     if (disposed) return;
     disposed = true;
+    for (const archive of archives.values()) archive.dispose();
     unsubCloudsIr?.();
     unsubCloudsIr = undefined;
     unsubEarthquakes?.();
@@ -427,6 +484,7 @@ export function createDynamicDataLifecycleHost(
     stopEarthquakesConsumer,
     ensureOrbitalTracksConsumer,
     stopOrbitalTracksConsumer,
+    followArchives,
     isDisposed() {
       return disposed;
     },
@@ -469,6 +527,13 @@ export function armDynamicLifecycleConsumers(
     host.ensureOrbitalTracksConsumer({ runImmediately: true });
   } else {
     host.stopOrbitalTracksConsumer();
+  }
+  const { followedTime } = flags;
+  if (followedTime !== undefined) {
+    const shown: DynamicSourceId[] = [
+      ...(flags.earthquakes ? [USGS_EARTHQUAKES_SOURCE_ID] : []),
+    ];
+    host.followArchives(liveEnough ? [] : shown, followedTime);
   }
 }
 

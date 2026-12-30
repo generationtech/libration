@@ -33,6 +33,7 @@ import {
   type IssConfigStatusHint,
 } from "../lifecycle";
 import type { TimeContext } from "../layers/types";
+import { NO_ARCHIVE_STATUSES, type ArchiveStatuses } from "./archiveStatus";
 
 export type LiveDataStatus = {
   issHint: IssConfigStatusHint | null;
@@ -40,6 +41,8 @@ export type LiveDataStatus = {
   earthquakeProvenance: EarthquakeProvenance | null;
   cloudsHint: CloudsConfigStatusHint | null;
   cloudsProvenance: CloudsProvenance | null;
+  /** For the layers read from an archive because another time is shown. */
+  archive: ArchiveStatuses;
 };
 
 export const NO_LIVE_DATA_STATUS: LiveDataStatus = {
@@ -48,6 +51,7 @@ export const NO_LIVE_DATA_STATUS: LiveDataStatus = {
   earthquakeProvenance: null,
   cloudsHint: null,
   cloudsProvenance: null,
+  archive: NO_ARCHIVE_STATUSES,
 };
 
 export function resolveLiveDataStatus(
@@ -115,7 +119,21 @@ export function resolveLiveDataStatus(
     provenance: cloudsProvenance,
   });
 
-  return { issHint, earthquakeHint, earthquakeProvenance, cloudsHint, cloudsProvenance };
+  const archiveStatus = (sourceId: string) => data?.getArchiveStatus?.(sourceId) ?? null;
+  const archive: ArchiveStatuses = {
+    iss: archiveStatus(ISS_ORBITAL_TRACK_SOURCE_ID),
+    earthquakes: archiveStatus(USGS_EARTHQUAKES_SOURCE_ID),
+    clouds: archiveStatus(GLOBAL_CLOUDS_IR_SOURCE_ID),
+  };
+
+  return {
+    issHint,
+    earthquakeHint,
+    earthquakeProvenance,
+    cloudsHint,
+    cloudsProvenance,
+    archive,
+  };
 }
 
 /** Whether two statuses read the same in the panel. */
@@ -124,6 +142,7 @@ export function sameLiveDataStatus(a: LiveDataStatus, b: LiveDataStatus): boolea
     a.issHint === b.issHint &&
     a.earthquakeHint === b.earthquakeHint &&
     a.cloudsHint === b.cloudsHint &&
+    sameFields(a.archive, b.archive, ["iss", "earthquakes", "clouds"]) &&
     sameFields(a.earthquakeProvenance, b.earthquakeProvenance, [
       "origin",
       "snapshotAgeMs",

@@ -184,6 +184,85 @@ export function pickHoveredEarthquakeHit(
   return best?.hit ?? null;
 }
 
+export type EarthquakeArrangement = {
+  /** Ids whose persistent label has room. */
+  readonly labelled: ReadonlySet<string>;
+  /** Ids drawn with a ring; the rest lie inside a larger event's ring and keep only their centre. */
+  readonly ringed: ReadonlySet<string>;
+};
+
+/**
+ * Shares the space out in a crowded region, such as aftershocks: the largest events keep their
+ * ring and label, and smaller ones give way where they would cover them.
+ */
+export function arrangeEarthquakeMarkers(options: {
+  features: readonly EarthquakeHoverFeature[];
+  viewportWidthPx: number;
+  viewportHeightPx: number;
+  labelSizePx: number;
+  camera?: SceneCamera;
+  frame?: SceneReferenceFrame;
+}): EarthquakeArrangement {
+  const { features, viewportWidthPx: w, viewportHeightPx: h, labelSizePx } = options;
+  const camera = options.camera ?? IDENTITY_SCENE_CAMERA;
+  const labels = new Map<string, string>();
+  for (const feature of features) {
+    const label = persistentEarthquakeLabel(feature, camera.scale);
+    if (label !== undefined) labels.set(feature.id, label);
+  }
+  const places = new Map<string, EarthquakeHoverHit[]>();
+  for (const hit of projectEarthquakeHoverHits(features, w, h, camera, options.frame)) {
+    if (hit.y < -hit.radiusPx || hit.y > h + hit.radiusPx) continue;
+    const known = places.get(hit.id);
+    if (known) known.push(hit);
+    else places.set(hit.id, [hit]);
+  }
+
+  const labelled = new Set<string>();
+  const ringed = new Set<string>();
+  const rings: EarthquakeHoverHit[] = [];
+  const boxes: LabelBox[] = [];
+  const largestFirst = [...places.values()].sort((a, b) =>
+    hoverHitIsBetter(a[0]!, 0, b[0]!, 0) ? -1 : 1,
+  );
+  for (const hits of largestFirst) {
+    const id = hits[0]!.id;
+    const covered = hits.some((hit) =>
+      rings.some((ring) => Math.hypot(hit.x - ring.x, hit.y - ring.y) < ring.radiusPx),
+    );
+    if (!covered) {
+      ringed.add(id);
+      rings.push(...hits);
+    }
+    const label = labels.get(id);
+    if (label === undefined) continue;
+    const wanted = hits.map((hit) => {
+      const at = persistentEarthquakeLabelPoint(hit.x, hit.y, hit.radiusPx, labelSizePx);
+      return estimateLabelBox(at.x, at.y, label, labelSizePx, "left", "top");
+    });
+    if (wanted.some((box) => boxes.some((taken) => boxesOverlap(box, taken)))) continue;
+    labelled.add(id);
+    boxes.push(...wanted);
+  }
+  return { labelled, ringed };
+}
+
+/** Top left corner of a persistent label. */
+export function persistentEarthquakeLabelPoint(
+  x: number,
+  y: number,
+  radiusPx: number,
+  labelSizePx: number,
+): { x: number; y: number } {
+  return { x: x + radiusPx + 4, y: y - labelSizePx * 0.35 };
+}
+
+type LabelBox = { left: number; right: number; top: number; bottom: number };
+
+function boxesOverlap(a: LabelBox, b: LabelBox): boolean {
+  return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+}
+
 function hoverHitIsBetter(
   candidate: EarthquakeHoverHit,
   candidateDist: number,
@@ -240,7 +319,7 @@ function estimateLabelBox(
   sizePx: number,
   textAlign: PlacedEarthquakeHoverLabel["textAlign"],
   textBaseline: PlacedEarthquakeHoverLabel["textBaseline"],
-): { left: number; right: number; top: number; bottom: number } {
+): LabelBox {
   const width = Math.max(sizePx, text.length * sizePx * WIDTH_PER_EM);
   const height = sizePx * HEIGHT_EM;
   let left = x - width / 2;
@@ -259,7 +338,7 @@ function estimateLabelBox(
 }
 
 function boxOffScreen(
-  box: { left: number; right: number; top: number; bottom: number },
+  box: LabelBox,
   viewportWidthPx: number,
   viewportHeightPx: number,
 ): boolean {
@@ -275,7 +354,7 @@ function discIntersectsBox(
   cx: number,
   cy: number,
   radiusPx: number,
-  box: { left: number; right: number; top: number; bottom: number },
+  box: LabelBox,
 ): boolean {
   const nearestX = Math.max(box.left, Math.min(cx, box.right));
   const nearestY = Math.max(box.top, Math.min(cy, box.bottom));

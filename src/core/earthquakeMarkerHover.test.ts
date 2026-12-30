@@ -18,10 +18,12 @@ import {
 } from "./equirectangularProjection";
 import { EARTH_FIXED_SCENE_REFERENCE_FRAME, issPositionLockedSceneReferenceFrame, moonLongitudeLockedSceneReferenceFrame, moonPositionLockedSceneReferenceFrame, sunPositionLockedSceneReferenceFrame } from "./sceneReferenceFrame";
 import {
+  IDENTITY_SCENE_CAMERA,
   canonicalLatitudeDegFromSceneY,
   canonicalLongitudeDegFromSceneX,
 } from "./sceneCamera";
 import {
+  arrangeEarthquakeMarkers,
   earthquakeMarkerHitRadiusPx,
   earthquakeMarkerRadiusPx,
   pickHoveredEarthquakeHit,
@@ -417,5 +419,41 @@ describe("LIB-080 earthquake hover through scene camera", () => {
       frame,
     );
     expect(recoveredLat).toBeCloseTo(-33.05, 6);
+  });
+});
+
+describe("a crowded region", () => {
+  const quake = (id: string, magnitude: number, lonDeg: number, latDeg = 38) => ({
+    id,
+    magnitude,
+    lonDeg,
+    latDeg,
+    label: `M${magnitude} · near ${id}`,
+    compactLabel: `M${magnitude} · near ${id}`,
+  });
+  const arrange = (features: ReturnType<typeof quake>[], scale = 1) =>
+    arrangeEarthquakeMarkers({
+      features,
+      viewportWidthPx: 1920,
+      viewportHeightPx: 960,
+      labelSizePx: 12,
+      camera: { ...IDENTITY_SCENE_CAMERA, scale, centerU: (142 + 180) / 360, centerV: (90 - 38) / 180 },
+    });
+
+  it("leaves the label and ring to the largest event, whatever the order", () => {
+    const small = quake("small", 4.2, 142.2);
+    const main = quake("main", 9.1, 142);
+    const far = quake("far", 4.5, 100);
+    for (const features of [[small, main, far], [far, main, small]]) {
+      const { labelled, ringed } = arrange(features);
+      expect([...labelled].sort()).toEqual(["far", "main"]);
+      expect([...ringed].sort()).toEqual(["far", "main"]);
+    }
+  });
+
+  it("gives the smaller event its own once zooming in separates them", () => {
+    const { labelled, ringed } = arrange([quake("small", 4.2, 142.2, 37), quake("main", 9.1, 142)], 8);
+    expect(labelled.size).toBe(2);
+    expect(ringed.size).toBe(2);
   });
 });

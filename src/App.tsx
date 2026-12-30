@@ -10,6 +10,7 @@
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
+import { clockSpeed, isClockPaused } from "./app/timeNavigation";
 import {
   useCallback,
   useEffect,
@@ -108,6 +109,10 @@ function isTextEntryElement(target: EventTarget | null): boolean {
   if (target.isContentEditable) {
     return true;
   }
+  // Letters mean nothing to these, so the shortcuts keep working after one is clicked.
+  if (target instanceof HTMLInputElement && ["checkbox", "radio", "range"].includes(target.type)) {
+    return false;
+  }
   const tag = target.tagName;
   if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
     return true;
@@ -205,8 +210,19 @@ export default function App() {
       earthquakes: isSceneLayerEnabled(scene, "earthquakes"),
       orbitalTracks: isSceneLayerEnabled(scene, "orbitalTracks"),
       productTimeLiveEnough: clock.liveEnough,
+      // A scenario must look the same every time, so it never reads the archives.
+      ...(scenario === null
+        ? {
+            followedTime: () => ({
+              utcMs: clock.productInstantMs,
+              speed: isClockPaused(clock)
+                ? 0
+                : clockSpeed(clock, workingV2Ref.current.data),
+            }),
+          }
+        : {}),
     });
-  }, [clock, derivedAppConfigRef, lifecycleHostRef]);
+  }, [clock, derivedAppConfigRef, lifecycleHostRef, scenario, workingV2Ref]);
 
   const updateConfig = useCallback(
     (updater: (draft: LibrationConfigV2) => void) => {
@@ -601,6 +617,7 @@ export default function App() {
             earthquakeProvenance={liveDataStatus.earthquakeProvenance}
             cloudsConfigStatusHint={liveDataStatus.cloudsHint}
             cloudsProvenance={liveDataStatus.cloudsProvenance}
+            archiveStatuses={liveDataStatus.archive}
             userPresetsUi={ALLOW_PHASE3_MUTATIONS ? userPresetsUi : undefined}
             factoryLookUi={ALLOW_PHASE3_MUTATIONS ? factoryLookUi : undefined}
             demoTransport={{

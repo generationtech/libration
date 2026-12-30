@@ -23,8 +23,10 @@ import {
   type SceneReferenceFrame,
 } from "../../core/sceneReferenceFrame";
 import {
+  arrangeEarthquakeMarkers,
   earthquakeMarkerRadiusPx,
   persistentEarthquakeLabel,
+  persistentEarthquakeLabelPoint,
   placeEarthquakeHoverLabel,
 } from "../../core/earthquakeMarkerHover";
 import type { DynamicPointFeaturesPayload } from "../../layers/dynamicPointFeaturesPayload";
@@ -63,7 +65,17 @@ export function buildDynamicPointFeaturesRenderPlan(
   const layerOp = Math.max(0, Math.min(1, options.layerOpacity));
   const liftScale = options.payload.overlayReadabilityLiftScale01;
   const items: RenderPlan["items"] = [];
+  // Drawn after every marker, so no ring crosses a label.
+  const labels: RenderTextItem[] = [];
   const labelSize = featureLabelSizePx(w);
+  const { labelled, ringed } = arrangeEarthquakeMarkers({
+    features: options.payload.features,
+    viewportWidthPx: w,
+    viewportHeightPx: h,
+    labelSizePx: labelSize,
+    camera,
+    frame,
+  });
   const copies = sceneCameraHorizontalWorldCopyOffsets(camera, w);
 
   for (const feature of options.payload.features) {
@@ -85,83 +97,85 @@ export function buildDynamicPointFeaturesRenderPlan(
         continue;
       }
 
-    const inner: RenderPath2DItem = {
-      kind: "path2d",
-      pathKind: "path2d",
-      path: circlePath2D(x, y, r),
-      fill: `rgba(${SEISMIC_RGB}, ${a(0.26)})`,
-      stroke: `rgba(${SEISMIC_RGB}, ${a(0.95)})`,
-      strokeWidthPx: sw(1.3),
-    };
-    items.push(inner);
-
-    items.push({
-      kind: "path2d",
-      pathKind: "path2d",
-      path: circlePath2D(x, y, Math.max(1.2, r * 0.24)),
-      fill: `rgba(${SEISMIC_RGB}, ${a(1)})`,
-    });
-
-    const persistentLabel = persistentEarthquakeLabel(feature, camera.scale);
-    if (persistentLabel !== undefined) {
-      const text: RenderTextItem = {
-        kind: "text",
-        x: x + r + 4,
-        y: y - labelSize * 0.35,
-        text: persistentLabel,
-        fill: paletteRgba("ivory", a(0.9)),
-        font: {
-          assetId: PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID,
-          displayName: "Renderer default",
-          sizePx: labelSize,
-          weight: 500,
-          style: "normal",
-        },
-        textAlign: "left",
-        textBaseline: "top",
-        stroke: sceneLabelEdge(labelSize, a(0.62), sw(1)),
-        opacity: layerOp,
+      const inner: RenderPath2DItem = {
+        kind: "path2d",
+        pathKind: "path2d",
+        path: circlePath2D(x, y, r),
+        fill: `rgba(${SEISMIC_RGB}, ${a(0.26)})`,
+        stroke: `rgba(${SEISMIC_RGB}, ${a(0.95)})`,
+        strokeWidthPx: sw(1.3),
       };
-      items.push(text);
-      continue;
-    }
+      if (ringed.has(feature.id)) items.push(inner);
 
-    const hoverText =
-      feature.hoverLabel !== undefined && feature.hoverLabel.trim() !== ""
-        ? feature.hoverLabel
-        : undefined;
-    if (hoverText !== undefined) {
-      const placed = placeEarthquakeHoverLabel({
-        originX: x,
-        originY: y,
-        radiusPx: r,
-        text: hoverText,
-        sizePx: labelSize,
-        viewportWidthPx: w,
-        viewportHeightPx: h,
+      items.push({
+        kind: "path2d",
+        pathKind: "path2d",
+        path: circlePath2D(x, y, Math.max(1.2, r * 0.24)),
+        fill: `rgba(${SEISMIC_RGB}, ${a(1)})`,
       });
-      const text: RenderTextItem = {
-        kind: "text",
-        x: placed.x,
-        y: placed.y,
-        text: hoverText,
-        fill: paletteRgba("ivory", a(0.98)),
-        font: {
-          assetId: PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID,
-          displayName: "Renderer default",
+
+      const persistentLabel = labelled.has(feature.id)
+        ? persistentEarthquakeLabel(feature, camera.scale)
+        : undefined;
+      if (persistentLabel !== undefined) {
+        const text: RenderTextItem = {
+          kind: "text",
+          ...persistentEarthquakeLabelPoint(x, y, r, labelSize),
+          text: persistentLabel,
+          fill: paletteRgba("ivory", a(0.9)),
+          font: {
+            assetId: PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID,
+            displayName: "Renderer default",
+            sizePx: labelSize,
+            weight: 500,
+            style: "normal",
+          },
+          textAlign: "left",
+          textBaseline: "top",
+          stroke: sceneLabelEdge(labelSize, a(0.62), sw(1)),
+          opacity: layerOp,
+        };
+        labels.push(text);
+        continue;
+      }
+
+      const hoverText =
+        feature.hoverLabel !== undefined && feature.hoverLabel.trim() !== ""
+          ? feature.hoverLabel
+          : undefined;
+      if (hoverText !== undefined) {
+        const placed = placeEarthquakeHoverLabel({
+          originX: x,
+          originY: y,
+          radiusPx: r,
+          text: hoverText,
           sizePx: labelSize,
-          weight: 600,
-          style: "normal",
-        },
-        textAlign: placed.textAlign,
-        textBaseline: placed.textBaseline,
-        stroke: sceneLabelEdge(labelSize, a(0.72), sw(1)),
-        opacity: layerOp,
-      };
-      items.push(text);
-    }
+          viewportWidthPx: w,
+          viewportHeightPx: h,
+        });
+        const text: RenderTextItem = {
+          kind: "text",
+          x: placed.x,
+          y: placed.y,
+          text: hoverText,
+          fill: paletteRgba("ivory", a(0.98)),
+          font: {
+            assetId: PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID,
+            displayName: "Renderer default",
+            sizePx: labelSize,
+            weight: 600,
+            style: "normal",
+          },
+          textAlign: placed.textAlign,
+          textBaseline: placed.textBaseline,
+          stroke: sceneLabelEdge(labelSize, a(0.72), sw(1)),
+          opacity: layerOp,
+        };
+        labels.push(text);
+      }
     }
   }
 
+  items.push(...labels);
   return { items };
 }

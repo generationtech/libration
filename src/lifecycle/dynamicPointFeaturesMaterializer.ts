@@ -42,7 +42,7 @@ export type PreparedPointFeaturesView = Readonly<{
   attribution?: string;
   licenseNote?: string;
   freshness: DynamicSnapshotFreshness;
-  origin?: "live" | "fixture";
+  origin?: "live" | "archive" | "fixture";
   /**
    * DEV visual-scenario hatch only. Production materializer never sets this.
    * Allows recorded fixture features to paint with fixture status, never live.

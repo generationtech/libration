@@ -17,10 +17,11 @@
  */
 
 import {
-  persistentEarthquakeLabel,
+  arrangeEarthquakeMarkers,
   resolveEarthquakeHoverId,
 } from "../core/earthquakeMarkerHover";
-import { IDENTITY_SCENE_CAMERA, type SceneCamera } from "../core/sceneCamera";
+import { featureLabelSizePx } from "../config/sceneLabelStyle";
+import type { SceneCamera } from "../core/sceneCamera";
 import type { SceneReferenceFrame } from "../core/sceneReferenceFrame";
 import type {
   DynamicPointFeatureMarker,
@@ -48,14 +49,23 @@ export function applyEarthquakePointerHoverToPayload(
     sceneReferenceFrame: options.sceneReferenceFrame,
   });
 
-  const zoom = (options.camera ?? IDENTITY_SCENE_CAMERA).scale;
+  const labelled =
+    hoveredId === null
+      ? null
+      : arrangeEarthquakeMarkers({
+          features: payload.features,
+          viewportWidthPx: options.viewportWidthPx,
+          viewportHeightPx: options.viewportHeightPx,
+          labelSizePx: featureLabelSizePx(options.viewportWidthPx),
+          camera: options.camera,
+          frame: options.sceneReferenceFrame,
+        }).labelled;
   let changed = false;
   const features: DynamicPointFeatureMarker[] = payload.features.map((feature) => {
-    const persistent = persistentEarthquakeLabel(feature, zoom) !== undefined;
     const nextHover =
       hoveredId !== null &&
       feature.id === hoveredId &&
-      !persistent &&
+      !labelled?.has(feature.id) &&
       feature.compactLabel !== undefined &&
       feature.compactLabel.trim() !== ""
         ? feature.compactLabel

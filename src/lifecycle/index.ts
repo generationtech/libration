@@ -527,6 +527,8 @@ export type {
   DynamicLifecycleConsumerFlags,
 } from "./dynamicDataLifecycleHostTypes";
 
+export type { ArchiveStatus, FollowedTime } from "./productTimeArchive";
+
 export {
   armDynamicLifecycleConsumers,
   createDynamicDataLifecycleHost,

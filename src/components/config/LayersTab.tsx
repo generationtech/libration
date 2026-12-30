@@ -11,6 +11,7 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
+import type { ArchiveStatuses } from "../../app/archiveStatus";
 import { useState, type ReactElement } from "react";
 import type { LibrationConfigV2 } from "../../config/v2/librationConfig";
 import { resolveReferenceCityObserverLocation } from "../../core/referenceCityObserver";
@@ -64,6 +65,8 @@ export type LayersTabProps = {
   earthquakeProvenance?: EarthquakeProvenance | null;
   cloudsConfigStatusHint?: CloudsConfigStatusHint | null;
   cloudsProvenance?: CloudsProvenance | null;
+  /** For the layers read from an archive because another time is shown. */
+  archiveStatuses?: ArchiveStatuses;
 };
 
 const TOPIC_TEST_IDS: Record<LayersTopicId, string> = {
@@ -96,6 +99,7 @@ function LayersTopicBody(props: LayersTabProps & { topic: LayersTopicId }): Reac
           scene={scene}
           edit={edit}
           productTimeLiveEnough={productTimeLiveEnough}
+          archiveStatuses={props.archiveStatuses}
           issConfigStatusHint={props.issConfigStatusHint}
           earthquakeConfigStatusHint={props.earthquakeConfigStatusHint}
           earthquakeProvenance={props.earthquakeProvenance}
@@ -131,6 +135,7 @@ function LayersTopicBody(props: LayersTabProps & { topic: LayersTopicId }): Reac
           earthquakeConfigStatusHint={props.earthquakeConfigStatusHint}
           earthquakeProvenance={props.earthquakeProvenance}
           productTimeLiveEnough={productTimeLiveEnough}
+          archiveStatuses={props.archiveStatuses}
         />
       );
     case "weather":
@@ -141,6 +146,7 @@ function LayersTopicBody(props: LayersTabProps & { topic: LayersTopicId }): Reac
           cloudsConfigStatusHint={props.cloudsConfigStatusHint}
           cloudsProvenance={props.cloudsProvenance}
           productTimeLiveEnough={productTimeLiveEnough}
+          archiveStatuses={props.archiveStatuses}
         />
       );
     case "moonAndLibration":

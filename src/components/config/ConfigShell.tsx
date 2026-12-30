@@ -11,6 +11,7 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
+import type { ArchiveStatuses } from "../../app/archiveStatus";
 import { useMemo, useState } from "react";
 import type { ReactNode, RefObject } from "react";
 import { PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID } from "../../config/productFontConstants";
@@ -65,6 +66,7 @@ export type ConfigShellProps = {
   earthquakeProvenance?: EarthquakeProvenance | null;
   cloudsConfigStatusHint?: CloudsConfigStatusHint | null;
   cloudsProvenance?: CloudsProvenance | null;
+  archiveStatuses?: ArchiveStatuses;
   /** User-named full v2 snapshots (Phase 5); optional when panel is read-only. */
   userPresetsUi?: UserPresetsUiProps;
   /** Restoring the factory look, and undoing that; optional when panel is read-only. */
@@ -86,6 +88,7 @@ function renderActiveTabContent(
   earthquakeProvenance: ConfigShellProps["earthquakeProvenance"],
   cloudsConfigStatusHint: ConfigShellProps["cloudsConfigStatusHint"],
   cloudsProvenance: ConfigShellProps["cloudsProvenance"],
+  archiveStatuses: ConfigShellProps["archiveStatuses"],
   userPresetsUi: ConfigShellProps["userPresetsUi"],
   factoryLookUi: ConfigShellProps["factoryLookUi"],
   demoTransport: ConfigShellProps["demoTransport"],
@@ -104,6 +107,7 @@ function renderActiveTabContent(
           earthquakeProvenance={earthquakeProvenance}
           cloudsConfigStatusHint={cloudsConfigStatusHint}
           cloudsProvenance={cloudsProvenance}
+          archiveStatuses={archiveStatuses}
         />
       );
     case "pins":
@@ -145,6 +149,7 @@ export function ConfigShell({
   earthquakeProvenance,
   cloudsConfigStatusHint,
   cloudsProvenance,
+  archiveStatuses,
   userPresetsUi,
   factoryLookUi,
   demoTransport,
@@ -223,6 +228,7 @@ export function ConfigShell({
             earthquakeProvenance,
             cloudsConfigStatusHint,
             cloudsProvenance,
+            archiveStatuses,
             userPresetsUi,
             factoryLookUi,
             demoTransport,

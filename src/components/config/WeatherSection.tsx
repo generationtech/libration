@@ -11,6 +11,7 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
+import { archiveStatusCopy, type ArchiveStatuses } from "../../app/archiveStatus";
 import type { ReactElement } from "react";
 import type { LibrationConfigV2 } from "../../config/v2/librationConfig";
 import {
@@ -34,6 +35,7 @@ export function WeatherSection(props: {
   cloudsConfigStatusHint?: CloudsConfigStatusHint | null;
   cloudsProvenance?: CloudsProvenance | null;
   productTimeLiveEnough?: boolean;
+  archiveStatuses?: ArchiveStatuses;
 }): ReactElement {
   const {
     config,
@@ -41,7 +43,9 @@ export function WeatherSection(props: {
     cloudsConfigStatusHint,
     cloudsProvenance,
     productTimeLiveEnough,
+    archiveStatuses,
   } = props;
+  const pastStatus = archiveStatuses?.clouds ?? null;
   const mutable = Boolean(updateConfig);
   const scene = config.scene;
   const opacity = cloudsLayerOpacityFromScene(scene);
@@ -109,7 +113,9 @@ export function WeatherSection(props: {
         </p>
       ) : isSceneLayerEnabled(config.scene, "globalCloudsIr") && productTimeLiveEnough === false ? (
         <p className="config-section__hint" data-testid="clouds-topic-status">
-          Live data is hidden while another time is shown.
+          {pastStatus
+            ? archiveStatusCopy("clouds", pastStatus)
+            : "Live data is hidden while another time is shown."}
         </p>
       ) : (
         <p className="config-section__hint" data-testid="clouds-topic-status">

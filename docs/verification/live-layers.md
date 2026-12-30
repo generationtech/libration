@@ -52,7 +52,7 @@ Ordinary non-scenario current time (`http://localhost:1420/` with no `?scenario=
 3. Change Minimum magnitude and Label minimum magnitude: markers/labels update on the next frame with no USGS refetch. Zoom in: events below the label minimum gain labels, M3.5 at 2×, M3 at 4×, M2.5 at 8× with the factory minimum.
 4. Set Maximum age to 1 hour: only recent markers remain; no refetch. Hover only those remaining markers.
 5. Show earthquake labels OFF, hover ON: marker-only map; hovering one visible marker shows one compact `M#.# · place` label; leaving the marker clears it. Hover OFF: pointer produces nothing.
-6. Historical Demo (for example 2017-08-21) with Earthquakes still checked: live-only suppression copy; no markers; no hover; no fixture. Return to current: acquisition/reuse without re-checking the box.
+6. Historical time (for example 2011-03-11 20:00 UTC) with Earthquakes still checked: “Loading past earthquakes…”, then the catalogue’s events of that day. The M9.1 off Japan has its label, and the aftershocks around it do not cover it. A future time says earthquakes cannot be shown, and shows none. Return to current: acquisition/reuse without re-checking the box.
 
 Use `http://localhost:1420/?scenario=earthquake-presentation` when USGS is unavailable. Confirm the DEV banner and UTC `2026-08-21T16:00:00.000Z`. Status must say DEV fixture, not live. Factory filters should leave a readable marker set; All + labels same as marker restores dense labels without crashing.
 
@@ -85,7 +85,7 @@ Ordinary non-scenario current time (`http://localhost:1420/`, no `?scenario=`):
 
 Historical Demo (for example 2017-08-21) with those three still checked:
 
-- Earthquakes, Clouds overlay, and ISS must disappear. Fixture must not substitute. Physical cloud illumination participation stays off either way.
+- Clouds overlay and ISS must disappear; earthquakes are replaced by those of the shown day. Fixture must not substitute. Physical cloud illumination participation stays off either way.
 - Show or hide checkboxes stay checked. Hint: “Live data is hidden while another time is shown.”
 - Return to current time (static mode or Demo reset to near-now) without re-toggling: the three sources restore.
 

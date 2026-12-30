@@ -353,6 +353,17 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("c still works after a layer switch is clicked", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.keyboard("c");
+    await user.click(screen.getByRole("checkbox", { name: "Grid" }));
+    await user.keyboard("c");
+    expect(
+      screen.queryByRole("complementary", { name: "Configuration" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("restores the factory look, keeps the time zone, and can undo it", async () => {
     const user = userEvent.setup();
     localStorage.removeItem(WORKING_V2_LOCAL_STORAGE_KEY);

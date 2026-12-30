@@ -11,6 +11,12 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
+import {
+  NO_ARCHIVE_STATUSES,
+  archiveStatusCopy,
+  type ArchivedLayer,
+  type ArchiveStatuses,
+} from "../../../app/archiveStatus";
 import type { ReactElement } from "react";
 import {
   applyLayerEnablementToScene,
@@ -99,10 +105,13 @@ const LAYER_TITLES: Partial<Record<SceneContentId, string>> = {
     "Recent clouds from weather satellites. Neighboring areas can be from different times, and the poles are not covered. Its look is set under Weather.",
 };
 
+const ARCHIVED_LAYERS: readonly ArchivedLayer[] = ["iss", "earthquakes", "clouds"];
+
 export type LayerMastersTopicProps = {
   scene: SceneConfig;
   edit?: EditScene;
   productTimeLiveEnough?: boolean;
+  archiveStatuses?: ArchiveStatuses;
   issConfigStatusHint?: IssConfigStatusHint | null;
   earthquakeConfigStatusHint?: EarthquakeConfigStatusHint | null;
   earthquakeProvenance?: EarthquakeProvenance | null;
@@ -114,13 +123,15 @@ export function LayerMastersTopic({
   scene,
   edit,
   productTimeLiveEnough,
+  archiveStatuses = NO_ARCHIVE_STATUSES,
   issConfigStatusHint,
   earthquakeConfigStatusHint,
   earthquakeProvenance,
   cloudsConfigStatusHint,
   cloudsProvenance,
 }: LayerMastersTopicProps): ReactElement {
-  const liveHidden = productTimeLiveEnough === false;
+  const pastLayers = ARCHIVED_LAYERS.filter((layer) => archiveStatuses[layer] !== null);
+  const liveHidden = productTimeLiveEnough === false && pastLayers.length === 0;
   return (
     <>
       {LAYER_GROUPS.map(({ title, keys }) => (
@@ -149,6 +160,11 @@ export function LayerMastersTopic({
           Live data is hidden while another time is shown.
         </p>
       ) : null}
+      {pastLayers.map((layer) => (
+        <p key={layer} className="config-section__hint" data-testid={`archive-status-${layer}`}>
+          {archiveStatusCopy(layer, archiveStatuses[layer]!)}
+        </p>
+      ))}
       {issConfigStatusHint === "unavailable" ||
       issConfigStatusHint === "degraded" ||
       issConfigStatusHint === "loading" ? (

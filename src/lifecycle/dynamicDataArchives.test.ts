@@ -1,0 +1,115 @@
+/*
+ * Libration
+ * Copyright (C) 2026 Ken McDonald
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published
+ * by the Free Software Foundation, version 3.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
+
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import {
+  armDynamicLifecycleConsumers,
+  createDynamicDataLifecycleHost,
+} from "./dynamicDataLifecycleHost";
+import { USGS_EARTHQUAKES_SOURCE_ID } from "./dynamicPointFeaturesSourceCatalog";
+
+const HOUR = 3_600_000;
+const NOW = Date.UTC(2026, 5, 15, 12);
+const quake = (id: string, time: number) => ({
+  id,
+  geometry: { type: "Point", coordinates: [0, 0] },
+  properties: { mag: 5, time },
+});
+const reply = (...features: unknown[]) =>
+  new Response(JSON.stringify({ type: "FeatureCollection", features }), {
+    headers: { "content-type": "application/json" },
+  });
+
+describe("live data and the archive", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(NOW);
+  });
+  afterEach(() => vi.useRealTimers());
+
+  function setup() {
+    const urls: string[] = [];
+    let answerArchive = (): Promise<Response> => Promise.resolve(reply(quake("past", NOW)));
+    const host = createDynamicDataLifecycleHost({
+      earthquakesLiveFetchFn: (url) => {
+        urls.push(url);
+        return url.includes("/feed/")
+          ? Promise.resolve(reply(quake("live", NOW - HOUR)))
+          : answerArchive();
+      },
+    });
+    let utcMs = NOW;
+    const arm = (liveEnough: boolean, earthquakes = true) =>
+      armDynamicLifecycleConsumers(host, {
+        cloudsIrOverlay: false,
+        cloudParticipationOn: false,
+        earthquakes,
+        orbitalTracks: false,
+        productTimeLiveEnough: liveEnough,
+        followedTime: () => ({ utcMs, speed: 1 }),
+      });
+    const at = (ms: number) => {
+      utcMs = ms;
+      const attachment = host.attachForProductInstant(ms, { wallClockUtcMs: Date.now() });
+      return {
+        ids: attachment.getPreparedPointFeatures(USGS_EARTHQUAKES_SOURCE_ID)?.features.map((f) => f.id),
+        status: attachment.getArchiveStatus?.(USGS_EARTHQUAKES_SOURCE_ID),
+      };
+    };
+    return {
+      host,
+      urls,
+      arm,
+      at,
+      holdArchive: () => {
+        answerArchive = () => new Promise(() => undefined);
+      },
+    };
+  }
+
+  it("uses the feed in the present and the catalogue elsewhere", async () => {
+    const { host, urls, arm, at } = setup();
+    arm(true);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(at(NOW)).toEqual({ ids: ["live"], status: null });
+    expect(urls.some((url) => url.includes("fdsnws"))).toBe(false);
+
+    at(NOW - 5 * 24 * HOUR);
+    arm(false);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(at(NOW - 5 * 24 * HOUR)).toEqual({ ids: ["past"], status: "shown" });
+    expect(at(NOW + 5 * 24 * HOUR)).toEqual({ ids: undefined, status: "future" });
+    host.dispose();
+  });
+
+  it("keeps the feed's day of events up while the catalogue loads, but no further back", async () => {
+    const { host, arm, at, holdArchive } = setup();
+    holdArchive();
+    arm(true);
+    await vi.advanceTimersByTimeAsync(1_000);
+    arm(false);
+    expect(at(NOW - 3 * HOUR)).toEqual({ ids: ["live"], status: "loading" });
+    expect(at(NOW - 30 * HOUR)).toEqual({ ids: undefined, status: "loading" });
+    host.dispose();
+  });
+
+  it("asks for nothing while the layer is off", async () => {
+    const { host, urls, arm, at } = setup();
+    at(NOW - 5 * 24 * HOUR);
+    arm(false, false);
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(urls).toEqual([]);
+    host.dispose();
+  });
+});

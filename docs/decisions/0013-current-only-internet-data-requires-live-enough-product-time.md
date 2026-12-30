@@ -1,6 +1,6 @@
 # 0013 — Current-only internet data requires live-enough product time
 
-- **Status:** Accepted
+- **Status:** Accepted, amended by [ADR 0045](0045-archives-followed-by-product-time.md): archives serve other times
 - **Date:** 2026-08-16 (record written with [LIB-035](../work/LIB-035-dynamic-live-time-integrity-and-iss-position.md))
 
 ## Context
