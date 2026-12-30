@@ -82,7 +82,7 @@ A DEV scenario may also install a process-local extra overlay builder (`setVisua
 
 Production builds never import the registry (the dynamic import sits inside the DEV branch) and ignore `?scenario=`. Procedure: [`docs/VISUAL_VERIFICATION.md`](../VISUAL_VERIFICATION.md).
 
-The layer registry is then built by `createLayerRegistryFromConfig` (`src/app/bootstrap.ts`), which asks `planSceneStackComposition(config.scene)` for the resolved base-map part and ordered overlay parts, registers the base-map layer, and registers one layer per enabled overlay instance through `createLayerForSceneOverlayInstance`. Layers do not decide their own stacking; composition order, opacity, and `zIndex` come from the scene plan.
+The layer registry is then built by `createLayerRegistryFromConfig` (`src/app/bootstrap.ts`), which resolves the config into a layer plan (`planSceneLayers`: the base map, then one spec per enabled overlay in composition order) and builds one layer per spec. Layers do not decide their own stacking; composition order, opacity, and `zIndex` come from the scene plan.
 
 Two startup effects then run:
 

@@ -1,0 +1,438 @@
+/*
+ * Libration
+ * Copyright (C) 2026 Ken McDonald
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published
+ * by the Free Software Foundation, version 3.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
+
+import {
+  type AppConfig,
+  resolveCitiesForPins,
+  resolveEnabledCustomPinsForMap,
+} from "../config/appConfig";
+import { getBaseMapPresentationForMapId } from "../config/baseMapPresentation";
+import { planSceneStackComposition } from "../config/sceneStackComposition";
+import { displayTimeModeFromTopBandTimeMode } from "../core/displayTimeMode";
+import {
+  resolvePinCityNameTextFontAssetId,
+  resolvePinDateTimeTextFontAssetId,
+} from "../config/productTextFont";
+import type { SceneLayerInstance } from "../config/v2/sceneConfig";
+import {
+  earthquakePresentationFromScene,
+  eclipseAlignmentPresentationFromScene,
+  eclipseInfoPresentationFromScene,
+  issOrbitalPresentationFromScene,
+  lunarEclipsePresentationFromScene,
+  planetaryObjectsPresentationFromScene,
+  milkyWayPresentationFromScene,
+  resolveMoonlightPresentationMode,
+  solarEclipsePresentationFromScene,
+  sublunarMarkerAppearanceFromScene,
+} from "../config/v2/sceneConfig";
+import type { SceneLayerSpec } from "./sceneLayerCreators";
+import {
+  DEFAULT_ASTRONOMY_PATH_THICKNESS,
+  DEFAULT_SOLAR_ANALEMMA_STROKE_RGB,
+  normalizeAstronomyPathColorCss,
+  normalizeAstronomyPathThicknessId,
+  type AstronomyPathThicknessId,
+} from "../core/astronomyOverlayStrokeAppearance";
+import { normalizeSolarEclipsePresentation } from "../core/eclipse/solarEclipseAppearance";
+import { normalizeLunarEclipsePresentation } from "../core/eclipse/lunarEclipseAppearance";
+import { DEFAULT_LUNAR_LOCUS_STROKE_RGB } from "../core/lunarLocus";
+import { normalizeSublunarMarkerAppearance } from "../core/sublunarMarkerAppearance";
+import { resolveReferenceCityObserverLocation } from "../core/referenceCityObserver";
+import { resolveReferenceFrameCivilTimeZone } from "../core/displayTimeReference";
+import { plainDataEqual } from "../core/plainDataEqual";
+import { REFERENCE_CITIES } from "../data/referenceCities";
+
+type OverlayPart = { zIndex: number; opacity: number };
+
+/**
+ * Every layer a configuration asks for, in composition order, as plain data. Equal plans build
+ * identical registries, so comparing two plans is the whole of the "must the registry be rebuilt?"
+ * question (ADR 0038).
+ */
+export type SceneLayerPlan = readonly SceneLayerSpec[];
+
+/**
+ * Resolves the authoritative {@link AppConfig.scene} into the layers to build. Composition order,
+ * opacity, and the foundational base map follow {@link planSceneStackComposition}; layers do not
+ * define stacking policy. This is the only place configuration reaches layer construction.
+ */
+export function planSceneLayers(config: AppConfig): SceneLayerPlan {
+  const { baseMap, overlays } = planSceneStackComposition(config.scene);
+  const specs: SceneLayerSpec[] = [];
+  if (baseMap) {
+    specs.push({
+      kind: "baseMap",
+      input: {
+        sceneBaseMapId: config.scene.baseMap.id,
+        opacity: baseMap.opacity,
+        zIndex: baseMap.zIndex,
+        presentation: getBaseMapPresentationForMapId(
+          config.scene.baseMap.id,
+          config.scene.baseMap.presentationByMapId,
+          config.scene.baseMap.presentation,
+        ),
+      },
+    });
+  }
+  for (const part of overlays) {
+    const inst = config.scene.layers.find((l) => l.id === part.layerId);
+    const spec = inst ? resolveSceneOverlaySpec(inst, part, config) : null;
+    if (spec) {
+      specs.push(spec);
+    }
+  }
+  return specs;
+}
+
+export function sceneLayerPlansEqual(a: SceneLayerPlan, b: SceneLayerPlan): boolean {
+  return plainDataEqual(a, b);
+}
+
+/**
+ * Resolves one composited overlay from a scene row. Dispatch is by
+ * {@link SceneLayerInstance#source} (e.g. `staticRaster`, `dynamicEquirectRaster`,
+ * `dynamicPointFeatures`, `dynamicTracks`, `derived` product), not by layer id, so additional stack
+ * rows do not require new branches here.
+ */
+export function resolveSceneOverlaySpec(
+  inst: SceneLayerInstance,
+  part: OverlayPart,
+  config: AppConfig,
+): SceneLayerSpec | null {
+  const { zIndex, opacity } = part;
+  const s = inst.source;
+  if (s.kind === "staticRaster") {
+    return {
+      kind: "staticEquirectRaster",
+      input: {
+        sceneLayerId: inst.id,
+        src: s.src,
+        zIndex,
+        opacity,
+        staticEquirectOverlayReadabilityPresentation:
+          config.scene.overlayReadability.perLayer?.staticEquirectOverlay,
+      },
+    };
+  }
+  if (s.kind === "dynamicEquirectRaster") {
+    return {
+      kind: "dynamicEquirectRaster",
+      input: {
+        sceneLayerId: inst.id,
+        sourceId: s.sourceId,
+        zIndex,
+        opacity,
+        name: inst.id === "globalCloudsIr" ? "Clouds" : undefined,
+      },
+    };
+  }
+  if (s.kind === "dynamicPointFeatures") {
+    return {
+      kind: "dynamicPointFeatures",
+      input: {
+        sceneLayerId: inst.id,
+        sourceId: s.sourceId,
+        zIndex,
+        opacity,
+        name: inst.id === "earthquakes" ? "Earthquakes" : undefined,
+        presentation:
+          inst.id === "earthquakes"
+            ? earthquakePresentationFromScene(config.scene)
+            : undefined,
+      },
+    };
+  }
+  if (s.kind === "dynamicTracks") {
+    return {
+      kind: "dynamicTracks",
+      input: {
+        sceneLayerId: inst.id,
+        sourceId: s.sourceId,
+        zIndex,
+        opacity,
+        name: inst.id === "orbitalTracks" ? "ISS orbital track" : undefined,
+        presentation:
+          inst.id === "orbitalTracks"
+            ? issOrbitalPresentationFromScene(config.scene)
+            : undefined,
+      },
+    };
+  }
+  if (s.kind === "derived") {
+    return resolveDerivedOverlaySpec(s, { zIndex, opacity }, config);
+  }
+  return null;
+}
+
+function utcHourFromOptionalParameters(
+  parameters: Readonly<Record<string, unknown>> | undefined,
+): number | undefined {
+  if (!parameters) {
+    return undefined;
+  }
+  const h = parameters.utcHour;
+  if (typeof h === "number" && Number.isFinite(h)) {
+    return h;
+  }
+  return undefined;
+}
+
+function lunarExtentHoursFromOptionalParameters(
+  parameters: Readonly<Record<string, unknown>> | undefined,
+  key: "pastHours" | "futureHours",
+): number | undefined {
+  if (!parameters) {
+    return undefined;
+  }
+  const h = parameters[key];
+  if (typeof h === "number" && Number.isFinite(h)) {
+    return h;
+  }
+  return undefined;
+}
+
+function lunarStrokeCssFromOptionalParameters(
+  parameters: Readonly<Record<string, unknown>> | undefined,
+  key: "pastColor" | "futureColor",
+): string | undefined {
+  if (!parameters) {
+    return undefined;
+  }
+  const c = parameters[key];
+  return typeof c === "string" ? c : undefined;
+}
+
+function astronomyPathColorFromOptionalParameters(
+  parameters: Readonly<Record<string, unknown>> | undefined,
+  fallback: string,
+): string {
+  return normalizeAstronomyPathColorCss(parameters?.strokeColor, fallback);
+}
+
+function astronomyPathThicknessFromOptionalParameters(
+  parameters: Readonly<Record<string, unknown>> | undefined,
+): AstronomyPathThicknessId {
+  return normalizeAstronomyPathThicknessId(
+    parameters?.strokeThickness ?? DEFAULT_ASTRONOMY_PATH_THICKNESS,
+  );
+}
+
+/** Place names the city-pin layer is drawing, for layers whose labels must keep clear of them. */
+function resolveCityLabelHints(
+  config: AppConfig,
+): readonly { latDeg: number; lonDeg: number; name: string }[] {
+  if (!config.layers.cityPins || !config.pinPresentation.showLabels) {
+    return [];
+  }
+  return [
+    ...resolveCitiesForPins(config).map((c) => ({
+      latDeg: c.latitude,
+      lonDeg: c.longitude,
+      name: c.name,
+    })),
+    ...resolveEnabledCustomPinsForMap(config).map((p) => ({
+      latDeg: p.latitude,
+      lonDeg: p.longitude,
+      name: p.label,
+    })),
+  ];
+}
+
+function resolveDerivedOverlaySpec(
+  source: Extract<SceneLayerInstance["source"], { kind: "derived" }>,
+  part: OverlayPart,
+  config: AppConfig,
+): SceneLayerSpec | null {
+  const { zIndex, opacity } = part;
+  const utcH = utcHourFromOptionalParameters(source.parameters);
+  switch (source.product) {
+    case "solarDayNightShading": {
+      const solarPresentation = solarEclipsePresentationFromScene(config.scene);
+      return {
+        kind: "solarShading",
+        input: {
+          zIndex,
+          opacity,
+          moonlightMode: resolveMoonlightPresentationMode(config.scene),
+          emissiveNightLightsMode: config.scene.illumination.emissiveNightLights.mode,
+          emissiveCompositionAssetId: config.scene.illumination.emissiveNightLights.assetId,
+          emissivePresentationIntensity: config.scene.illumination.emissiveNightLights.presentation.intensity,
+          emissiveDriverExponent: config.scene.illumination.emissiveNightLights.presentation.driverExponent,
+          cloudParticipationMode: "off",
+          cloudParticipationSourceId: config.scene.illumination.cloudParticipation.sourceId,
+          cloudParticipationIntensity: config.scene.illumination.cloudParticipation.presentation.intensity,
+          activeEclipseShadingEnabled: solarPresentation.activeEclipseShadingEnabled,
+          activeEclipseShadingIntensity: solarPresentation.activeEclipseShadingIntensity,
+        },
+      };
+    }
+    case "latLonGrid":
+      return {
+        kind: "latLonGrid",
+        input: {
+          zIndex,
+          opacity,
+          gridReadabilityPresentation: config.scene.overlayReadability.perLayer?.grid,
+        },
+      };
+    case "referenceAndCustomCityPins":
+      return {
+        kind: "cityPins",
+        input: {
+          cities: resolveCitiesForPins(config),
+          customPins: resolveEnabledCustomPinsForMap(config),
+          presentation: {
+            ...config.pinPresentation,
+            displayTimeMode: displayTimeModeFromTopBandTimeMode(config.displayTime.topBandMode),
+          },
+          cityNameFontAssetId: resolvePinCityNameTextFontAssetId(
+            config.displayChromeLayout,
+            config.pinPresentation,
+          ),
+          dateTimeFontAssetId: resolvePinDateTimeTextFontAssetId(
+            config.displayChromeLayout,
+            config.pinPresentation,
+          ),
+          options: {
+            zIndex,
+            opacity,
+            cityPinsReadabilityPresentation: config.scene.overlayReadability.perLayer?.cityPins,
+          },
+        },
+      };
+    case "subsolarPoint":
+      return {
+        kind: "subsolarMarker",
+        input: {
+          zIndex,
+          opacity,
+          subsolarMarkerReadabilityPresentation: config.scene.overlayReadability.perLayer?.subsolarMarker,
+        },
+      };
+    case "sublunarPoint":
+      return {
+        kind: "sublunarMarker",
+        input: {
+          zIndex,
+          opacity,
+          appearance: normalizeSublunarMarkerAppearance(source.parameters),
+          observer: resolveReferenceCityObserverLocation(config.displayTime),
+          sublunarMarkerReadabilityPresentation: config.scene.overlayReadability.perLayer?.sublunarMarker,
+          earthShadowEnabled:
+            (config.scene.layers.find((l) => l.id === "lunarEclipse")?.enabled ?? false) &&
+            lunarEclipsePresentationFromScene(config.scene).showMoonEclipseShadow,
+          earthShadowCueEnabled:
+            (config.scene.layers.find((l) => l.id === "lunarEclipse")?.enabled ?? false) &&
+            eclipseAlignmentPresentationFromScene(config.scene).enabled &&
+            eclipseAlignmentPresentationFromScene(config.scene).lunarEnabled,
+          alignment: eclipseAlignmentPresentationFromScene(config.scene),
+        },
+      };
+    case "sublunarGroundTrack":
+      return {
+        kind: "lunarGroundTrack",
+        input: {
+          zIndex,
+          opacity,
+          pastHours: lunarExtentHoursFromOptionalParameters(source.parameters, "pastHours"),
+          futureHours: lunarExtentHoursFromOptionalParameters(source.parameters, "futureHours"),
+          pastColor: lunarStrokeCssFromOptionalParameters(source.parameters, "pastColor"),
+          futureColor: lunarStrokeCssFromOptionalParameters(source.parameters, "futureColor"),
+        },
+      };
+    case "sublunarLocus":
+      return {
+        kind: "lunarLocus",
+        input: {
+          zIndex,
+          opacity,
+          strokeColor: astronomyPathColorFromOptionalParameters(
+            source.parameters,
+            DEFAULT_LUNAR_LOCUS_STROKE_RGB,
+          ),
+          strokeThickness: astronomyPathThicknessFromOptionalParameters(source.parameters),
+          moonSize: sublunarMarkerAppearanceFromScene(config.scene).size,
+        },
+      };
+    case "solarAnalemmaGroundTrack":
+      return {
+        kind: "solarAnalemma",
+        input: {
+          zIndex,
+          opacity,
+          ...(utcH !== undefined ? { utcHour: utcH } : {}),
+          strokeColor: astronomyPathColorFromOptionalParameters(
+            source.parameters,
+            DEFAULT_SOLAR_ANALEMMA_STROKE_RGB,
+          ),
+          strokeThickness: astronomyPathThicknessFromOptionalParameters(source.parameters),
+          solarAnalemmaReadabilityPresentation: config.scene.overlayReadability.perLayer?.solarAnalemma,
+        },
+      };
+    case "planetaryObjects":
+      return {
+        kind: "planetaryObjects",
+        input: {
+          zIndex,
+          opacity,
+          presentation: planetaryObjectsPresentationFromScene(config.scene),
+        },
+      };
+    case "milkyWay": {
+      const observer = resolveReferenceCityObserverLocation(config.displayTime);
+      const city = observer
+        ? (REFERENCE_CITIES.find((c) => c.id === observer.cityId) ?? null)
+        : null;
+      return {
+        kind: "milkyWay",
+        input: {
+          zIndex,
+          opacity,
+          presentation: milkyWayPresentationFromScene(config.scene),
+          observer,
+          cityName: city?.name,
+          timeZone: resolveReferenceFrameCivilTimeZone(config.displayTime),
+          cityLabelHints: resolveCityLabelHints(config),
+        },
+      };
+    }
+    case "solarEclipseLiveFootprint":
+      return {
+        kind: "solarEclipse",
+        input: {
+          zIndex,
+          opacity,
+          presentation: normalizeSolarEclipsePresentation(source.parameters),
+          alignment: eclipseAlignmentPresentationFromScene(config.scene),
+          labelsEnabled: eclipseInfoPresentationFromScene(config.scene).labelsEnabled,
+          lunarPresentation: lunarEclipsePresentationFromScene(config.scene),
+        },
+      };
+    case "lunarEclipseVisibility":
+      return {
+        kind: "lunarEclipse",
+        input: {
+          zIndex,
+          opacity,
+          presentation: normalizeLunarEclipsePresentation(source.parameters),
+          alignment: eclipseAlignmentPresentationFromScene(config.scene),
+          labelsEnabled: eclipseInfoPresentationFromScene(config.scene).labelsEnabled,
+          solarPresentation: solarEclipsePresentationFromScene(config.scene),
+          cityLabelHints: resolveCityLabelHints(config),
+        },
+      };
+    default:
+      return null;
+  }
+}

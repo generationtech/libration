@@ -13,7 +13,7 @@
 
 import { describe, expect, it } from "vitest";
 import { DEFAULT_DISPLAY_TIME_CONFIG } from "../config/appConfig";
-import { resolveReferenceCityObserverLocation, topBandAnchorEqual } from "./referenceCityObserver";
+import { resolveReferenceCityObserverLocation } from "./referenceCityObserver";
 
 describe("resolveReferenceCityObserverLocation", () => {
   it("resolves the default fixedCity catalog coordinates", () => {
@@ -51,21 +51,5 @@ describe("resolveReferenceCityObserverLocation", () => {
     });
     expect(loc?.cityId).toBe("city.sydney");
     expect(loc?.latitudeDeg).toBeLessThan(0);
-  });
-
-  it("compares top-band anchors by mode and city id", () => {
-    expect(
-      topBandAnchorEqual(
-        { mode: "fixedCity", cityId: "city.knoxville" },
-        { mode: "fixedCity", cityId: "city.knoxville" },
-      ),
-    ).toBe(true);
-    expect(
-      topBandAnchorEqual(
-        { mode: "fixedCity", cityId: "city.knoxville" },
-        { mode: "fixedCity", cityId: "city.london" },
-      ),
-    ).toBe(false);
-    expect(topBandAnchorEqual({ mode: "auto" }, { mode: "auto" })).toBe(true);
   });
 });

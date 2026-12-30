@@ -8,11 +8,16 @@ A layer (`src/layers/types.ts`) declares a `LayerType` — one of `raster`, `vec
 
 Layer type matters at the backend dispatch seam: the Canvas backend routes by type, and a type with no dispatch arm draws nothing silently. (This is not hypothetical; `tracks` was previously folded under `points` and the ISS ground track did not paint.)
 
-## Registry and factory
+## Registry, plan, and creators
 
-`LayerRegistry` (`src/layers/LayerRegistry.ts`) holds registered layers and drives `update(time)`. `createLayerForSceneOverlayInstance` (`src/layers/sceneOverlayLayerFactory.ts`) maps a `SceneLayerInstance` to a concrete layer. `planSceneStackComposition` (`src/config/sceneStackComposition.ts`) resolves the ordered stack.
+`LayerRegistry` (`src/layers/LayerRegistry.ts`) holds registered layers and drives `update(time)`. Building it takes two steps:
 
-The registry is **rebuilt, not mutated**, when composition-relevant configuration changes. See [registry rebuild predicates](configuration-and-ui.md#registry-rebuild-predicates).
+- `planSceneLayers` (`src/layers/sceneLayerPlan.ts`) resolves configuration into plain-data layer specs. It is the only module under `src/layers/` that reads configuration documents, and a test enforces that. The ordered stack comes from `planSceneStackComposition` (`src/config/sceneStackComposition.ts`).
+- `createLayerFromSpec` (`src/layers/sceneLayerCreators.ts`) builds each layer from its spec alone.
+
+Adding a layer kind means adding its creator there and a case in the plan.
+
+The registry is **rebuilt, not mutated**, when composition-relevant configuration changes. See [when the layer registry is rebuilt](configuration-and-ui.md#when-the-layer-registry-is-rebuilt).
 
 ## The default scene stack
 

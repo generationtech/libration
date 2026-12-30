@@ -36,20 +36,13 @@ import {
   applyEclipseInfoPresentationToScene,
   applyIssOrbitalPresentationToScene,
   applyPlanetaryObjectsPresentationToScene,
-  applyMilkyWayPresentationToScene,
-  applyLunarEclipsePresentationToScene,
-  applySolarEclipsePresentationToScene,
   buildDefaultSceneConfigFromLayerFlags,
   deriveLayerEnableFlagsFromScene,
 } from "../config/v2/sceneConfig";
-import { applyEventPlayback } from "../core/eventPlayback/eventPlaybackConfig";
-import { DEFAULT_ISS_ORBITAL_PRESENTATION } from "../core/issOrbitalPresentation";
-import { DEFAULT_EARTHQUAKE_PRESENTATION } from "../core/earthquakePresentation";
 import {
   commitWorkingV2Update,
   deriveAppConfigFromV2,
   replaceWorkingV2FromSnapshot,
-  sceneRuntimeAffectingEqual,
 } from "./workingV2Commit";
 
 function makeMemoryStorage(): Storage {
@@ -108,26 +101,6 @@ function earthquakeParams(scene: { layers: readonly { id: string; source: { kind
   const row = scene.layers.find((l) => l.id === "earthquakes");
   return row?.source.kind === "dynamicPointFeatures" ? row.source.parameters : undefined;
 }
-
-const SCENE_EQUALITY_LAYER_FLAGS = {
-  baseMap: true,
-  solarShading: true,
-  grid: false,
-  staticEquirectOverlay: false,
-  globalCloudsIr: false,
-  earthquakes: false,
-  orbitalTracks: false,
-  planetaryObjects: false,
-  milkyWay: false,
-  cityPins: false,
-  subsolarMarker: false,
-  sublunarMarker: false,
-  lunarGroundTrack: false,
-  lunarLocus: false,
-  solarEclipse: false,
-  lunarEclipse: false,
-  solarAnalemma: false,
-} as const;
 
 describe("commitWorkingV2Update", () => {
   it("toggling grid updates working v2 and derived AppConfig", () => {
@@ -338,6 +311,38 @@ describe("commitWorkingV2Update", () => {
     });
   });
 
+  describe("Milky Way viewing-place inputs", () => {
+    function milkyWayWithoutMoon(): LibrationConfigV2 {
+      const base = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+      return normalizeLibrationConfig({
+        ...base,
+        layers: { ...base.layers, milkyWay: true, sublunarMarker: false },
+      });
+    }
+
+    it("rebuilds when the reference city moves and the Moon layer is off", () => {
+      const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(milkyWayWithoutMoon());
+      const registryBefore = registryRef.current;
+
+      commitWorkingV2Update(workingV2Ref, derivedAppConfigRef, registryRef, (draft) => {
+        draft.chrome.displayTime.topBandAnchor = { mode: "fixedCity", cityId: "city.sydney" };
+      });
+
+      expect(registryRef.current).not.toBe(registryBefore);
+    });
+
+    it("rebuilds when the reference time zone changes", () => {
+      const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(milkyWayWithoutMoon());
+      const registryBefore = registryRef.current;
+
+      commitWorkingV2Update(workingV2Ref, derivedAppConfigRef, registryRef, (draft) => {
+        draft.chrome.displayTime.referenceTimeZone = { source: "fixed", timeZone: "Asia/Tokyo" };
+      });
+
+      expect(registryRef.current).not.toBe(registryBefore);
+    });
+  });
+
   it("toggling event labels replaces the layer registry so map labels update", () => {
     const base = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
     const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(base);
@@ -387,314 +392,6 @@ describe("commitWorkingV2Update", () => {
     expect(derivedAppConfigRef.current.geography.fixedCoordinate.label).toBe("Test");
   });
 
-  it("sceneRuntimeAffectingEqual is false when only emissive night-lights mode changes", () => {
-    const base = buildDefaultSceneConfigFromLayerFlags({
-      baseMap: true,
-      solarShading: true,
-      grid: false,
-      staticEquirectOverlay: false,
-      globalCloudsIr: false,
-      earthquakes: false,
-      orbitalTracks: false,
-      planetaryObjects: false,
-  milkyWay: false,
-      cityPins: false,
-      subsolarMarker: false,
-      sublunarMarker: false,
-      lunarGroundTrack: false,
-      lunarLocus: false,
-      solarEclipse: false,
-      lunarEclipse: false,
-      solarAnalemma: false,
-    });
-    const a: typeof base = {
-      ...base,
-      illumination: {
-        ...base.illumination,
-        emissiveNightLights: { ...base.illumination.emissiveNightLights, mode: "off" },
-      },
-    };
-    const b: typeof base = {
-      ...base,
-      illumination: {
-        ...base.illumination,
-        emissiveNightLights: { ...base.illumination.emissiveNightLights, mode: "illustrative" },
-      },
-    };
-    expect(sceneRuntimeAffectingEqual(a, b)).toBe(false);
-    expect(sceneRuntimeAffectingEqual(a, a)).toBe(true);
-  });
-
-  it("sceneRuntimeAffectingEqual is false when only emissive presentation intensity changes", () => {
-    const a = buildDefaultSceneConfigFromLayerFlags({
-      baseMap: true,
-      solarShading: true,
-      grid: false,
-      staticEquirectOverlay: false,
-      globalCloudsIr: false,
-      earthquakes: false,
-      orbitalTracks: false,
-      planetaryObjects: false,
-  milkyWay: false,
-      cityPins: false,
-      subsolarMarker: false,
-      sublunarMarker: false,
-      lunarGroundTrack: false,
-      lunarLocus: false,
-      solarEclipse: false,
-      lunarEclipse: false,
-      solarAnalemma: false,
-    });
-    const b: typeof a = {
-      ...a,
-      illumination: {
-        ...a.illumination,
-        emissiveNightLights: {
-          ...a.illumination.emissiveNightLights,
-          presentation: {
-            ...a.illumination.emissiveNightLights.presentation,
-            intensity: 3,
-          },
-        },
-      },
-    };
-    expect(sceneRuntimeAffectingEqual(a, b)).toBe(false);
-  });
-
-  it("sceneRuntimeAffectingEqual is false when only overlay readability veil scale changes", () => {
-    const base = buildDefaultSceneConfigFromLayerFlags({
-      baseMap: true,
-      solarShading: true,
-      grid: false,
-      staticEquirectOverlay: false,
-      globalCloudsIr: false,
-      earthquakes: false,
-      orbitalTracks: false,
-      planetaryObjects: false,
-  milkyWay: false,
-      cityPins: false,
-      subsolarMarker: false,
-      sublunarMarker: false,
-      lunarGroundTrack: false,
-      lunarLocus: false,
-      solarEclipse: false,
-      lunarEclipse: false,
-      solarAnalemma: false,
-    });
-    const b: typeof base = {
-      ...base,
-      overlayReadability: {
-        presentation: {
-          ...base.overlayReadability.presentation,
-          readabilityVeilScale01: 0.75,
-        },
-      },
-    };
-    expect(sceneRuntimeAffectingEqual(base, b)).toBe(false);
-    expect(sceneRuntimeAffectingEqual(base, base)).toBe(true);
-  });
-
-  it("sceneRuntimeAffectingEqual is false when only overlay readability grid pilot veil changes", () => {
-    const base = buildDefaultSceneConfigFromLayerFlags({
-      baseMap: true,
-      solarShading: true,
-      grid: true,
-      staticEquirectOverlay: false,
-      globalCloudsIr: false,
-      earthquakes: false,
-      orbitalTracks: false,
-      planetaryObjects: false,
-  milkyWay: false,
-      cityPins: false,
-      subsolarMarker: false,
-      sublunarMarker: false,
-      lunarGroundTrack: false,
-      lunarLocus: false,
-      solarEclipse: false,
-      lunarEclipse: false,
-      solarAnalemma: false,
-    });
-    const b: typeof base = {
-      ...base,
-      overlayReadability: {
-        ...base.overlayReadability,
-        perLayer: {
-          grid: { readabilityVeilScale01: 0.5, overlayLiftMultiplier01: 1 },
-        },
-      },
-    };
-    expect(sceneRuntimeAffectingEqual(base, b)).toBe(false);
-    expect(sceneRuntimeAffectingEqual(b, b)).toBe(true);
-  });
-
-  it("sceneRuntimeAffectingEqual is false when only overlay readability solarAnalemma pilot veil changes", () => {
-    const base = buildDefaultSceneConfigFromLayerFlags({
-      baseMap: true,
-      solarShading: true,
-      grid: true,
-      staticEquirectOverlay: false,
-      globalCloudsIr: false,
-      earthquakes: false,
-      orbitalTracks: false,
-      planetaryObjects: false,
-  milkyWay: false,
-      cityPins: false,
-      subsolarMarker: false,
-      sublunarMarker: false,
-      lunarGroundTrack: false,
-      lunarLocus: false,
-      solarEclipse: false,
-      lunarEclipse: false,
-      solarAnalemma: true,
-    });
-    const b: typeof base = {
-      ...base,
-      overlayReadability: {
-        ...base.overlayReadability,
-        perLayer: {
-          solarAnalemma: { readabilityVeilScale01: 0.5, overlayLiftMultiplier01: 1 },
-        },
-      },
-    };
-    expect(sceneRuntimeAffectingEqual(base, b)).toBe(false);
-    expect(sceneRuntimeAffectingEqual(b, b)).toBe(true);
-  });
-
-  it("sceneRuntimeAffectingEqual is false when only overlay readability subsolarMarker pilot veil changes", () => {
-    const base = buildDefaultSceneConfigFromLayerFlags({
-      baseMap: true,
-      solarShading: true,
-      grid: false,
-      staticEquirectOverlay: false,
-      globalCloudsIr: false,
-      earthquakes: false,
-      orbitalTracks: false,
-      planetaryObjects: false,
-  milkyWay: false,
-      cityPins: false,
-      subsolarMarker: true,
-      sublunarMarker: false,
-      lunarGroundTrack: false,
-      lunarLocus: false,
-      solarEclipse: false,
-      lunarEclipse: false,
-      solarAnalemma: false,
-    });
-    const b: typeof base = {
-      ...base,
-      overlayReadability: {
-        ...base.overlayReadability,
-        perLayer: {
-          subsolarMarker: { readabilityVeilScale01: 0.55, overlayLiftMultiplier01: 1 },
-        },
-      },
-    };
-    expect(sceneRuntimeAffectingEqual(base, b)).toBe(false);
-    expect(sceneRuntimeAffectingEqual(b, b)).toBe(true);
-  });
-
-  it("sceneRuntimeAffectingEqual is false when only overlay readability staticEquirectOverlay pilot lift changes", () => {
-    const base = buildDefaultSceneConfigFromLayerFlags({
-      baseMap: true,
-      solarShading: true,
-      grid: false,
-      staticEquirectOverlay: false,
-      globalCloudsIr: false,
-      earthquakes: false,
-      orbitalTracks: false,
-      planetaryObjects: false,
-  milkyWay: false,
-      cityPins: false,
-      subsolarMarker: false,
-      sublunarMarker: false,
-      lunarGroundTrack: false,
-      lunarLocus: false,
-      solarEclipse: false,
-      lunarEclipse: false,
-      solarAnalemma: false,
-    });
-    const b: typeof base = {
-      ...base,
-      overlayReadability: {
-        ...base.overlayReadability,
-        perLayer: {
-          staticEquirectOverlay: { readabilityVeilScale01: 1, overlayLiftMultiplier01: 0.9 },
-        },
-      },
-    };
-    expect(sceneRuntimeAffectingEqual(base, b)).toBe(false);
-    expect(sceneRuntimeAffectingEqual(b, b)).toBe(true);
-  });
-
-  it("sceneRuntimeAffectingEqual is false when only active eclipse shading intensity changes", () => {
-    const base = buildDefaultSceneConfigFromLayerFlags({
-      baseMap: true,
-      solarShading: true,
-      grid: false,
-      staticEquirectOverlay: false,
-      globalCloudsIr: false,
-      earthquakes: false,
-      orbitalTracks: false,
-      planetaryObjects: false,
-  milkyWay: false,
-      cityPins: false,
-      subsolarMarker: false,
-      sublunarMarker: false,
-      lunarGroundTrack: false,
-      lunarLocus: false,
-      solarEclipse: true,
-      lunarEclipse: false,
-      solarAnalemma: false,
-    });
-    const a = applySolarEclipsePresentationToScene(base, { activeEclipseShadingIntensity: "normal" });
-    const b = applySolarEclipsePresentationToScene(base, { activeEclipseShadingIntensity: "dramatic" });
-    const off = applySolarEclipsePresentationToScene(base, { activeEclipseShadingEnabled: false });
-    expect(sceneRuntimeAffectingEqual(a, b)).toBe(false);
-    expect(sceneRuntimeAffectingEqual(a, off)).toBe(false);
-    expect(sceneRuntimeAffectingEqual(a, a)).toBe(true);
-  });
-
-  it("sceneRuntimeAffectingEqual is false when only remaining lunar eclipse controls change", () => {
-    const base = buildDefaultSceneConfigFromLayerFlags({
-      baseMap: true,
-      solarShading: true,
-      grid: false,
-      staticEquirectOverlay: false,
-      globalCloudsIr: false,
-      earthquakes: false,
-      orbitalTracks: false,
-      planetaryObjects: false,
-  milkyWay: false,
-      cityPins: false,
-      subsolarMarker: false,
-      sublunarMarker: false,
-      lunarGroundTrack: false,
-      lunarLocus: false,
-      solarEclipse: false,
-      lunarEclipse: true,
-      solarAnalemma: false,
-    });
-    const shadowOff = applyLunarEclipsePresentationToScene(base, { showMoonEclipseShadow: false });
-    const typesOff = applyLunarEclipsePresentationToScene(base, { showTypeTotal: false });
-    const colorOnly = applyLunarEclipsePresentationToScene(base, { visibilityFootprintColor: "#ff00ff" });
-    expect(sceneRuntimeAffectingEqual(base, shadowOff)).toBe(false);
-    expect(sceneRuntimeAffectingEqual(base, typesOff)).toBe(false);
-    expect(sceneRuntimeAffectingEqual(base, colorOnly)).toBe(false);
-    expect(sceneRuntimeAffectingEqual(colorOnly, colorOnly)).toBe(true);
-  });
-
-  it("sceneRuntimeAffectingEqual is true when only Data event-playback preferences change", () => {
-    const base = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
-    const patched = {
-      ...base,
-      data: {
-        ...base.data,
-        eventPlayback: applyEventPlayback(base.data.eventPlayback, { loop: false }),
-      },
-    };
-    expect(sceneRuntimeAffectingEqual(base.scene!, patched.scene!)).toBe(true);
-  });
-
   it("LayersTab-style emissive-only commit persists mode, replaces registry, and updates solar shading payload", () => {
     const seed = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
     const base = normalizeLibrationConfig({
@@ -709,7 +406,6 @@ describe("commitWorkingV2Update", () => {
     });
     expect(base.scene!.illumination.emissiveNightLights.mode).toBe("off");
     const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(base);
-    const prevDerivedScene = deriveAppConfigFromV2(workingV2Ref.current!).scene;
     const registryBefore = registryRef.current;
 
     commitWorkingV2Update(workingV2Ref, derivedAppConfigRef, registryRef, (draft) => {
@@ -729,7 +425,6 @@ describe("commitWorkingV2Update", () => {
 
     expect(workingV2Ref.current!.scene!.illumination.emissiveNightLights.mode).toBe("illustrative");
     expect(derivedAppConfigRef.current.scene.illumination.emissiveNightLights.mode).toBe("illustrative");
-    expect(sceneRuntimeAffectingEqual(prevDerivedScene, derivedAppConfigRef.current.scene)).toBe(false);
     expect(registryRef.current).not.toBe(registryBefore);
 
     const solar = registryRef.current.getLayers().find((l) => l.id === SOLAR_SHADING_LAYER_ID);
@@ -854,7 +549,11 @@ describe("commitWorkingV2Update", () => {
   });
 
   it("scene-only derived-source parameters changes rebuild the layer registry", () => {
-    const base = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const seed = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const base = normalizeLibrationConfig({
+      ...seed,
+      layers: { ...seed.layers, solarAnalemma: true },
+    });
     const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(base);
     const registryBefore = registryRef.current;
 
@@ -880,7 +579,11 @@ describe("commitWorkingV2Update", () => {
   });
 
   it("scene-only static source changes rebuild the layer registry", () => {
-    const base = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const seed = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const base = normalizeLibrationConfig({
+      ...seed,
+      layers: { ...seed.layers, staticEquirectOverlay: true },
+    });
     const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(base);
     const registryBefore = registryRef.current;
 
@@ -903,31 +606,6 @@ describe("commitWorkingV2Update", () => {
     ).toBe("/maps/world-equirectangular-night.jpg");
   });
 
-  it("sceneRuntimeAffectingEqual is false when only ISS orbital presentation parameters change", () => {
-    const a = buildDefaultSceneConfigFromLayerFlags({
-      ...SCENE_EQUALITY_LAYER_FLAGS,
-      orbitalTracks: true,
-    });
-    const b = applyIssOrbitalPresentationToScene(a, { pastColor: "#ff0000" });
-    expect(sceneRuntimeAffectingEqual(a, a)).toBe(true);
-    expect(sceneRuntimeAffectingEqual(a, b)).toBe(false);
-    expect(issOrbitalParams(a)?.pastColor).toBe(DEFAULT_ISS_ORBITAL_PRESENTATION.pastColor);
-    expect(issOrbitalParams(b)?.pastColor).toBe("#ff0000");
-  });
-
-  it("sceneRuntimeAffectingEqual is false when only earthquake presentation parameters change", () => {
-    const a = buildDefaultSceneConfigFromLayerFlags({
-      ...SCENE_EQUALITY_LAYER_FLAGS,
-      earthquakes: true,
-    });
-    const b = applyEarthquakePresentationToScene(a, { minMagnitude: "5" });
-    expect(sceneRuntimeAffectingEqual(a, a)).toBe(true);
-    expect(sceneRuntimeAffectingEqual(a, b)).toBe(false);
-    expect(earthquakeParams(a)?.minMagnitude).toBe(DEFAULT_EARTHQUAKE_PRESENTATION.minMagnitude);
-    expect(earthquakeParams(a)?.showLabelOnHover).toBe(true);
-    expect(earthquakeParams(b)?.minMagnitude).toBe("5");
-  });
-
   it("earthquake presentation-only commit rebuilds the layer registry without toggling earthquakes", () => {
     const seed = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
     const base = normalizeLibrationConfig({
@@ -936,7 +614,6 @@ describe("commitWorkingV2Update", () => {
     });
     const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(base);
     const registryBefore = registryRef.current;
-    const prevDerivedScene = deriveAppConfigFromV2(workingV2Ref.current!).scene;
 
     commitWorkingV2Update(workingV2Ref, derivedAppConfigRef, registryRef, (draft) => {
       const baseScene = draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
@@ -949,9 +626,6 @@ describe("commitWorkingV2Update", () => {
     });
 
     expect(derivedAppConfigRef.current.layers.earthquakes).toBe(true);
-    expect(sceneRuntimeAffectingEqual(prevDerivedScene, derivedAppConfigRef.current.scene)).toBe(
-      false,
-    );
     expect(registryRef.current).not.toBe(registryBefore);
     expect(earthquakeParams(derivedAppConfigRef.current.scene)?.minMagnitude).toBe("4");
     expect(earthquakeParams(derivedAppConfigRef.current.scene)?.showLabels).toBe(false);
@@ -966,7 +640,6 @@ describe("commitWorkingV2Update", () => {
     });
     const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(base);
     const registryBefore = registryRef.current;
-    const prevDerivedScene = deriveAppConfigFromV2(workingV2Ref.current!).scene;
 
     commitWorkingV2Update(workingV2Ref, derivedAppConfigRef, registryRef, (draft) => {
       const baseScene = draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
@@ -979,37 +652,10 @@ describe("commitWorkingV2Update", () => {
     });
 
     expect(derivedAppConfigRef.current.layers.orbitalTracks).toBe(true);
-    expect(sceneRuntimeAffectingEqual(prevDerivedScene, derivedAppConfigRef.current.scene)).toBe(
-      false,
-    );
     expect(registryRef.current).not.toBe(registryBefore);
     expect(issOrbitalParams(derivedAppConfigRef.current.scene)?.trackEnabled).toBe(false);
     expect(issOrbitalParams(derivedAppConfigRef.current.scene)?.pastColor).toBe("#cc0000");
     expect(issOrbitalParams(derivedAppConfigRef.current.scene)?.glyphType).toBe("silhouette");
-  });
-
-  it("sceneRuntimeAffectingEqual is false when only planetary presentation parameters change", () => {
-    const a = buildDefaultSceneConfigFromLayerFlags({
-      ...SCENE_EQUALITY_LAYER_FLAGS,
-      planetaryObjects: true,
-    });
-    const b = applyPlanetaryObjectsPresentationToScene(a, {
-      bodies: { mars: { enabled: true, color: "#ff00ff" } },
-    });
-    expect(sceneRuntimeAffectingEqual(a, a)).toBe(true);
-    expect(sceneRuntimeAffectingEqual(a, b)).toBe(false);
-  });
-
-  it("sceneRuntimeAffectingEqual is false when only Milky Way presentation parameters change", () => {
-    const a = buildDefaultSceneConfigFromLayerFlags({
-      ...SCENE_EQUALITY_LAYER_FLAGS,
-      milkyWay: true,
-    });
-    const b = applyMilkyWayPresentationToScene(a, { visibilityContoursEnabled: true });
-    expect(sceneRuntimeAffectingEqual(a, a)).toBe(true);
-    expect(sceneRuntimeAffectingEqual(a, b)).toBe(false);
-    const c = applyMilkyWayPresentationToScene(b, { showVisibilityContourLabels: false });
-    expect(sceneRuntimeAffectingEqual(b, c)).toBe(false);
   });
 
   it("planetary presentation-only commit rebuilds the registry without toggling the Planets master", () => {
@@ -1020,7 +666,6 @@ describe("commitWorkingV2Update", () => {
     });
     const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(base);
     const registryBefore = registryRef.current;
-    const prevDerivedScene = deriveAppConfigFromV2(workingV2Ref.current!).scene;
 
     commitWorkingV2Update(workingV2Ref, derivedAppConfigRef, registryRef, (draft) => {
       const baseScene = draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
@@ -1032,9 +677,6 @@ describe("commitWorkingV2Update", () => {
     });
 
     expect(derivedAppConfigRef.current.layers.planetaryObjects).toBe(true);
-    expect(sceneRuntimeAffectingEqual(prevDerivedScene, derivedAppConfigRef.current.scene)).toBe(
-      false,
-    );
     expect(registryRef.current).not.toBe(registryBefore);
   });
 });

@@ -18,7 +18,8 @@
 
 import { describe, expect, it, vi } from "vitest";
 import { DEFAULT_APP_CONFIG } from "../config/appConfig";
-import { createLayerForSceneOverlayInstance } from "../layers/sceneOverlayLayerFactory";
+import { createLayerFromSpec } from "../layers/sceneLayerCreators";
+import { resolveSceneOverlaySpec } from "../layers/sceneLayerPlan";
 import { isSolarShadingPayload } from "../layers/solarShadingPayload";
 import { createTimeContext } from "../core/time";
 import {
@@ -46,13 +47,13 @@ describe("DLU-6 Clouds illumination participation is non-operative", () => {
     };
     const solarRow = scene.layers.find((l) => l.source.kind === "derived" && l.source.product === "solarDayNightShading");
     expect(solarRow).toBeDefined();
-    const layer = createLayerForSceneOverlayInstance(
+    const spec = resolveSceneOverlaySpec(
       solarRow!,
       { zIndex: 1, opacity: 1 },
       { ...DEFAULT_APP_CONFIG, scene },
     );
-    expect(layer).not.toBeNull();
-    const state = layer!.getState(createTimeContext(Date.now(), 0, false));
+    expect(spec).not.toBeNull();
+    const state = createLayerFromSpec(spec!).getState(createTimeContext(Date.now(), 0, false));
     expect(isSolarShadingPayload(state.data)).toBe(true);
     if (isSolarShadingPayload(state.data)) {
       expect(state.data.cloudParticipationMode).toBe("off");

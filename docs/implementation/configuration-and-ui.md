@@ -30,17 +30,16 @@ Normalizing on both sides of the updater means a caller cannot leave the documen
 
 Applying a commit does four things: swap the working document, re-derive `AppConfig`, conditionally rebuild the layer registry, and persist to `localStorage`. Persistence is skipped when a DEV visual scenario is active (see §2).
 
-### Registry rebuild predicates
+### When the layer registry is rebuilt
 
-The registry is rebuilt when any of the following changed:
+A layer keeps the values it was constructed with, so changing one of them needs a new layer. The commit path decides that by comparison, not by a list of fields ([ADR 0038](../decisions/0038-layer-plans-decide-registry-rebuilds.md)):
 
-- `sceneRuntimeAffectingEqual(prev.scene, next.scene)` is false — the authoritative trigger. It compares projection, view mode, ordering mode, base-map identity/visibility/opacity/variant/presentation, illumination modes and emissive presentation, overlay-readability presentation and per-layer entries, and every runtime-affecting field of each layer instance. For `dynamicTracks` rows that includes `source.parameters` (ISS presentation: track toggles, horizons, colors, thickness, glyph, label). Those values are captured when `createDynamicTracksOverlayLayer` is constructed; omitting them from the predicate leaves a stale overlay that only refreshes when something else rebuilds the registry (LIB-039). Horizon changes also locally re-propagate the ISS track from the already-acquired TLE (LIB-041) without a network fetch. For derived `planetaryObjects` rows the same predicate deep-compares `source.parameters` (body enable/color/locus, glyph, tracks, loci) because `createPlanetaryObjectsLayer` captures presentation at construction. Color/glyph-only edits therefore rebuild the layer; locus and ground-track geometry stay in module-level caches keyed by authority, body, window, and time bucket, so a paint change does not recompute years of ephemerides. Derived `milkyWay` rows likewise deep-compare presentation parameters; celestial EQD samples stay in a date/band-width cache and Earth rotation is a GAST shift.
-- Legacy `LayerEnableFlags` differ.
-- The visible city id set or the custom pin list differ.
-- Pin presentation, the default product font, or the top-band mode changed **and** the city-pins layer is registered in either the old or new config — because that layer captures those values at construction time.
-- The top-band reference-city anchor (`displayTime.topBandAnchor`) changed **and** the Moon (`sublunarMarker`) layer is registered — because that layer captures the resolved observer location at construction. Anchor-only chrome edits do not rebuild when the Moon layer is off.
+1. `planSceneLayers(config)` (`src/layers/sceneLayerPlan.ts`) resolves a config into a **layer plan**: one `{ kind, input }` record per enabled layer, in composition order, holding everything that layer's constructor will receive as plain data.
+2. The registry is rebuilt exactly when the previous and next plans are not deep-equal (`sceneLayerPlansEqual`).
 
-That last group is worth understanding: several layers read configuration **once, at construction**. Changing such a value therefore requires a rebuild rather than an update. If you add a layer that captures config in its constructor, you must extend these predicates or the layer will silently keep stale values.
+A setting that only affects a disabled layer, chrome, or a value applied every frame (global overlay readability, event information) does not change the plan and does not rebuild. To give a layer a new setting, pass it through the plan's input; the comparison then includes it without further work.
+
+Rebuilding is cheap for layers with expensive geometry because planetary loci, ground tracks, Milky Way samples, and ISS propagation sit in module-level caches keyed by what they depend on, not on paint.
 
 ### Normalization
 
@@ -52,11 +51,9 @@ Config stores **durable semantic ids** — base-map family ids, emissive asset i
 
 ### The transitional legacy-flag surface
 
-`AppConfig.layers` is a flat `LayerEnableFlags` record with one boolean per layer id. It is kept in sync with the authoritative scene, and it is still consulted in the rebuild predicates and by some construction paths.
+`AppConfig.layers` is a flat `LayerEnableFlags` record with one boolean per layer id. It is kept in sync with the authoritative scene, and it is still consulted by some construction paths.
 
-This is a transitional compatibility surface, documented as such in the source: *"Scene is authoritative for runtime composition and overlay construction. Legacy `layers` flags remain as transitional compatibility, but scene deltas are the primary trigger surface for registry rebuilds."*
-
-Treat the flags as derived. Do not add new product behaviour that depends on them, and do not remove them opportunistically — several predicates and tests currently read them. Collapsing this surface is a real piece of work, not a cleanup.
+Treat the flags as derived. Do not add new product behaviour that depends on them, and do not remove them opportunistically — the Config panel, DEV scenarios, and tests currently read them. Collapsing this surface is a real piece of work, not a cleanup.
 
 ### Not dead code
 

@@ -21,7 +21,7 @@ Everything here was established by reading the source at the time of writing. Wh
 | [`camera-and-tracking.md`](implementation/camera-and-tracking.md) | Zoom, pan, scene reference frame, tracking targets and modes | 6 |
 | [`illumination.md`](implementation/illumination.md) | Day/night raster, moonlight, emissive lights, overlay readability | 6 |
 | [`eclipses.md`](implementation/eclipses.md) | Solar and lunar eclipse geometry, footprints, forecast, circumstances, beam, configuration | 6 |
-| [`configuration-and-ui.md`](implementation/configuration-and-ui.md) | Config documents, storage keys, commit lifecycle, rebuild predicates, normalization, Config panel, event playback | 7, 11 |
+| [`configuration-and-ui.md`](implementation/configuration-and-ui.md) | Config documents, storage keys, commit lifecycle, registry rebuilds, normalization, Config panel, event playback | 7, 11 |
 | [`time.md`](implementation/time.md) | Canonical instant, demo time, civil time | 8 |
 | [`dynamic-data.md`](implementation/dynamic-data.md) | Live acquisition, store, resolution; clouds, earthquakes, ISS | 9 |
 | [`maps.md`](implementation/maps.md) | Base-map catalog and substrates | 10 |
@@ -36,7 +36,7 @@ Not a defect list. These are places where the code is doing something subtle for
 
 **`src/renderer/illuminationShading.ts`.** The twilight field is continuous, and its constants have been tuned iteratively against visual review (Gaussian sigma for anchor-colour coupling, cooler civil-to-astronomical progression, a capped atmospheric-tint budget, a softened day-side envelope below the daylight-clear cutoff). The constants are interdependent — the tint cap only makes sense against the current sigma and anchor colours. Changing one in isolation shifts the terminator's appearance globally, and there is no pixel baseline to catch it. Treat this file as tuned, and change it only with visual review.
 
-**Config normalization and the rebuild predicates.** Normalization is idempotent and runs on both sides of every update; the rebuild predicates in `workingV2Commit.ts` encode which layers capture configuration at construction time. Adding a config field that a layer reads in its constructor without extending `sceneRuntimeAffectingEqual` or the compatibility predicates produces a stale layer that only refreshes when something *else* forces a rebuild — an intermittent bug that is hard to attribute.
+**Config normalization and layer construction.** Normalization is idempotent and runs on both sides of every update. Layers keep the values they were built with; the registry is rebuilt exactly when the resolved layer plan changes, so configuration must reach a layer only through `planSceneLayers` ([ADR 0038](decisions/0038-layer-plans-decide-registry-rebuilds.md)). A layer that reads configuration any other way will show stale values.
 
 **Illumination resource realization.** The illumination field is computed on the CPU per frame and emitted as one `rasterPatch`. Emissive sampling decodes a bundled raster; cloud participation decodes a JPEG during materialization, outside the frame. The gamma raster cache is keyed on URL, natural dimensions, and gamma. Work added to this path is per-frame, per-texel work — it is the easiest place in the codebase to destroy the frame rate.
 

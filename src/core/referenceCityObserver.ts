@@ -11,7 +11,7 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
-import type { DisplayTimeConfig, TopBandAnchorConfig } from "../config/appConfig";
+import type { DisplayTimeConfig } from "../config/appConfig";
 import { REFERENCE_CITIES } from "../data/referenceCities";
 
 /**
@@ -23,19 +23,6 @@ export type ReferenceCityObserverLocation = {
   readonly latitudeDeg: number;
   readonly longitudeDeg: number;
 };
-
-export function topBandAnchorEqual(a: TopBandAnchorConfig, b: TopBandAnchorConfig): boolean {
-  if (a.mode !== b.mode) {
-    return false;
-  }
-  if (a.mode === "fixedCity" && b.mode === "fixedCity") {
-    return a.cityId === b.cityId;
-  }
-  if (a.mode === "fixedLongitude" && b.mode === "fixedLongitude") {
-    return a.longitudeDeg === b.longitudeDeg;
-  }
-  return true;
-}
 
 /**
  * Resolve lat/lon from `displayTime.topBandAnchor` when it is a known catalog city.

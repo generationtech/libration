@@ -1,15 +1,19 @@
 # Development state
 
 Updated: 2026-12-29
-Status: IDLE
+Status: ACTIVE
 
 ## Active work item
 
-None. Phase 1, regression safety net (LIB-096 to LIB-098), is complete.
+LIB-100 — Retire the legacy layer-flag surface. Second item of phase 2, structural debt in the hot files.
 
 ## Queue
 
-Nothing queued.
+Phase 2 continues, in this order:
+
+1. LIB-101 — Split `sceneConfig.ts` into modules.
+2. LIB-102 — Split `LayersTab.tsx` by topic.
+3. LIB-103 — Split the frame loop and pointer input out of `App.tsx`.
 
 Candidates, not yet written up:
 
@@ -18,11 +22,9 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-098](work/LIB-098-committed-visual-baselines.md) — Committed visual baselines in the completion gate.
+[LIB-099](work/LIB-099-automatic-layer-registry-rebuilds.md) — Automatic layer registry rebuilds; fixed the Milky Way layer's stale reference city and time zone.
 
-Previous: [LIB-097](work/LIB-097-remove-page-margin.md) — Page margin around the canvas removed.
-
-Before that: [LIB-096](work/LIB-096-vitest-5-upgrade.md) — Vitest 5 upgrade.
+Previous: [LIB-098](work/LIB-098-committed-visual-baselines.md) — Committed visual baselines in the completion gate.
 
 The LIB-093 commit (`bee96ba`) is where `main` and `cursor-era` sit.
 

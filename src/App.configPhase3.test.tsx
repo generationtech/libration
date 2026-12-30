@@ -31,7 +31,6 @@ import { WORKING_V2_LOCAL_STORAGE_KEY } from "./config/v2/workingV2Persistence";
 import { ConfigShell } from "./components/config/ConfigShell";
 import { CONFIG_TAB_DEFS } from "./components/config/configTabs";
 import { ALLOW_PHASE3_MUTATIONS } from "./components/config/phase3Flags";
-import * as appBootstrap from "./app/bootstrap";
 import { createLayerRegistryFromConfig } from "./app/bootstrap";
 import {
   commitWorkingV2Update,
@@ -1075,8 +1074,6 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
     };
     const registryBefore = registryRef.current;
 
-    const spy = vi.spyOn(appBootstrap, "createLayerRegistryFromConfig");
-
     render(
       <ConfigShellWithCommitRerender
         workingV2Ref={ref}
@@ -1090,8 +1087,6 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
     await user.selectOptions(screen.getByRole("combobox", { name: "Read point meridian policy for top strip registration" }), "fixedCity");
 
     expect(registryRef.current).toBe(registryBefore);
-    expect(spy).not.toHaveBeenCalled();
-    spy.mockRestore();
   });
 
   it("Chrome tab: changing the reference city rebuilds the layer registry when Moon is on", async () => {
@@ -1109,7 +1104,6 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
       current: createLayerRegistryFromConfig(derivedAppConfigRef.current),
     };
     const registryBefore = registryRef.current;
-    const spy = vi.spyOn(appBootstrap, "createLayerRegistryFromConfig");
 
     render(
       <ConfigShellWithCommitRerender
@@ -1125,8 +1119,6 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
     );
 
     expect(registryRef.current).not.toBe(registryBefore);
-    expect(spy).toHaveBeenCalled();
-    spy.mockRestore();
   });
 
   it("Pins tab: changing pin scale calls updateConfig", async () => {
