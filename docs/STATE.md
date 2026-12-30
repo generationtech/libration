@@ -39,3 +39,16 @@ Then: [LIB-125](work/LIB-125-slim-top-band.md) — a slim top band by default, w
 Then: [LIB-124](work/LIB-124-clock-time.md) — clicked places give their clock time as well as solar time.
 
 Then: [LIB-123](work/LIB-123-moon-orbit.md) — the Moon's distance, perigee, apogee, and nodes, with the nodes marked on the lunar locus.
+
+## Blockers
+
+None.
+
+## Known failing verification
+
+None.
+
+## Waiting on the human
+
+- **Firewall.** `ufw` is active on the development host; if the LAN URL does not load, opening ports 1420 and 4173 needs root.
+- **2.0.0 release.** Tag `v2.0.0` is on the remote (checked 2026-12-29); `main` is 15 commits ahead of it. Whether a GitHub Release was published was not checked.
