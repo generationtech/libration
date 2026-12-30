@@ -370,8 +370,7 @@ Candidates not absorbed by the camera / Moon-frame sequence:
 - Robinson.
 - Winkel Tripel.
 - projection switcher.
-- inverse projection for a general pointer inspector (earthquake hover already inverts the scene mapping).
-- click-to-inspect lat/lon/time. A richer Moon inspection surface is a separate idea; see [Reference-city Moon altitude and azimuth](#reference-city-moon-altitude-and-azimuth).
+- clock time at a clicked place, which shows solar time today ([LIB-119](work/LIB-119-click-to-inspect.md)). It needs time zone boundaries whose licence the owner accepts. A richer Moon inspection surface is a separate idea; see [Reference-city Moon altitude and azimuth](#reference-city-moon-altitude-and-azimuth).
 - viewport clipping beyond the existing scene-strip clip.
 - finer tiles for map families other than the default one, and a second level of tiles ([ADR 0043](decisions/0043-zoomed-maps-are-sharpened-by-bundled-tiles.md)).
 - layers, base map, or time in a shared link, which today carries the view only ([ADR 0042](decisions/0042-the-map-view-is-saved-and-linkable.md)).

@@ -11,7 +11,7 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
-/** Pointer and wheel input on the canvas: pan, pinch, zoom, hover, and click to track. */
+/** Pointer and wheel input on the canvas: pan, pinch, zoom, hover, and click to track or read. */
 
 import {
   SCENE_CAMERA_PAN_DRAG_THRESHOLD_PX,
@@ -22,6 +22,7 @@ import {
   zoomSceneCameraAboutScenePoint,
   type SceneCamera,
 } from "../core/sceneCamera";
+import { mapPointAtScenePoint } from "../core/mapPoint";
 import { applyTrackableMapObjectClick, pickTrackableMapObjectHit } from "../core/trackableMapObjectHit";
 import { canvasClientPointToSceneCss } from "../renderer/sceneViewportLayout";
 import type { MapView, ScenePoint } from "./mapView";
@@ -277,7 +278,17 @@ export function attachScenePointerInput(canvas: HTMLCanvasElement, view: MapView
     const isClick = drag !== null && event.pointerId === drag.pointerId && !drag.active;
     const point = scenePoint(event);
     release(event);
-    if (!isClick || point === null) {
+    const { layout } = view;
+    if (!isClick || point === null || layout === null) {
+      return;
+    }
+    if (pickTrackableMapObjectHit(view.hitTargets, point.x, point.y) === null) {
+      view.clickedPlace = mapPointAtScenePoint(point, {
+        widthPx: layout.scene.width,
+        heightPx: layout.scene.height,
+        camera: view.camera,
+        frame: view.frame,
+      });
       return;
     }
     view.select(

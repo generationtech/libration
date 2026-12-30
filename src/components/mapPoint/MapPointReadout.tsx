@@ -1,0 +1,62 @@
+/*
+ * Libration
+ * Copyright (C) 2026 Ken McDonald
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published
+ * by the Free Software Foundation, version 3.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
+
+import type { ReactElement, RefObject } from "react";
+import type { MapPointText } from "../../core/mapPoint";
+import "./MapPointReadout.css";
+
+/** Where a place is on the canvas, as fractions of its width and height. */
+export type CanvasPlace = { readonly x: number; readonly y: number };
+
+/** Moves the readout with the map, between React renders; null hides it while it is out of view. */
+export function placeMapPointReadout(element: HTMLElement, place: CanvasPlace | null): void {
+  element.style.visibility = place === null ? "hidden" : "visible";
+  if (place !== null) {
+    element.style.left = `${place.x * 100}%`;
+    element.style.top = `${place.y * 100}%`;
+    element.classList.toggle("map-point--card-left", place.x > 0.5);
+  }
+}
+
+/** Marks a clicked place and says where it is and what time the Sun gives it. */
+export function MapPointReadout(props: {
+  text: MapPointText;
+  onClose: () => void;
+  elementRef: RefObject<HTMLDivElement | null>;
+}): ReactElement {
+  return (
+    <div ref={props.elementRef} className="map-point" style={UNPLACED}>
+      <span className="map-point__mark" aria-hidden />
+      <section className="map-point__card" aria-label="Clicked place">
+        <div>
+          <p className="map-point__position">{props.text.position}</p>
+          <p className="map-point__time">
+            Solar time <span>{props.text.solarTime}</span>
+          </p>
+        </div>
+        <button
+          type="button"
+          className="map-point__close"
+          aria-label="Close clicked place"
+          onClick={props.onClose}
+        >
+          <svg viewBox="0 0 12 12" aria-hidden>
+            <path d="M3 3l6 6M9 3l-6 6" />
+          </svg>
+        </button>
+      </section>
+    </div>
+  );
+}
+
+const UNPLACED = { visibility: "hidden" } as const;

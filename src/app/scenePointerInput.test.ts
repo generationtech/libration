@@ -53,16 +53,20 @@ describe("attachScenePointerInput", () => {
   });
   afterEach(() => t.stop());
 
-  it("tracks the object under a click, and ignores a click on open map", () => {
+  it("tracks the object under a click, and reads the place under a click on open map", () => {
     t.pointer("pointerdown", 600, 400);
     t.pointer("pointerup", 600, 400);
     expect(t.onSelection).not.toHaveBeenCalled();
+    const place = t.view.clickedPlace;
+    expect(place?.lonDeg).toBeCloseTo(36);
+    expect(place?.latDeg).toBeCloseTo(-18);
 
     t.pointer("pointerdown", 300, 300);
     t.pointer("pointerup", 302, 300);
     expect(t.view.selection.target).toBe("sun");
     expect(t.onSelection).toHaveBeenCalledTimes(1);
     expect(t.view.camera).toEqual(IDENTITY_SCENE_CAMERA);
+    expect(t.view.clickedPlace).toBe(place);
   });
 
   it("pans instead of selecting once the pointer passes the threshold", () => {
@@ -83,6 +87,7 @@ describe("attachScenePointerInput", () => {
     expect(t.view.panning).toBe(false);
     expect(t.onSelection).not.toHaveBeenCalled();
     expect(t.view.pointer).toEqual({ x: 340, y: 200 });
+    expect(t.view.clickedPlace).toBeNull();
     expect(t.onCameraAtDefault).toHaveBeenLastCalledWith(false);
   });
 

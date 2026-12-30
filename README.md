@@ -20,7 +20,7 @@ Over all of it sits **planetary illumination**: day and night, continuous twilig
 
 Three **live data feeds** can be enabled — cloud and infrared imagery, earthquakes, and the ISS ground track. At another time each shows what its provider’s archive holds: clouds since June 2021, the ISS since its launch, and earthquakes from the USGS catalogue. A feed that cannot be reached shows nothing. None of them touch the render path.
 
-Configuration is a six-tab panel toggled with the `C` key, persisted to browser storage as you change it. The map view, meaning its zoom, position, and what it tracks, is remembered too, and the page address is a link to it.
+Configuration is a six-tab panel toggled with the `C` key, persisted to browser storage as you change it. The map view, meaning its zoom, position, and what it tracks, is remembered too, and the page address is a link to it. Click the map to read a place, or click an object on it to track it.
 
 ## Platform posture
 

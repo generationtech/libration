@@ -39,6 +39,7 @@ import { forecastHorizonMsFromDays } from "../core/eclipse/solarEclipseAppearanc
 import type { EclipseFrame } from "../core/eclipse/solarEclipseTypes";
 import { FrameProfiler } from "../core/frameProfiler";
 import { computeOverlayReadabilityFrameFromTimeMs } from "../core/overlayReadabilityFrame";
+import { describeMapPoint, scenePointOfMapPoint, type MapPointText } from "../core/mapPoint";
 import { resolveReferenceCityObserverLocation } from "../core/referenceCityObserver";
 import { createTimeContext } from "../core/time";
 import {
@@ -153,6 +154,11 @@ export type AppFrameListener = {
   onTargetCatalog: (catalog: TrackableTargetCatalog) => void;
   /** Where the map starts below the top band, in CSS pixels. */
   onMapTop: (px: number) => void;
+  /**
+   * Every frame. The clicked place as text, or null when there is none, and where it is on the
+   * canvas in fractions of its size, or null when it is out of view.
+   */
+  onClickedPlace: (text: MapPointText | null, at: { x: number; y: number } | null) => void;
 };
 
 export function renderAppFrame(
@@ -208,6 +214,7 @@ export function renderAppFrame(
     canvasCssHeight: viewport.height,
     scene: sceneRect,
   };
+  reportClickedPlace(view, listener, time.now, config.displayTime.topBandMode === "local12");
   const layersForRender = withEarthquakeHover(layers, scene, view, sceneRect);
   view.hitTargets = profiler.measure("hit targets", () =>
     collectTrackableMapObjectHitTargets({
@@ -364,6 +371,29 @@ function followTrackedObject(
           trackableAuthoritativeMapsFromCatalog(catalog),
         ),
       ),
+  );
+}
+
+function reportClickedPlace(
+  { clickedPlace, layout, camera, frame }: MapView,
+  listener: AppFrameListener,
+  nowMs: number,
+  hour12: boolean,
+): void {
+  if (clickedPlace === null || layout === null) {
+    listener.onClickedPlace(null, null);
+    return;
+  }
+  const { scene, canvasCssWidth, canvasCssHeight } = layout;
+  const at = scenePointOfMapPoint(clickedPlace, {
+    widthPx: scene.width,
+    heightPx: scene.height,
+    camera,
+    frame,
+  });
+  listener.onClickedPlace(
+    describeMapPoint(clickedPlace, nowMs, hour12),
+    at && { x: (scene.x + at.x) / canvasCssWidth, y: (scene.y + at.y) / canvasCssHeight },
   );
 }
 

@@ -27,6 +27,7 @@ import {
   type SceneCamera,
   type SceneCameraCoverPolicy,
 } from "../core/sceneCamera";
+import type { MapPoint } from "../core/mapPoint";
 import {
   nextAnchorContinuousLonDeg,
   sceneCameraAfterReferenceFrameKindChange,
@@ -70,6 +71,8 @@ export class MapView {
   hitTargets: TrackableMapObjectHitTarget[] = [];
   /** Hover position in scene CSS pixels, or null when nothing is hovered. */
   pointer: ScenePoint | null = null;
+  /** The place the user clicked, kept while the map moves under it. */
+  clickedPlace: MapPoint | null = null;
   /** Called when the user changes the view, but not when the view changes by itself. */
   onUserChange: (() => void) | null = null;
   private anchorLonDeg: number | null = null;

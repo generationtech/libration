@@ -43,6 +43,7 @@ import { commitWorkingV2Update } from "./app/workingV2Commit";
 import { ConfigShell } from "./components/config/ConfigShell";
 import { ALLOW_PHASE3_MUTATIONS } from "./components/config/phase3Flags";
 import { EclipseInfoPanel } from "./components/eclipse/EclipseInfoPanel";
+import { MapPointReadout, placeMapPointReadout } from "./components/mapPoint/MapPointReadout";
 import { PerformanceOverlay } from "./components/performance/PerformanceOverlay";
 import { Timeline } from "./components/timeline/Timeline";
 import { calendarMonthUtc1To12FromUnixMs } from "./config/baseMapMonthResolve";
@@ -56,6 +57,7 @@ import {
   resolveStartupWorkingV2,
 } from "./config/v2/workingV2Persistence";
 import { resolveReferenceFrameCivilTimeZone } from "./core/displayTimeReference";
+import type { MapPointText } from "./core/mapPoint";
 import { isIdentitySceneCamera } from "./core/sceneCamera";
 import {
   isTrackingModeActive,
@@ -181,6 +183,8 @@ export default function App() {
   const [issTrackable, setIssTrackable] = useState(false);
   const [targetCatalog, setTargetCatalog] = useState(NO_TARGETS);
   const [mapTopPx, setMapTopPx] = useState(0);
+  const [clickedPlace, setClickedPlace] = useState<MapPointText | null>(null);
+  const clickedPlaceRef = useRef<HTMLDivElement | null>(null);
   const controlsRef = useRef<HTMLDivElement | null>(null);
   const [controlsHeightPx, setControlsHeightPx] = useState(0);
 
@@ -362,6 +366,7 @@ export default function App() {
     const onKeyDown = (e: KeyboardEvent): void => {
       if (e.key === "Escape") {
         if (!isConfigOpen) {
+          view.clickedPlace = null;
           return;
         }
         e.preventDefault();
@@ -394,7 +399,7 @@ export default function App() {
     return () => {
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [isConfigOpen]);
+  }, [isConfigOpen, view]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -429,6 +434,14 @@ export default function App() {
       onIssTrackable: setIssTrackable,
       onTargetCatalog: setTargetCatalog,
       onMapTop: setMapTopPx,
+      onClickedPlace: (text, at) => {
+        setClickedPlace((shown) =>
+          shown?.position === text?.position && shown?.solarTime === text?.solarTime ? shown : text,
+        );
+        if (clickedPlaceRef.current) {
+          placeMapPointReadout(clickedPlaceRef.current, at);
+        }
+      },
     };
     const stop = startCanvasSession(canvas, session, listener);
     return () => {
@@ -486,6 +499,15 @@ export default function App() {
       ) : null}
       <div className="app-main">
         <canvas ref={canvasRef} className="render-canvas" aria-hidden />
+        {clickedPlace ? (
+          <MapPointReadout
+            text={clickedPlace}
+            elementRef={clickedPlaceRef}
+            onClose={() => {
+              view.clickedPlace = null;
+            }}
+          />
+        ) : null}
       </div>
       {isPerformanceShown ? <PerformanceOverlay profiler={session.profiler} /> : null}
       <EclipseInfoPanel

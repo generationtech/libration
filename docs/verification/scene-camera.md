@@ -9,6 +9,7 @@ When a work item can change scene viewing (starting with [LIB-080](../work/LIB-0
 - Overlay registration: lunar track/locus (including standstill and dateline), Sun/Moon glyphs, at least one solar eclipse, Clouds or ISS as relevant, earthquake hover if that layer is in play.
 - Time animation while zoomed (Demo on a frozen scenario, then play).
 - On a touch screen (or emulated touch): two fingers zoom about the point between them, the page itself does not zoom, and no target is selected.
+- Click open map: the card names the place, and its mark stays there through zoom, drag, a change of target, and the date line. It goes when the place leaves the view, and with Escape or its button. A drag does not open it.
 - In ordinary startup, not a scenario: zoom, pan, and track something; the address follows, and a reload with it or with a plain address comes back to the same view. Scenarios ignore and never change the saved view; they do take one from the address.
 - Confirm wheel-over-Config does not zoom the map, and that the page does not scroll under scene-strip wheel.
 
