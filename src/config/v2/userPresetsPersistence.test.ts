@@ -12,112 +12,78 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { getActiveAppConfig } from "../displayPresets";
-import {
-  appConfigToV2,
-  normalizeLibrationConfig,
-} from "./librationConfig";
+import { ALL_CONFIG_PARTS, takeParts } from "./configParts";
+import { defaultLibrationConfigV2 } from "./librationConfig";
 import {
   USER_PRESETS_LOCAL_STORAGE_KEY,
+  addUserPreset,
   loadUserPresets,
   saveUserPresets,
-  createUserPresetEntry,
 } from "./userPresetsPersistence";
-import { isSceneLayerEnabled } from "./sceneConfig";
-import { reviveLibrationConfigV2FromUnknown } from "./workingV2Persistence";
 
-function makeMemoryStorage(): Storage {
-  const m = new Map<string, string>();
+function storageWith(stored?: unknown): Storage {
+  const items = new Map<string, string>();
+  if (stored !== undefined) {
+    items.set(USER_PRESETS_LOCAL_STORAGE_KEY, JSON.stringify(stored));
+  }
   return {
-    get length() {
-      return m.size;
-    },
-    clear: () => {
-      m.clear();
-    },
-    getItem: (k) => m.get(k) ?? null,
-    key: (i) => [...m.keys()][i] ?? null,
-    removeItem: (k) => {
-      m.delete(k);
-    },
-    setItem: (k, v) => {
-      m.set(k, v);
-    },
-  } as Storage;
+    getItem: (key: string) => items.get(key) ?? null,
+    setItem: (key: string, value: string) => void items.set(key, value),
+  } as unknown as Storage;
 }
 
+const look = takeParts(defaultLibrationConfigV2(), ["map", "layers"]);
+
 describe("userPresetsPersistence", () => {
-  it("save preset writes normalized snapshot to storage", () => {
-    const storage = makeMemoryStorage();
-    const snap = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
-    const entry = createUserPresetEntry("My layout", snap);
-    saveUserPresets(storage, [entry]);
-
-    const raw = storage.getItem(USER_PRESETS_LOCAL_STORAGE_KEY);
-    expect(raw).not.toBeNull();
-    const parsed = JSON.parse(raw!) as {
-      version: unknown;
-      presets: Array<{ snapshot: unknown }>;
-    };
-    expect(parsed.version).toBe(1);
-    const storedSnap = parsed.presets[0]?.snapshot;
-    const revived = reviveLibrationConfigV2FromUnknown(storedSnap);
-    expect(revived).not.toBeNull();
-    expect(normalizeLibrationConfig(revived!)).toEqual(snap);
+  it("reads back what was saved", () => {
+    const storage = storageWith();
+    const presets = addUserPreset([], "Wall", look);
+    expect(saveUserPresets(storage, presets)).toBe(true);
+    expect(loadUserPresets(storage)).toEqual(presets);
   });
 
-  it("loads a preset saved with the flat layer flags that preceded ADR 0039", () => {
-    const storage = makeMemoryStorage();
-    const snap = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
-    const entry = createUserPresetEntry("Old layout", snap);
-    const saved = { ...entry, snapshot: { ...entry.snapshot, layers: { grid: false } } };
-    storage.setItem(USER_PRESETS_LOCAL_STORAGE_KEY, JSON.stringify({ version: 1, presets: [saved] }));
-
-    const [loaded] = loadUserPresets(storage);
-    expect(loaded?.name).toBe("Old layout");
-    expect(loaded?.snapshot).not.toHaveProperty("layers");
-    expect(isSceneLayerEnabled(loaded!.snapshot.scene, "grid")).toBe(false);
+  it("gives a second preset of the same name a number", () => {
+    const two = addUserPreset(addUserPreset([], "Wall", look), "Wall", look);
+    expect(addUserPreset(two, "Wall", look).map(({ name }) => name)).toEqual([
+      "Wall",
+      "Wall (2)",
+      "Wall (3)",
+    ]);
   });
 
-  it("invalid preset storage is safely ignored", () => {
-    const storage = makeMemoryStorage();
-    storage.setItem(USER_PRESETS_LOCAL_STORAGE_KEY, "not-json");
-    expect(loadUserPresets(storage)).toEqual([]);
-
-    storage.setItem(USER_PRESETS_LOCAL_STORAGE_KEY, JSON.stringify({ version: 2, presets: [] }));
-    expect(loadUserPresets(storage)).toEqual([]);
-
-    storage.setItem(
-      USER_PRESETS_LOCAL_STORAGE_KEY,
-      JSON.stringify({
-        version: 1,
-        presets: [{ id: "a", name: "x", snapshot: { bogus: true } }],
-      }),
+  it("reads the whole documents that version 1 stored, as presets with every part", () => {
+    const snapshot = { ...defaultLibrationConfigV2(), layers: { grid: false } };
+    const [preset] = loadUserPresets(
+      storageWith({ version: 1, presets: [{ id: "a", name: "Old", snapshot }] }),
     );
-    expect(loadUserPresets(storage)).toEqual([]);
+    expect(preset).toMatchObject({ id: "a", name: "Old", parts: ALL_CONFIG_PARTS });
+    const { scene } = preset!.settings as { scene: { layers: { id: string; enabled: boolean }[] } };
+    expect(scene.layers.find((row) => row.id === "grid")?.enabled).toBe(false);
   });
 
-  it("loadUserPresets normalizes snapshots after load", () => {
-    const storage = makeMemoryStorage();
-    const snap = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
-    storage.setItem(
-      USER_PRESETS_LOCAL_STORAGE_KEY,
-      JSON.stringify({
-        version: 1,
-        presets: [
-          {
-            id: "id-1",
-            name: "one",
-            snapshot: snap,
-          },
-        ],
-      }),
-    );
-    const loaded = loadUserPresets(storage);
-    expect(loaded).toHaveLength(1);
-    expect(loaded[0]!.snapshot).toEqual(snap);
-    expect(loaded[0]!.snapshot.pins.reference.visibleCityIds).not.toBe(
-      snap.pins.reference.visibleCityIds,
-    );
+  it("leaves out what it cannot read", () => {
+    expect(loadUserPresets(null)).toEqual([]);
+    expect(loadUserPresets(storageWith())).toEqual([]);
+    expect(loadUserPresets(storageWith({ version: 3, presets: [] }))).toEqual([]);
+    expect(
+      loadUserPresets(
+        storageWith({
+          version: 2,
+          presets: [{ id: "a", name: "Bad", parts: ["map"] }, { id: "b", name: "Good", ...look }],
+        }),
+      ).map(({ name }) => name),
+    ).toEqual(["Good"]);
+    const broken = { getItem: () => "not-json" } as unknown as Storage;
+    expect(loadUserPresets(broken)).toEqual([]);
+  });
+
+  it("says when the browser did not store them", () => {
+    const full = {
+      setItem: () => {
+        throw new Error("quota");
+      },
+    } as unknown as Storage;
+    expect(saveUserPresets(full, [])).toBe(false);
+    expect(saveUserPresets(null, [])).toBe(false);
   });
 });

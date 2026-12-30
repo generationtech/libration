@@ -12,8 +12,8 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { getActiveAppConfig } from "./displayPresets";
 import {
+  factoryAppConfig,
   appConfigToV2,
   defaultLibrationConfigV2,
   v2ToAppConfig,
@@ -25,10 +25,10 @@ describe("default data mode", () => {
   it("defaults to static mode when no persisted config exists", () => {
     expect(DEFAULT_DATA_CONFIG.mode).toBe("static");
     expect(DEFAULT_APP_CONFIG.data.mode).toBe("static");
-    expect(getActiveAppConfig().data.mode).toBe("static");
+    expect(factoryAppConfig().data.mode).toBe("static");
 
     const working = resolveStartupWorkingV2(null, () =>
-      appConfigToV2(getActiveAppConfig()),
+      appConfigToV2(factoryAppConfig()),
     );
     expect(working.data.mode).toBe("static");
 

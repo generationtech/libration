@@ -5,13 +5,14 @@ Status: ACTIVE
 
 ## Active work item
 
-[LIB-133](work/LIB-133-partial-presets.md) — presets that hold part of the settings and can be combined, the second item of phase 9 of the [plan](ROADMAP.md#planned-phases). Next: settings files, settings search, and a first-run path.
+[LIB-134 — Save settings to a file and open one](work/LIB-134-settings-files.md)
 
 ## Queue
 
 Candidates, not yet written up:
 
 - Say "tomorrow" by local date in eclipse and Milky Way lines (LIB-131).
+- Show some planets when the Planets layer is switched on and none is chosen (LIB-133).
 - Make the hour marker size setting even across its range (LIB-126).
 - Smoother accelerated playback: about 27 ms of work a frame, 53 during a solar eclipse (LIB-106).
 - happy-dom 21, to clear the one remaining dev-toolchain audit advisory.
@@ -20,11 +21,13 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-132](work/LIB-132-undo-and-redo.md) — undo and redo for settings, by button and by key.
+[LIB-133](work/LIB-133-partial-presets.md) — presets hold chosen parts of the settings and can be combined; six come with Libration
 
-Previous: [LIB-131](work/LIB-131-event-notices.md) — lines above the clock for solstices, equinoxes, supermoons, and conjunctions.
+Previous: [LIB-132](work/LIB-132-undo-and-redo.md) — undo and redo for settings, by button and by key.
 
-Before that: [LIB-130](work/LIB-130-event-browser.md) — a list of the year's events to go to and play.
+Before that: [LIB-131](work/LIB-131-event-notices.md) — lines above the clock for solstices, equinoxes, supermoons, and conjunctions.
+
+Then: [LIB-130](work/LIB-130-event-browser.md) — a list of the year's events to go to and play.
 
 Then: [LIB-129](work/LIB-129-event-playback-types.md) — event playback visits seasons, supermoons, and conjunctions.
 
@@ -37,8 +40,6 @@ Then: [LIB-126](work/LIB-126-ticks-in-hour-row.md) — the top band is the hour 
 Then: [LIB-125](work/LIB-125-slim-top-band.md) — a slim top band by default, with the full one as a setting. Its ruler design was turned down and replaced by LIB-126.
 
 Then: [LIB-124](work/LIB-124-clock-time.md) — clicked places give their clock time as well as solar time.
-
-Then: [LIB-123](work/LIB-123-moon-orbit.md) — the Moon's distance, perigee, apogee, and nodes, with the nodes marked on the lunar locus.
 
 ## Blockers
 

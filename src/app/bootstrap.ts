@@ -11,8 +11,7 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
-import type { AppConfig } from "../config/appConfig";
-import { getActiveAppConfig } from "../config/displayPresets";
+import { DEFAULT_APP_CONFIG, type AppConfig } from "../config/appConfig";
 import { createLayerFromSpec } from "../layers/sceneLayerCreators";
 import { planSceneLayers, type SceneLayerPlan } from "../layers/sceneLayerPlan";
 import { LayerRegistry } from "../layers/LayerRegistry";
@@ -27,7 +26,7 @@ export function createLayerRegistryFromPlan(plan: SceneLayerPlan): LayerRegistry
 
 /** Builds the {@link LayerRegistry} for the authoritative {@link AppConfig.scene}. */
 export function createLayerRegistryFromConfig(
-  config: AppConfig = getActiveAppConfig(),
+  config: AppConfig = DEFAULT_APP_CONFIG,
 ): LayerRegistry {
   return createLayerRegistryFromPlan(planSceneLayers(config));
 }

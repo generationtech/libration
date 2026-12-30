@@ -542,16 +542,6 @@ button.config-input:disabled {
   background: #ecc888;
 }
 
-.config-button--danger:not(:disabled) {
-  color: #eba08f;
-  border-color: rgba(235, 160, 143, 0.4);
-}
-
-.config-button--danger:hover:not(:disabled) {
-  border-color: #eba08f;
-  background: rgba(235, 160, 143, 0.1);
-}
-
 /* --- Demo time and event playback --- */
 
 .config-demo-start-fields__stack {
@@ -614,51 +604,82 @@ button.config-input:disabled {
   margin-top: 0.75rem;
 }
 
-.config-user-presets-save__row {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.config-user-presets-save__row .config-input {
-  flex: 1 1 8rem;
-  min-width: 0;
-}
-
-.config-user-presets__error {
-  margin: 0 0 0.5rem;
-  font-size: 0.8125rem;
-  color: #eba08f;
-}
-
-.config-user-presets-list {
+.config-presets {
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.config-user-presets-list__item {
+.config-preset {
   display: grid;
-  gap: 0.5rem;
-  padding: 0.75rem 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.375rem 1rem;
+  align-items: center;
+  padding: 0.625rem 0;
 }
 
-.config-user-presets-list__item + .config-user-presets-list__item {
+.config-preset + .config-preset {
   border-top: 1px solid var(--hairline);
 }
 
-.config-user-presets-list__name {
+.config-preset > .config-button {
+  min-width: 4.75rem;
+}
+
+.config-preset__text {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.config-preset__name {
   font-weight: 500;
+  overflow-wrap: anywhere;
 }
 
-.config-user-presets-list__badge {
-  font-weight: 400;
-  color: var(--brass);
+.config-preset__detail {
+  font-size: 0.8125rem;
+  color: var(--ivory-soft);
 }
 
-.config-user-presets-list__actions {
+.config-preset__actions,
+.config-preset__rename {
+  grid-column: 1 / -1;
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.375rem;
+  gap: 1rem;
+}
+
+.config-preset__rename,
+.config-preset-save {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.config-preset__rename .config-input,
+.config-preset-save .config-input {
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+
+/* An action that should not weigh as much as the main one beside it. */
+.config-text-button {
+  margin: 0;
+  padding: 0.125rem 0;
+  border: 0;
+  font: inherit;
+  font-size: 0.8125rem;
+  color: var(--brass);
+  background: transparent;
+  cursor: pointer;
+}
+
+.config-text-button:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.config-text-button:disabled {
+  color: var(--ivory-faint);
+  cursor: not-allowed;
 }
 
 /* --- Base map --- */

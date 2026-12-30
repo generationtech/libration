@@ -1224,3 +1224,8 @@ export function v2ToAppConfig(v2: LibrationConfigV2): AppConfig {
     data: cloneData(n.data),
   };
 }
+
+/** The runtime configuration of a fresh install. */
+export function factoryAppConfig(): AppConfig {
+  return v2ToAppConfig(defaultLibrationConfigV2());
+}

@@ -27,7 +27,7 @@ import {
   type AppConfig,
 } from "../appConfig";
 import { PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID } from "../productFontConstants";
-import { ALL_DISPLAY_PRESET_IDS, getAppConfigForPreset } from "../displayPresets";
+import { BUILT_IN_PRESETS } from "../builtInPresets";
 import { normalizeHourMarkersInput } from "../topBandHourMarkersPersistenceAdapter";
 import {
   appConfigToV2,
@@ -55,6 +55,17 @@ function expectRoundTripAppConfig(cfg: AppConfig): void {
     roundTripped.scene.baseMap.presentation,
   );
 }
+
+const presetConfigs: readonly AppConfig[] = BUILT_IN_PRESETS.map(({ apply }) => {
+  const draft = defaultLibrationConfigV2();
+  apply(draft);
+  return v2ToAppConfig(draft);
+});
+
+const threeCities: AppConfig = {
+  ...DEFAULT_APP_CONFIG,
+  visibleCityIds: ["city.london", "city.tokyo", "city.sydney"],
+};
 
 describe("librationConfig v2 (Phase 1)", () => {
   it("cloneV2 returns a normalized deep clone", () => {
@@ -594,9 +605,8 @@ describe("librationConfig v2 (Phase 1)", () => {
     expectRoundTripAppConfig(DEFAULT_APP_CONFIG);
   });
 
-  it("round-trip: every factory preset via getAppConfigForPreset", () => {
-    for (const id of ALL_DISPLAY_PRESET_IDS) {
-      const original = getAppConfigForPreset(id);
+  it("round-trip: every built-in preset", () => {
+    for (const original of presetConfigs) {
       expectRoundTripAppConfig(original);
     }
   });
@@ -604,8 +614,8 @@ describe("librationConfig v2 (Phase 1)", () => {
   it("normalized-shape invariants for appConfigToV2", () => {
     const samples: AppConfig[] = [
       DEFAULT_APP_CONFIG,
-      getAppConfigForPreset("minimal"),
-      getAppConfigForPreset("featuredCities"),
+      ...presetConfigs,
+      threeCities,
     ];
     for (const cfg of samples) {
       const v2 = appConfigToV2(cfg);
@@ -642,10 +652,10 @@ describe("librationConfig v2 (Phase 1)", () => {
     ]);
   });
 
-  it("pin-resolution equivalence: default and featuredCities preset", () => {
+  it("pin-resolution equivalence: every city and a few", () => {
     const cases: AppConfig[] = [
       DEFAULT_APP_CONFIG,
-      getAppConfigForPreset("featuredCities"),
+      threeCities,
     ];
     for (const original of cases) {
       const rt = v2ToAppConfig(appConfigToV2(original));
@@ -654,8 +664,7 @@ describe("librationConfig v2 (Phase 1)", () => {
   });
 
   it("layer registry equivalence after round-trip (all presets)", () => {
-    for (const id of ALL_DISPLAY_PRESET_IDS) {
-      const original = getAppConfigForPreset(id);
+    for (const original of presetConfigs) {
       const rt = v2ToAppConfig(appConfigToV2(original));
       const a = createLayerRegistryFromConfig(original);
       const b = createLayerRegistryFromConfig(rt);

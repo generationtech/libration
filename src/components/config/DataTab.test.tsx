@@ -20,11 +20,11 @@ import {
   DEMO_TIME_SPEED_MAX,
   DEMO_TIME_SPEED_MIN,
 } from "../../config/appConfig";
-import { getActiveAppConfig } from "../../config/displayPresets";
 import { resolveReferenceFrameCivilTimeZone } from "../../core/displayTimeReference";
 import { formatWallClockInTimeZone } from "../../core/timeFormat";
 import { effectiveDemoWallClockZone } from "./demoTimeStartIso";
 import {
+  factoryAppConfig,
   appConfigToV2,
   normalizeLibrationConfig,
   type LibrationConfigV2,
@@ -63,7 +63,7 @@ describe("DataTab demo time UX", () => {
   it("initializes demo start to current UTC instant once on Static → Demo mode change", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2022-05-04T15:30:00.000Z"));
-    const initial = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const initial = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
 
     let lastConfig: LibrationConfigV2 | null = null;
     render(
@@ -91,7 +91,7 @@ describe("DataTab demo time UX", () => {
   it("re-initializes demo start only on each Static → Demo transition", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2021-01-01T12:00:00.000Z"));
-    const initial = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const initial = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
 
     let lastConfig: LibrationConfigV2 | null = null;
     render(
@@ -117,7 +117,7 @@ describe("DataTab demo time UX", () => {
   it("Use current time commits startIsoUtc and refreshes date/time fields", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2024-08-16T09:00:00.000Z"));
-    const initial = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const initial = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const dt = initial.chrome.displayTime;
     const wallZone = effectiveDemoWallClockZone(
       dt.topBandMode,
@@ -150,7 +150,7 @@ describe("DataTab demo time UX", () => {
 
   it("accepts playback speed up to DEMO_TIME_SPEED_MAX and normalizes above max", async () => {
     const user = userEvent.setup();
-    const initial = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const initial = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
 
     let lastConfig: LibrationConfigV2 | null = null;
     render(
@@ -176,7 +176,7 @@ describe("DataTab demo time UX", () => {
   });
 
   it("describes optional live feeds as Layers-owned, default-off, and hidden when unreachable", () => {
-    const initial = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const initial = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     render(<DataTabTestHarness initial={initial} />);
     expect(
       screen.getByText(/Live clouds, earthquakes, and the ISS are turned on under Layers/i),
@@ -188,7 +188,7 @@ describe("DataTab demo time UX", () => {
   });
 
   it("hosts event playback under the Event playback topic, not Time", () => {
-    const initial = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const initial = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     render(<DataTabTestHarness initial={initial} />);
     expect(screen.getByLabelText("Data topic")).toBeTruthy();
     expect(screen.queryByLabelText("Event family")).toBeNull();

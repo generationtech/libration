@@ -16,8 +16,8 @@ import { createLayerRegistryFromConfig } from "./app/bootstrap";
 import bootstrapSource from "./app/bootstrap.ts?raw";
 import { buildDisplayChromeState } from "./app/renderBridge";
 import { createTimeContext } from "./core/time";
-import { getActiveAppConfig } from "./config/displayPresets";
 import {
+  factoryAppConfig,
   appConfigToV2,
   normalizeLibrationConfig,
   v2ToAppConfig,
@@ -41,7 +41,7 @@ function sortLayerIds(registry: ReturnType<typeof createLayerRegistryFromConfig>
 /** Mirrors App.tsx shell startup with no durable storage (Phase 4: same as empty/missing persistence). */
 function shellStartupDerivedAppConfig() {
   const workingV2 = resolveStartupWorkingV2(null, () =>
-    appConfigToV2(getActiveAppConfig()),
+    appConfigToV2(factoryAppConfig()),
   );
   return v2ToAppConfig(workingV2);
 }
@@ -65,9 +65,9 @@ function assertNoV2ImportInSource(source: string, label: string): void {
 }
 
 describe("LibrationConfig v2 Phase 2 (shell ownership)", () => {
-  it("startup equivalence: derived AppConfig matches getActiveAppConfig()", () => {
+  it("startup equivalence: derived AppConfig matches factoryAppConfig()", () => {
     const derived = shellStartupDerivedAppConfig();
-    const active = getActiveAppConfig();
+    const active = factoryAppConfig();
     expect(appConfigToV2(derived)).toEqual(appConfigToV2(active));
     expect(derived.scene.baseMap.presentationByMapId?.[derived.scene.baseMap.id]).toEqual(
       normalizeLibrationConfig(appConfigToV2(derived)).scene?.baseMap.presentation,
@@ -75,7 +75,7 @@ describe("LibrationConfig v2 Phase 2 (shell ownership)", () => {
   });
 
   it("registry equivalence: derived config yields same layer ids as active preset", () => {
-    const active = getActiveAppConfig();
+    const active = factoryAppConfig();
     const derived = shellStartupDerivedAppConfig();
     expect(sortLayerIds(createLayerRegistryFromConfig(derived))).toEqual(
       sortLayerIds(createLayerRegistryFromConfig(active)),
@@ -83,7 +83,7 @@ describe("LibrationConfig v2 Phase 2 (shell ownership)", () => {
   });
 
   it("chrome equivalence: displayTime from derived AppConfig matches active preset", () => {
-    const active = getActiveAppConfig();
+    const active = factoryAppConfig();
     const derived = shellStartupDerivedAppConfig();
     const time = createTimeContext(1_700_000_000_000, 16, false);
     const viewport: Viewport = { width: 1200, height: 800, devicePixelRatio: 1 };

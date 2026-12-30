@@ -13,8 +13,8 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createLayerRegistryFromConfig } from "./bootstrap";
-import { getActiveAppConfig } from "../config/displayPresets";
 import {
+  factoryAppConfig,
   appConfigToV2,
   normalizeLibrationConfig,
   v2ToAppConfig,
@@ -42,7 +42,6 @@ import {
 import {
   commitWorkingV2Update,
   deriveAppConfigFromV2,
-  replaceWorkingV2FromSnapshot,
 } from "./workingV2Commit";
 
 function makeMemoryStorage(): Storage {
@@ -104,7 +103,7 @@ function earthquakeParams(scene: { layers: readonly { id: string; source: { kind
 
 describe("commitWorkingV2Update", () => {
   it("toggling grid updates working v2 and derived AppConfig", () => {
-    const base = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const base = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const beforeGrid = isSceneLayerEnabled(base.scene, "grid");
     const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(base);
 
@@ -124,7 +123,7 @@ describe("commitWorkingV2Update", () => {
   });
 
   it("toggling cityPins updates the layer registry membership", () => {
-    const base = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const base = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const wantPins = !isSceneLayerEnabled(base.scene, "cityPins");
     const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(base);
 
@@ -141,7 +140,7 @@ describe("commitWorkingV2Update", () => {
   });
 
   it("adding a custom pin rebuilds the registry when cityPins stays on", () => {
-    const base = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const base = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(base);
     const registryBefore = registryRef.current;
 
@@ -172,7 +171,7 @@ describe("commitWorkingV2Update", () => {
   });
 
   it("changing reference visibleCityIds rebuilds the registry when cityPins stays on", () => {
-    const base = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const base = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(base);
     const registryBefore = registryRef.current;
 
@@ -190,7 +189,7 @@ describe("commitWorkingV2Update", () => {
   });
 
   it("changing pins.presentation replaces the registry when cityPins is on", () => {
-    const base = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const base = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     expect(isSceneLayerEnabled(base.scene, "cityPins")).toBe(true);
     const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(base);
     const registryBefore = registryRef.current;
@@ -204,7 +203,7 @@ describe("commitWorkingV2Update", () => {
   });
 
   it("changing pins.presentation does not replace the layer registry when cityPins is off", () => {
-    const v2 = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const v2 = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const base = normalizeLibrationConfig({
       ...v2,
       scene: applyLayerEnablementToScene(v2.scene, { cityPins: false }),
@@ -221,7 +220,7 @@ describe("commitWorkingV2Update", () => {
   });
 
   it("changing chrome.layout only does not replace the layer registry", () => {
-    const base = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const base = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(base);
     const registryBefore = registryRef.current;
 
@@ -239,7 +238,7 @@ describe("commitWorkingV2Update", () => {
   });
 
   it("changing displayTime (without topBandMode) does not replace the layer registry", () => {
-    const base = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const base = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(base);
     const registryBefore = registryRef.current;
 
@@ -258,7 +257,7 @@ describe("commitWorkingV2Update", () => {
   });
 
   it("changing topBandMode replaces the layer registry when city pins are enabled (pin labels follow hour format)", () => {
-    const base = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const base = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const v2 = normalizeLibrationConfig({
       ...base,
       scene: applyLayerEnablementToScene(base.scene, { cityPins: true }),
@@ -275,7 +274,7 @@ describe("commitWorkingV2Update", () => {
   });
 
   it("changing topBandAnchor only does not replace the layer registry when Moon is off", () => {
-    const base = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const base = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const v2 = normalizeLibrationConfig({
       ...base,
       scene: applyLayerEnablementToScene(base.scene, { sublunarMarker: false }),
@@ -292,7 +291,7 @@ describe("commitWorkingV2Update", () => {
   });
 
   it("changing topBandAnchor replaces the layer registry when the Moon layer is on", () => {
-    const base = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const base = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const v2 = normalizeLibrationConfig({
       ...base,
       scene: applyLayerEnablementToScene(base.scene, { sublunarMarker: true }),
@@ -313,7 +312,7 @@ describe("commitWorkingV2Update", () => {
 
   describe("Milky Way viewing-place inputs", () => {
     function milkyWayWithoutMoon(): LibrationConfigV2 {
-      const base = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+      const base = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
       return normalizeLibrationConfig({
         ...base,
         scene: applyLayerEnablementToScene(base.scene, { milkyWay: true, sublunarMarker: false }),
@@ -344,7 +343,7 @@ describe("commitWorkingV2Update", () => {
   });
 
   it("toggling event labels replaces the layer registry so map labels update", () => {
-    const base = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const base = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(base);
     const registryBefore = registryRef.current;
     expect(derivedAppConfigRef.current.scene.eclipseInfo.labelsEnabled).toBe(true);
@@ -358,7 +357,7 @@ describe("commitWorkingV2Update", () => {
   });
 
   it("toggling event information does not replace the layer registry", () => {
-    const base = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const base = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(base);
     const registryBefore = registryRef.current;
 
@@ -374,7 +373,7 @@ describe("commitWorkingV2Update", () => {
   });
 
   it("changing geography only does not replace the layer registry", () => {
-    const base = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const base = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(base);
     const registryBefore = registryRef.current;
 
@@ -393,7 +392,7 @@ describe("commitWorkingV2Update", () => {
   });
 
   it("LayersTab-style emissive-only commit persists mode, replaces registry, and updates solar shading payload", () => {
-    const seed = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const seed = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const base = normalizeLibrationConfig({
       ...seed,
       scene: {
@@ -443,7 +442,7 @@ describe("commitWorkingV2Update", () => {
   });
 
   it("toggling solarShading updates the layer registry membership", () => {
-    const base = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const base = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const wantShading = !isSceneLayerEnabled(base.scene, "solarShading");
     const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(base);
 
@@ -470,7 +469,7 @@ describe("commitWorkingV2Update", () => {
   )(
     "toggling %s updates derived AppConfig and rebuilds the layer registry",
     (layerKey, layerId) => {
-      const base = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+      const base = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
       const want = !isSceneLayerEnabled(base.scene, layerKey);
       const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(base);
       const registryBefore = registryRef.current;
@@ -493,7 +492,7 @@ describe("commitWorkingV2Update", () => {
   );
 
   it("scene-only layer reordering rebuilds the layer registry", () => {
-    const base = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const base = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(base);
     const registryBefore = registryRef.current;
     const [first, second] = workingV2Ref.current!.scene!.layers;
@@ -513,7 +512,7 @@ describe("commitWorkingV2Update", () => {
   });
 
   it("scene-only layer opacity updates rebuild the layer registry", () => {
-    const base = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const base = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(base);
     const registryBefore = registryRef.current;
 
@@ -529,7 +528,7 @@ describe("commitWorkingV2Update", () => {
   });
 
   it("scene-only base map id changes rebuild the layer registry", () => {
-    const base = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const base = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(base);
     const registryBefore = registryRef.current;
 
@@ -548,7 +547,7 @@ describe("commitWorkingV2Update", () => {
   });
 
   it("scene-only derived-source parameters changes rebuild the layer registry", () => {
-    const seed = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const seed = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const base = normalizeLibrationConfig({
       ...seed,
       scene: applyLayerEnablementToScene(seed.scene, { solarAnalemma: true }),
@@ -578,7 +577,7 @@ describe("commitWorkingV2Update", () => {
   });
 
   it("scene-only static source changes rebuild the layer registry", () => {
-    const seed = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const seed = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const base = normalizeLibrationConfig({
       ...seed,
       scene: applyLayerEnablementToScene(seed.scene, { staticEquirectOverlay: true }),
@@ -606,7 +605,7 @@ describe("commitWorkingV2Update", () => {
   });
 
   it("earthquake presentation-only commit rebuilds the layer registry without toggling earthquakes", () => {
-    const seed = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const seed = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const base = normalizeLibrationConfig({
       ...seed,
       scene: applyLayerEnablementToScene(seed.scene, { earthquakes: true }),
@@ -631,7 +630,7 @@ describe("commitWorkingV2Update", () => {
   });
 
   it("ISS presentation-only commit rebuilds the layer registry without toggling orbitalTracks", () => {
-    const seed = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const seed = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const base = normalizeLibrationConfig({
       ...seed,
       scene: applyLayerEnablementToScene(seed.scene, { orbitalTracks: true }),
@@ -656,7 +655,7 @@ describe("commitWorkingV2Update", () => {
   });
 
   it("planetary presentation-only commit rebuilds the registry without toggling the Planets master", () => {
-    const seed = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const seed = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const base = normalizeLibrationConfig({
       ...seed,
       scene: applyLayerEnablementToScene(seed.scene, { planetaryObjects: true }),
@@ -677,27 +676,6 @@ describe("commitWorkingV2Update", () => {
   });
 });
 
-describe("replaceWorkingV2FromSnapshot", () => {
-  it("replaces working v2, derived AppConfig, and persists like commit", () => {
-    const base = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
-    const alternate = normalizeLibrationConfig({
-      ...base,
-      scene: applyLayerEnablementToScene(base.scene, { grid: !isSceneLayerEnabled(base.scene, "grid") }),
-    });
-    const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(base);
-
-    replaceWorkingV2FromSnapshot(
-      workingV2Ref,
-      derivedAppConfigRef,
-      registryRef,
-      alternate,
-    );
-
-    expect(isSceneLayerEnabled(workingV2Ref.current!.scene, "grid")).toBe(isSceneLayerEnabled(alternate.scene, "grid"));
-    expect(isSceneLayerEnabled(derivedAppConfigRef.current.scene, "grid")).toBe(isSceneLayerEnabled(alternate.scene, "grid"));
-  });
-});
-
 describe("commitWorkingV2Update persistence", () => {
   beforeEach(() => {
     vi.stubGlobal("localStorage", makeMemoryStorage());
@@ -707,7 +685,7 @@ describe("commitWorkingV2Update persistence", () => {
   });
 
   it("writes updated working v2 to localStorage after commit", () => {
-    const base = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const base = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const beforeGrid = isSceneLayerEnabled(base.scene, "grid");
     const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(base);
 

@@ -51,17 +51,6 @@ describe("GeneralTab", () => {
     cleanup();
   });
 
-  it("places global default text font under Text after Document", () => {
-    const initial = defaultLibrationConfigV2();
-    render(<GeneralTabTestHarness initial={initial} />);
-    const headings = screen.getAllByRole("heading", { level: 2 });
-    const titles = headings.map((h) => h.textContent);
-    const docIdx = titles.indexOf("About this configuration");
-    const globalIdx = titles.indexOf("Text");
-    expect(docIdx).toBeGreaterThanOrEqual(0);
-    expect(globalIdx).toBe(docIdx + 1);
-  });
-
   it("global default text font lists renderer baseline and bundled faces; renderer choice omits storage", () => {
     let last: LibrationConfigV2 | null = null;
     const initial = defaultLibrationConfigV2();

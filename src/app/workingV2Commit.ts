@@ -72,20 +72,3 @@ export function commitWorkingV2Update(
   const next = normalizeLibrationConfig(draft);
   applyCommittedWorkingV2(workingV2Ref, derivedAppConfigRef, registryRef, next);
 }
-
-/**
- * Replaces the working v2 document with a normalized snapshot (e.g. user preset load).
- * Same derived-config, registry, and working persistence path as {@link commitWorkingV2Update}.
- */
-export function replaceWorkingV2FromSnapshot(
-  workingV2Ref: RefObject<LibrationConfigV2 | null>,
-  derivedAppConfigRef: RefObject<AppConfig>,
-  registryRef: RefObject<LayerRegistry>,
-  snapshot: LibrationConfigV2,
-): void {
-  if (!workingV2Ref.current) {
-    return;
-  }
-  const next = normalizeLibrationConfig(snapshot);
-  applyCommittedWorkingV2(workingV2Ref, derivedAppConfigRef, registryRef, next);
-}

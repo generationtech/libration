@@ -18,8 +18,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import App from "./App";
-import { getActiveAppConfig } from "./config/displayPresets";
 import {
+  factoryAppConfig,
   appConfigToV2,
   normalizeLibrationConfig,
   v2ToAppConfig,
@@ -102,7 +102,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
 
   it("config shell renders tabs and section headings", () => {
     const working: LibrationConfigV2 = normalizeLibrationConfig(
-      appConfigToV2(getActiveAppConfig()),
+      appConfigToV2(factoryAppConfig()),
     );
     const ref: { current: LibrationConfigV2 | null } = { current: working };
     render(<ConfigShell workingV2Ref={ref} updateConfig={() => {}} />);
@@ -120,13 +120,13 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
   it("tab switching shows the expected panel content", async () => {
     const user = userEvent.setup();
     const working: LibrationConfigV2 = normalizeLibrationConfig(
-      appConfigToV2(getActiveAppConfig()),
+      appConfigToV2(factoryAppConfig()),
     );
     const ref: { current: LibrationConfigV2 | null } = { current: working };
     render(<ConfigShell workingV2Ref={ref} />);
 
     await user.click(screen.getByRole("tab", { name: "General" }));
-    expect(screen.getByRole("heading", { name: "About this configuration" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Text" })).toBeVisible();
 
     await user.click(screen.getByRole("tab", { name: "Pins" }));
     const panels = screen.getAllByRole("tabpanel");
@@ -141,7 +141,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
   it("Data tab: noop updateConfig leaves working v2 and derived AppConfig unchanged", async () => {
     const user = userEvent.setup();
     const working: LibrationConfigV2 = normalizeLibrationConfig(
-      appConfigToV2(getActiveAppConfig()),
+      appConfigToV2(factoryAppConfig()),
     );
     const ref: { current: LibrationConfigV2 | null } = { current: working };
     const snapshot = structuredClone(working);
@@ -163,7 +163,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
     vi.setSystemTime(new Date("2019-06-15T10:00:00.000Z"));
     try {
       const working: LibrationConfigV2 = normalizeLibrationConfig(
-        appConfigToV2(getActiveAppConfig()),
+        appConfigToV2(factoryAppConfig()),
       );
       const ref: { current: LibrationConfigV2 | null } = { current: working };
       const derivedAppConfigRef = {
@@ -210,7 +210,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
     try {
       const user = userEvent.setup();
       const working: LibrationConfigV2 = normalizeLibrationConfig(
-        appConfigToV2(getActiveAppConfig()),
+        appConfigToV2(factoryAppConfig()),
       );
       /** Pin display-time frame to UTC so typed `06:00:00` commits as `06:00` UTC (deterministic). */
       working.chrome.displayTime.topBandMode = "utc24";
@@ -288,7 +288,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
   });
 
   it("App mounts with canvas and leaves seeded v2-derived config equivalent to active preset", () => {
-    const beforeV2 = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const beforeV2 = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const beforeDerived = v2ToAppConfig(beforeV2);
 
     render(<App />);
@@ -299,7 +299,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
       screen.queryByRole("complementary", { name: "Configuration" }),
     ).not.toBeInTheDocument();
 
-    const afterV2 = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const afterV2 = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const afterDerived = v2ToAppConfig(afterV2);
     expect(afterV2).toEqual(beforeV2);
     expect(afterDerived).toEqual(beforeDerived);
@@ -373,7 +373,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
     const factoryGrid = (grid() as HTMLInputElement).checked;
 
     await user.click(screen.getByRole("tab", { name: "General" }));
-    expect(screen.getByRole("button", { name: "Restore factory look" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Factory look is in use" })).toBeDisabled();
 
     await user.click(screen.getByRole("tab", { name: "Layers" }));
     await user.click(grid());
@@ -381,7 +381,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
     await user.selectOptions(screen.getByRole("combobox", { name: "Time zone source" }), "fixed");
 
     await user.click(screen.getByRole("tab", { name: "General" }));
-    await user.click(screen.getByRole("button", { name: "Restore factory look" }));
+    await user.click(screen.getByRole("button", { name: "Use Factory look" }));
     const stored = () => JSON.parse(localStorage.getItem(WORKING_V2_LOCAL_STORAGE_KEY)!);
     expect(stored().chrome.displayTime.referenceTimeZone.source).toBe("fixed");
     await user.click(screen.getByRole("tab", { name: "Layers" }));
@@ -392,6 +392,38 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
     await user.click(screen.getByRole("tab", { name: "Layers" }));
     expect((grid() as HTMLInputElement).checked).toBe(!factoryGrid);
     expect(stored().chrome.displayTime.referenceTimeZone.source).toBe("fixed");
+  });
+
+  it("saves some of the settings as a preset and uses them again later", async () => {
+    const user = userEvent.setup();
+    localStorage.clear();
+    render(<App />);
+    await user.keyboard("c");
+    const open = (tab: string) => user.click(screen.getByRole("tab", { name: tab }));
+    const grid = () => screen.getByRole<HTMLInputElement>("checkbox", { name: "Grid" });
+    const before = grid().checked;
+    await user.click(grid());
+
+    await open("General");
+    for (const part of ["Map and light", "Instrument and fonts", "Pin style"]) {
+      await user.click(screen.getByRole("checkbox", { name: `Keep ${part}` }));
+    }
+    await user.type(screen.getByRole("textbox", { name: "New preset name" }), "Wall{Enter}");
+    expect(screen.getByRole("button", { name: "Wall is in use" })).toBeDisabled();
+
+    await open("Layers");
+    await user.click(grid());
+    await open("Instrument");
+    await user.selectOptions(screen.getByRole("combobox", { name: "Time zone source" }), "fixed");
+    await open("General");
+    await user.click(screen.getByRole("button", { name: "Use Wall" }));
+    const stored = JSON.parse(localStorage.getItem(WORKING_V2_LOCAL_STORAGE_KEY)!);
+    expect(stored.chrome.displayTime.referenceTimeZone.source).toBe("fixed");
+    await open("Layers");
+    expect(grid().checked).toBe(!before);
+
+    await user.click(screen.getByRole("button", { name: "Undo" }));
+    expect(grid().checked).toBe(before);
   });
 
   it("takes settings back and puts them in again, by key and by button", async () => {
@@ -427,7 +459,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
     const other = atFirst === "fixed" ? "system" : "fixed";
     await user.selectOptions(source(), other);
 
-    fireEvent.keyDown(screen.getByRole("textbox", { name: "New configuration name", hidden: true }), {
+    fireEvent.keyDown(screen.getByRole("textbox", { name: "New preset name", hidden: true }), {
       key: "z",
       ctrlKey: true,
     });
@@ -511,7 +543,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
 
   it("opening and closing the panel does not mutate active preset config", async () => {
     const user = userEvent.setup();
-    const before = structuredClone(getActiveAppConfig());
+    const before = structuredClone(factoryAppConfig());
 
     render(<App />);
     await user.click(screen.getByRole("button", { name: "Open configuration panel" }));
@@ -521,12 +553,12 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
     await user.keyboard("c");
     await user.keyboard("{Escape}");
 
-    expect(getActiveAppConfig()).toEqual(before);
+    expect(factoryAppConfig()).toEqual(before);
   });
 
   it("Layers tab: all layer checkboxes are enabled when updateConfig is provided", () => {
     const working: LibrationConfigV2 = normalizeLibrationConfig(
-      appConfigToV2(getActiveAppConfig()),
+      appConfigToV2(factoryAppConfig()),
     );
     const ref: { current: LibrationConfigV2 | null } = { current: working };
     render(<ConfigShell workingV2Ref={ref} updateConfig={() => {}} />);
@@ -549,7 +581,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
 
   it("Layers tab: layer checkboxes are read-only when updateConfig is omitted", () => {
     const working: LibrationConfigV2 = normalizeLibrationConfig(
-      appConfigToV2(getActiveAppConfig()),
+      appConfigToV2(factoryAppConfig()),
     );
     const ref: { current: LibrationConfigV2 | null } = { current: working };
     render(<ConfigShell workingV2Ref={ref} />);
@@ -573,7 +605,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
 
   it("Layers tab: map style combobox shows human labels and updates scene base map id", async () => {
     const user = userEvent.setup();
-    const working = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const working = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const ref: { current: LibrationConfigV2 | null } = { current: working };
     const derivedAppConfigRef = {
       current: deriveAppConfigFromV2(working),
@@ -616,7 +648,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
     "Layers tab: toggling %s updates working v2 and derived AppConfig",
     async (label, key) => {
       const user = userEvent.setup();
-      const working = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+      const working = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
       const ref: { current: LibrationConfigV2 | null } = { current: working };
       const derivedAppConfigRef = {
         current: deriveAppConfigFromV2(working),
@@ -646,7 +678,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
   it("Pins tab: shows editable reference-city checkboxes when updateConfig is provided", async () => {
     const user = userEvent.setup();
     const working: LibrationConfigV2 = normalizeLibrationConfig(
-      appConfigToV2(getActiveAppConfig()),
+      appConfigToV2(factoryAppConfig()),
     );
     const ref: { current: LibrationConfigV2 | null } = { current: working };
     render(<ConfigShell workingV2Ref={ref} updateConfig={() => {}} />);
@@ -661,7 +693,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
 
   it("Pins tab: toggling a reference city updates working v2 and derived AppConfig", async () => {
     const user = userEvent.setup();
-    const working = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const working = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const ref: { current: LibrationConfigV2 | null } = { current: working };
     const derivedAppConfigRef = {
       current: deriveAppConfigFromV2(working),
@@ -698,7 +730,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
 
   it("Geography tab: controls are disabled when updateConfig is omitted", async () => {
     const user = userEvent.setup();
-    const working = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const working = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const ref: { current: LibrationConfigV2 | null } = { current: working };
     render(<ConfigShell workingV2Ref={ref} />);
 
@@ -709,7 +741,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
 
   it("Geography tab: fixed coordinate edits update working v2 and derived AppConfig", async () => {
     const user = userEvent.setup();
-    const working = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const working = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const workingV2Ref: { current: LibrationConfigV2 | null } = { current: working };
     const derivedAppConfigRef = {
       current: deriveAppConfigFromV2(working),
@@ -747,7 +779,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
 
   it("Geography tab: timezone-strip label checkbox updates working v2 and derived AppConfig", async () => {
     const user = userEvent.setup();
-    const working = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const working = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const workingV2Ref: { current: LibrationConfigV2 | null } = { current: working };
     const derivedAppConfigRef = {
       current: deriveAppConfigFromV2(working),
@@ -783,7 +815,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
   it("Chrome tab: wired controls are enabled when updateConfig is provided", async () => {
     const user = userEvent.setup();
     const working: LibrationConfigV2 = normalizeLibrationConfig(
-      appConfigToV2(getActiveAppConfig()),
+      appConfigToV2(factoryAppConfig()),
     );
     const ref: { current: LibrationConfigV2 | null } = { current: working };
     render(<ConfigShell workingV2Ref={ref} updateConfig={() => {}} />);
@@ -813,7 +845,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
   it("Chrome tab: wired selects are disabled when updateConfig is omitted", async () => {
     const user = userEvent.setup();
     const working: LibrationConfigV2 = normalizeLibrationConfig(
-      appConfigToV2(getActiveAppConfig()),
+      appConfigToV2(factoryAppConfig()),
     );
     const ref: { current: LibrationConfigV2 | null } = { current: working };
     render(<ConfigShell workingV2Ref={ref} />);
@@ -835,7 +867,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
 
   it("Chrome tab: More chrome layout toggles update working v2 and derived AppConfig", async () => {
     const user = userEvent.setup();
-    const working = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const working = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const ref: { current: LibrationConfigV2 | null } = { current: working };
     const derivedAppConfigRef = {
       current: deriveAppConfigFromV2(working),
@@ -867,7 +899,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
 
   it("Chrome tab: changing topBandMode updates working v2 and derived AppConfig", async () => {
     const user = userEvent.setup();
-    const working = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const working = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const ref: { current: LibrationConfigV2 | null } = { current: working };
     const derivedAppConfigRef = {
       current: deriveAppConfigFromV2(working),
@@ -893,7 +925,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
 
   it("Chrome tab: switching reference timezone source updates working v2 and derived AppConfig", async () => {
     const user = userEvent.setup();
-    const working = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const working = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const ref: { current: LibrationConfigV2 | null } = { current: working };
     const derivedAppConfigRef = {
       current: deriveAppConfigFromV2(working),
@@ -930,7 +962,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
 
   it("Chrome tab: selecting a fixed IANA zone updates derived AppConfig", async () => {
     const user = userEvent.setup();
-    const working = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const working = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     working.chrome.displayTime.referenceTimeZone = { source: "fixed", timeZone: "UTC" };
     const normalized = normalizeLibrationConfig(working);
     const ref: { current: LibrationConfigV2 | null } = { current: normalized };
@@ -960,7 +992,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
 
   it("Data tab: controls are disabled when updateConfig is omitted", async () => {
     const user = userEvent.setup();
-    const working = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const working = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const ref: { current: LibrationConfigV2 | null } = { current: working };
     render(<ConfigShell workingV2Ref={ref} />);
 
@@ -978,7 +1010,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
 
   it("Chrome tab: top band anchor mode selector is live and updates working v2 and AppConfig", async () => {
     const user = userEvent.setup();
-    const working = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const working = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const ref: { current: LibrationConfigV2 | null } = { current: working };
     const derivedAppConfigRef = {
       current: deriveAppConfigFromV2(working),
@@ -1005,7 +1037,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
 
   it("Chrome tab: fixedCity anchor and city choice update derived AppConfig", async () => {
     const user = userEvent.setup();
-    const working = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const working = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     working.chrome.displayTime.topBandAnchor = { mode: "auto" };
     const normalized = normalizeLibrationConfig(working);
     const ref: { current: LibrationConfigV2 | null } = { current: normalized };
@@ -1044,7 +1076,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
 
   it("Chrome tab: fixedLongitude anchor updates after valid longitude entry", async () => {
     const user = userEvent.setup();
-    const working = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const working = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     working.chrome.displayTime.topBandAnchor = { mode: "auto" };
     const normalized = normalizeLibrationConfig(working);
     const ref: { current: LibrationConfigV2 | null } = { current: normalized };
@@ -1085,7 +1117,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
 
   it("Chrome tab: invalid longitude text on blur does not corrupt working v2", async () => {
     const user = userEvent.setup();
-    const working = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const working = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     working.chrome.displayTime.topBandAnchor = { mode: "fixedLongitude", longitudeDeg: 12.25 };
     const normalized = normalizeLibrationConfig(working);
     const ref: { current: LibrationConfigV2 | null } = { current: normalized };
@@ -1124,7 +1156,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
 
   it("Chrome tab: out-of-range longitude is clamped into a valid config value", async () => {
     const user = userEvent.setup();
-    const working = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const working = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     working.chrome.displayTime.topBandAnchor = { mode: "fixedLongitude", longitudeDeg: 0 };
     const normalized = normalizeLibrationConfig(working);
     const ref: { current: LibrationConfigV2 | null } = { current: normalized };
@@ -1159,7 +1191,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
 
   it("Chrome tab: anchor-only edits do not rebuild the layer registry when Moon is off", async () => {
     const user = userEvent.setup();
-    const base = appConfigToV2(getActiveAppConfig());
+    const base = appConfigToV2(factoryAppConfig());
     const working = normalizeLibrationConfig({
       ...base,
       scene: applyLayerEnablementToScene(base.scene, { sublunarMarker: false }),
@@ -1190,7 +1222,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
 
   it("Chrome tab: changing the reference city rebuilds the layer registry when Moon is on", async () => {
     const user = userEvent.setup();
-    const base = appConfigToV2(getActiveAppConfig());
+    const base = appConfigToV2(factoryAppConfig());
     const working = normalizeLibrationConfig({
       ...base,
       scene: applyLayerEnablementToScene(base.scene, { sublunarMarker: true }),
@@ -1223,7 +1255,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
   it("Pins tab: changing pin scale calls updateConfig", async () => {
     const user = userEvent.setup();
     const working: LibrationConfigV2 = normalizeLibrationConfig(
-      appConfigToV2(getActiveAppConfig()),
+      appConfigToV2(factoryAppConfig()),
     );
     const ref: { current: LibrationConfigV2 | null } = { current: working };
     const spy = vi.fn();
@@ -1240,7 +1272,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
 
   it("Pins tab: add custom pin updates working v2 and derived AppConfig", async () => {
     const user = userEvent.setup();
-    const working = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const working = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const ref: { current: LibrationConfigV2 | null } = { current: working };
     const derivedAppConfigRef = {
       current: deriveAppConfigFromV2(working),
@@ -1273,7 +1305,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
 
   it("Layers tab: toggling Grid through App updates the checkbox", async () => {
     const user = userEvent.setup();
-    const beforeGrid = isSceneLayerEnabled(getActiveAppConfig().scene, "grid");
+    const beforeGrid = isSceneLayerEnabled(factoryAppConfig().scene, "grid");
     render(<App />);
     await user.click(screen.getByRole("button", { name: "Open configuration panel" }));
     const grid = screen.getByRole("checkbox", { name: "Grid" }) as HTMLInputElement;

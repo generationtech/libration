@@ -12,9 +12,9 @@
  */
 
 import { afterEach, describe, expect, it } from "vitest";
-import { getActiveAppConfig } from "../displayPresets";
 import { DEFAULT_DISPLAY_CHROME_LAYOUT_CONFIG, DEFAULT_PIN_PRESENTATION } from "../appConfig";
 import {
+  factoryAppConfig,
   appConfigToV2,
   defaultLibrationConfigV2,
   normalizeLibrationConfig,
@@ -112,23 +112,23 @@ describe("workingV2Persistence", () => {
       const mem = makeMemoryStorage();
       mem.setItem(WORKING_V2_LOCAL_STORAGE_KEY, JSON.stringify(stored));
 
-      const got = resolveStartupWorkingV2(mem, () => appConfigToV2(getActiveAppConfig()));
+      const got = resolveStartupWorkingV2(mem, () => appConfigToV2(factoryAppConfig()));
       expect(isSceneLayerEnabled(got.scene, "grid")).toBe(isSceneLayerEnabled(stored.scene, "grid"));
     });
 
     it("falls back safely when storage is absent", () => {
-      const got = resolveStartupWorkingV2(null, () => appConfigToV2(getActiveAppConfig()));
+      const got = resolveStartupWorkingV2(null, () => appConfigToV2(factoryAppConfig()));
       expect(got).toEqual(
-        normalizeLibrationConfig(appConfigToV2(getActiveAppConfig())),
+        normalizeLibrationConfig(appConfigToV2(factoryAppConfig())),
       );
     });
 
     it("falls back safely when stored JSON is malformed", () => {
       const mem = makeMemoryStorage();
       mem.setItem(WORKING_V2_LOCAL_STORAGE_KEY, "{ not json");
-      const got = resolveStartupWorkingV2(mem, () => appConfigToV2(getActiveAppConfig()));
+      const got = resolveStartupWorkingV2(mem, () => appConfigToV2(factoryAppConfig()));
       expect(got).toEqual(
-        normalizeLibrationConfig(appConfigToV2(getActiveAppConfig())),
+        normalizeLibrationConfig(appConfigToV2(factoryAppConfig())),
       );
     });
 
@@ -277,7 +277,7 @@ describe("workingV2Persistence", () => {
       };
       const mem = makeMemoryStorage();
       mem.setItem(WORKING_V2_LOCAL_STORAGE_KEY, JSON.stringify(legacy));
-      const loaded = resolveStartupWorkingV2(mem, () => appConfigToV2(getActiveAppConfig()));
+      const loaded = resolveStartupWorkingV2(mem, () => appConfigToV2(factoryAppConfig()));
       const row = loaded.scene?.layers.find((l) => l.id === "lunarEclipse");
       const params = row?.source.kind === "derived" ? row.source.parameters : undefined;
       expect(params).not.toHaveProperty("showVisibilityRegion");
@@ -305,12 +305,12 @@ describe("workingV2Persistence", () => {
       };
       const mem = makeMemoryStorage();
       persistWorkingV2(mem, painted);
-      const loaded = resolveStartupWorkingV2(mem, () => appConfigToV2(getActiveAppConfig()));
+      const loaded = resolveStartupWorkingV2(mem, () => appConfigToV2(factoryAppConfig()));
       const row = loaded.scene?.layers.find((l) => l.id === "lunarEclipse");
       const params = row?.source.kind === "derived" ? row.source.parameters : undefined;
       expect(params?.visibilityFootprintColor).toBe("#ff00ff");
       expect(params?.visibilityFootprintThickness).toBe("normal");
-      const factory = resolveStartupWorkingV2(null, () => appConfigToV2(getActiveAppConfig()));
+      const factory = resolveStartupWorkingV2(null, () => appConfigToV2(factoryAppConfig()));
       const factoryRow = factory.scene?.layers.find((l) => l.id === "lunarEclipse");
       const factoryParams =
         factoryRow?.source.kind === "derived" ? factoryRow.source.parameters : undefined;

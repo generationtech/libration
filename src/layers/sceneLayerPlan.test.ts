@@ -14,8 +14,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_APP_CONFIG } from "../config/appConfig";
-import { getActiveAppConfig } from "../config/displayPresets";
-import { appConfigToV2, normalizeLibrationConfig } from "../config/v2/librationConfig";
+import { factoryAppConfig, appConfigToV2, normalizeLibrationConfig } from "../config/v2/librationConfig";
 import {
   applyEarthquakePresentationToScene,
   applyIssOrbitalPresentationToScene,
@@ -556,7 +555,7 @@ describe("layer plan", () => {
   });
 
   it("is unchanged when only Data event-playback preferences change", () => {
-    const base = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const base = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const patched = {
       ...base,
       data: {
@@ -639,7 +638,7 @@ describe("layer construction boundary", () => {
     const offenders = readdirSync(layersDir)
       .filter((f) => /\.tsx?$/.test(f) && !/\.test\.|testSupport/.test(f) && f !== "sceneLayerPlan.ts")
       .filter((f) =>
-        /\bAppConfig\b|LibrationConfigV2|getActiveAppConfig|\bSceneConfig\b|\w+FromScene\b/.test(
+        /\bAppConfig\b|LibrationConfigV2|factoryAppConfig|\bSceneConfig\b|\w+FromScene\b/.test(
           readFileSync(`${layersDir}/${f}`, "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ""),
         ),
       );

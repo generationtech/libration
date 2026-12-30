@@ -40,12 +40,7 @@ import {
 } from "./app/mapViewState";
 import { useEventPlayback } from "./app/useEventPlayback";
 import { useIdle } from "./app/useIdle";
-import {
-  deletePreset as deleteUserStoredPreset,
-  loadPreset as loadUserStoredPresetIntoWorking,
-  renamePreset as renameUserStoredPreset,
-  saveCurrentAsPreset as saveWorkingAsUserPreset,
-} from "./app/userPresetsLifecycle";
+import { useUserPresets } from "./app/useUserPresets";
 import { commitWorkingV2Update } from "./app/workingV2Commit";
 import { ConfigShell } from "./components/config/ConfigShell";
 import { ALLOW_PHASE3_MUTATIONS } from "./components/config/phase3Flags";
@@ -56,12 +51,9 @@ import { MapPointReadout, placeMapPointReadout } from "./components/mapPoint/Map
 import { PerformanceOverlay } from "./components/performance/PerformanceOverlay";
 import { Timeline } from "./components/timeline/Timeline";
 import { calendarMonthUtc1To12FromUnixMs } from "./config/baseMapMonthResolve";
-import { getActiveAppConfig } from "./config/displayPresets";
-import { applyLook, factoryLook } from "./config/factoryLook";
-import { appConfigToV2, type LibrationConfigV2 } from "./config/v2/librationConfig";
+import { factoryAppConfig, appConfigToV2, type LibrationConfigV2 } from "./config/v2/librationConfig";
 import { isSceneLayerEnabled } from "./config/v2/sceneConfig";
 import { showSkyEventOnMap } from "./config/v2/skyEventLayers";
-import { loadUserPresets } from "./config/v2/userPresetsPersistence";
 import {
   getLocalStorageIfAvailable,
   resolveStartupWorkingV2,
@@ -164,7 +156,7 @@ export default function App() {
   const [session] = useState(() =>
     createAppSession({
       workingV2: resolveStartupWorkingV2(scenario ? null : getLocalStorageIfAvailable(), () =>
-        scenario ? scenario.config : appConfigToV2(getActiveAppConfig()),
+        scenario ? scenario.config : appConfigToV2(factoryAppConfig()),
       ),
       lifecycleHost: createDynamicDataLifecycleHost(devCloudsSectorDebugHostDeps()),
       view: new MapView(
@@ -218,17 +210,7 @@ export default function App() {
   const controlsRef = useRef<HTMLDivElement | null>(null);
   const [controlsHeightPx, setControlsHeightPx] = useState(0);
 
-  const [userPresetsEpoch, setUserPresetsEpoch] = useState(0);
-  const bumpUserPresets = useCallback(() => setUserPresetsEpoch((n) => n + 1), []);
-  const [activePresetId, setActivePresetId] = useState<string | null>(null);
-  const [isDirtyFromPreset, setIsDirtyFromPreset] = useState(false);
-  const activePresetIdRef = useRef<string | null>(null);
-  activePresetIdRef.current = activePresetId;
   const storage = getLocalStorageIfAvailable();
-  const userPresetsList = useMemo(
-    () => loadUserPresets(storage),
-    [storage, userPresetsEpoch],
-  );
 
   /** Arms acquisition from config commits, never from a frame. */
   const syncLifecycleConsumers = useCallback(() => {
@@ -267,9 +249,6 @@ export default function App() {
       }
       commitWorkingV2Update(workingV2Ref, derivedAppConfigRef, registryRef, updater);
       syncLifecycleConsumers();
-      if (activePresetIdRef.current !== null) {
-        setIsDirtyFromPreset(true);
-      }
       bumpConfigView();
     },
     [workingV2Ref, derivedAppConfigRef, registryRef, syncLifecycleConsumers],
@@ -298,72 +277,7 @@ export default function App() {
   const eventPlayback = useEventPlayback(clock, workingV2Ref, updateConfig);
   const publishEventPlayback = eventPlayback.publish;
 
-  const factoryLookUi = useMemo(
-    () => ({ onRestore: () => updateConfig((draft) => applyLook(draft, factoryLook())) }),
-    [updateConfig],
-  );
-
-  const userPresetsUi = useMemo(
-    () => ({
-      presets: userPresetsList,
-      activePresetId,
-      isDirtyFromPreset,
-      onSaveCurrentAsPreset: (name: string) => {
-        const r = saveWorkingAsUserPreset(storage, workingV2Ref, name);
-        if (r.ok) {
-          bumpUserPresets();
-        }
-        return r;
-      },
-      onLoadPreset: (id: string) => {
-        const before = workingV2Ref.current;
-        if (
-          !loadUserStoredPresetIntoWorking(
-            storage,
-            workingV2Ref,
-            derivedAppConfigRef,
-            registryRef,
-            id,
-          )
-        ) {
-          return;
-        }
-        recordConfigChange(configHistory, before, workingV2Ref.current, performance.now());
-        syncLifecycleConsumers();
-        setActivePresetId(id);
-        setIsDirtyFromPreset(false);
-        bumpConfigView();
-      },
-      onRenamePreset: (id: string, name: string) => {
-        const r = renameUserStoredPreset(storage, id, name);
-        if (r.ok) {
-          bumpUserPresets();
-        }
-        return r.ok;
-      },
-      onDeletePreset: (id: string) => {
-        deleteUserStoredPreset(storage, id);
-        bumpUserPresets();
-        if (activePresetId === id) {
-          setActivePresetId(null);
-          setIsDirtyFromPreset(false);
-        }
-      },
-    }),
-    [
-      userPresetsList,
-      activePresetId,
-      isDirtyFromPreset,
-      storage,
-      workingV2Ref,
-      derivedAppConfigRef,
-      registryRef,
-      bumpUserPresets,
-      bumpConfigView,
-      configHistory,
-      syncLifecycleConsumers,
-    ],
-  );
+  const userPresetsUi = useUserPresets(storage, workingV2Ref, updateConfig);
 
   useEffect(() => {
     // Startup and live-enough flips: honor persisted enablement without waiting
@@ -758,7 +672,6 @@ export default function App() {
             cloudsProvenance={liveDataStatus.cloudsProvenance}
             archiveStatuses={liveDataStatus.archive}
             userPresetsUi={ALLOW_PHASE3_MUTATIONS ? userPresetsUi : undefined}
-            factoryLookUi={ALLOW_PHASE3_MUTATIONS ? factoryLookUi : undefined}
             demoTransport={{
               paused: demoPaused,
               onPause: () => {

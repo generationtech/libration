@@ -12,6 +12,7 @@
  */
 
 import type { ArchiveStatuses } from "../../app/archiveStatus";
+import type { UserPresetsUi } from "../../app/useUserPresets";
 import { useMemo, useState } from "react";
 import type { ReactNode, RefObject } from "react";
 import { PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID } from "../../config/productFontConstants";
@@ -28,8 +29,6 @@ import type {
   CloudsProvenance,
 } from "../../lifecycle/cloudProvenance";
 import { CONFIG_TAB_DEFS, type ConfigTabId } from "./configTabs";
-import type { FactoryLookUiProps } from "./FactoryLookSection";
-import type { UserPresetsUiProps } from "./userPresetsPanelTypes";
 import { ConfigTabPanel } from "./ConfigTabPanel";
 import { ConfigTabStrip } from "./ConfigTabStrip";
 import { ChromeTab } from "./ChromeTab";
@@ -41,7 +40,6 @@ import { LayersTab } from "./LayersTab";
 import { PinsTab } from "./PinsTab";
 import "./ConfigShell.css";
 
-export type { UserPresetsUiProps } from "./userPresetsPanelTypes";
 
 export type { DemoTransportUiProps };
 
@@ -78,9 +76,8 @@ export type ConfigShellProps = {
   cloudsProvenance?: CloudsProvenance | null;
   archiveStatuses?: ArchiveStatuses;
   /** User-named full v2 snapshots (Phase 5); optional when panel is read-only. */
-  userPresetsUi?: UserPresetsUiProps;
+  userPresetsUi?: UserPresetsUi;
   /** Restoring the factory look, and undoing that; optional when panel is read-only. */
-  factoryLookUi?: FactoryLookUiProps;
   /** Demo play / pause / reset; runtime-only, does not mutate persisted config. */
   demoTransport?: DemoTransportUiProps;
   /** Runtime event-playback session; Data → Event playback only. */
@@ -100,7 +97,6 @@ function renderActiveTabContent(
   cloudsProvenance: ConfigShellProps["cloudsProvenance"],
   archiveStatuses: ConfigShellProps["archiveStatuses"],
   userPresetsUi: ConfigShellProps["userPresetsUi"],
-  factoryLookUi: ConfigShellProps["factoryLookUi"],
   demoTransport: ConfigShellProps["demoTransport"],
   eventPlaybackSession: ConfigShellProps["eventPlaybackSession"],
 ): ReactNode {
@@ -141,7 +137,6 @@ function renderActiveTabContent(
           config={config}
           updateConfig={updateConfig}
           userPresetsUi={userPresetsUi}
-          factoryLookUi={factoryLookUi}
         />
       );
   }
@@ -197,7 +192,6 @@ export function ConfigShell({
   cloudsProvenance,
   archiveStatuses,
   userPresetsUi,
-  factoryLookUi,
   demoTransport,
   eventPlaybackSession,
 }: ConfigShellProps) {
@@ -290,7 +284,6 @@ export function ConfigShell({
             cloudsProvenance,
             archiveStatuses,
             userPresetsUi,
-            factoryLookUi,
             demoTransport,
             eventPlaybackSession,
           )}

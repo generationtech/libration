@@ -29,7 +29,7 @@ A new layer with its own settings needs a row in `factoryScene.ts`, a normalizer
 | Key | Contents |
 |-----|----------|
 | `libration.workingConfigV2.v1` | The working `LibrationConfigV2` document |
-| `libration.userPresets.v1` | Saved user presets |
+| `libration.userPresets.v1` | Saved presets; the version of the contents is inside |
 
 ### Commit lifecycle
 
@@ -40,7 +40,7 @@ All mutation goes through `commitWorkingV2Update` in `src/app/workingV2Commit.ts
 3. **Normalize again.**
 4. Apply the committed result.
 
-Normalizing on both sides of the updater means a caller cannot leave the document in a non-canonical state, and normalization is idempotent by construction. `replaceWorkingV2FromSnapshot` takes the same path for preset loads.
+Normalizing on both sides of the updater means a caller cannot leave the document in a non-canonical state, and normalization is idempotent by construction. Presets and undo go through the same path.
 
 Applying a commit does four things: swap the working document, re-derive `AppConfig`, conditionally rebuild the layer registry, and persist to `localStorage`. Persistence is skipped when a DEV visual scenario is active (see §2).
 
@@ -63,7 +63,7 @@ Rebuilding is cheap for layers with expensive geometry because planetary loci, g
 
 `normalizeLibrationConfig` backfills defaults, clamps unsupported values, canonicalizes durable ids against their catalogs, drops identity-valued optional entries, and preserves user intent where it is representable. `assertIsNormalizedLibrationConfig` is used in tests to prove a document is canonical.
 
-Missing keys take the **current factory defaults**. Explicit persisted values are kept. Factory presentation defaults after [LIB-035](../work/LIB-035-dynamic-live-time-integrity-and-iss-position.md): bottom HUD `chrome.layout.bottomTimeShowSeconds` is `false`; pin `labelMode` is `city` (name without time); pin `pinDateTimeDisplayMode` is `time` (no seconds when the time line is enabled). An old document that omitted those keys therefore normalizes to the new quieter defaults; a document that stored `true` / `cityAndTime` / `timeWithSeconds` keeps them. Named code presets clone `DEFAULT_APP_CONFIG` and inherit the same factory values; none pin HUD seconds or pin time as an intentional override.
+Missing keys take the **current factory defaults**. Explicit persisted values are kept. Factory presentation defaults after [LIB-035](../work/LIB-035-dynamic-live-time-integrity-and-iss-position.md): bottom HUD `chrome.layout.bottomTimeShowSeconds` is `false`; pin `labelMode` is `city` (name without time); pin `pinDateTimeDisplayMode` is `time` (no seconds when the time line is enabled). An old document that omitted those keys therefore normalizes to the new quieter defaults; a document that stored `true` / `cityAndTime` / `timeWithSeconds` keeps them. 
 
 Config stores **durable semantic ids** — base-map family ids, emissive asset ids, dynamic `sourceId`s — never resolved file paths, month-specific rasters, or feed URLs.
 
@@ -106,13 +106,13 @@ The scene fills the window. The configuration UI is an overlay panel.
 | Instrument (id `chrome`) | Internal **Instrument topic** selector (UI-only, not persisted; inactive topics unmount; same sticky `.config-topic-nav` inside `.config-tab-panel` as Layers; changing topic resets that panel’s `scrollTop` and does not call `updateConfig`). Default **Reference time** (hour format, time zone, reference meridian). Other topics: Clock readout; Top band (style); Hour markers; Tick marks; Zone letters. With the slim top band the last two offer only visibility; `FullTopBandOnly` wraps their styling. |
 | Geography | Geographic meridian when the reference meridian under Instrument is Automatic (Greenwich vs fixed coordinate) |
 | Data | Internal **Data topic** selector (UI-only, not persisted; same sticky `.config-topic-nav` as Layers/Instrument). Default **Time**: data mode and generic Demo-time controls. **Event playback**: merged sequencing of eclipses, Milky Way windows, seasons, supermoons, and conjunctions through the shared Demo clock ([ADR 0019](../decisions/0019-domain-event-playback-belongs-to-data.md), [ADR 0020](../decisions/0020-event-playback-merges-enabled-domain-sources.md)). Data owns when the product is viewed; Layers own what is rendered. |
-| General | Main and panel fonts, saved configurations, and **Factory look** |
+| General | Presets, and the main and panel fonts |
 
 Panel wording is written for the person using the instrument, not for the code: ids, stored values, and test ids keep their internal names (`chrome`, `layerMasters`, `utc24`), and a control's `aria-label` says what its visible label says.
 
 Each Layers topic is a module in `src/components/config/layersTopics/`, or one of the `*Section.tsx` files for the larger subjects. `LayersTab.tsx` only selects between them. Single-value controls use the rows in `ConfigFieldRows.tsx`, and scene edits go through `sceneEdit.ts`; a read-only panel has no editor, so its controls are disabled.
 
-**Factory look.** `src/config/factoryLook.ts` defines which part of a configuration is its look: `scene`, `chrome.layout`, and `pins.presentation`. Restoring replaces only those with the ones a fresh install has; `chrome.displayTime`, chosen and custom pins, geography, data mode, and saved configurations stay.
+**Presets** ([ADR 0051](../decisions/0051-presets-hold-parts-of-the-settings.md)). `src/config/v2/configParts.ts` divides the document into parts; a new setting must be given to one, or its test fails. `src/config/builtInPresets.ts` holds the presets that come with Libration, and `src/app/useUserPresets.ts` the saved ones. Presets saved by version 1 held a whole document and are read as having every part.
 
 Every edit routes through `updateConfig` → `commitWorkingV2Update`, so the panel cannot bypass normalization or persistence. Changes are saved immediately; there is no explicit save action.
 
