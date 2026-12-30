@@ -22,11 +22,14 @@ import {
   clampSceneCamera,
   defaultSceneCameraForCover,
   isSceneCameraAtFrameDefault,
+  sceneCameraCoverPolicyAfterManualZoom,
   sceneCameraCoverPolicyAfterFrameKindChange,
   sceneCameraVerticalExtentFromFrame,
   type SceneCamera,
   type SceneCameraCoverPolicy,
 } from "../core/sceneCamera";
+import { nearestEquivalentLongitudeDeg } from "../core/longitudeContinuity";
+import { geographicViewOf, sceneCameraOf, viewBetween, type GeographicView } from "../core/mapGlide";
 import type { MapPoint } from "../core/mapPoint";
 import {
   nextAnchorContinuousLonDeg,
@@ -57,8 +60,20 @@ export type MapViewListener = {
   onCameraAtDefault: (atDefault: boolean) => void;
 };
 
+const GLIDE_MS = 900;
+
+/** The map on its way from the view it had to the one it was given. */
+type Glide = {
+  from: GeographicView;
+  /** Null until the first frame drawn in the new reference frame. */
+  startedAtMs: number | null;
+  shown: SceneCamera;
+};
+
 export class MapView {
-  camera: SceneCamera;
+  /** The camera the map rests at, or is gliding to. */
+  private restCamera: SceneCamera;
+  private glide: Glide | null = null;
   coverPolicy: SceneCameraCoverPolicy;
   /** True while a drag owns the camera, which holds off automatic cover scaling. */
   panning = false;
@@ -87,23 +102,39 @@ export class MapView {
   constructor(
     private readonly listener: MapViewListener,
     start: MapViewState = DEFAULT_MAP_VIEW_STATE,
+    /** Whether the map may glide to a new view now, instead of jumping. */
+    private readonly mayGlide: () => boolean = () => false,
   ) {
     this.selection = start.selection;
     this.awaitingTarget = start.selection.target !== null;
     if (this.awaitingTarget) {
-      this.camera = IDENTITY_SCENE_CAMERA;
+      this.restCamera = IDENTITY_SCENE_CAMERA;
       this.coverPolicy = sceneCameraCoverPolicyAfterFrameKindChange(
         isTrackingSelectionPositionLocked(start.selection),
       );
       this.startCamera = start;
     } else {
-      this.camera = start.camera;
+      this.restCamera = start.camera;
       this.coverPolicy = start.coverPolicy;
     }
   }
 
+  /** The camera on screen. Setting it ends a glide. */
+  get camera(): SceneCamera {
+    return this.glide?.shown ?? this.restCamera;
+  }
+
+  set camera(camera: SceneCamera) {
+    this.glide = null;
+    this.restCamera = camera;
+  }
+
+  /** The view to save and link: where the map is going, if it is on its way. */
   get state(): MapViewState {
-    const { camera, coverPolicy } = this.startCamera ?? this;
+    const { camera, coverPolicy } = this.startCamera ?? {
+      camera: this.restCamera,
+      coverPolicy: this.coverPolicy,
+    };
     return { selection: this.selection, camera, coverPolicy };
   }
 
@@ -131,7 +162,7 @@ export class MapView {
       this.coverPolicy = sceneCameraCoverPolicyAfterFrameKindChange(
         isTrackingSelectionPositionLocked(next),
       );
-      this.camera = sceneCameraAfterReferenceFrameKindChange();
+      this.glideTo(sceneCameraAfterReferenceFrameKindChange());
       this.listener.onCameraAtDefault(true);
     }
     this.selection = next;
@@ -161,7 +192,10 @@ export class MapView {
   }
 
   /** Moves the reference frame to the tracked object, or back to Earth when it has no position. */
-  follow(position: TrackableMapObjectCanonicalPosition | null): void {
+  follow(
+    position: TrackableMapObjectCanonicalPosition | null,
+    nowMs: number = performance.now(),
+  ): void {
     if (position === null) {
       this.anchorLonDeg = null;
       this.frame = EARTH_FIXED_SCENE_REFERENCE_FRAME;
@@ -179,8 +213,49 @@ export class MapView {
       this.applyStartCamera();
     }
     if (this.coverPolicy === "auto" && !this.panning) {
-      this.camera = applyAutomaticSceneCoverScale(this.camera, this.verticalExtent);
+      this.restCamera = applyAutomaticSceneCoverScale(this.restCamera, this.verticalExtent);
     }
+    this.advanceGlide(nowMs);
+  }
+
+  private glideTo(camera: SceneCamera): void {
+    const shown = this.camera;
+    this.restCamera = camera;
+    this.glide =
+      this.layout !== null && this.mayGlide()
+        ? { from: geographicViewOf(shown, this.frame), startedAtMs: null, shown }
+        : null;
+  }
+
+  private advanceGlide(nowMs: number): void {
+    const { glide } = this;
+    if (glide === null) {
+      return;
+    }
+    const to = geographicViewOf(this.restCamera, this.frame);
+    if (glide.startedAtMs === null) {
+      glide.startedAtMs = nowMs;
+      const lonDeg = nearestEquivalentLongitudeDeg(glide.from.lonDeg, to.lonDeg);
+      glide.from = { ...glide.from, lonDeg };
+    }
+    const progress = (nowMs - glide.startedAtMs) / GLIDE_MS;
+    if (progress >= 1) {
+      this.glide = null;
+    } else {
+      glide.shown = sceneCameraOf(viewBetween(glide.from, to, Math.max(0, progress)), this.frame);
+    }
+  }
+
+  /** Ends a glide where it is, for the user to go on from. Call before reading `camera` to move it. */
+  takeOver(): void {
+    if (this.glide === null) {
+      return;
+    }
+    if (this.glide.startedAtMs !== null) {
+      this.restCamera = clampSceneCamera(this.glide.shown, this.verticalExtent);
+      this.coverPolicy = sceneCameraCoverPolicyAfterManualZoom(this.coverPolicy);
+    }
+    this.glide = null;
   }
 
   private applyStartCamera(): void {
@@ -190,7 +265,7 @@ export class MapView {
     const { camera, coverPolicy } = this.startCamera;
     this.startCamera = null;
     this.coverPolicy = coverPolicy;
-    this.camera = clampSceneCamera(
+    this.restCamera = clampSceneCamera(
       coverPolicy === "auto" ? applyAutomaticSceneCoverScale(camera, this.verticalExtent) : camera,
       this.verticalExtent,
     );
@@ -201,15 +276,16 @@ export class MapView {
     this.startCamera = null;
     const positionLocked = isTrackingSelectionPositionLocked(this.selection);
     this.coverPolicy = sceneCameraCoverPolicyAfterFrameKindChange(positionLocked);
-    this.camera = positionLocked
-      ? defaultSceneCameraForCover(this.verticalExtent)
-      : IDENTITY_SCENE_CAMERA;
+    this.glideTo(
+      positionLocked ? defaultSceneCameraForCover(this.verticalExtent) : IDENTITY_SCENE_CAMERA,
+    );
     this.listener.onCameraAtDefault(true);
     this.onUserChange?.();
   }
 
   /** Call when a drag starts: the camera is about to leave its default. */
   beginPan(): void {
+    this.takeOver();
     this.startCamera = null;
     this.panning = true;
     this.pointer = null;
@@ -225,7 +301,7 @@ export class MapView {
 
   private reportCameraAtDefault(): void {
     this.listener.onCameraAtDefault(
-      isSceneCameraAtFrameDefault(this.camera, this.frame, this.coverPolicy),
+      isSceneCameraAtFrameDefault(this.restCamera, this.frame, this.coverPolicy),
     );
   }
 }

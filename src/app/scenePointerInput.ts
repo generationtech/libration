@@ -144,6 +144,7 @@ export function attachScenePointerInput(canvas: HTMLCanvasElement, view: MapView
       }
       session.active = true;
       view.beginPan();
+      session.origin = view.camera;
     }
     view.camera = panSceneCameraBySceneDelta({
       camera: session.origin,
@@ -159,6 +160,7 @@ export function attachScenePointerInput(canvas: HTMLCanvasElement, view: MapView
 
   const startPinch = (first: Finger, second: Finger): void => {
     const fingers = [first, second] as const;
+    view.beginPan();
     pinch = {
       fingers,
       startMiddle: middle(fingers),
@@ -166,7 +168,6 @@ export function attachScenePointerInput(canvas: HTMLCanvasElement, view: MapView
       origin: view.camera,
     };
     drag = null;
-    view.beginPan();
   };
 
   /** Keeps the map under both fingers: they spread it, and carry it with them. */
@@ -319,12 +320,14 @@ export function attachScenePointerInput(canvas: HTMLCanvasElement, view: MapView
   };
 
   const onWheel = (event: WheelEvent): void => {
-    const { layout, camera: prev } = view;
+    const { layout } = view;
     const point = scenePoint(event);
     if (layout === null || point === null) {
       return;
     }
     event.preventDefault();
+    view.takeOver();
+    const prev = view.camera;
     const next = zoomSceneCameraAboutScenePoint({
       camera: prev,
       nextScale: sceneCameraFromWheelDelta(prev.scale, wheelDeltaYToPixels(event)),

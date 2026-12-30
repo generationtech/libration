@@ -362,7 +362,6 @@ This list is **map** viewing and projection, not [civil time reference](#time-an
 Candidates not absorbed by the camera / Moon-frame sequence:
 
 - Additional trackable targets beyond Moon, Sun, ISS, city pins, eligible planetary current glyphs, Galactic Center, and Galactic Anticenter, only if a candidate satisfies the trackability contract in [ADR 0032](decisions/0032-anchored-frames-target-a-trackable-map-object.md). City and planet tracking is implemented ([LIB-092](work/LIB-092-city-and-planet-tracking-targets.md), [ADR 0036](decisions/0036-city-and-planet-tracking-reuses-structured-target-identity.md)). Galactic Center and Anticenter tracking is implemented ([LIB-093](work/LIB-093-galactic-center-and-anticenter-tracking-targets.md), [ADR 0037](decisions/0037-galactic-center-and-anticenter-tracking-reuses-existing-milky-way-points.md)). Not a generic picker. Earthquakes remain excluded from tracking. The galactic-plane band is not a target. Do not invent a synthetic `"milkyWay"` identity.
-- animated transitions between Earth-fixed and entity-fixed.
 - full-world fixed view with additional aspect rules beyond the current scene-strip stretch.
 - orthographic globe.
 - perspective globe.

@@ -154,6 +154,7 @@ export default function App() {
       view: new MapView(
         { onSelection: setTrackingSelection, onCameraAtDefault: setCameraIsAtDefault },
         startView,
+        () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
       ),
       ...(scenario
         ? {

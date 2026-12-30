@@ -1,11 +1,11 @@
 # Development state
 
 Updated: 2026-12-30
-Status: ACTIVE
+Status: IDLE
 
 ## Active work item
 
-[LIB-120](work/LIB-120-animated-moves.md) — the map glides when the target changes or the view is reset. Then phase 7 of the [plan](ROADMAP.md#planned-phases).
+None. Next is phase 7 of the [plan](ROADMAP.md#planned-phases), observer astronomy, which the owner has started.
 
 ## Queue
 
@@ -20,19 +20,21 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-119](work/LIB-119-click-to-inspect.md) — click the map to read the latitude, longitude, and solar time of a place.
+[LIB-120](work/LIB-120-animated-moves.md) — the map glides when the target changes or the view is reset.
 
-Previous: [LIB-118](work/LIB-118-past-clouds.md) — clouds of the time shown, from archived satellite images.
+Previous: [LIB-119](work/LIB-119-click-to-inspect.md) — click the map to read the latitude, longitude, and solar time of a place.
 
-Before that: [LIB-117](work/LIB-117-past-iss.md) — the ISS at the time shown, from archived orbits.
+Before that: [LIB-118](work/LIB-118-past-clouds.md) — clouds of the time shown, from archived satellite images.
 
-Then: [LIB-116](work/LIB-116-past-earthquakes.md) — earthquakes of the time shown, from the USGS catalogue.
+Then: [LIB-117](work/LIB-117-past-iss.md) — the ISS at the time shown, from archived orbits.
 
-Before that: [LIB-115](work/LIB-115-timeline.md) — a timeline that moves the shown time.
+Before that: [LIB-116](work/LIB-116-past-earthquakes.md) — earthquakes of the time shown, from the USGS catalogue.
 
-Then: [LIB-114](work/LIB-114-visible-lunar-locus.md) — the lunar locus is silver instead of near-black, so it can be seen.
+Then: [LIB-115](work/LIB-115-timeline.md) — a timeline that moves the shown time.
 
-Before that: [LIB-113](work/LIB-113-density-by-zoom.md) — a finer grid and more earthquake labels as the map is zoomed in.
+Before that: [LIB-114](work/LIB-114-visible-lunar-locus.md) — the lunar locus is silver instead of near-black, so it can be seen.
+
+Then: [LIB-113](work/LIB-113-density-by-zoom.md) — a finer grid and more earthquake labels as the map is zoomed in.
 
 Earlier: [LIB-107](work/LIB-107-visual-refinement.md) — a new look for the map, the instrument, and the controls. Merged into `claude-era` with LIB-108 and LIB-109 on 2026-12-30.
 
