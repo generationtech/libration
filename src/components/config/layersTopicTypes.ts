@@ -95,7 +95,7 @@ export function descriptionForLayersTopic(id: LayersTopicId): string {
     case "spaceObjects":
       return "The ISS, the planets, and the Milky Way.";
     case "earth":
-      return "Country borders.";
+      return "Climate bands and country borders.";
     case "time":
       return "Lines where clocks or the date change, and noon and midnight by the Sun.";
     case "earthquakes":

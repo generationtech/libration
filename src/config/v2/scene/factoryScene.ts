@@ -67,6 +67,7 @@ import { normalizeLunarHorizonPresentation } from "../../../core/lunarHorizonPre
 import { normalizeCivilDatesPresentation } from "../../../core/civilDatesPresentation";
 import { normalizeSolarMeridiansPresentation } from "../../../core/solarMeridiansPresentation";
 import { normalizeCountryBordersPresentation } from "../../../core/countryBordersPresentation";
+import { normalizeClimateBandsPresentation } from "../../../core/climateBandsPresentation";
 import { normalizeTimeZonesPresentation } from "../../../core/timeZonesPresentation";
 import { DEFAULT_LUNAR_LOCUS_STROKE_RGB } from "../../../core/lunarLocus";
 import {
@@ -338,6 +339,19 @@ const COUNTRY_BORDERS: SceneLayerInstance = {
   },
 };
 
+const CLIMATE_BANDS: SceneLayerInstance = {
+  id: "climateBands",
+  family: "reference",
+  type: "referenceGrid",
+  enabled: false,
+  order: 2.52,
+  source: {
+    kind: "derived",
+    product: "climateBands",
+    parameters: { ...normalizeClimateBandsPresentation(undefined) },
+  },
+};
+
 const LUNAR_HORIZON: SceneLayerInstance = {
   id: "lunarHorizon",
   family: "astronomy",
@@ -425,6 +439,7 @@ const DEFAULT_STACK: readonly SceneLayerInstance[] = [
   TIME_ZONES,
   CIVIL_DATES,
   SOLAR_MERIDIANS,
+  CLIMATE_BANDS,
   COUNTRY_BORDERS,
   LUNAR_HORIZON,
   SOLAR_ECLIPSE_ROW,

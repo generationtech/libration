@@ -114,3 +114,11 @@ Scenario `country-borders`; switch it on under Config → Layers → Show or hid
 - Borders lie on those of the political base map, and stay thin and sharp when zoomed in.
 - They can be seen on forest, sand, snow, and at night.
 - Disputed ones are dashed, with dashes of one length at every zoom: eastern Egypt–Sudan, Western Sahara, Kashmir.
+
+## Climate bands (LIB-141)
+
+Scenario `climate-bands`; switch it on under Config → Layers → Show or hide.
+
+- The Sun marker is on the Tropic of Cancer at the June solstice, and on the other in December.
+- Names stand on their lines and clear of the clock, and can be seen with the settings open.
+- The tints end at the lines, and the map reads through them.

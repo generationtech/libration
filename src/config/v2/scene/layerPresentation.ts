@@ -53,6 +53,10 @@ import {
   normalizeCountryBordersPresentation,
 } from "../../../core/countryBordersPresentation";
 import {
+  type ClimateBandsPresentation,
+  normalizeClimateBandsPresentation,
+} from "../../../core/climateBandsPresentation";
+import {
   type TimeZonesPresentation,
   normalizeTimeZonesPresentation,
 } from "../../../core/timeZonesPresentation";
@@ -408,6 +412,21 @@ export function applyCountryBordersPresentationToScene(
     ...patch,
   });
   return mergeLayerParameters(scene, "countryBorders", "derived", { ...next });
+}
+
+export function climateBandsPresentationFromScene(scene: SceneConfig): ClimateBandsPresentation {
+  return normalizeClimateBandsPresentation(layerParameters(scene, "climateBands", "derived"));
+}
+
+export function applyClimateBandsPresentationToScene(
+  scene: SceneConfig,
+  patch: { [K in keyof ClimateBandsPresentation]?: unknown },
+): SceneConfig {
+  const next = normalizeClimateBandsPresentation({
+    ...climateBandsPresentationFromScene(scene),
+    ...patch,
+  });
+  return mergeLayerParameters(scene, "climateBands", "derived", { ...next });
 }
 
 export function lunarHorizonPresentationFromScene(scene: SceneConfig): LunarHorizonPresentation {

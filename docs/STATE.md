@@ -5,7 +5,7 @@ Status: ACTIVE
 
 ## Active work item
 
-None. Next: LIB-141 climate bands, then LIB-142 tectonic plates and LIB-143 ocean currents, all asked for by the owner.
+None. Next: LIB-142 tectonic plates, then LIB-143 ocean currents, both asked for by the owner.
 
 ## Queue
 
@@ -22,11 +22,13 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-140](work/LIB-140-country-borders.md) — the map can show country borders, dashed where they are disputed
+[LIB-141](work/LIB-141-climate-bands.md) — the map can show the tropical, temperate, and polar bands
 
-Previous: [LIB-139](work/LIB-139-solar-noon-and-midnight.md) — the map can show where it is noon and midnight by the Sun; the Time layers are complete
+Previous: [LIB-140](work/LIB-140-country-borders.md) — the map can show country borders, dashed where they are disputed
 
-Before that: [LIB-138](work/LIB-138-dates-and-date-line.md) — the map can show the date line, midnight by the clock, and the date on each side
+Before that: [LIB-139](work/LIB-139-solar-noon-and-midnight.md) — the map can show where it is noon and midnight by the Sun; the Time layers are complete
+
+Then: [LIB-138](work/LIB-138-dates-and-date-line.md) — the map can show the date line, midnight by the clock, and the date on each side
 
 Then: [LIB-137](work/LIB-137-time-zone-boundaries.md) — the map can show where clocks change, with the offset or local time of each zone
 
@@ -39,8 +41,6 @@ Then: [LIB-134](work/LIB-134-settings-files.md) — settings and presets can be 
 Then: [LIB-133](work/LIB-133-partial-presets.md) — presets hold chosen parts of the settings and can be combined; six come with Libration
 
 Then: [LIB-132](work/LIB-132-undo-and-redo.md) — undo and redo for settings, by button and by key.
-
-Then: [LIB-131](work/LIB-131-event-notices.md) — lines above the clock for solstices, equinoxes, supermoons, and conjunctions.
 
 ## Blockers
 

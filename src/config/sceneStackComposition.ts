@@ -62,6 +62,7 @@ const COMPOSITION_ELIGIBLE_DERIVED_PRODUCTS = new Set<string>([
   "planetaryObjects",
   "milkyWay",
   "countryBorders",
+  "climateBands",
   "timeZones",
   "civilDates",
   "solarMeridians",

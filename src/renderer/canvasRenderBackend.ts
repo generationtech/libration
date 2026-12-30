@@ -23,6 +23,7 @@ import { isLunarGroundTrackPayload } from "../layers/lunarGroundTrackPayload";
 import { isCivilDatesPayload } from "../layers/civilDatesPayload";
 import { isSolarMeridiansPayload } from "../layers/solarMeridiansPayload";
 import { isCountryBordersPayload } from "../layers/countryBordersPayload";
+import { isClimateBandsPayload } from "../layers/climateBandsPayload";
 import { isTimeZonesPayload } from "../layers/timeZonesPayload";
 import { isLunarHorizonPayload } from "../layers/lunarHorizonPayload";
 import { isLunarLocusPayload } from "../layers/lunarLocusPayload";
@@ -44,6 +45,7 @@ import { buildLunarGroundTrackRenderPlan } from "./renderPlan/lunarGroundTrackPl
 import { buildCivilDatesRenderPlan } from "./renderPlan/civilDatesPlan";
 import { buildSolarMeridiansRenderPlan } from "./renderPlan/solarMeridiansPlan";
 import { buildCountryBordersRenderPlan } from "./renderPlan/countryBordersPlan";
+import { buildClimateBandsRenderPlan } from "./renderPlan/climateBandsPlan";
 import { buildTimeZonesRenderPlan } from "./renderPlan/timeZonesPlan";
 import { buildLunarHorizonRenderPlan } from "./renderPlan/lunarHorizonPlan";
 import { buildLunarLocusRenderPlan } from "./renderPlan/lunarLocusPlan";
@@ -541,6 +543,16 @@ export class CanvasRenderBackend implements RenderBackend {
     }
     if (isCountryBordersPayload(layer.data)) {
       return buildCountryBordersRenderPlan({
+        viewportWidthPx: w,
+        viewportHeightPx: h,
+        camera,
+        frame,
+        layerOpacity: layer.opacity,
+        payload: layer.data,
+      });
+    }
+    if (isClimateBandsPayload(layer.data)) {
+      return buildClimateBandsRenderPlan({
         viewportWidthPx: w,
         viewportHeightPx: h,
         camera,

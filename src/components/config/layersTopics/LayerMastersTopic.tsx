@@ -66,7 +66,7 @@ const LAYER_GROUPS: readonly { title: string; keys: readonly SceneContentId[] }[
     ],
   },
   { title: "Planets and stars", keys: ["planetaryObjects", "milkyWay"] },
-  { title: "Earth", keys: ["countryBorders"] },
+  { title: "Earth", keys: ["climateBands", "countryBorders"] },
   { title: "Time", keys: ["timeZones", "civilDates", "solarMeridians"] },
   { title: "Live data", keys: ["globalCloudsIr", "earthquakes", "orbitalTracks"] },
 ];
@@ -87,6 +87,7 @@ const LAYER_LABELS: Record<SceneContentId, string> = {
   lunarGroundTrack: "Lunar ground track",
   lunarLocus: "Lunar locus",
   countryBorders: "Country borders",
+  climateBands: "Climate bands",
   timeZones: "Time zones",
   civilDates: "Dates",
   solarMeridians: "Solar noon and midnight",
@@ -103,6 +104,8 @@ const LAYER_TITLES: Partial<Record<SceneContentId, string>> = {
     "The small loop traced by the point beneath the Moon when it is marked once each lunar day.",
   countryBorders:
     "Borders on land as they are today. Dashed where they are disputed or were never fixed.",
+  climateBands:
+    "The tropical, temperate, and polar parts of the world, by how high the Sun can stand. For climates by weather, choose the Köppen base map.",
   timeZones: "Lines where clocks change at the time shown, and what they are set to.",
   civilDates: "The date line, where it is midnight by the clock, and the date on each side.",
   solarMeridians:

@@ -44,6 +44,11 @@ export function sunEclipticLongitudeDeg(utcMs: number): number {
   return ((lambdaDeg % 360) + 360) % 360;
 }
 
+/** Tilt of Earth's axis from the ecliptic, without nutation. */
+export function obliquityDeg(utcMs: number): number {
+  return 23.439 - 4e-7 * (julianDate(utcMs) - 2451545.0);
+}
+
 /**
  * Returns the point on Earth where the Sun is at the zenith (subsolar point).
  */
@@ -54,7 +59,7 @@ export function subsolarPoint(utcMs: number): SubsolarPointDeg {
   const lambdaDeg = sunEclipticLongitudeDeg(utcMs);
   const lambdaRad = (lambdaDeg * Math.PI) / 180;
 
-  const epsDeg = 23.439 - 4e-7 * n;
+  const epsDeg = obliquityDeg(utcMs);
   const epsRad = (epsDeg * Math.PI) / 180;
 
   const sinDec = Math.sin(epsRad) * Math.sin(lambdaRad);

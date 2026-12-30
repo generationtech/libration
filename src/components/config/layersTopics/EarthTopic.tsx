@@ -13,21 +13,68 @@
 
 import type { ReactElement } from "react";
 import {
+  applyClimateBandsPresentationToScene,
   applyCountryBordersPresentationToScene,
+  climateBandsPresentationFromScene,
   countryBordersPresentationFromScene,
   type SceneConfig,
 } from "../../../config/v2/sceneConfig";
 import { ASTRONOMY_PATH_THICKNESS_IDS } from "../../../core/astronomyOverlayStrokeAppearance";
-import { ConfigColorRow, ConfigSelectRow, capitalizedOptions } from "../ConfigFieldRows";
+import {
+  ConfigCheckboxRow,
+  ConfigColorRow,
+  ConfigSelectRow,
+  capitalizedOptions,
+} from "../ConfigFieldRows";
 import type { EditScene } from "../sceneEdit";
 
 const THICKNESS_OPTIONS = capitalizedOptions(ASTRONOMY_PATH_THICKNESS_IDS);
 
 export function EarthTopic(props: { scene: SceneConfig; edit?: EditScene }): ReactElement {
   const { scene, edit } = props;
+  const bands = climateBandsPresentationFromScene(scene);
   const borders = countryBordersPresentationFromScene(scene);
   return (
     <>
+      <ConfigColorRow
+        label="Tropics color"
+        value={bands.tropicalColor}
+        onChange={
+          edit &&
+          ((tropicalColor) => edit((s) => applyClimateBandsPresentationToScene(s, { tropicalColor })))
+        }
+      />
+      <ConfigColorRow
+        label="Polar circles color"
+        value={bands.polarColor}
+        onChange={
+          edit && ((polarColor) => edit((s) => applyClimateBandsPresentationToScene(s, { polarColor })))
+        }
+      />
+      <ConfigSelectRow
+        label="Climate band line thickness"
+        value={bands.strokeThickness}
+        options={THICKNESS_OPTIONS}
+        onChange={
+          edit &&
+          ((strokeThickness) =>
+            edit((s) => applyClimateBandsPresentationToScene(s, { strokeThickness })))
+        }
+      />
+      <ConfigCheckboxRow
+        label="Tint climate bands"
+        checked={bands.showTint}
+        onChange={
+          edit && ((showTint) => edit((s) => applyClimateBandsPresentationToScene(s, { showTint })))
+        }
+      />
+      <ConfigCheckboxRow
+        label="Name climate bands"
+        checked={bands.showNames}
+        onChange={
+          edit && ((showNames) => edit((s) => applyClimateBandsPresentationToScene(s, { showNames })))
+        }
+      />
       <ConfigColorRow
         label="Border color"
         title="Borders are as Natural Earth draws them: who holds the land, not who claims it."

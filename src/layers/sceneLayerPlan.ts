@@ -33,6 +33,7 @@ import {
   planetaryObjectsPresentationFromScene,
   lunarHorizonPresentationFromScene,
   countryBordersPresentationFromScene,
+  climateBandsPresentationFromScene,
   timeZonesPresentationFromScene,
   civilDatesPresentationFromScene,
   solarMeridiansPresentationFromScene,
@@ -393,6 +394,15 @@ function resolveDerivedOverlaySpec(
           zIndex,
           opacity,
           presentation: countryBordersPresentationFromScene(config.scene),
+        },
+      };
+    case "climateBands":
+      return {
+        kind: "climateBands",
+        input: {
+          zIndex,
+          opacity,
+          presentation: climateBandsPresentationFromScene(config.scene),
         },
       };
     case "lunarHorizon":

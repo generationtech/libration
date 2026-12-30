@@ -31,6 +31,7 @@ import { normalizeLunarHorizonPresentation } from "../../../core/lunarHorizonPre
 import { normalizeCivilDatesPresentation } from "../../../core/civilDatesPresentation";
 import { normalizeSolarMeridiansPresentation } from "../../../core/solarMeridiansPresentation";
 import { normalizeCountryBordersPresentation } from "../../../core/countryBordersPresentation";
+import { normalizeClimateBandsPresentation } from "../../../core/climateBandsPresentation";
 import { normalizeTimeZonesPresentation } from "../../../core/timeZonesPresentation";
 import {
   DEFAULT_LUNAR_LOCUS_STROKE_RGB,
@@ -90,6 +91,7 @@ const DERIVED_PARAMETER_NORMALIZERS: ReadonlyMap<string, (p: Parameters) => Para
   ],
   ["milkyWay", (p) => milkyWayPresentationToParameters(normalizeMilkyWayPresentation(p))],
   ["countryBorders", (p) => ({ ...p, ...normalizeCountryBordersPresentation(p) })],
+  ["climateBands", (p) => ({ ...p, ...normalizeClimateBandsPresentation(p) })],
   ["timeZones", (p) => ({ ...p, ...normalizeTimeZonesPresentation(p) })],
   ["civilDates", (p) => ({ ...p, ...normalizeCivilDatesPresentation(p) })],
   ["solarMeridians", (p) => ({ ...p, ...normalizeSolarMeridiansPresentation(p) })],
