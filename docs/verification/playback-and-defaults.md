@@ -12,7 +12,7 @@ Does not require a new `?scenario=` id. Use a range that includes at least one s
 4. Next/Previous and autoplay cross families without changing UI mode. Status names the navigation event (`Total solar eclipse`, `Milky Way · Prime`, …) as `Event N` without `of M`.
 5. Reset returns to that event’s lead-in, not the range start. Stop leaves product time paused and deactivates sequencing.
 6. Data → Time pause/speed stay in sync. Editing Demo start, **Use current time**, or leaving Demo mode, deactivates playback.
-7. Same-UTC check: 2017-08-21 GE via Data → Time vs via Event playback at the same instant — eclipse overlay equivalent; ISS and clouds are hidden on historical instants, and earthquakes come from the USGS catalogue.
+7. Same-UTC check: 2017-08-21 GE via Data → Time vs via Event playback at the same instant — eclipse overlay equivalent; clouds are hidden on historical instants, and earthquakes and the ISS come from their archives.
 
 ## Timeline (LIB-115)
 

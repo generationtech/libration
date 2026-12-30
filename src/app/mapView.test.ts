@@ -107,6 +107,18 @@ describe("MapView", () => {
     expect(view.selection.target).toBeNull();
   });
 
+  it("keeps the tracked object through other times and back", () => {
+    const { view } = setup("track=iss&zoom=3");
+    view.setAvailability(withIss, withIss);
+    view.setAvailability(noIss, withIss, true);
+    view.setAvailability(withIss, withIss, true);
+    view.setAvailability(noIss, withIss);
+    expect(view.selection.target).toBe("iss");
+    view.setAvailability(withIss, withIss);
+    view.setAvailability(noIss, withIss);
+    expect(view.selection.target).toBeNull();
+  });
+
   it("does not wait for a restored object that is not coming", () => {
     const { view, listener } = setup("track=iss&zoom=3");
     view.setAvailability(noIss, noIss);

@@ -5,11 +5,11 @@ Status: ACTIVE
 
 ## Active work item
 
-[LIB-117](work/LIB-117-past-iss.md) — past ISS. Third of four items in phase 6 of the [plan](ROADMAP.md#planned-phases), time navigation.
+[LIB-118](work/LIB-118-past-clouds.md) — past clouds. Last of four items in phase 6 of the [plan](ROADMAP.md#planned-phases), time navigation.
 
 ## Queue
 
-1. [LIB-118](work/LIB-118-past-clouds.md) — past clouds.
+Empty.
 
 Candidates, not yet written up:
 
@@ -19,15 +19,17 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-116](work/LIB-116-past-earthquakes.md) — earthquakes of the time shown, from the USGS catalogue.
+[LIB-117](work/LIB-117-past-iss.md) — the ISS at the time shown, from archived orbits.
 
-Previous: [LIB-115](work/LIB-115-timeline.md) — a timeline that moves the shown time.
+Previous: [LIB-116](work/LIB-116-past-earthquakes.md) — earthquakes of the time shown, from the USGS catalogue.
 
-Before that: [LIB-114](work/LIB-114-visible-lunar-locus.md) — the lunar locus is silver instead of near-black, so it can be seen.
+Before that: [LIB-115](work/LIB-115-timeline.md) — a timeline that moves the shown time.
 
-Then: [LIB-113](work/LIB-113-density-by-zoom.md) — a finer grid and more earthquake labels as the map is zoomed in.
+Then: [LIB-114](work/LIB-114-visible-lunar-locus.md) — the lunar locus is silver instead of near-black, so it can be seen.
 
-Before that: [LIB-112](work/LIB-112-sharp-zoomed-map.md) — the map, city lights, and shading are sharp when zoomed in.
+Before that: [LIB-113](work/LIB-113-density-by-zoom.md) — a finer grid and more earthquake labels as the map is zoomed in.
+
+Then: [LIB-112](work/LIB-112-sharp-zoomed-map.md) — the map, city lights, and shading are sharp when zoomed in.
 
 Earlier: [LIB-107](work/LIB-107-visual-refinement.md) — a new look for the map, the instrument, and the controls. Merged into `claude-era` with LIB-108 and LIB-109 on 2026-12-30.
 

@@ -223,6 +223,8 @@ export type IssOrbitalTrackLiveAcquireOptions = IssOrbitalTrackAcquireOptions &
   Readonly<{
     /** Override production CelesTrak TLE URL (tests). */
     url?: string;
+    /** Where to ask, in order, instead of the live providers. */
+    providers?: readonly IssTleLiveProvider[];
     /** Injectable fetch (tests / desktop bridge). */
     fetchFn?: LiveHttpFetchFn;
     /**
@@ -832,7 +834,7 @@ export function createIssOrbitalTrackLiveHttpAcquisitionAdapter(
               ISS_TLE_LIVE_PROVIDERS[0]!.attribution,
           },
         ]
-      : ISS_TLE_LIVE_PROVIDERS;
+      : (options.providers ?? ISS_TLE_LIVE_PROVIDERS);
 
   return {
     sourceId: ISS_ORBITAL_TRACK_SOURCE_ID,

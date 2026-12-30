@@ -18,6 +18,8 @@ import {
   createDynamicDataLifecycleHost,
 } from "./dynamicDataLifecycleHost";
 import { USGS_EARTHQUAKES_SOURCE_ID } from "./dynamicPointFeaturesSourceCatalog";
+import { ISS_ORBITAL_TRACK_SOURCE_ID } from "./dynamicTracksSourceCatalog";
+import { ISS_ORIGIN_PROPERTY } from "./issOrbitalTrackAcquisition";
 
 const HOUR = 3_600_000;
 const NOW = Date.UTC(2026, 5, 15, 12);
@@ -110,6 +112,52 @@ describe("live data and the archive", () => {
     arm(false, false);
     await vi.advanceTimersByTimeAsync(2_000);
     expect(urls).toEqual([]);
+    host.dispose();
+  });
+
+  it("draws the ISS from the live elements until the archived ones arrive", async () => {
+    const elements = [
+      "ISS (ZARYA)",
+      "1 25544U 98067A   26166.25000000  .00001846  00000-0  35084-4 0  9990",
+      "2 25544  51.6406  70.7550 0005080 161.3029 292.5190 15.54181235 71970",
+    ].join("\n");
+    const text = () => new Response(elements, { headers: { "content-type": "text/plain" } });
+    let answerArchive: (response: Response) => void = () => undefined;
+    const host = createDynamicDataLifecycleHost({
+      orbitalTracksLiveFetchFn: (url) =>
+        url.includes("timestamp=")
+          ? new Promise((resolve) => {
+              answerArchive = resolve;
+            })
+          : Promise.resolve(text()),
+    });
+    const shownMs = NOW - 7 * HOUR;
+    const arm = (liveEnough: boolean) =>
+      armDynamicLifecycleConsumers(host, {
+        cloudsIrOverlay: false,
+        cloudParticipationOn: false,
+        earthquakes: false,
+        orbitalTracks: true,
+        productTimeLiveEnough: liveEnough,
+        followedTime: () => ({ utcMs: shownMs, speed: 1 }),
+      });
+    const at = () => {
+      const attachment = host.attachForProductInstant(shownMs, { wallClockUtcMs: Date.now() });
+      return {
+        origin: attachment.getPreparedTracks(ISS_ORBITAL_TRACK_SOURCE_ID)?.tracks[0]?.properties?.[
+          ISS_ORIGIN_PROPERTY
+        ],
+        status: attachment.getArchiveStatus?.(ISS_ORBITAL_TRACK_SOURCE_ID),
+      };
+    };
+    arm(true);
+    await vi.advanceTimersByTimeAsync(1_000);
+    arm(false);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(at()).toEqual({ origin: "live-tle", status: "loading" });
+    answerArchive(text());
+    await vi.advanceTimersByTimeAsync(100);
+    expect(at()).toEqual({ origin: "archive-tle", status: "shown" });
     host.dispose();
   });
 });

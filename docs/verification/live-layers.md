@@ -39,7 +39,7 @@ Ordinary non-scenario current time, **new process** (`http://localhost:1420/` wi
 3. Expect a concise “ISS orbital track is loading…” hint while there is no usable in-memory TLE.
 4. Within a few seconds of a responsive live TLE (or about one 8 s primary timeout plus secondary latency when CelesTrak hangs): ISS marker/track on the map, loading hint gone. Or, promptly, “ISS orbital track is unavailable.” with no fixture orbit.
 5. Disable ISS for ~5 s, then re-enable. If a usable live TLE is still in memory, the overlay returns immediately; a background refresh may still run.
-6. Historical Demo (for example 2017-08-21) with ISS still checked: no loading hint implying it should appear; live-only suppression copy; no ISS on the map. Return to current: acquisition/reuse starts without re-checking the box.
+6. Historical Demo (for example 2017-08-21) with ISS still checked: “The ISS at the time shown, from archived orbital data.”, and the ISS off Brazil at 22:00 UTC. 1990 and 2031 show none and say why. A tracked ISS stays the target throughout. Return to current: acquisition/reuse starts without re-checking the box.
 
 Every harness run is a fresh process and a fresh page load, so React StrictMode remount is always included.
 
@@ -85,8 +85,8 @@ Ordinary non-scenario current time (`http://localhost:1420/`, no `?scenario=`):
 
 Historical Demo (for example 2017-08-21) with those three still checked:
 
-- Clouds overlay and ISS must disappear; earthquakes are replaced by those of the shown day. Fixture must not substitute. Physical cloud illumination participation stays off either way.
-- Show or hide checkboxes stay checked. Hint: “Live data is hidden while another time is shown.”
+- The clouds overlay must disappear; earthquakes and the ISS are replaced by those of the shown time. Fixture must not substitute. Physical cloud illumination participation stays off either way.
+- Show or hide checkboxes stay checked. Each says what is shown; clouds say “Live data is hidden while another time is shown.”
 - Return to current time (static mode or Demo reset to near-now) without re-toggling: the three sources restore.
 
 ## ISS live external comparison

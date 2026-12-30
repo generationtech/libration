@@ -28,6 +28,7 @@ const COPY: Readonly<Record<ArchivedLayer, Readonly<Record<ArchiveStatus, string
     missing: "The USGS catalogue has no earthquakes for this time.",
     before: "The USGS catalogue does not go back this far.",
     future: "Earthquakes cannot be shown for a time that has not happened yet.",
+    fast: "Earthquakes are not shown at this speed.",
   },
   iss: {
     shown: "The ISS at the time shown, from archived orbital data.",
@@ -35,7 +36,8 @@ const COPY: Readonly<Record<ArchivedLayer, Readonly<Record<ArchiveStatus, string
     error: "The ISS orbit archive could not be read. Trying again shortly.",
     missing: "No ISS orbit is known near this time.",
     before: "The ISS had not been launched yet.",
-    future: "The ISS orbit is only known about two days ahead.",
+    future: "The ISS orbit is only known about a day ahead.",
+    fast: "The ISS moves too fast to show at this speed.",
   },
   clouds: {
     shown: "Clouds of the time shown, from archived satellite images.",
@@ -44,6 +46,7 @@ const COPY: Readonly<Record<ArchivedLayer, Readonly<Record<ArchiveStatus, string
     missing: "There are no satellite images for this time.",
     before: "The satellite image archive does not go back this far.",
     future: "Clouds cannot be shown for a time that has not happened yet.",
+    fast: "Clouds are not shown at this speed.",
   },
 };
 

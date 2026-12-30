@@ -34,7 +34,7 @@ export type ArchiveSlot = Readonly<{ key: string; fromMs: number; toMs: number }
 /** Slots to hold, most wanted first; the first contains the instant. */
 export type ArchivePlan =
   | Readonly<{ slots: readonly ArchiveSlot[] }>
-  | Readonly<{ none: "before" | "future" }>;
+  | Readonly<{ none: "before" | "future" | "fast" }>;
 
 export type ArchiveStatus =
   | "shown"
@@ -44,8 +44,10 @@ export type ArchiveStatus =
   | "missing"
   /** The time is before the archive begins. */
   | "before"
-  /** The time has not happened yet. */
-  | "future";
+  /** The time is further ahead than anything is known. */
+  | "future"
+  /** Playback is too fast for what is shown to be followed. */
+  | "fast";
 
 export type ArchiveSource<View> = Readonly<{
   plan: (time: FollowedTime, wallMs: number) => ArchivePlan;

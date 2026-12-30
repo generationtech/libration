@@ -73,7 +73,10 @@ export class MapView {
   /** Called when the user changes the view, but not when the view changes by itself. */
   onUserChange: (() => void) | null = null;
   private anchorLonDeg: number | null = null;
-  /** True until the object this view started with has been available once. */
+  /**
+   * True until the tracked object has been available once in the present, for a view that started
+   * with it or that has been to another time.
+   */
   private awaitingTarget: boolean;
   /** The camera this view started with, until the object it is framed around has a position. */
   private startCamera: Pick<MapViewState, "camera" | "coverPolicy"> | null = null;
@@ -135,15 +138,18 @@ export class MapView {
 
   /**
    * Records what can be tracked now, dropping a selection that no longer can be. `expected` adds
-   * what is still loading, which is worth waiting for only when the view started with it.
+   * what is still loading, which is waited for when the view started with it or the time is moved.
    */
   setAvailability(
     available: TrackableTargetAvailability,
     expected: TrackableTargetAvailability = available,
+    isTimeMoved = false,
   ): void {
     this.availability = available;
     const { target } = this.selection;
-    if (target !== null && isTrackableTargetAvailable(target, available)) {
+    if (isTimeMoved) {
+      this.awaitingTarget = target !== null;
+    } else if (target !== null && isTrackableTargetAvailable(target, available)) {
       this.awaitingTarget = false;
     }
     this.applySelection(

@@ -24,4 +24,4 @@ Shared mapping: `sceneXFromLongitudeDeg` / `sceneYFromLatitudeDeg` compose frame
 
 `src/app/keepMapView.ts` writes both places 400 ms after `MapView.onUserChange`, or when the page is left. `onUserChange` fires for toolbar, pointer, and Reset changes, not when `setAvailability` drops a target or automatic cover rescales.
 
-A view that starts with a target shows the default camera until that target has a position, because the saved camera is framed around it and its limits depend on the target's latitude. `renderAppFrame` tells `setAvailability` that the ISS is still expected while its layer is on and time is live; only a target the view started with is waited for, and only once.
+A view that starts with a target shows the default camera until that target has a position, because the saved camera is framed around it and its limits depend on the target's latitude. `renderAppFrame` tells `setAvailability` that the ISS is still expected while its layer is on. A view waits for a target it started with, once, and for any target while another time is shown and until it is available again in the present; otherwise a target that stops being available is dropped.

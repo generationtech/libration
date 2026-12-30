@@ -33,9 +33,9 @@ export const ISS_TLE_FRESH_MAX_AGE_MS = 18 * 60 * 60 * 1000;
 /** Age above {@link ISS_TLE_FRESH_MAX_AGE_MS} and ≤ this may still paint, not labeled live. */
 export const ISS_TLE_DEGRADED_MAX_AGE_MS = 48 * 60 * 60 * 1000;
 
-export type IssTrackOriginStamp = "live-tle" | "fixture";
+export type IssTrackOriginStamp = "live-tle" | "archive-tle" | "fixture";
 
-export type IssTrackOrigin = "live-tle" | "cached-live-tle" | "fixture";
+export type IssTrackOrigin = "live-tle" | "cached-live-tle" | "archive-tle" | "fixture";
 
 export type IssTleFreshnessBand = "fresh" | "degraded" | "excessively-stale";
 
@@ -52,18 +52,19 @@ export type IssTrackProvenance = Readonly<{
 export type IssConfigStatusHint = "unavailable" | "degraded" | "loading";
 
 export function isIssOriginStamp(value: unknown): value is IssTrackOriginStamp {
-  return value === "live-tle" || value === "fixture";
+  return value === "live-tle" || value === "archive-tle" || value === "fixture";
 }
 
+/** An orbit is as uncertain before its elements were measured as after, so only the distance counts. */
 export function issTleFreshnessBandFromAgeMs(ageMs: number): IssTleFreshnessBand {
-  const age = Math.max(0, ageMs);
+  const age = Math.abs(ageMs);
   if (age <= ISS_TLE_FRESH_MAX_AGE_MS) return "fresh";
   if (age <= ISS_TLE_DEGRADED_MAX_AGE_MS) return "degraded";
   return "excessively-stale";
 }
 
 /**
- * Paint the ISS overlay only for a usable live (or last-good live) TLE.
+ * Paint the ISS overlay only for a usable live, last-good live, or archived TLE.
  * Fixture is never presented as the current ISS.
  */
 export function issTrackShouldPaint(provenance: IssTrackProvenance): boolean {

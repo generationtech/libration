@@ -67,6 +67,7 @@ import type { TimeContext } from "../layers/types";
 import { isProductTimeLiveEnough } from "../core/liveProductTimePolicy";
 import { isWallClockCurrentSource } from "./dynamicSourceTimePolicy";
 import { earthquakeArchiveSource } from "./earthquakeArchive";
+import { issArchiveSource } from "./issArchive";
 import {
   createProductTimeArchive,
   type ArchiveStatus,
@@ -115,8 +116,13 @@ export function createDynamicDataLifecycleHost(
     earthquakeArchiveSource({ nowMs: deps.nowMs, fetchFn: deps.earthquakesLiveFetchFn }),
     deps,
   );
+  const issArchive = createProductTimeArchive(
+    issArchiveSource({ fetchFn: deps.orbitalTracksLiveFetchFn }),
+    deps,
+  );
   const archives = new Map<DynamicSourceId, ProductTimeArchive<unknown>>([
     [USGS_EARTHQUAKES_SOURCE_ID, earthquakeArchive],
+    [ISS_ORBITAL_TRACK_SOURCE_ID, issArchive],
   ]);
 
   let disposed = false;
@@ -217,17 +223,16 @@ export function createDynamicDataLifecycleHost(
       return archiveInUse(sourceId)?.statusAt(instant, wallClockUtcMs ?? instant) ?? null;
     }
 
-    /** What the archive holds, or live data while it loads if the instant is `liveReachMs` back. */
+    /** What the archive holds, or live data while it loads if that covers the instant too. */
     function fromArchive<View>(
       archive: ProductTimeArchive<View>,
-      liveReachMs: number,
+      liveCovers: boolean,
       live: () => View | null,
     ): View | null {
       const wallMs = wallClockUtcMs ?? instant;
       const view = archive.viewAt(instant, wallMs);
       if (view !== null) return view;
-      const isNear = instant <= wallMs && wallMs - instant <= liveReachMs;
-      return isNear && archive.statusAt(instant, wallMs) === "loading" ? live() : null;
+      return liveCovers && archive.statusAt(instant, wallMs) === "loading" ? live() : null;
     }
 
     return {
@@ -254,13 +259,19 @@ export function createDynamicDataLifecycleHost(
       getPreparedPointFeatures(sourceId) {
         const live = () => pointFeaturesMaterializer.selectForProductInstant(sourceId, instant);
         if (sourceId === USGS_EARTHQUAKES_SOURCE_ID && archiveInUse(sourceId) !== null) {
-          return fromArchive(earthquakeArchive, LIVE_EARTHQUAKES_REACH_MS, live);
+          const wallMs = wallClockUtcMs ?? instant;
+          const liveCovers = instant <= wallMs && wallMs - instant <= LIVE_EARTHQUAKES_REACH_MS;
+          return fromArchive(earthquakeArchive, liveCovers, live);
         }
         return allowPreparedView(sourceId) ? live() : null;
       },
       getPreparedTracks(sourceId) {
-        if (!allowPreparedView(sourceId)) return null;
-        return tracksMaterializer.selectForProductInstant(sourceId, instant);
+        const live = () => tracksMaterializer.selectForProductInstant(sourceId, instant);
+        if (sourceId === ISS_ORBITAL_TRACK_SOURCE_ID && archiveInUse(sourceId) !== null) {
+          // The age of the elements decides whether the ISS is painted, so live ones may always try.
+          return fromArchive(issArchive, true, live);
+        }
+        return allowPreparedView(sourceId) ? live() : null;
       },
     };
   }
@@ -532,6 +543,7 @@ export function armDynamicLifecycleConsumers(
   if (followedTime !== undefined) {
     const shown: DynamicSourceId[] = [
       ...(flags.earthquakes ? [USGS_EARTHQUAKES_SOURCE_ID] : []),
+      ...(flags.orbitalTracks ? [ISS_ORBITAL_TRACK_SOURCE_ID] : []),
     ];
     host.followArchives(liveEnough ? [] : shown, followedTime);
   }
