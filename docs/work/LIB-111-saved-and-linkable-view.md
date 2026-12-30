@@ -3,9 +3,9 @@
 | Field | Value |
 |-------|-------|
 | ID | LIB-111 |
-| Status | active |
+| Status | complete |
 | Created | 2026-12-30 |
-| Completed | — |
+| Completed | 2026-12-30 |
 
 ## Objective
 
@@ -36,3 +36,17 @@ Reloading the page forgets the zoom, the position, and what was being tracked. T
 - Malformed values fall back to the default without an error.
 - A tracked target that goes away by itself does not erase the saved choice.
 - DEV scenarios neither read nor write a saved view, and every baseline is unchanged.
+
+## Completion record
+
+**Summary** — as described above. `src/app/mapViewState.ts` is the text form, `src/app/keepMapView.ts` writes it, and `MapView` can start from it. How it behaves is in [camera and tracking](../implementation/camera-and-tracking.md#saved-and-linked-views).
+
+**Verification** — type-check and build pass; 3006/3006 tests in 302 files; 27/27 screenshot baselines match, none updated; frame budget 4/4 (4.1/10, 7.1/10, 27.5/45, 52.4/70 ms).
+
+**Visual** — ordinary startup at 1920×1080 in headless Chromium: zoomed on Earth, and moved and zoomed while tracking the Moon, each before and after a reload; a link over a saved view; nonsense in the address; a scenario with a view in its address; a restored ISS view with its live feed delayed four seconds, then with the feed blocked.
+
+**Not verified** — Safari and Firefox. Two tabs open at once.
+
+**Discovered**
+
+- If the ISS data goes stale while it is being tracked, the map returns to Earth and stays there until a reload or a new choice. That is how it worked before; a display left running might prefer it to resume.

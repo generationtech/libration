@@ -344,7 +344,13 @@ function followTrackedObject(
     reported.targetCatalogKey = catalogKey;
     listener.onTargetCatalog(catalog);
   }
-  view.setAvailability(trackableTargetAvailabilityFromCatalog(catalog, issTrackable));
+  const issExpected =
+    session.clock.liveEnough &&
+    isSceneLayerEnabled(session.derivedAppConfigRef.current.scene, "orbitalTracks");
+  view.setAvailability(
+    trackableTargetAvailabilityFromCatalog(catalog, issTrackable),
+    trackableTargetAvailabilityFromCatalog(catalog, issTrackable || issExpected),
+  );
   const { target } = view.selection;
   view.follow(
     target &&

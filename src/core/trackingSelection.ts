@@ -25,15 +25,16 @@
  * - longitude continuity / camera-reset policy (`sceneFrameAnchor.ts`)
  *
  * Earth-fixed is the no-target state. Earth is not a `TrackableMapObjectId`.
- * Mode is a runtime preference retained across target switches; it is not
- * persisted. Reload returns to Earth-fixed with the default mode.
+ * Mode is a preference retained across target switches.
  *
  * Direct rendered-object selection (LIB-091) must call
  * {@link setTrackingTarget} rather than synthesizing chrome events or
  * constructing frames in UI code. Hit testing lives outside this module.
  *
- * Native `<select>` option values are UI encoding only. They are not
- * production identity and must not be consumed by reference-frame math.
+ * Native `<select>` option values are a text encoding only. They also name the
+ * target in saved views (`src/app/mapViewState.ts`), so changing one breaks
+ * existing links. They are not production identity and must not be consumed by
+ * reference-frame math.
  */
 
 import {

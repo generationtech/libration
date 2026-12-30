@@ -121,7 +121,7 @@ LIB-081 adds viewport-intersecting **display copies** of that already-projected 
 - `C` toggles Config; `Escape` closes it.
 - Config panel, launcher, eclipse info panel, and DEV scenario banner are DOM overlays, not scene layers.
 - ResizeObserver + `window.resize` rebuild the viewport and re-render.
-- DEV `?scenario=` is startup-only visual fixture state, not shareable camera state.
+- DEV `?scenario=` is startup-only visual fixture state; it ignores the view parameters in the address.
 
 ---
 
@@ -176,7 +176,6 @@ A1 may only *expose* scale. The struct should still include centre so pan is not
 - `SceneConfig` composition, base-map family, illumination policy.
 - Chrome layout and drawing.
 - Scene reference-frame transform (Earth-fixed identity; Moon/Sun longitude-lock; Moon/Sun position-lock).
-- Persistence and URL/shareable view (Phase E).
 
 ---
 
@@ -248,7 +247,7 @@ sceneLatitude  = canonicalLatitude
 
 No extra canonical wrap is applied on this path (LIB-081 numeric behaviour is preserved). Identity short-circuits the same way the identity camera does.
 
-Runtime location: `SceneRenderInput.sceneReferenceFrame`, defaulted in `buildSceneRenderInput`. Not persisted, not `scene.viewMode`, not URL/storage. Earth-fixed is the load default.
+Runtime location: `SceneRenderInput.sceneReferenceFrame`, defaulted in `buildSceneRenderInput`. The frame is derived, not stored, and is not `scene.viewMode`. The target and mode it comes from are part of the saved view ([ADR 0042](../../decisions/0042-the-map-view-is-saved-and-linkable.md)). Earth-fixed is the default.
 
 Shared mapping: `sceneXFromLongitudeDeg` / `sceneYFromLatitudeDeg` compose **frame → projection → camera**. Inverse: `canonicalLongitudeDegFromSceneX` / `canonicalLatitudeDegFromSceneY` compose **inverse camera → inverse projection → inverse frame**.
 
@@ -457,7 +456,7 @@ Decisions that can be made now:
 5. **Reset/default view** restores the frame default camera. Earth-fixed and longitude-lock: identity. Position-lock: current automatic cover (which may be `scale > 1`). Reset is disabled at that default. Exact control (button vs key) may be chosen in A1; the behaviour is required.
 6. **Earthquake hover** remains hover, not select. Hit-test through inverse camera.
 7. **No map rotation.**
-8. **Do not persist camera** in `LibrationConfigV2` in A1/A2. Identity is the default every session. Persistence is Phase E.
+8. **Do not persist camera** in `LibrationConfigV2` in A1/A2. The view is saved beside the configuration instead, and appears in the page address (LIB-111, [ADR 0042](../../decisions/0042-the-map-view-is-saved-and-linkable.md)).
 9. **DEV scenarios** stay startup config fixtures. Do not add `?zoom=` unless a later verification item needs it; identity is the scenario default.
 
 Open questions that A1 (LIB-080) resolved:
@@ -492,7 +491,7 @@ Issue IDs continue `LIB-###`. Only listed work items exist as files; later slice
 
 A1 must not implement pan UX, entity-fixed mode, or rotation. It must leave a camera struct that A2 can translate.
 
-Phase E includes, and does not commit to: entity-selection UX, reference-frame selector UI, animated frame transitions, one-click reset polish, camera persistence, URL/shareable view, heading lock, map rotation, alternate projections, semantic zoom, entity-relative trails, tiles, globe/perspective.
+Phase E includes, and does not commit to: entity-selection UX, reference-frame selector UI, animated frame transitions, one-click reset polish, heading lock, map rotation, alternate projections, semantic zoom, entity-relative trails, tiles, globe/perspective.
 
 ---
 

@@ -26,7 +26,8 @@
  * Centre is normalized projected space, not CSS pixels, so resize reapplies
  * the same camera to the new scene rect. `centerU` is continuous / unwrapped
  * (horizontal world is periodic). `centerV` is clamped against the active
- * frame's scene-frame Earth extent. Not persisted.
+ * frame's scene-frame Earth extent. How it is saved is
+ * `src/app/mapViewState.ts`.
  *
  * Position-lock default view is an automatic **cover** scale over that
  * translated Earth extent (camera policy, not a frame transform). Manual
@@ -77,8 +78,7 @@ export const SCENE_CAMERA_COVER_SCALE_EPS = 1e-6;
 const MAX_WORLD_COPIES = 4;
 
 /**
- * Runtime-only viewing policy. Not persisted, not part of `SceneCamera`,
- * and not a scene-reference-frame field.
+ * Viewing policy. Not part of `SceneCamera`, and not a scene-reference-frame field.
  *
  * - `off` — Earth-fixed / longitude-lock identity default
  * - `auto` — position-lock cover scale tracks translated Earth

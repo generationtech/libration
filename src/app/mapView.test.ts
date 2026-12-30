@@ -14,11 +14,16 @@
 import { describe, expect, it, vi } from "vitest";
 import { EARTH_FIXED_SCENE_REFERENCE_FRAME } from "../core/sceneReferenceFrame";
 import { MapView } from "./mapView";
+import { formatMapViewState, parseMapViewState } from "./mapViewState";
 
-function setup() {
+function setup(start?: string) {
   const listener = { onSelection: vi.fn(), onCameraAtDefault: vi.fn() };
-  return { view: new MapView(listener), listener };
+  const state = start === undefined ? undefined : (parseMapViewState(start) ?? undefined);
+  return { view: new MapView(listener, state), listener };
 }
+
+const noIss = { moon: true, sun: true, iss: false };
+const withIss = { moon: true, sun: true, iss: true };
 
 describe("MapView", () => {
   it("follows the selected object and returns to Earth when it has no position", () => {
@@ -70,5 +75,55 @@ describe("MapView", () => {
     const covered = view.camera;
     view.resetCamera();
     expect(view.camera).toEqual(covered);
+  });
+
+  it("starts where it was left, once the tracked object has a position", () => {
+    const start = "track=moon&zoom=3&at=20,-15";
+    const { view, listener } = setup(start);
+    expect(view.camera.scale).toBe(1);
+    expect(formatMapViewState(view.state)).toBe(start);
+    view.setAvailability(noIss);
+    view.follow({ lonDeg: 40, latDeg: 10 });
+    expect(view.camera.scale).toBe(3);
+    expect(formatMapViewState(view.state)).toBe(start);
+    expect(listener.onCameraAtDefault).toHaveBeenLastCalledWith(false);
+  });
+
+  it("keeps a restored view on Earth within the map", () => {
+    const { view } = setup("zoom=2&at=89,0");
+    expect(view.camera.centerV).toBe(0.25);
+  });
+
+  it("waits for a restored object that is expected, and only the first time", () => {
+    const { view } = setup("track=iss&zoom=3");
+    view.setAvailability(noIss, withIss);
+    view.follow(null);
+    expect(view.selection.target).toBe("iss");
+    expect(view.camera.scale).toBe(1);
+    view.setAvailability(withIss, withIss);
+    view.follow({ lonDeg: 40, latDeg: 10 });
+    expect(view.camera.scale).toBe(3);
+    view.setAvailability(noIss, withIss);
+    expect(view.selection.target).toBeNull();
+  });
+
+  it("does not wait for a restored object that is not coming", () => {
+    const { view, listener } = setup("track=iss&zoom=3");
+    view.setAvailability(noIss, noIss);
+    view.follow(null);
+    expect(view.selection.target).toBeNull();
+    expect(listener.onSelection).toHaveBeenCalledTimes(1);
+    expect(formatMapViewState(view.state)).toBe("");
+  });
+
+  it("lets the user move the map while it waits", () => {
+    const { view } = setup("track=iss&zoom=3");
+    view.beginPan();
+    view.panning = false;
+    view.reportCamera();
+    view.setAvailability(withIss, withIss);
+    view.follow({ lonDeg: 40, latDeg: 0 });
+    expect(view.selection.target).toBe("iss");
+    expect(view.camera.scale).toBe(1);
   });
 });

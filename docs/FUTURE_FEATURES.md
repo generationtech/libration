@@ -376,7 +376,7 @@ Candidates not absorbed by the camera / Moon-frame sequence:
 - viewport clipping beyond the existing scene-strip clip.
 - tile preparation.
 - high-resolution map assets.
-- camera-state persistence; URL/shareable view.
+- layers, base map, or time in a shared link, which today carries the view only ([ADR 0042](decisions/0042-the-map-view-is-saved-and-linkable.md)).
 - map rotation; heading / orientation lock.
 - semantic zoom (layer density by scale).
 - entity-relative path/trail presentation.

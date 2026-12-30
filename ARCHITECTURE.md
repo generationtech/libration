@@ -267,7 +267,7 @@ See [ADR 0003](docs/decisions/0003-bundled-base-map-catalog-with-durable-family-
 
 **Rationale.** Libration is a time and world instrument. If viewing the map also moved the Moon, the terminator, or product time, the display would no longer be an instrument. Camera state is a look, not a second world.
 
-**Consequence.** Camera state is runtime view state unless a later decision explicitly persists it. Identity camera is the 2.0.0 full-world presentation for Earth-fixed and longitude-lock. Anchored position-lock’s product default is automatic scene-cover zoom ([ADR 0031](docs/decisions/0031-position-lock-default-camera-is-automatic-scene-cover-zoom.md)): a camera-policy scale, not a mutation of the frame or of `centerV`. Pointer hit-testing must invert the same mapping used to draw. Screen-space styling (marker size, stroke width, chrome) is allowed to remain stable while geographic geometry scales.
+**Consequence.** Camera and tracking state is saved, and carried in the page address, as a view beside the configuration rather than in it ([ADR 0042](docs/decisions/0042-the-map-view-is-saved-and-linkable.md)). Identity camera is the 2.0.0 full-world presentation for Earth-fixed and longitude-lock. Anchored position-lock’s product default is automatic scene-cover zoom ([ADR 0031](docs/decisions/0031-position-lock-default-camera-is-automatic-scene-cover-zoom.md)): a camera-policy scale, not a mutation of the frame or of `centerV`. Pointer hit-testing must invert the same mapping used to draw. Screen-space styling (marker size, stroke width, chrome) is allowed to remain stable while geographic geometry scales.
 
 See [ADR 0026](docs/decisions/0026-scene-camera-independent-of-projection-and-reference-frame.md).
 

@@ -23,7 +23,9 @@ import { createAppSession, type AppFrameListener } from "./app/appFrame";
 import { startCanvasSession } from "./app/canvasSession";
 import { followPresentationScale } from "./app/documentScale";
 import { NO_LIVE_DATA_STATUS } from "./app/liveDataStatus";
+import { keepMapView } from "./app/keepMapView";
 import { MapView } from "./app/mapView";
+import { DEFAULT_MAP_VIEW_STATE, resolveStartupMapView } from "./app/mapViewState";
 import { useEventPlayback } from "./app/useEventPlayback";
 import { useIdle } from "./app/useIdle";
 import {
@@ -47,8 +49,8 @@ import {
   getLocalStorageIfAvailable,
   resolveStartupWorkingV2,
 } from "./config/v2/workingV2Persistence";
+import { isIdentitySceneCamera } from "./core/sceneCamera";
 import {
-  DEFAULT_TRACKING_SELECTION,
   isTrackingModeActive,
   parseTrackingModeSelectValue,
   setTrackingMode,
@@ -118,18 +120,26 @@ export default function App() {
   const scenario = scenarioRuntime.kind === "applied" ? scenarioRuntime : null;
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
-  const [trackingSelection, setTrackingSelection] = useState(DEFAULT_TRACKING_SELECTION);
-  const [cameraIsAtDefault, setCameraIsAtDefault] = useState(true);
+  const [startView] = useState(() =>
+    scenario
+      ? DEFAULT_MAP_VIEW_STATE
+      : resolveStartupMapView(window.location.search, getLocalStorageIfAvailable()),
+  );
+  const [trackingSelection, setTrackingSelection] = useState(startView.selection);
+  // A view framed around an object starts at the default until that object has a position.
+  const [cameraIsAtDefault, setCameraIsAtDefault] = useState(
+    startView.selection.target !== null || isIdentitySceneCamera(startView.camera),
+  );
   const [session] = useState(() =>
     createAppSession({
       workingV2: resolveStartupWorkingV2(scenario ? null : getLocalStorageIfAvailable(), () =>
         scenario ? scenario.config : appConfigToV2(getActiveAppConfig()),
       ),
       lifecycleHost: createDynamicDataLifecycleHost(devCloudsSectorDebugHostDeps()),
-      view: new MapView({
-        onSelection: setTrackingSelection,
-        onCameraAtDefault: setCameraIsAtDefault,
-      }),
+      view: new MapView(
+        { onSelection: setTrackingSelection, onCameraAtDefault: setCameraIsAtDefault },
+        startView,
+      ),
       ...(scenario
         ? {
             pausedDemo: {
@@ -302,6 +312,12 @@ export default function App() {
   }, [clock, isConfigOpen]);
 
   useEffect(() => followPresentationScale(window), []);
+
+  const isScenario = scenario !== null;
+  useEffect(
+    () => (isScenario ? undefined : keepMapView(view, getLocalStorageIfAvailable())),
+    [isScenario, view],
+  );
 
   const isIdle = useIdle(CONTROLS_IDLE_MS, isConfigOpen);
 
