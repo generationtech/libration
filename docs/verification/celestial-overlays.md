@@ -1,0 +1,59 @@
+# Lunar locus, planets, and Milky Way
+
+Feature checklist for [visual verification](../VISUAL_VERIFICATION.md). Scenario ids are defined in [`scenarios.md`](scenarios.md); `http://localhost:1420/?scenario=<id>` below is `./dev shot <id>` in the harness.
+
+## Lunar locus cycle continuity
+
+When the lunar locus is in view, accelerated demo playback through at least one complete Moon traversal of the figure must show no migrating cusp, hook, zigzag, visible seam, or endpoint tail on the exposed line. The one-cycle seam belongs under the Moon glyph. Pause at northern and southern extremes, the crossing, the lobes, and near the dateline.
+
+## Planetary objects (`planetary-objects`)
+
+Use `http://localhost:1420/?scenario=planetary-objects`. Confirm the DEV banner id and UTC `2026-08-19T15:30:00.000Z`. Open Config → Layers → Space objects. Each control must change the map on the next frame. These are geographic sub-object visualizations, not orbits around Earth and not solar analemmas.
+
+- All eight bodies plus Pluto: distinct glyphs/labels at plausible subpoints; astronomical-symbol glyphs; no projection NaNs.
+- Show current subpoints OFF: glyphs/labels gone; enabling a locus still shows that body's trace. ON restores glyphs.
+- Show planet labels OFF/ON.
+- Glyph Astronomical symbol → Dot → Astronomical symbol; size Small / Medium / Large / Extra large. Immediate; no astronomy hitch.
+- Mars color magenta: Mars glyph, label, track, and locus follow; other bodies unchanged.
+- Planet ground tracks ON with Mars, Venus, Jupiter: 1 day past/future; smooth westward motion; future fainter than past; no world-spanning seam lines. 7-day horizon remains readable.
+- Planetary loci: Mercury 1y/2y; Venus 1y/2y/5y; Mars 1y/2y/5y; at least Jupiter, Saturn, Neptune, Pluto at 1y/5y/10y. Uniform locus color (no past/future split). Daily same-time sampling; current glyph sits on the figure when current subpoints are on.
+- Per-body locus: all loci OFF, then Mercury locus only, then add Venus, then Mercury locus OFF (Venus remains). Body master OFF hides that body's glyph/track/locus and restores the locus checkbox when turned back ON.
+- All-loci 10-year stress: all bodies and loci on; map remains interactive after the first cache fill; no giant dateline segments.
+- Demo 1950 / present-ish / 2050 reconstruct; dates outside 1600–2500 show “Planetary positions unavailable outside 1600–2500.” and hide planetary features.
+- Moderate Demo acceleration: current glyphs/short tracks move; loci do not shudder from per-frame rebuilds.
+
+Factory defaults keep Planets off. ISS presentation in the same topic must remain unchanged.
+
+## Milky Way (`milky-way`)
+
+Use `http://localhost:1420/?scenario=milky-way`. Confirm the DEV banner id and UTC `2026-08-19T06:00:00.000Z`. Open Config → Layers → Space objects → Milky Way. Each control must change the map on the next frame.
+
+The ribbon is a **zenith projection**: it shows where Galactic-plane and approximate-band directions are directly overhead. It is not “where the Milky Way is visible.” Night-side emphasis is not an observing-quality forecast.
+
+Galactic-center **altitude contours** are a second line presentation: a point on the 60° contour sees the Galactic center 60° above the geometric horizon at this instant. They are nested small circles around the GC marker. Higher altitude → smaller circle. No fill. Astronomical-night emphasis strengthens segments where the Sun is low; moonlight de-emphasis quiets moonlit segments using the existing moonlight model. This is still not a single visibility score.
+
+**Viewing windows** are one reference-city event family (no Viewing / Strong / Prime product classes). Map labels and the static peak-UTC **viewing footprint** are Layers presentation; sequencing is Data → Event playback. The scenario enables events so labels, footprint, and HUD notices are visible; factory default remains off.
+
+- Galactic plane alone (band and ribs off): one thin great-circle-like curve, not a filled region, not a world-spanning false line.
+- Plane + band edges: two flanking curves around the plane; Normal width clearly broader than Narrow and narrower than Wide.
+- Ribs on: sparse cross-connectors communicate width and orientation without reading as a grid or fence.
+- Galactic center marker and “Galactic center” label offset from the glyph/band; anticenter off by default, quieter when enabled, unlabeled.
+- Night-side emphasis: night-side segments stronger than day-side; toggling it off equalizes alpha. This is the overhead projection on Earth’s night side, not visibility.
+- Altitude contours (scenario default on): nested 30/45/60/75° circles centered on the GC marker; 75° smallest. Numeric labels such as `60°` are present when **Show contour values** is on (factory on). Turning values off leaves the same lines with no numbers. Southern latitudes near the GC subpoint sit inside the high-altitude rings; northern mid-latitudes sit outside or near 30°. Day-side contour strokes are quiet; astronomical-night stretches are strongest. Horizon 0° off by default.
+- Toggle “Show Galactic-center altitude contours” off: rings disappear; ribbon remains. Toggle the ribbon structures off with contours on: rings remain.
+- Demo jumps ~six hours apart: the ribbon **and** the contours rotate westward with the GC marker. 1600 / 2000 / current / ~2500 remain geometrically coherent.
+- Combined Planets + Milky Way: planets remain readable; Milky Way stays under planetary glyphs.
+- Combined eclipse scenario with Milky Way on: eclipse geography remains the event overlay; neither ribbon nor contours become a shading layer.
+- **A.** Knoxville, `?scenario=milky-way` at 2026-08-19T06:00Z: upcoming map label near the GC marker (`Knoxville · Milky Way · tonight` or `in 1d`); rose/lavender **viewing footprint** closed line(s), thicker than 30/45/60/75° contours, no fill. Layers has no Viewing/Strong/Prime checkboxes and no Go to next Prime.
+- **B/C.** `?scenario=milky-way&mwEvent=active` (2026-08-20T02:27:16Z): active label `Knoxville · Milky Way viewing` at the same GC-subpoint family — no geographical jump. Footprint geometry is the same peak-UTC snapshot as upcoming. HUD: `Milky Way viewing`.
+- **D.** After the window (step Demo past the end): map label gone, footprint gone, MW HUD notice gone unless another window is in horizon.
+- **E.** Show viewing footprint OFF: boundary gone; label may remain. ON restores the same line.
+- **F.** Viewing footprint color `#ff00ff`: stroke recolors immediately; no geometry rebuild hitch. Restore `#c97ba8`.
+- **G.** Knoxville event: Knoxville lies inside the footprint.
+- **H.** `?scenario=milky-way&observerCity=sao_paulo`: southern latitude; higher peak GC; city copy and event times change; footprint is that city’s peak-UTC geography.
+- **I.** Near-new-Moon nights in the August 2026 cluster: windows exist; footprint is broader where GC geometry and astronomical night still qualify — not the entire night side.
+- **J.** Bright-Moon non-event: high GC with the Moon up and bright does not open a window; contours can still show elevation.
+- **K.** Data → Event playback: one **Include Milky Way viewing windows** checkbox; Start / Next / Previous / Loop / Pause / Reset / Stop cycle solar, MW, and lunar chronologically without freeze.
+- **L.** Lower-left HUD: date/time stay dominant; stacked event notices (eclipse + MW) do not overlap; two visible lines plus `+N more event(s)` when overflow applies. Narrow Config/map width: notices stay one line each.
+
+Factory defaults keep Milky Way off. Enabling the master does **not** turn altitude contours or viewing events on. Data Event playback may still tour MW windows while Layers presentation is off.

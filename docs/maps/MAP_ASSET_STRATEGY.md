@@ -207,7 +207,7 @@ equirect-world-blue-marble-bm-v1
 
 ## Future map directions
 
-Candidate future families, beyond those already in the bundled catalog (listed in [`docs/IMPLEMENTATION.md`](../IMPLEMENTATION.md#10-map-and-substrate-model), with per-asset provenance in [`MAP_ASSET_SOURCES.md`](MAP_ASSET_SOURCES.md)):
+Candidate future families, beyond those already in the bundled catalog (listed in [`docs/implementation/maps.md`](../implementation/maps.md), with per-asset provenance in [`MAP_ASSET_SOURCES.md`](MAP_ASSET_SOURCES.md)):
 - additional climate products: temperature and precipitation climatologies are the strongest backlog candidates; alternate Köppen epochs beyond the present-day classification are also possible.
 - higher-resolution or alternate land-cover products (e.g. Copernicus 100m discrete map).
 - alternate GPW population density epochs or display ramps for **`equirect-world-population-gpw-v1`** when product-scoped.

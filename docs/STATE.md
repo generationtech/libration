@@ -17,9 +17,11 @@ No proposed items yet. Candidates found during LIB-094, to be written up when di
 
 ## Last completed
 
-[LIB-094](work/LIB-094-containerized-dev-environment-and-autonomous-workflow.md) — Containerized development environment and autonomous workflow.
+[LIB-095](work/LIB-095-split-reference-docs-by-subsystem.md) — Reference docs split by subsystem.
 
-Previous: [LIB-093](work/LIB-093-galactic-center-and-anticenter-tracking-targets.md) — Galactic Center and Galactic Anticenter tracking targets. ADR 0037. That commit (`bee96ba`) is where `main` and `cursor-era` sit.
+Previous: [LIB-094](work/LIB-094-containerized-dev-environment-and-autonomous-workflow.md) — Containerized development environment and autonomous workflow.
+
+Before that: [LIB-093](work/LIB-093-galactic-center-and-anticenter-tracking-targets.md) — Galactic Center and Galactic Anticenter tracking targets. ADR 0037. That commit (`bee96ba`) is where `main` and `cursor-era` sit.
 
 ## Blockers
 

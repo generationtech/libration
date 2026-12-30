@@ -1,0 +1,90 @@
+# Platform and startup
+
+Part of the [implementation reference](../IMPLEMENTATION.md).
+
+## Application and platform model
+
+Libration is a **single-page browser application**. The stack is React 19, TypeScript, and Vite 7. Rendering is done with the Canvas 2D API onto one full-window canvas element. Persistence is browser `localStorage`.
+
+```bash
+./dev setup        # once per clone
+./dev up           # Vite dev server on port 1420, all interfaces
+./dev check        # tsc (src and tools), Vitest run mode, vite build
+```
+
+The dev server port is fixed at `1420` with `strictPort: true` in `vite.config.ts`, because a Tauri desktop shell expects a known port.
+
+### Development environment
+
+The toolchain runs in a rootless Podman container; the host needs Podman and nothing else. `./dev` at the repository root is the only entry point.
+
+- **Image.** `tools/dev/Containerfile`: Node 24 pinned by digest, the OS libraries headless Chromium needs, and ImageMagick for `maps:prep`. The image tag is a hash of the Containerfile, so editing it rebuilds on next use. Nothing from the repository is copied in.
+- **Mounts.** The repository is bind-mounted at `/work` and a cache directory outside the repository (`~/.cache/libration-dev`: npm cache and the Chromium binary) at `/cache`. Containers run with `--userns=keep-id`, so files written from inside — `node_modules`, `dist`, captures — are owned by the invoking user.
+- **One-off commands** (`check`, `test`, `tsc`, `build`, `npm`, `run`, `shell`) each run in a fresh container that is removed on exit.
+- **Servers.** `./dev up` runs the Vite dev server detached as container `libration-dev`, published on `0.0.0.0:1420` with the host name added to Vite's allowed hosts so it can be opened by name from another machine. `./dev preview` builds and serves the production bundle the same way on port 4173.
+- **Visual harness.** `./dev shot` and `./dev visual-run` run `tools/visual/` with no container network: a private Vite server on a free loopback port plus headless Chromium (Playwright). It does not use port 1420 and does not share a dependency cache with the interactive server. Procedure: [`docs/VISUAL_VERIFICATION.md`](../VISUAL_VERIFICATION.md).
+
+`playwright` is a development dependency used only by `tools/visual/`. Nothing under `src/` imports it, and the production bundle does not contain it.
+
+The plain npm scripts in `package.json` still work on a host with a suitable Node (20.19+ or 22.12+).
+
+### The Tauri shell
+
+The repository contains a configured Tauri 2 shell in `src-tauri/` (Cargo manifest, `tauri.conf.json`, capabilities, icons, build script), and `@tauri-apps/api` plus `@tauri-apps/plugin-opener` are declared as dependencies.
+
+**No file under `src/` imports anything from `@tauri-apps`.** The application does not call Tauri APIs, does not use a Tauri-provided filesystem or HTTP path, and stores its state in browser `localStorage`. Network acquisition uses `fetch`.
+
+The accurate statement is therefore: the shell exists and is configured for desktop packaging, but it is **not load-bearing** in the current application architecture. The application behaves identically whether loaded through Vite in a browser or through the Tauri webview. Whether the shell should become load-bearing — for filesystem-backed caching, native menus, or packaged distribution — is an open product question, not a settled one. See [ADR 0006](../decisions/0006-browser-first-spa-with-non-load-bearing-tauri-shell.md).
+
+The npm package name is `libration`. `index.html` and `tauri.conf.json` (`productName` and window `title`) identify the application as Libration. The Tauri Rust crate name (`tauri-app`) and bundle identifier (`com.user.tauri-app`) remain scaffold leftovers; they are not architectural signals.
+
+### Offline behaviour
+
+The application is usable with no network. All base-map rasters, the emissive night-lights raster, and the font assets are bundled and served from `public/`. Clouds, earthquakes, and ISS hide when their live sources are unavailable; they never present fixture data as live. DEV `?scenario=clouds` may paint a labeled fixture. Nothing in the render path requires the network.
+
+## Startup
+
+`index.html` loads `src/main.tsx`, which mounts `<App />` into `#root`.
+
+`src/App.tsx` is the application shell. On first render it establishes several refs that hold the authoritative runtime state outside React's render cycle:
+
+| Ref | Holds |
+|-----|-------|
+| `workingV2Ref` | The normalized `LibrationConfigV2` document — the authoritative persisted configuration. |
+| `derivedAppConfigRef` | The runtime `AppConfig` derived from it via `v2ToAppConfig`. |
+| `registryRef` | The `LayerRegistry` built from the derived config. |
+| `canvasRef` | The single canvas element. |
+| `demoPlaybackRef` | Demo-time playback state (transport position, pause flag). |
+| `dynamicLifecycleHostRef` | The process-local dynamic data lifecycle host. |
+| `productInstantMsRef` | The most recent canonical product instant. |
+
+Configuration is seeded by `resolveStartupWorkingV2(storage, buildFallback)` in `src/config/v2/workingV2Persistence.ts`:
+
+1. If no `Storage` is available, normalize and use the fallback document.
+2. Otherwise attempt `loadPersistedWorkingV2(storage)`, which reads, parses, and **validates** the persisted document.
+3. If loading yields nothing (absent, unparseable, or invalid), normalize and use the fallback.
+
+Normalization is unconditional on both paths, so the working document is always in canonical form before anything else reads it.
+
+### Development-only visual scenarios
+
+In the Vite development server only (`import.meta.env.DEV`), `src/main.tsx` may apply `?scenario=<id>` **before** mounting `<App />`. Detection is centralized in `src/dev/visualScenarios.ts`. The registry builds a normalized `LibrationConfigV2` from `defaultLibrationConfigV2()` plus named overrides, with demo time enabled at a documented UTC instant and live dynamic feeds forced off. `iss-presentation` is the exception that turns `orbitalTracks` back on and installs a process-local prepared ISS view (recorded TLE, in-process SGP4, no network) so Space objects presentation controls can be inspected. Production ISS provenance is unchanged: the hatch never runs outside that DEV scenario, and fixture-as-live remains suppressed. `earthquake-presentation` turns Earthquakes on and installs a process-local recorded USGS-shaped point view (fixture origin, never labeled live) so Layers → Earthquakes filters and hover labels can be inspected without USGS. `clouds` turns Clouds on and installs a process-local IR-derived PNG (fixture origin, status **Clouds (DEV fixture)**) so Layers → Weather can be inspected without GIBS. `planetary-objects` turns the Planets master on with all eight bodies plus Pluto enabled at a frozen UTC so Space objects planetary glyphs, tracks, and loci can be inspected; it uses the bundled offline ephemeris, not a live feed. `milky-way` turns the Milky Way master on at a frozen UTC so the Galactic-plane zenith ribbon, approximate band, ribs, Galactic center, and Galactic-center altitude contours can be inspected; it uses offline IAU Galactic geometry, not a star field or live catalog.
+
+`src/App.tsx` (the shell, not the renderer) then:
+
+1. Passes `null` storage into `resolveStartupWorkingV2` so persisted user configuration cannot contaminate the fixture.
+2. Seeds `demoPlaybackRef` with `createPausedDemoPlaybackState`, so the product instant is the scenario UTC and stays frozen across reloads.
+3. Shows a small HTML banner with the scenario id and UTC (or a visible unknown-id error). Banner CSS is imported from the same DEV-only module. The Canvas backend, layers, and `RenderPlan` do not see the query string.
+
+While a scenario is applied, `persistWorkingV2` is a no-op (`setWorkingV2PersistenceSuppressed`), so fixture edits do not overwrite `libration.workingConfigV2.v1`. Unknown ids do not suppress persistence and do not substitute another scenario.
+
+A DEV scenario may also install a process-local extra overlay builder (`setVisualScenarioExtraOverlayBuilder` in `src/dev/visualScenarioRuntime.ts`). The shell appends an upstream-resolved `resolvedRenderPlan` vector layer (drawn below the sublunar marker) when a builder is present. Production never installs a builder. `lunar-locus` enables the production Lunar locus scene row rather than that extra-overlay path. `moon-libration` uses the production Moon glyph (no extra overlay). `twilight-presentation` freezes full-world solar shading at a documented Knoxville UTC (`twilightCase=a|b|c`); optional DEV `nightVeilCurve=` selects a diagnostic night-veil transfer without persisting it.
+
+Production builds never import the registry (the dynamic import sits inside the DEV branch) and ignore `?scenario=`. Procedure: [`docs/VISUAL_VERIFICATION.md`](../VISUAL_VERIFICATION.md).
+
+The layer registry is then built by `createLayerRegistryFromConfig` (`src/app/bootstrap.ts`), which asks `planSceneStackComposition(config.scene)` for the resolved base-map part and ordered overlay parts, registers the base-map layer, and registers one layer per enabled overlay instance through `createLayerForSceneOverlayInstance`. Layers do not decide their own stacking; composition order, opacity, and `zIndex` come from the scene plan.
+
+Two startup effects then run:
+
+- `syncDynamicLifecycleConsumers()` — arms dynamic-data acquisition for whatever the persisted configuration already had enabled, so a saved session resumes without requiring the user to toggle anything. The same helper runs after every `updateConfig` commit. If the lifecycle host has been `dispose()`d (the canvas render effect cleans it up; React StrictMode remounts that effect in development), `reviveDisposedDynamicLifecycleHost` replaces it before re-arming. `ensure*` on a disposed host is a no-op.
+- The render effect, which constructs the backend, waits for `backend.initialize(viewport)`, and only then starts the animation-frame loop. On setup it also calls `syncDynamicLifecycleConsumers()` so a StrictMode remount re-arms from current config.

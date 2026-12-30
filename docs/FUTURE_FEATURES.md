@@ -211,7 +211,7 @@ Do not settle the preference name, schema, or complete consequences now.
 
 ### Candidate curated map families
 
-Families already in the bundled catalog are listed in [`docs/IMPLEMENTATION.md`](IMPLEMENTATION.md#10-map-and-substrate-model); the entries below are extensions beyond them.
+Families already in the bundled catalog are listed in [`docs/implementation/maps.md`](implementation/maps.md); the entries below are extensions beyond them.
 
 - geology: alternate styles, higher-resolution scientific linework.
 - terrain: higher-resolution or alternate-source terrain, month-aware DEM families, neutral terrain-only palettes.
@@ -328,7 +328,7 @@ Weather beyond the current-observation IR Clouds foundation remains unapproved. 
 
 ## Composition and visual systems
 
-Planetary illumination and overlay readability are existing upstream subsystems; see [`docs/IMPLEMENTATION.md`](IMPLEMENTATION.md#6-scene-and-layer-architecture). Everything below extends them and requires explicit product scope. None of it is standing work, and none of it should be read as reopening a settled baseline.
+Planetary illumination and overlay readability are existing upstream subsystems; see [`docs/implementation/illumination.md`](implementation/illumination.md). Everything below extends them and requires explicit product scope. None of it is standing work, and none of it should be read as reopening a settled baseline.
 
 ### Planned or candidate composition features
 

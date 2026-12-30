@@ -29,16 +29,19 @@ Repository documentation and the active work item are the project's memory. Chat
 2. [`docs/STATE.md`](docs/STATE.md) — active item and next action. Resume an active item before starting anything else.
 3. The active work item in `docs/work/`, if any.
 
-Then, for implementation, [`ARCHITECTURE.md`](ARCHITECTURE.md) and the relevant parts of [`docs/IMPLEMENTATION.md`](docs/IMPLEMENTATION.md):
+Then, for implementation, [`ARCHITECTURE.md`](ARCHITECTURE.md) and [`docs/IMPLEMENTATION.md`](docs/IMPLEMENTATION.md), which is a short index. Read only the subsystem files the task touches (`impl/` below is `docs/implementation/`):
 
 | Task | Also read |
 |------|-----------|
-| Rendering, chrome, layout | Implementation §4–5; ADRs 0001–0002, 0026 |
-| Scene, layers, base maps | Implementation §6, §10; `docs/maps/`; `docs/specs/scene/camera-and-reference-frame.md` |
-| Configuration or persistence | Implementation §7 |
-| Time or display modes | Implementation §8; ADRs 0004, 0013 |
-| Dynamic data | `docs/specs/scene/dynamic-data-lifecycle.md`; ADRs 0005, 0013 |
-| Anything that can change pixels | [`docs/VISUAL_VERIFICATION.md`](docs/VISUAL_VERIFICATION.md) |
+| Rendering, chrome, layout | `impl/rendering-and-chrome.md`; ADRs 0001–0002, 0026 |
+| Scene, layers, base maps | `impl/scene-and-layers.md`, `impl/maps.md`; `docs/maps/` for assets |
+| Camera, reference frame, tracking | `impl/camera-and-tracking.md`; `docs/specs/scene/camera-and-reference-frame.md` |
+| Day/night, moonlight, readability | `impl/illumination.md` |
+| Eclipses | `impl/eclipses.md`; `docs/specs/scene/eclipse-system.md` |
+| Configuration, persistence, Config panel | `impl/configuration-and-ui.md` |
+| Time or display modes | `impl/time.md`; ADRs 0004, 0013 |
+| Dynamic data | `impl/dynamic-data.md`; `docs/specs/scene/dynamic-data-lifecycle.md`; ADRs 0005, 0013 |
+| Anything that can change pixels | [`docs/VISUAL_VERIFICATION.md`](docs/VISUAL_VERIFICATION.md), then the one checklist it lists for the feature |
 
 Read the source before editing it. Documentation describes the system; the source is the system. When they disagree, the source is right and the document gets fixed in the same change.
 
@@ -93,10 +96,10 @@ One kind of truth, one owner.
 |----------|------|
 | [`README.md`](README.md) | What it is, how to run it |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | Durable boundaries and invariants |
-| [`docs/IMPLEMENTATION.md`](docs/IMPLEMENTATION.md) | How the current code works |
+| [`docs/IMPLEMENTATION.md`](docs/IMPLEMENTATION.md), [`docs/implementation/`](docs/implementation/) | How the current code works |
 | [`docs/STATE.md`](docs/STATE.md) | Current development state |
 | [`docs/WORKFLOW.md`](docs/WORKFLOW.md) | How work is defined, verified, and closed |
-| [`docs/VISUAL_VERIFICATION.md`](docs/VISUAL_VERIFICATION.md) | Visual verification procedure and scenario catalog |
+| [`docs/VISUAL_VERIFICATION.md`](docs/VISUAL_VERIFICATION.md) | Visual verification procedure; catalog and checklists in [`docs/verification/`](docs/verification/) |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Direction the human has set |
 | [`docs/FUTURE_FEATURES.md`](docs/FUTURE_FEATURES.md) | Ideas not yet chosen |
 | [`docs/PROJECT_STRATEGY.md`](docs/PROJECT_STRATEGY.md) | Product thesis and design principles |

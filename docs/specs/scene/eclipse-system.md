@@ -86,7 +86,7 @@ Precision of production astronomy, as stated in source:
 | Time-window sampling caches | `lunarGroundTrack.ts`, `lunarLocus.ts` | Sample `sublunarPoint` around `now`; bucketed memoization | Analog for **not scanning every frame**. Not event detection. Windows are hours/days, not eclipse-season search. |
 | ISS lookahead | `src/lifecycle/issOrbitalTrackAcquisition.ts` | SGP4 samples outside the render path | Pattern for off-frame generation. `satellite.js` is **not** a lunar/solar ephemeris. |
 | Dynamic data lifecycle | `src/lifecycle/`, ADR 0005 | Acquire outside rAF; resolve by product time | Analog for **prepared views**. Eclipse truth should not be a live HTTP feed. |
-| Illumination plan built inside Canvas backend | `canvasRenderBackend.ts` `drawIlluminationLayer` | Backend inspects shading payload and calls the plan builder | **Do not copy** for eclipses. Transitional resource-realization leak (Implementation §12). |
+| Illumination plan built inside Canvas backend | `canvasRenderBackend.ts` `drawIlluminationLayer` | Backend inspects shading payload and calls the plan builder | **Do not copy** for eclipses. Transitional resource-realization leak ([Implementation](../../IMPLEMENTATION.md#areas-requiring-care)). |
 | `heatmap` `LayerType` | `src/layers/types.ts` | Declared type | No astronomy consumer; unused for this design. |
 
 ### C. Existing only in tests, DEV, history, or unused code
@@ -491,7 +491,7 @@ E1 followed existing overlay patterns: `source.kind === "derived"` product `sola
 
 Production eclipse implementation must be visually verified per [`docs/VISUAL_VERIFICATION.md`](../../VISUAL_VERIFICATION.md). Scenarios are DEV-only, startup/reload, paused demo UTC, persistence isolated, no scenario ids in layers/`RenderPlan`/Canvas.
 
-**Do not add scenarios in this architecture item.** E1 added production-backed DEV scenes `solar-eclipse-total`, `solar-eclipse-annular`, `solar-eclipse-partial`, and `solar-eclipse-dateline`. E2 added `solar-eclipse-forecast`, `solar-eclipse-forecast-annular`, `solar-eclipse-forecast-partial`, and `solar-eclipse-forecast-multiple` (catalog in [`docs/VISUAL_VERIFICATION.md`](../../VISUAL_VERIFICATION.md)). Lunar scenes belong to later slices.
+**Do not add scenarios in this architecture item.** E1 added production-backed DEV scenes `solar-eclipse-total`, `solar-eclipse-annular`, `solar-eclipse-partial`, and `solar-eclipse-dateline`. E2 added `solar-eclipse-forecast`, `solar-eclipse-forecast-annular`, `solar-eclipse-forecast-partial`, and `solar-eclipse-forecast-multiple` (catalog in [`docs/verification/scenarios.md`](../../verification/scenarios.md)). Lunar scenes belong to later slices.
 
 Future scenes will need **deterministic authority data** (fixed event id or bundled elements) plus ordinary config, not a parallel renderer. Suggested scene families and the data each needs:
 

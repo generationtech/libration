@@ -1,0 +1,94 @@
+# Clouds, earthquakes, and ISS
+
+Feature checklist for [visual verification](../VISUAL_VERIFICATION.md). Scenario ids are defined in [`scenarios.md`](scenarios.md); `http://localhost:1420/?scenario=<id>` below is `./dev shot <id>` in the harness.
+
+## Ordinary-mode live dynamic layers
+
+DEV `?scenario=` fixtures force Clouds, Earthquakes, ISS orbital track, and cloud participation **off**, except the named presentation scenarios that turn their own overlay on (`clouds`, `earthquake-presentation`, `iss-presentation`). That isolation is intentional and applies only when a scenario is applied.
+
+To verify those three overlays live, use **ordinary non-scenario** current-time mode with the network enabled (`./dev shot --online`, no scenario, enabling the overlay through `--do` steps or a `visual-run --online` script). Enable one Layer masters checkbox at a time, wait for acquisition, then confirm a visible map change without toggling unrelated controls. Classify each source as live-provider success, stale live, or unavailable. Production must never look live when the data is a fixture. Clouds status must use an observation-age range (for example `Clouds · observations 5–17 min old`), not “live · now”. Disable must remove the presentation; re-enable must show it again.
+
+Do not treat a DEV scenario session as evidence that live layers work.
+
+## Clouds live provenance and Weather topic
+
+The current-observation IR overlay is the production Clouds path. India/Mumbai hard source seams, GIBS near-gray stipple, and large GEO/ring authority arcs were the last identified corrective defects and are closed. Remaining visual differences at ordinary scale — provider texture, chromatic-vs-grayscale IR, warm/low-cloud ambiguity, and cold-surface/polar ambiguity — are inherent IR/provider limits, not a reason to reopen authority, canonicalization, or blending.
+
+Ordinary non-scenario current time (`http://localhost:1420/` with no `?scenario=`):
+
+1. Open Config → Layers → Layer masters. Check **Clouds**. Expect “Clouds loading…” then a best-current composition (for example `Clouds · observations 8–70 min old` or `Clouds · mixed freshness · 8m–3h old` if the ring backstop is visible). Adjacent sectors may have different observation times; a storm-edge mismatch at a source seam is not automatically a defect. Unavailable is allowed. A black world, rainbow CTT, unlabeled fixture, or a forced common mosaic timestamp is a failure.
+2. Open Layers → Weather. Factory Cloud opacity **0.42**. Status is an observation-age **range** of visible components only. Optional “Observation times” lists GOES-East/West, Meteosat, Himawari (and the ring only when it owns composed pixels). Attribution mentions EUMETSAT and NASA GIBS. No source selector or sync-mode control.
+3. Confirm white/gray translucent cloud structures over Americas, Europe, Africa, Asia, Oceania, Atlantic, and Indian Ocean; polar holes stay transparent (base map visible, not black, not inferred clear sky). Clear ocean and warm land should not wear a broad pale veil; major frontal systems and deep convection should remain obvious. Some warm low cloud / thin cirrus may be weaker (intentional conservative default).
+4. Opacity low (~0.15) / factory / high (~0.80): derived cloud alpha still multiplies; geography remains readable at factory **0.42**. Do not lower opacity to hide wash.
+5. Day side and night side of the same composition: clouds remain visible without overpowering illumination. Night must not become a global gray-white wash merely because surfaces are cooler. No day/visible mode switch.
+6. Historical Demo (for example 2017-08-21) with Clouds still checked: live-only suppression copy; no overlay; no fixture. Return to current: acquisition/reuse without re-checking the box.
+7. Illumination raster must not darken when Clouds is on (physical participation is off). Cloud participation controls must be absent from Illumination.
+8. DEV-only source diagnostics: ordinary current time (not a `?scenario=`). `?cloudsSectorDebug=1` or `coverage` tints coverage footprints (paint-order, ignoring quality). `?cloudsSectorDebug=winner` tints the quality-aware selected source (good ring violet; poor ring darker). `?cloudsSectorDebug=ring` shows only ring-owned pixels (good vs poor). `?cloudsSectorDebug=q0ring` marks q=0 regional vs good/poor ring decisions (violet: good ring over q=0; orange: q=0 regional because ring is poor). `?cloudsSectorDebug=quality` tints the selected source with nadir-to-limb brightness. `?cloudsSectorDebug=ringQuality` visualizes inferred ring component-geometry quality as grayscale. `?cloudsSectorDebug=ringComponent` tints the inferred max-quality ring component (MSG / IODC / GOES-East / GOES-West / Himawari); this is diagnostic geometry, not EUMET per-pixel provenance. `?cloudsSectorDebug=signal` is derived cloud-confidence winners. `?cloudsSectorDebug=canonical` shows winner canonical display-IR as grayscale. `?cloudsSectorDebug=gibsGray` classifies GIBS pixels as near-gray warm-branch (cyan-gray) vs chromatic LUT (magenta). `?cloudsTransfer=legacy` (DEV only) reapplies the former Rec.601 path on the same observation slots for comparison. `?cloudsGibsGray=legacy|hybrid` (DEV only) compares WEATHER-5.1 RGB-nearest GIBS LUT vs chroma-aware warm-gray inversion on the same observations; the winner map must not change. `?cloudsRingCalibration=identity|bp56` (DEV only) compares production identity grayscale vs the former ring black-point 56 on the same observations; the winner map must not change. `production` aliases identity. `?cloudsSectorDebug=leak` marks pixels where selected clear coverage suppressed another source’s cloud. Production dist must not include these diagnostics.
+9. Coverage vs ghost cloud: find a region where a selected **usable (q>0)** regional is valid-clear and the ring or an earlier regional would have been cloudy. The map must be **clear** there (older cloud must not show through). A nearby region where the selected regional is cloudy must still show cloud. Valid-clear **q=0** regional coverage yields to a **good** (q>0) ring when the ring has coverage; **poor** (q=0) ring yields back to that q=0 regional. q=0 regional still paints where the ring is absent. Polar ring α=0 stays no-data.
+10. Quality-aware North Atlantic handoff: the conspicuous Meteosat western disk-edge arc must not be the cloud source transition where GOES-East has substantially better viewing geometry. GOES-East should own the western North Atlantic; Meteosat should take authority farther east where its view becomes competitive. After canonical IR, residual contrast at that geometric handoff should be weaker than the former GIBS-wash vs MSG-binary step. Cyclone structures must not look basin-wide blended. High-latitude cold surface may still resemble cloud (IR limitation). Ring must not intrude on that q>0 overlap.
+11. India / southern Indian Ocean / Antarctic: usable q>0 regional disks remain circular. The ring corridor between them should not treat every provider-valid ring pixel as equal quality. IODC-viewed southern Indian Ocean is good ring; far-south poor ring may return to q=0 regional where regionals exist. Large pre-LIB-073 Meteosat WMS circular cuts must not return as the dominant envelope. Remaining ring-native polar scallops are provider-intrinsic and may remain. True polar no-data stays transparent. The India ring→Himawari θ=75° class edge remains the correct authority line; after chroma-aware GIBS near-gray inversion it must not be dominated by salt-and-pepper false cold cloud. Ordinary ring decks west of that line should be visible under identity grayscale, not trapped below the confidence floor. Compare `?cloudsRingCalibration=bp56` vs default identity on the same observations: ordinary-cloud mean step should shrink; Sahara / Arabian Sea / clear Atlantic must not wash; the 25°N chromatic convective-core step need not vanish. Antarctica may brighten existing cold-surface IR (IR-only limit, not a polar special case). Southern Indian Ocean ~70°E 45°S should not stay a zero-confidence dark corridor when other IR sources show cloud.
+
+Use `http://localhost:1420/?scenario=clouds` when live WMS is unavailable. Confirm the DEV banner and UTC `2026-08-21T20:40:00.000Z`. Status must say **Clouds (DEV fixture)**, not live. Polar holes remain transparent.
+
+## ISS fresh-process first paint
+
+Ordinary non-scenario current time, **new process** (`http://localhost:1420/` with no `?scenario=`, ISS unchecked at factory defaults):
+
+1. Open Config → Layers → Layer masters.
+2. Check ISS orbital track. Do not wait for a 2-hour tick, resize, or unrelated edit.
+3. Expect a concise “ISS orbital track is loading…” hint while there is no usable in-memory TLE.
+4. Within a few seconds of a responsive live TLE (or about one 8 s primary timeout plus secondary latency when CelesTrak hangs): ISS marker/track on the map, loading hint gone. Or, promptly, “ISS orbital track is unavailable.” with no fixture orbit.
+5. Disable ISS for ~5 s, then re-enable. If a usable live TLE is still in memory, the overlay returns immediately; a background refresh may still run.
+6. Historical Demo (for example 2017-08-21) with ISS still checked: no loading hint implying it should appear; live-only suppression copy; no ISS on the map. Return to current: acquisition/reuse starts without re-checking the box.
+
+Every harness run is a fresh process and a fresh page load, so React StrictMode remount is always included.
+
+## Earthquake live provenance and filters
+
+Ordinary non-scenario current time (`http://localhost:1420/` with no `?scenario=`):
+
+1. Open Config → Layers → Layer masters. Check Earthquakes. Expect “Earthquake data loading…” then either live (optionally with snapshot age) or unavailable. Four canned worldwide quakes must not appear as live.
+2. Open Layers → Earthquakes. Factory: Minimum magnitude 2.5+, Maximum age 24 hours, Earthquakes only on, Show earthquake labels on, Label minimum magnitude 4.0+, Show label on hover on. The map should read as a global earthquake map, not a wall of micro-event titles. M4+ events stay labeled; smaller visible markers are unlabeled until hovered.
+3. Change Minimum magnitude and Label minimum magnitude: markers/labels update on the next frame with no USGS refetch.
+4. Set Maximum age to 1 hour: only recent markers remain; no refetch. Hover only those remaining markers.
+5. Show earthquake labels OFF, hover ON: marker-only map; hovering one visible marker shows one compact `M#.# · place` label; leaving the marker clears it. Hover OFF: pointer produces nothing.
+6. Historical Demo (for example 2017-08-21) with Earthquakes still checked: live-only suppression copy; no markers; no hover; no fixture. Return to current: acquisition/reuse without re-checking the box.
+
+Use `http://localhost:1420/?scenario=earthquake-presentation` when USGS is unavailable. Confirm the DEV banner and UTC `2026-08-21T16:00:00.000Z`. Status must say DEV fixture, not live. Factory filters should leave a readable marker set; All + labels same as marker restores dense labels without crashing.
+
+## ISS presentation controls (`iss-presentation`)
+
+Use `http://localhost:1420/?scenario=iss-presentation`. Confirm the DEV banner id and UTC `2026-08-06T01:17:00.000Z`. Open Config → Layers → Space objects. Each control must change the map on the next frame; do not wait for a TLE refresh, resize, or an unrelated edit. Restore factory values after each extreme.
+
+- Orbit track OFF: trajectory lines gone; current glyph and `ISS` label remain. ON: lines return immediately.
+- Distinct past (red) and future (green): both on; past off leaves only future; future off leaves only past; each restore is immediate.
+- Past horizon 60 min → 15 min → 1 orbit → 3 orbits → 6 orbits (and matching future): line extent grows immediately from local SGP4, without a TLE fetch. Distant revolutions are fainter. No world-spanning seam lines.
+- 1 orbit / 1 orbit: one previous revolution and one future revolution around the current marker; Earth-rotation ground-track shift; no false world-spanning lines.
+- 3 orbits / 3 orbits: multiple sinusoidal passes; older/farther tracks fade; current glyph remains obvious; map stays readable.
+- 6 orbits / 6 orbits: no renderer failure; fading still quietens distant passes; no giant seam lines; acceptable interaction.
+- Asymmetric: past 6 orbits / future 1 orbit, then the reverse. Independent extents and colors.
+- Silhouette glyph Extra large: `#ff00ff` then `#00ff00` must visibly recolor the station; restore default cyan family and Medium / Dot afterward. Dot color must remain independent.
+- Orbit base color: label (and past track when still linked to that color) changes immediately.
+- Line thickness Thin / Normal / Thick.
+- Glyph Dot ↔ ISS silhouette; size Small / Medium / Large / Extra large; conditional dot vs silhouette color.
+- Show ISS label OFF removes the text immediately; ON restores it; the marker remains.
+
+This scenario must not fetch CelesTrak or Where the ISS at. Production ordinary mode still hides ISS when no live TLE can be acquired.
+
+## Current vs historical dynamic-layer smoke
+
+Ordinary non-scenario current time (`http://localhost:1420/`, no `?scenario=`):
+
+- Enable Earthquakes, Clouds, and ISS orbital track. Wait for acquisition.
+- Confirm live USGS events, a white/gray GIBS Band13-derived cloud overlay with honest mosaic/observed status, and an ISS track with a current-position marker labeled `ISS` that sits **on** the track (not at an arbitrary future endpoint unless the future window is 0).
+- If GIBS is blocked, Clouds is unavailable — do not treat a recorded fixture as live. If CelesTrak is blocked, a secondary live TLE (Where the ISS at) may still succeed; classify the actual provider. If all live TLE sources fail, ISS is unavailable — do not treat a canned Africa/Pacific fixture as a live current position.
+
+Historical Demo (for example 2017-08-21) with those three still checked:
+
+- Earthquakes, Clouds overlay, and ISS must disappear. Fixture must not substitute. Physical cloud illumination participation stays off either way.
+- Layer masters checkboxes stay checked. Hint: “Live-only data is hidden while viewing another product time.”
+- Return to current time (static mode or Demo reset to near-now) without re-toggling: the three sources restore.
+
+## ISS live external comparison
+
+At a recorded UTC, compare Libration’s product-instant SGP4 sample to a reputable tracker (NASA if accessible, otherwise where-the-iss.at or equivalent). Record TLE epoch, wall-clock age, Libration lat/lon, external lat/lon, and approximate ground distance. Target ≤ 100 km. A Japan-versus-Mongolia class disagreement is a failure, not a rounding difference.

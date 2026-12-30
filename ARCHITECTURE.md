@@ -205,7 +205,7 @@ See [ADR 0002](docs/decisions/0002-single-upstream-planetary-illumination-raster
 
 **Rationale.** This is the longitude-first thesis made visible. Structural columns are geography and register exactly with the map. The phased tape is civil time and slides continuously against an anchored read point. Civil offsets are not multiples of 15° and political zones do not follow meridians, so any attempt to make one grid serve both purposes must falsify one of them.
 
-**Consequence.** Two independent x-derivations exist by design. See [`docs/IMPLEMENTATION.md`](docs/IMPLEMENTATION.md#5-chrome-coordinate-model) before modifying top-band geometry. Do not “fix” zoomed-map misregistration by driving chrome from the scene camera.
+**Consequence.** Two independent x-derivations exist by design. See [`docs/implementation/rendering-and-chrome.md`](docs/implementation/rendering-and-chrome.md#chrome-coordinate-model) before modifying top-band geometry. Do not “fix” zoomed-map misregistration by driving chrome from the scene camera.
 
 ### 5.4 Persisted chrome state is single-sourced and derived at runtime
 
@@ -343,7 +343,7 @@ Libration's application architecture is currently **browser-first**: React, Type
 
 This is a description of the current architecture, not a commitment about the future. Whether the shell becomes load-bearing is an open product question. Nothing in this document should be read as deprecating desktop packaging.
 
-See [ADR 0006](docs/decisions/0006-browser-first-spa-with-non-load-bearing-tauri-shell.md) and [`docs/IMPLEMENTATION.md`](docs/IMPLEMENTATION.md#1-application-and-platform-model).
+See [ADR 0006](docs/decisions/0006-browser-first-spa-with-non-load-bearing-tauri-shell.md) and [`docs/implementation/platform-and-startup.md`](docs/implementation/platform-and-startup.md#application-and-platform-model).
 
 ---
 
