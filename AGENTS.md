@@ -10,11 +10,11 @@ A renderer-agnostic, longitude-first world time and global scene instrument. It 
 
 The agent is the controlling developer. The human owner sets direction and reviews outcomes, and is not in the loop for individual steps.
 
-**The agent owns** turning direction into work items, design and architecture decisions (recorded as ADRs when durable), implementation, tests, visual verification, documentation, and local commits. Do not stop to ask for approval of ordinary work inside the direction given. Make the decision, record why, and keep going.
+**The agent owns** turning direction into work items, design and architecture decisions (recorded as ADRs when durable), implementation, tests, visual verification, documentation, and commits — one per intent, each pushed to `origin/claude-era` as it is made. Do not stop to ask for approval of ordinary work inside the direction given. Make the decision, record why, and keep going.
 
 **The human owns** product direction and priorities, and these actions, which always need the owner's explicit word:
 
-- pushing to the remote, tagging, publishing releases, and moving or merging into `main`;
+- tagging, publishing releases, force-pushing, and moving or merging into `main`;
 - anything that needs root on the host — hand over one complete script to run, never a fragment;
 - adding a third-party asset, data source, or dependency whose licence or terms are unclear;
 - deleting or rewriting published history.
@@ -55,7 +55,7 @@ The whole toolchain runs in a rootless Podman container, driven by `./dev`. The 
 ./dev help             # everything else
 ```
 
-Git runs on the host. All work is committed to the `claude-era` branch; `main` and `cursor-era` stay where they are ([`docs/WORKFLOW.md`](docs/WORKFLOW.md#branches)). Screenshots, diffs, and temporary worktrees go under `.artifacts/` (ignored).
+Git runs on the host. All work is committed and pushed to the `claude-era` branch; `main` and `cursor-era` stay where they are ([`docs/WORKFLOW.md`](docs/WORKFLOW.md#branches)). Screenshots, diffs, and temporary worktrees go under `.artifacts/` (ignored).
 
 ## How to operate
 

@@ -32,6 +32,5 @@ None.
 ## Waiting on the human
 
 - **Direction.** The product themes to work on next ([`docs/ROADMAP.md`](ROADMAP.md)).
-- **Remote.** `claude-era` and `cursor-era` exist only in the local clone; nothing has been pushed.
 - **Firewall.** `ufw` is active on the development host; if the LAN URL does not load, opening ports 1420 and 4173 needs root.
 - **2.0.0 release.** Tag `v2.0.0` is on the remote (checked 2026-12-29); `main` is 15 commits ahead of it. Whether a GitHub Release was published was not checked.

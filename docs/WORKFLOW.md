@@ -59,7 +59,7 @@ Every work item:
 3. The document that owns any changed truth is updated — and only that document.
 4. The work item's completion record is filled in with real evidence.
 5. `docs/STATE.md` is updated.
-6. The work is committed.
+6. The work is committed and pushed.
 
 Run the narrowest relevant tests while iterating (`./dev test <path>`). They are iteration aids, not a substitute for the gate.
 
@@ -84,15 +84,17 @@ Known failures are enumerated in `docs/STATE.md`, each with the item that will r
 
 Git history is the chronology of the project; there is no separate development log. (The log kept through LIB-093 is archived at [`docs/history/DEVELOPMENT_LOG-2026-08.md`](history/DEVELOPMENT_LOG-2026-08.md).)
 
-- Commit when an item completes, and at coherent checkpoints inside a long item. Each commit leaves `./dev check` passing.
+- One commit per intent: each distinct thing the work set out to do gets its own commit, made as soon as it is done and verified. A work item is usually one intent; a long item may be several. Do not batch unrelated intents into one commit, and do not leave finished work uncommitted.
+- Push each commit to `origin/claude-era` immediately after making it. The remote is the backup and the human's window into progress.
+- Each commit leaves `./dev check` passing.
 - Subject in the existing style: `type(area): summary`, for example `feat(scene): add ISS as a trackable map target`. Reference the item id in the body.
-- Commits are local. Pushing, tagging, and releases are the human's to authorise.
+- Never force-push. Tagging and releases are the human's to authorise.
 
 ### Branches
 
 | Branch | Role |
 |--------|------|
-| `claude-era` | All current development. Every commit goes here. |
+| `claude-era` | All current development. Every commit goes here and is pushed to `origin/claude-era`. |
 | `cursor-era` | Fixed marker of the last commit of the earlier Cursor-based, human-gated process (`bee96ba`, LIB-093). Never committed to. |
 | `main` | Left at that same commit. Not committed to, merged into, or moved unless the human says so. |
 
@@ -104,5 +106,5 @@ If a session finds a different branch checked out, switch to `claude-era` before
 2. Run the definition of done.
 3. Fill the completion record; set the item to `complete`.
 4. Update `docs/STATE.md`: last completed, next item or `IDLE`.
-5. Commit.
+5. Commit and push.
 6. Activate the next queued item if it is inside the human's direction; otherwise report and stop.
