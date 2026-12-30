@@ -18,7 +18,6 @@
 
 import { DEFAULT_EMISSIVE_NIGHT_LIGHTS_DRIVER_EXPONENT } from "../core/emissiveNightLightsPresentationDefaults";
 import { clampEmissiveRadianceTexelSample } from "../core/emissiveNightLightsPolicy";
-import { longitudeDegFromMapX } from "../core/equirectangularProjection";
 
 export type EmissiveRasterSampleBuffer = Readonly<{
   width: number;
@@ -150,8 +149,8 @@ type EmissiveRadianceGrid = {
 const radianceGridByRaster = new WeakMap<EmissiveRasterSampleBuffer, EmissiveRadianceGrid>();
 
 /**
- * {@link sampleEquirectEmissiveRadianceLinear01} at the centre of every cell of a full-world grid,
- * row-major. City lights do not move, so the last grid is kept for each raster. Do not write to it.
+ * Mean emissive radiance of the texels inside every cell of a full-world grid, row-major. The mean,
+ * not one sample at the centre, so a city narrower than a cell still shows. City lights do not move, so the last grid is kept for each raster. Do not write to it.
  */
 export function emissiveRadianceGrid01(
   buf: EmissiveRasterSampleBuffer,
@@ -169,14 +168,23 @@ export function emissiveRadianceGrid01(
     return kept.radiance01;
   }
   const radiance01 = new Float64Array(widthPx * heightPx);
+  const { width: srcW, height: srcH, rgba } = buf;
   let p = 0;
   for (let j = 0; j < heightPx; j++) {
-    const latDeg = 90 - ((j + 0.5) / heightPx) * 180;
+    const y0 = Math.floor((j / heightPx) * srcH);
+    const y1 = Math.max(y0 + 1, Math.floor(((j + 1) / heightPx) * srcH));
     for (let i = 0; i < widthPx; i++) {
-      radiance01[p++] = sampleEquirectEmissiveRadianceLinear01(
-        buf,
-        longitudeDegFromMapX(i + 0.5, widthPx),
-        latDeg,
+      const x0 = Math.floor((i / widthPx) * srcW);
+      const x1 = Math.max(x0 + 1, Math.floor(((i + 1) / widthPx) * srcW));
+      let sum = 0;
+      for (let y = y0; y < y1; y++) {
+        for (let x = x0; x < x1; x++) {
+          const q = (y * srcW + x) * 4;
+          sum += linearLumaFromSrgb888(rgba[q]!, rgba[q + 1]!, rgba[q + 2]!);
+        }
+      }
+      radiance01[p++] = linearLumaToCompositionDriver01(
+        sum / ((x1 - x0) * (y1 - y0)),
         driverExponent,
       );
     }

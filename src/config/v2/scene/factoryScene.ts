@@ -78,7 +78,7 @@ import {
   DEFAULT_SCENE_MOONLIGHT_PRESENTATION_MODE,
 } from "../../../core/sceneIlluminationPresentationDefaults";
 import { DEFAULT_SUBLUNAR_MARKER_APPEARANCE } from "../../../core/sublunarMarkerAppearance";
-import { DEFAULT_BASE_MAP_PRESENTATION } from "../../baseMapPresentation";
+import { factoryBaseMapPresentationForMapId } from "../../baseMapAssetResolve";
 import { DEFAULT_EMISSIVE_COMPOSITION_ASSET_ID } from "../../emissiveCompositionAssetResolve";
 import {
   DEFAULT_CLOUD_PARTICIPATION_PRESENTATION,
@@ -381,7 +381,7 @@ export function factoryScene(): SceneConfig {
       id: DEFAULT_EQUIRECT_BASE_MAP_ID,
       visible: true,
       opacity: 1,
-      presentation: { ...DEFAULT_BASE_MAP_PRESENTATION },
+      presentation: factoryBaseMapPresentationForMapId(DEFAULT_EQUIRECT_BASE_MAP_ID),
     },
     layers: DEFAULT_STACK.map((row) => defaultRowForLayerId(row.id)!),
     illumination: {

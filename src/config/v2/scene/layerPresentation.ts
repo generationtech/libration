@@ -59,7 +59,10 @@ import {
   type SublunarMarkerAppearance,
   normalizeSublunarMarkerAppearance,
 } from "../../../core/sublunarMarkerAppearance";
-import { canonicalEquirectBaseMapIdForPersistence } from "../../baseMapAssetResolve";
+import {
+  canonicalEquirectBaseMapIdForPersistence,
+  factoryBaseMapPresentationForMapId,
+} from "../../baseMapAssetResolve";
 import {
   getBaseMapPresentationForMapId,
   setBaseMapPresentationForMapId,
@@ -74,16 +77,15 @@ import {
 } from "./layerParameters";
 import type { SceneConfig } from "./sceneTypes";
 
-/** Switches the base map, carrying the current look to a map that has none of its own yet. */
+/** Switches the base map. A map the user has not tuned starts with its own factory look. */
 export function applyBaseMapSelectionToScene(scene: SceneConfig, mapId: string): SceneConfig {
   const id = canonicalEquirectBaseMapIdForPersistence(mapId);
   const { baseMap } = scene;
-  const current = getBaseMapPresentationForMapId(
-    baseMap.id,
+  const presentation = getBaseMapPresentationForMapId(
+    id,
     baseMap.presentationByMapId,
-    baseMap.presentation,
+    factoryBaseMapPresentationForMapId(id),
   );
-  const presentation = getBaseMapPresentationForMapId(id, baseMap.presentationByMapId, current);
   return applyBaseMapPresentationToScene({ ...scene, baseMap: { ...baseMap, id } }, presentation);
 }
 

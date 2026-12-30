@@ -75,6 +75,8 @@ export function getGammaAdjustedCanvasForImage(
   }
   applyBaseMapGammaToRgba8(imageData.data, gamma);
   sctx.putImageData(imageData, 0, 0);
+  // A full-size map is about 58 MB, so only the one in use is kept.
+  cache.clear();
   cache.set(key, canvas);
   return canvas;
 }

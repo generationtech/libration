@@ -140,7 +140,7 @@ describe("LayersTab base-map presentation persistence", () => {
 
     const state = readSceneBaseMapState();
     expect(state.presentationByMapId?.["equirect-world-blue-marble-bm-v1"]?.brightness).toBe(1.25);
-    expect(state.presentationByMapId?.["equirect-world-legacy-v1"]?.brightness).toBe(1);
+    expect(state.presentationByMapId?.["equirect-world-blue-marble-tb-v1"]?.brightness).toBe(1);
   });
 
   it("reset display affects only the selected map-family entry", async () => {

@@ -24,6 +24,7 @@ import {
   DEFAULT_EQUIRECT_BASE_MAP_ID,
   getEquirectBaseMapOptionForId,
 } from "../../config/v2/sceneConfig";
+import { factoryBaseMapPresentationForMapId } from "../../config/baseMapAssetResolve";
 import { BaseMapStyleControl } from "./BaseMapStyleControl";
 
 function Harness({
@@ -128,8 +129,8 @@ describe("BaseMapStyleControl", () => {
     expect(readPresentation().contrast).toBe(0.7);
   });
 
-  it("shows source and license block for legacy default with packaged attribution", () => {
-    render(<Harness />);
+  it("shows source and license block for the legacy map with packaged attribution", () => {
+    render(<Harness baseMapId="equirect-world-legacy-v1" />);
     const block = screen.getByTestId("config-base-map-source-license");
     expect(block).toHaveAttribute("aria-label", "Source and license");
     expect(screen.getByText("Libration packaged reference map")).toBeInTheDocument();
@@ -170,7 +171,7 @@ describe("BaseMapStyleControl", () => {
   });
 
   it("exposes variantMode on catalog options", () => {
-    expect(getEquirectBaseMapOptionForId(DEFAULT_EQUIRECT_BASE_MAP_ID).variantMode).toBe("static");
+    expect(getEquirectBaseMapOptionForId("equirect-world-legacy-v1").variantMode).toBe("static");
     expect(getEquirectBaseMapOptionForId("equirect-world-blue-marble-bm-v1").variantMode).toBe(
       "monthOfYear",
     );
@@ -178,7 +179,7 @@ describe("BaseMapStyleControl", () => {
 
   it("does not show active UTC month for static families", () => {
     const julyMs = Date.UTC(2024, 6, 15);
-    render(<Harness productInstantMs={julyMs} />);
+    render(<Harness baseMapId="equirect-world-legacy-v1" productInstantMs={julyMs} />);
     expect(screen.queryByTestId("config-base-map-active-month")).not.toBeInTheDocument();
   });
 
@@ -203,7 +204,7 @@ describe("BaseMapStyleControl", () => {
     expect(screen.queryByTestId("config-base-map-active-month")).not.toBeInTheDocument();
   });
 
-  it("reset display restores defaults for all presentation fields", async () => {
+  it("reset display restores the map's own factory look for all presentation fields", async () => {
     const user = userEvent.setup();
     render(
       <Harness
@@ -219,6 +220,6 @@ describe("BaseMapStyleControl", () => {
       screen.getByRole("button", { name: "Reset base map display to defaults" }),
     );
     const p = readPresentation();
-    expect(p).toEqual({ ...DEFAULT_BASE_MAP_PRESENTATION });
+    expect(p).toEqual(factoryBaseMapPresentationForMapId(DEFAULT_EQUIRECT_BASE_MAP_ID));
   });
 });

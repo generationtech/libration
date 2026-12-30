@@ -17,6 +17,7 @@ import {
   applyCanvasStrokeStateForRenderLine,
 } from "../canvas/canvasPaintBridge.ts";
 import { getGammaAdjustedCanvasForImage } from "../canvas/canvasGammaRasterCache.ts";
+import { getScaledRasterForDraw } from "../canvas/canvasScaledRasterCache.ts";
 import { drawRenderPath2DItemOnCanvas } from "../canvas/canvasPathBridge.ts";
 import {
   canvasFontStringFromRenderTextFont,
@@ -235,9 +236,17 @@ function drawImageBlit(
   }
   const useGamma =
     gammaSetting !== undefined && gammaSetting !== 1 && Number.isFinite(gammaSetting);
-  const blitSource: CanvasImageSource = useGamma
+  const adjusted = useGamma
     ? (getGammaAdjustedCanvasForImage(img, item.src, gammaSetting) ?? img)
     : img;
+  const { a: scaleX, d: scaleY } = ctx.getTransform();
+  const blitSource =
+    getScaledRasterForDraw(
+      adjusted,
+      `${item.src}\u0000${useGamma ? gammaSetting : 1}`,
+      w * scaleX,
+      h * scaleY,
+    ) ?? adjusted;
   const prev = ctx.filter;
   if (cssFilter !== undefined && cssFilter !== "") {
     ctx.filter = cssFilter;

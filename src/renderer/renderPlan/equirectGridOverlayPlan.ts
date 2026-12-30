@@ -72,10 +72,8 @@ export function buildEquirectangularGridOverlayRenderPlan(
     options.readability?.nightVeil01,
     options.readability?.overlayReadabilityLiftScale01,
   );
-  const minorA = Math.min(0.38 * op, (0.07 + 0.2 * veil) * op);
-  const majorA = Math.min(0.42 * op, (0.16 + 0.18 * veil) * op);
-  const minorW = 1 + 0.75 * veil;
-  const majorW = 1 + 1.1 * veil;
+  const minorA = (0.07 + 0.06 * veil) * op;
+  const majorA = (0.16 + 0.08 * veil) * op;
 
   const lineMinor = `rgba(220, 230, 255, ${minorA})`;
   const lineMajor = `rgba(235, 242, 255, ${majorA})`;
@@ -97,7 +95,7 @@ export function buildEquirectangularGridOverlayRenderPlan(
         x2: x,
         y2: ySouth,
         stroke: major ? lineMajor : lineMinor,
-        strokeWidthPx: major ? majorW : minorW,
+        strokeWidthPx: 1,
       });
     }
   }
@@ -113,7 +111,7 @@ export function buildEquirectangularGridOverlayRenderPlan(
         x2: sceneXFromIdentityX((k + 1) * w, w, camera),
         y2: y,
         stroke: major ? lineMajor : lineMinor,
-        strokeWidthPx: major ? majorW : minorW,
+        strokeWidthPx: 1,
       });
     }
   }

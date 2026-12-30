@@ -22,6 +22,10 @@ import {
   resolveMonthOfYearRasterSrc,
   type MonthOfYearFamilyPaths,
 } from "./baseMapMonthResolve";
+import {
+  normalizeBaseMapPresentation,
+  type BaseMapPresentationConfig,
+} from "./baseMapPresentation";
 import type {
   BaseMapOption,
   BaseMapVariantMode,
@@ -213,6 +217,11 @@ function canonicalBaseMapId(id: string): string {
 }
 
 export const SUPPORTED_EQUIRECT_BASE_MAP_IDS = REGISTRY.map((entry) => entry.id);
+
+/** The presentation a map starts with: its catalog entry's, tuned to the image. */
+export function factoryBaseMapPresentationForMapId(id: string): BaseMapPresentationConfig {
+  return normalizeBaseMapPresentation(getEquirectBaseMapCatalogEntry(id).defaultPresentation);
+}
 
 export function resolveEquirectBaseMapAsset(id: string): EquirectBaseMapAsset {
   const canonicalId = canonicalBaseMapId(id);

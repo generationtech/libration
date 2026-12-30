@@ -21,6 +21,10 @@ import { mapXFromLongitudeDeg } from "../../core/equirectangularProjection";
 import { executeRenderPlanOnCanvas } from "./canvasRenderPlanExecutor";
 import { buildEquirectangularGridOverlayRenderPlan } from "./equirectGridOverlayPlan";
 
+function strokeAlpha(rgba: string): number {
+  return Number(/([\d.]+)\)$/.exec(rgba)?.[1]);
+}
+
 describe("buildEquirectangularGridOverlayRenderPlan", () => {
   it("returns no items for non-positive viewport dimensions", () => {
     expect(
@@ -122,7 +126,7 @@ describe("buildEquirectangularGridOverlayRenderPlan", () => {
     }
   });
 
-  it("boosts line alpha and stroke width when readability night veil is high", () => {
+  it("boosts line alpha, not width, when readability night veil is high", () => {
     const base = buildEquirectangularGridOverlayRenderPlan({
       viewportWidthPx: 720,
       viewportHeightPx: 360,
@@ -144,8 +148,8 @@ describe("buildEquirectangularGridOverlayRenderPlan", () => {
     expect(b0?.kind).toBe("line");
     expect(a0?.kind).toBe("line");
     if (b0?.kind === "line" && a0?.kind === "line") {
-      expect(b0.strokeWidthPx).toBeGreaterThan(a0.strokeWidthPx);
-      expect(b0.stroke.length).toBeGreaterThan(10);
+      expect(b0.strokeWidthPx).toBe(a0.strokeWidthPx);
+      expect(strokeAlpha(b0.stroke)).toBeGreaterThan(strokeAlpha(a0.stroke));
     }
   });
 
@@ -171,7 +175,7 @@ describe("buildEquirectangularGridOverlayRenderPlan", () => {
     expect(f0?.kind).toBe("line");
     expect(a0?.kind).toBe("line");
     if (f0?.kind === "line" && a0?.kind === "line") {
-      expect(a0.strokeWidthPx).toBeLessThan(f0.strokeWidthPx);
+      expect(strokeAlpha(a0.stroke)).toBeLessThan(strokeAlpha(f0.stroke));
     }
   });
 });

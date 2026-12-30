@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "defaultEquirectBaseMapId": "equirect-world-legacy-v1",
+  "defaultEquirectBaseMapId": "equirect-world-blue-marble-tb-v1",
   "entries": [
     {
       "id": "equirect-world-legacy-v1",
@@ -492,7 +492,7 @@
         "brightness": 1,
         "contrast": 1,
         "saturation": 1,
-        "gamma": 1
+        "gamma": 0.74
       },
       "capabilities": {
         "temporal": true,

@@ -35,17 +35,17 @@ export function applyBaseMapGammaToRgba8(
   if (gamma === 1 || !Number.isFinite(gamma)) {
     return;
   }
+  const adjusted = new Uint8Array(256);
+  for (let c = 0; c < 256; c++) {
+    adjusted[c] = Math.round(255 * Math.max(0, Math.min(1, Math.pow(c / 255, gamma))));
+  }
   const n = rgba.length;
   for (let i = 0; i < n; i += 4) {
-    const a = rgba[i + 3] ?? 255;
-    if (a === 0) {
+    if (rgba[i + 3] === 0) {
       continue;
     }
-    for (const ch of [0, 1, 2] as const) {
-      const c = rgba[i + ch]!;
-      const t = c / 255;
-      const o = 255 * Math.max(0, Math.min(1, Math.pow(t, gamma)));
-      rgba[i + ch] = Math.round(o);
-    }
+    rgba[i] = adjusted[rgba[i]!]!;
+    rgba[i + 1] = adjusted[rgba[i + 1]!]!;
+    rgba[i + 2] = adjusted[rgba[i + 2]!]!;
   }
 }

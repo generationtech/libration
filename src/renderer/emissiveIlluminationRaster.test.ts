@@ -50,19 +50,13 @@ describe("sampleEquirectEmissiveRadianceLinear01", () => {
 });
 
 describe("emissiveRadianceGrid01", () => {
-  it("samples the centre of each cell and is kept until the grid or the exponent changes", () => {
-    const buf = solidRaster(8, 4, [0, 0, 0]);
-    buf.rgba.set([255, 255, 255, 255], (1 * 8 + 6) * 4);
+  it("averages the texels of each cell, so no city is skipped, and is kept until the grid or the exponent changes", () => {
+    const buf = solidRaster(12, 6, [0, 0, 0]);
+    buf.rgba.set([255, 255, 255, 255], (3 * 12 + 8) * 4);
     const grid = emissiveRadianceGrid01(buf, 0.5, 6, 3);
-    expect(grid).toHaveLength(18);
-    expect(Math.max(...grid)).toBeGreaterThan(0);
-    for (let j = 0; j < 3; j++) {
-      for (let i = 0; i < 6; i++) {
-        const lonDeg = -180 + ((i + 0.5) / 6) * 360;
-        const latDeg = 90 - ((j + 0.5) / 3) * 180;
-        expect(grid[j * 6 + i]).toBe(sampleEquirectEmissiveRadianceLinear01(buf, lonDeg, latDeg, 0.5));
-      }
-    }
+    const expected = new Float64Array(18);
+    expected[1 * 6 + 4] = Math.sqrt(1 / 4);
+    grid.forEach((value, i) => expect(value).toBeCloseTo(expected[i]!, 10));
     expect(emissiveRadianceGrid01(buf, 0.5, 6, 3)).toBe(grid);
     expect(emissiveRadianceGrid01(buf, 0.9, 6, 3)).not.toEqual(grid);
     expect(emissiveRadianceGrid01(buf, 0.5, 4, 2)).toHaveLength(8);

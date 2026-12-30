@@ -29,6 +29,7 @@ import {
   normalizeBaseMapPresentationByMapId,
   setBaseMapPresentationForMapId,
 } from "../../baseMapPresentation";
+import { factoryBaseMapPresentationForMapId } from "../../baseMapAssetResolve";
 import { DEFAULT_CLOUDS_LAYER_OPACITY, defaultRowForLayerId, factoryScene } from "./factoryScene";
 import { normalizeSceneIlluminationInput } from "./illumination";
 import { normalizeLayerSourceParameters } from "./layerParameters";
@@ -128,9 +129,9 @@ function normalizeBaseMap(input: unknown): BaseMapConfig {
     typeof input.styleVariant === "string" && input.styleVariant.trim() !== ""
       ? input.styleVariant.trim()
       : undefined;
-  const presentation = normalizeBaseMapPresentation(
-    isPlainObject(input) ? input.presentation : undefined,
-  );
+  const presentation = isPlainObject(input.presentation)
+    ? normalizeBaseMapPresentation(input.presentation)
+    : factoryBaseMapPresentationForMapId(id);
   const presentationByMapIdFromInput = normalizeBaseMapPresentationByMapId(
     isPlainObject(input) ? input.presentationByMapId : undefined,
   );

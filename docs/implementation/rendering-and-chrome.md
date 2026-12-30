@@ -103,7 +103,8 @@ Plan builders live in `src/renderer/renderPlan/`, one per product concern (`scen
 - `canvasPaintBridge` — fills and strokes.
 - `canvasPathBridge` — path construction.
 - `bundledFontFaceLoader` / `bundledFontCanvasFamily` — font registration.
-- `canvasGammaRasterCache` — an offscreen cache keyed by image URL, natural pixel dimensions, and effective gamma, so a gamma-corrected base map is recomputed only when one of those changes.
+- `canvasGammaRasterCache` — an offscreen cache keyed by image URL, natural pixel dimensions, and effective gamma, so a gamma-corrected base map is recomputed only when one of those changes. It keeps one surface, the map in use.
+- `canvasScaledRasterCache` — a copy of a large raster at the device size it is drawn at, made once the same size has been asked for several times in a row. Drawing a 5400-pixel map every frame costs several milliseconds; drawing the copy does not. While the camera zooms, the original is drawn.
 
 The backend is mechanical. It decodes images, registers fonts, manages surfaces and caches, and issues draw calls. It does not read `SceneConfig`, does not know which base-map family is active, does not implement month-aware resolution, and does not interpret illumination modes. Its one upstream-facing signal is resource failure reporting — it can report that an image URL failed to load (`addEquirectBaseMapImageLoadFailure`), but the decision about what to do instead belongs upstream.
 

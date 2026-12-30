@@ -60,6 +60,7 @@ function createMockCanvas2DContext(): CanvasRenderingContext2D {
     stroke: vi.fn(),
     fill: vi.fn(),
     drawImage: vi.fn(),
+    getTransform: vi.fn(() => ({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 })),
     createLinearGradient: vi.fn(() => gradient),
     createRadialGradient: vi.fn(() => gradient),
     arc: vi.fn(),

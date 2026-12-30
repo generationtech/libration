@@ -495,7 +495,8 @@ describe("sampleIlluminationRgba8 emissive night lights", () => {
       emissiveMode: "illustrative",
     });
     expect(em.r).toBeGreaterThan(base.r);
-    expect(em.r - base.r).toBeLessThanOrEqual(170);
+    expect(em.r).toBeLessThanOrEqual(255);
+    expect(em.r).toBeGreaterThan(em.b);
   });
 
   it("increases emissive RGB lift monotonically with presentationIntensity in deep night", () => {

@@ -22,11 +22,11 @@ describe("getMoonlightPolicy", () => {
     expect(p.secondaryCoolIntensity).toBe(0);
   });
 
-  it("keeps illustrative coefficients aligned with historical product tuning", () => {
+  it("keeps the illustrative coefficients: moonlight stays dimmer than city lights", () => {
     const p = getMoonlightPolicy("illustrative");
-    expect(p.secondaryTransmittanceLiftMax).toBe(0.26);
+    expect(p.secondaryTransmittanceLiftMax).toBe(0.2);
     expect(p.secondaryCoolIntensity).toBe(1);
-    expect(p.coolTintB).toBe(112);
+    expect(p.coolTintB).toBe(72);
     expect(p.incidenceBroadWeight).toBe(0.66);
     expect(p.incidenceFocusPower).toBe(1.5);
   });

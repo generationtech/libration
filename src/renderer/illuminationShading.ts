@@ -47,7 +47,7 @@ import {
  */
 
 /** Max night-side overlay opacity (straight alpha). */
-export const NIGHT_DARKEN = 0.62;
+export const NIGHT_DARKEN = 0.8;
 
 /** Altitude where the day-side shading veil should be fully clear (shared with `nightVeilFromSolarAltitude`). */
 export const DAYLIGHT_CLEAR_ALTITUDE_DEG = ILLUMINATION_DAYLIGHT_CLEAR_ALTITUDE_DEG;
@@ -61,12 +61,12 @@ export { illuminationNightVeil01FromSolarAltitudeDeg };
  * Per-band tint anchors for attenuation color (kept deliberately low-luminance).
  * Tuned for smoother Gaussian blending between bands and a slightly cooler terminator read.
  */
-const C_DAY_GLOW = { r: 22, g: 28, b: 42 } as const;
+const C_DAY_GLOW = { r: 26, g: 40, b: 74 } as const;
 /** Terminator anchor; slightly cooler / deeper blue for a calmer horizon read. */
-const C_HORIZON = { r: 27, g: 35, b: 53 } as const;
-const C_CIVIL_END = { r: 19, g: 27, b: 47 } as const;
-const C_NAUT = { r: 12, g: 20, b: 36 } as const;
-const C_ASTRO = { r: 6, g: 10, b: 24 } as const;
+const C_HORIZON = { r: 30, g: 52, b: 104 } as const;
+const C_CIVIL_END = { r: 22, g: 46, b: 104 } as const;
+const C_NAUT = { r: 12, g: 32, b: 82 } as const;
+const C_ASTRO = { r: 6, g: 16, b: 46 } as const;
 const C_NIGHT = { r: 0, g: 0, b: 0 } as const;
 
 /**
@@ -82,7 +82,7 @@ const TWILIGHT_REFERENCE_ALTITUDES_DEG = {
 } as const;
 
 /** Maximum tint modulation contribution; this is not additional emitted alpha. */
-export const TWILIGHT_ATMOSPHERIC_ALPHA_MAX = 0.172;
+export const TWILIGHT_ATMOSPHERIC_ALPHA_MAX = 0.2;
 /**
  * Wider sigma smooths band coupling (anchors remain semantic, not hard edges).
  * Third narrow pass (Slice 2 queue **C**): slightly wider coupling after chromatic scientific
@@ -232,10 +232,10 @@ export interface CloudIlluminationInputs {
 }
 
 /**
- * Max additive RGB boost per channel at contribution 1 (bounded city-glow read).
- * Tuned for NASA Black Marble 2016 1° grayscale onboarded asset (low global mean, high urban tail).
+ * Max additive RGB boost per channel at contribution 1. Full scale, because each cell holds the mean
+ * radiance of its texels and only the brightest city cores come near 1.
  */
-const EMISSIVE_ADDITIVE_SCALE = 150;
+const EMISSIVE_ADDITIVE_SCALE = 255;
 const EMISSIVE_WARM_G = 0.9;
 const EMISSIVE_WARM_B = 0.62;
 

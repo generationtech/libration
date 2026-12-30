@@ -14,9 +14,9 @@
 import { useEffect, useState } from "react";
 import {
   type BaseMapPresentationConfig,
-  DEFAULT_BASE_MAP_PRESENTATION,
   normalizeBaseMapPresentation,
 } from "../../config/baseMapPresentation";
+import { factoryBaseMapPresentationForMapId } from "../../config/baseMapAssetResolve";
 import type { BaseMapOption } from "../../config/baseMapTypes";
 import { formatActiveUtcCivilMonthLabel } from "../../config/baseMapMonthResolve";
 import {
@@ -316,7 +316,7 @@ export function BaseMapStyleControl({
             type="button"
             className="config-button config-button--secondary"
             disabled={!mutable || !onPresentationChange}
-            onClick={() => onPresentationChange?.({ ...DEFAULT_BASE_MAP_PRESENTATION })}
+            onClick={() => onPresentationChange?.(factoryBaseMapPresentationForMapId(baseMapId))}
             aria-label="Reset base map display to defaults"
           >
             Reset display

@@ -375,9 +375,9 @@ describe("createLayerRegistryFromConfig", () => {
     };
     const registry = createLayerRegistryFromConfig(config);
     const layer = registry.getLayers().find((l) => l.id === "layer.baseMap.world");
-    const state = layer?.getState(createTimeContext(Date.now(), 0, false));
+    const state = layer?.getState(createTimeContext(Date.UTC(2024, 6, 15), 0, false));
     const data = state?.data as { kind: string; src: string } | undefined;
-    expect(data?.src).toBe("/maps/world-equirectangular.jpg");
+    expect(data?.src).toBe("/maps/variants/equirect-world-blue-marble-tb-v1/07.jpg");
     expect(scene.baseMap.id).not.toBe(DEFAULT_EQUIRECT_BASE_MAP_ID);
   });
 

@@ -13,7 +13,6 @@
 
 import { describe, expect, it } from "vitest";
 import {
-  DEFAULT_EQUIRECT_BASE_MAP_ID,
   resolveEquirectBaseMapAsset,
   resolveEquirectBaseMapImageSrc,
 } from "./baseMapAssetResolve";
@@ -27,7 +26,7 @@ describe("baseMapAssetResolve month-aware integration", () => {
     expect(resolveEquirectBaseMapImageSrc("equirect-world-topography-ne-v1", { productInstantMs: ms })).toBe(
       "/maps/world-equirectangular-topography.jpg",
     );
-    expect(resolveEquirectBaseMapImageSrc(DEFAULT_EQUIRECT_BASE_MAP_ID, { productInstantMs: ms })).toBe(
+    expect(resolveEquirectBaseMapImageSrc("equirect-world-legacy-v1", { productInstantMs: ms })).toBe(
       "/maps/world-equirectangular.jpg",
     );
   });
@@ -42,7 +41,7 @@ describe("baseMapAssetResolve month-aware integration", () => {
   it("unknown ids still resolve to the global default map raster", () => {
     const ms = Date.UTC(2024, 6, 15);
     expect(resolveEquirectBaseMapImageSrc("not-a-real-family", { productInstantMs: ms })).toBe(
-      "/maps/world-equirectangular.jpg",
+      "/maps/variants/equirect-world-blue-marble-tb-v1/07.jpg",
     );
   });
 
@@ -95,7 +94,7 @@ describe("baseMapAssetResolve month-aware integration", () => {
         productInstantMs: july,
         excludedImageSrcs: ex,
       }),
-    ).toBe("/maps/world-equirectangular.jpg");
+    ).toBe("/maps/variants/equirect-world-blue-marble-tb-v1/base.jpg");
   });
 
   it("static families fall back to the global default when the primary src is excluded", () => {
@@ -103,6 +102,6 @@ describe("baseMapAssetResolve month-aware integration", () => {
     const ex = new Set<string>(["/maps/world-equirectangular-political.jpg"]);
     expect(
       resolveEquirectBaseMapImageSrc("equirect-world-political-v1", { productInstantMs: ms, excludedImageSrcs: ex }),
-    ).toBe("/maps/world-equirectangular.jpg");
+    ).toBe("/maps/variants/equirect-world-blue-marble-tb-v1/base.jpg");
   });
 });

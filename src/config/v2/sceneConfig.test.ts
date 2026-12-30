@@ -548,7 +548,7 @@ describe("SceneConfig (Phase 1)", () => {
   });
 
   it("base map id drives resolved raster path via explicit registry entries", () => {
-    expect(resolveEquirectBaseMapImageSrc(DEFAULT_EQUIRECT_BASE_MAP_ID)).toBe(
+    expect(resolveEquirectBaseMapImageSrc("equirect-world-legacy-v1")).toBe(
       "/maps/world-equirectangular.jpg",
     );
     expect(resolveEquirectBaseMapImageSrc("equirect-world-political-v1")).toBe(
@@ -585,7 +585,7 @@ describe("SceneConfig (Phase 1)", () => {
   it("unknown base map ids safely fall back to the default registry entry", () => {
     const fallback = resolveEquirectBaseMapAsset("unknown-map");
     expect(fallback.id).toBe(DEFAULT_EQUIRECT_BASE_MAP_ID);
-    expect(fallback.src).toBe("/maps/world-equirectangular.jpg");
+    expect(fallback.src).toBe("/maps/variants/equirect-world-blue-marble-tb-v1/base.jpg");
   });
 
   it("legacy alias ids map to explicit canonical registry ids", () => {

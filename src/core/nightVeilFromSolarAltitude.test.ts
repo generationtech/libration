@@ -228,7 +228,7 @@ describe("LIB-056 candidate comparison", () => {
     const piecewise = rows.find((r) => r.id === "twilightAnchored")!;
     const cubic = rows.find((r) => r.id === "smoothstep")!;
 
-    expect(current.fullNightAlpha).toBeCloseTo(158.1, 1);
+    expect(current.fullNightAlpha).toBeCloseTo(204, 1);
     expect(linear.span2080AltDeg).toBeGreaterThan(current.span2080AltDeg);
     expect(piecewise.span2080AltDeg).toBeGreaterThan(current.span2080AltDeg * 0.9);
     expect(cubic.peakSlopePerDeg).toBeLessThan(current.peakSlopePerDeg);
