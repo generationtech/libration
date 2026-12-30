@@ -1,11 +1,11 @@
 # Development state
 
 Updated: 2026-12-30
-Status: IDLE
+Status: ACTIVE
 
 ## Active work item
 
-None. Next is Phase 4, finishing the scene view (saved camera and tracking, view in the URL, pinch zoom).
+[LIB-111](work/LIB-111-saved-and-linkable-view.md) — remember the map view, and put it in the address.
 
 ## Queue
 
@@ -19,13 +19,15 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-109](work/LIB-109-map-credit-and-phone-layout.md) — the miscredited map removed and the phone layout cleared.
+[LIB-110](work/LIB-110-pinch-zoom.md) — pinch to zoom on touch screens.
 
-Previous: [LIB-108](work/LIB-108-visual-refinement-follow-up.md) — hour numbers on narrow screens, plain Config labels, a way back to the factory look, and the map fleck.
+Previous: [LIB-109](work/LIB-109-map-credit-and-phone-layout.md) — the miscredited map removed and the phone layout cleared.
 
-Before that: [LIB-107](work/LIB-107-visual-refinement.md) — a new look for the map, the instrument, and the controls. Merged into `claude-era` with LIB-108 and LIB-109 on 2026-12-30.
+Before that: [LIB-108](work/LIB-108-visual-refinement-follow-up.md) — hour numbers on narrow screens, plain Config labels, a way back to the factory look, and the map fleck.
 
-Then: [LIB-106](work/LIB-106-frame-budget.md) — a frame budget, enforced by `./dev check`.
+Then: [LIB-107](work/LIB-107-visual-refinement.md) — a new look for the map, the instrument, and the controls. Merged into `claude-era` with LIB-108 and LIB-109 on 2026-12-30.
+
+And: [LIB-106](work/LIB-106-frame-budget.md) — a frame budget, enforced by `./dev check`.
 
 The LIB-093 commit (`bee96ba`) is where `main` and `cursor-era` sit.
 

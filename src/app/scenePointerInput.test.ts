@@ -99,6 +99,61 @@ describe("attachScenePointerInput", () => {
     expect(t.view.panning).toBe(true);
   });
 
+  it("zooms about two fingers, carries the map with them, and never selects", () => {
+    // Both fingers land on tracked-object ground: a pinch must not become a click.
+    t.pointer("pointerdown", 300, 300, 1);
+    t.pointer("pointerdown", 500, 300, 2);
+    t.pointer("pointermove", 200, 300, 1);
+    t.pointer("pointermove", 600, 300, 2);
+    expect(t.view.panning).toBe(true);
+    expect(t.view.camera.scale).toBeCloseTo(2);
+    // The spot midway between the fingers, 400 px across the scene, has not moved.
+    expect(t.view.camera.centerU).toBeCloseTo(0.4 + 0.1 / 2);
+
+    t.pointer("pointermove", 300, 300, 1);
+    t.pointer("pointermove", 700, 300, 2);
+    expect(t.view.camera.scale).toBeCloseTo(2);
+    expect(t.view.camera.centerU).toBeCloseTo(0.4);
+
+    t.pointer("pointerup", 700, 300, 2);
+    const afterPinch = t.view.camera;
+    t.pointer("pointermove", 400, 300, 1);
+    expect(t.view.camera.scale).toBe(afterPinch.scale);
+    expect(t.view.camera.centerU).toBeCloseTo(afterPinch.centerU - 0.05);
+    expect(t.onCameraAtDefault).toHaveBeenLastCalledWith(false);
+
+    t.pointer("pointerup", 300, 300, 1);
+    expect(t.view.panning).toBe(false);
+    expect(t.onSelection).not.toHaveBeenCalled();
+  });
+
+  it("ignores a third finger and stops at the zoom limits", () => {
+    t.pointer("pointerdown", 450, 300, 1);
+    t.pointer("pointerdown", 550, 300, 2);
+    t.pointer("pointerdown", 700, 400, 3);
+    t.pointer("pointermove", 900, 500, 3);
+    expect(t.view.camera).toEqual(IDENTITY_SCENE_CAMERA);
+    t.pointer("pointermove", 0, 300, 1);
+    t.pointer("pointermove", 1000, 300, 2);
+    expect(t.view.camera.scale).toBe(8);
+    t.pointer("pointermove", 480, 300, 1);
+    t.pointer("pointermove", 520, 300, 2);
+    expect(t.view.camera.scale).toBe(1);
+  });
+
+  it("takes over from the automatic scale of a position-locked map", () => {
+    t.view.select({ target: "sun", rememberedMode: "position" });
+    t.view.follow({ lonDeg: 0, latDeg: 23 });
+    t.pointer("pointerdown", 400, 300, 1);
+    t.pointer("pointerdown", 600, 300, 2);
+    t.pointer("pointermove", 800, 300, 2);
+    const { scale } = t.view.camera;
+    t.pointer("pointerup", 800, 300, 2);
+    t.pointer("pointerup", 400, 300, 1);
+    t.view.follow({ lonDeg: 0, latDeg: 10 });
+    expect(t.view.camera.scale).toBe(scale);
+  });
+
   it("shows what a click would do", () => {
     t.pointer("pointermove", 300, 300);
     expect(t.canvas.style.cursor).toBe("pointer");

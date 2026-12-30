@@ -11,7 +11,7 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
-/** Pointer and wheel input on the canvas: pan, zoom, hover, and click to track. */
+/** Pointer and wheel input on the canvas: pan, pinch, zoom, hover, and click to track. */
 
 import {
   SCENE_CAMERA_PAN_DRAG_THRESHOLD_PX,
@@ -26,11 +26,36 @@ import { applyTrackableMapObjectClick, pickTrackableMapObjectHit } from "../core
 import { canvasClientPointToSceneCss } from "../renderer/sceneViewportLayout";
 import type { MapView, ScenePoint } from "./mapView";
 
-type PanDrag = { pointerId: number; start: ScenePoint; origin: SceneCamera; active: boolean };
+type PanDrag = {
+  pointerId: number;
+  start: ScenePoint;
+  latest: ScenePoint;
+  origin: SceneCamera;
+  active: boolean;
+};
+
+type Finger = { readonly pointerId: number; at: ScenePoint };
+
+/** Two fingers on the map. The camera is always worked out from where they started. */
+type Pinch = {
+  fingers: readonly [Finger, Finger];
+  startMiddle: ScenePoint;
+  startSpan: number;
+  origin: SceneCamera;
+};
+
+const middle = ([a, b]: Pinch["fingers"]): ScenePoint => ({
+  x: (a.at.x + b.at.x) / 2,
+  y: (a.at.y + b.at.y) / 2,
+});
+
+const span = ([a, b]: Pinch["fingers"]): number =>
+  Math.max(1, Math.hypot(a.at.x - b.at.x, a.at.y - b.at.y));
 
 /** Starts listening; the returned function stops. */
 export function attachScenePointerInput(canvas: HTMLCanvasElement, view: MapView): () => void {
   let drag: PanDrag | null = null;
+  let pinch: Pinch | null = null;
 
   const scenePoint = (event: MouseEvent): ScenePoint | null =>
     view.layout &&
@@ -109,6 +134,7 @@ export function attachScenePointerInput(canvas: HTMLCanvasElement, view: MapView
     if (layout === null || point === null) {
       return false;
     }
+    session.latest = point;
     const dx = point.x - session.start.x;
     const dy = point.y - session.start.y;
     if (!session.active) {
@@ -130,12 +156,99 @@ export function attachScenePointerInput(canvas: HTMLCanvasElement, view: MapView
     return true;
   };
 
-  const onPointerDown = (event: PointerEvent): void => {
-    const start = event.button === 0 ? scenePoint(event) : null;
-    if (start === null) {
+  const startPinch = (first: Finger, second: Finger): void => {
+    const fingers = [first, second] as const;
+    pinch = {
+      fingers,
+      startMiddle: middle(fingers),
+      startSpan: span(fingers),
+      origin: view.camera,
+    };
+    drag = null;
+    view.beginPan();
+  };
+
+  /** Keeps the map under both fingers: they spread it, and carry it with them. */
+  const movePinch = (event: PointerEvent, session: Pinch): void => {
+    const { layout } = view;
+    const finger = session.fingers.find(({ pointerId }) => pointerId === event.pointerId);
+    const point = scenePointOutside(event);
+    if (layout === null || finger === undefined || point === null) {
       return;
     }
-    drag = { pointerId: event.pointerId, start, origin: view.camera, active: false };
+    finger.at = point;
+    const { origin, startMiddle } = session;
+    const size = {
+      widthPx: layout.scene.width,
+      heightPx: layout.scene.height,
+      verticalExtent: view.verticalExtent,
+    };
+    const zoomed = zoomSceneCameraAboutScenePoint({
+      ...size,
+      camera: origin,
+      nextScale: origin.scale * (span(session.fingers) / session.startSpan),
+      sceneX: startMiddle.x,
+      sceneY: startMiddle.y,
+    });
+    const now = middle(session.fingers);
+    view.camera = panSceneCameraBySceneDelta({
+      ...size,
+      camera: zoomed,
+      deltaSceneX: now.x - startMiddle.x,
+      deltaSceneY: now.y - startMiddle.y,
+    });
+    if (zoomed.scale !== origin.scale) {
+      view.coverPolicy = sceneCameraCoverPolicyAfterManualZoom(view.coverPolicy);
+    }
+  };
+
+  /** When one finger of a pinch lifts, the other goes on dragging the map. */
+  const endPinch = (event: PointerEvent, session: Pinch): void => {
+    if (canvas.hasPointerCapture(event.pointerId)) {
+      canvas.releasePointerCapture(event.pointerId);
+    }
+    const [first, second] = session.fingers;
+    if (event.pointerId !== first.pointerId && event.pointerId !== second.pointerId) {
+      return;
+    }
+    const remaining = event.pointerId === first.pointerId ? second : first;
+    pinch = null;
+    drag = {
+      pointerId: remaining.pointerId,
+      start: remaining.at,
+      latest: remaining.at,
+      origin: view.camera,
+      active: true,
+    };
+  };
+
+  const release = (event: PointerEvent): void => {
+    if (pinch !== null) {
+      endPinch(event, pinch);
+    } else {
+      endDrag(event);
+    }
+  };
+
+  const onPointerDown = (event: PointerEvent): void => {
+    const start = event.button === 0 ? scenePoint(event) : null;
+    if (start === null || pinch !== null) {
+      return;
+    }
+    if (drag !== null && drag.pointerId !== event.pointerId) {
+      startPinch(
+        { pointerId: drag.pointerId, at: drag.latest },
+        { pointerId: event.pointerId, at: start },
+      );
+    } else {
+      drag = {
+        pointerId: event.pointerId,
+        start,
+        latest: start,
+        origin: view.camera,
+        active: false,
+      };
+    }
     // Untrusted/synthetic PointerEvents throw on setPointerCapture and can
     // immediately fire lostpointercapture, aborting the drag session.
     if (event.isTrusted) {
@@ -148,6 +261,10 @@ export function attachScenePointerInput(canvas: HTMLCanvasElement, view: MapView
   };
 
   const onPointerMove = (event: PointerEvent): void => {
+    if (pinch !== null) {
+      movePinch(event, pinch);
+      return;
+    }
     if (drag !== null && event.pointerId === drag.pointerId && moveDrag(event, drag)) {
       return;
     }
@@ -159,7 +276,7 @@ export function attachScenePointerInput(canvas: HTMLCanvasElement, view: MapView
   const onPointerUp = (event: PointerEvent): void => {
     const isClick = drag !== null && event.pointerId === drag.pointerId && !drag.active;
     const point = scenePoint(event);
-    endDrag(event);
+    release(event);
     if (!isClick || point === null) {
       return;
     }
@@ -176,7 +293,7 @@ export function attachScenePointerInput(canvas: HTMLCanvasElement, view: MapView
   };
 
   const onPointerLeave = (): void => {
-    if (drag?.active === true) {
+    if (pinch !== null || drag?.active === true) {
       return;
     }
     view.pointer = null;
@@ -186,7 +303,7 @@ export function attachScenePointerInput(canvas: HTMLCanvasElement, view: MapView
   };
 
   const onPointerCancel = (event: PointerEvent): void => {
-    endDrag(event);
+    release(event);
     view.pointer = null;
   };
 
@@ -224,7 +341,7 @@ export function attachScenePointerInput(canvas: HTMLCanvasElement, view: MapView
   canvas.addEventListener("pointerup", onPointerUp, { signal });
   canvas.addEventListener("pointerleave", onPointerLeave, { signal });
   canvas.addEventListener("pointercancel", onPointerCancel, { signal });
-  canvas.addEventListener("lostpointercapture", endDrag, { signal });
+  canvas.addEventListener("lostpointercapture", release, { signal });
   canvas.addEventListener("wheel", onWheel, { passive: false, signal });
   return () => {
     listening.abort();

@@ -117,7 +117,7 @@ LIB-081 adds viewport-intersecting **display copies** of that already-projected 
 
 - Pointer move/leave/cancel on the canvas → earthquake hover via `canvasClientPointToSceneCss` (null in the top chrome band). Inverse camera is applied so hover matches painted discs while zoomed.
 - Hover is not click/select.
-- Wheel zoom on the scene strip (LIB-080). Pointer drag pan on the scene strip (LIB-081; 4 CSS px threshold; `touch-action: none`; no pinch).
+- Wheel zoom on the scene strip (LIB-080). Pointer drag pan on the scene strip (LIB-081; 4 CSS px threshold; `touch-action: none`), and two-finger pinch zoom (LIB-110).
 - `C` toggles Config; `Escape` closes it.
 - Config panel, launcher, eclipse info panel, and DEV scenario banner are DOM overlays, not scene layers.
 - ResizeObserver + `window.resize` rebuild the viewport and re-render.
@@ -463,7 +463,7 @@ Decisions that can be made now:
 Open questions that A1 (LIB-080) resolved:
 
 - Zoom is **pointer-stable** (world point under the pointer is preserved subject to clamp).
-- **Pinch** remains out of scope. A2 sets `touch-action: none` on the scene canvas so Pointer Events can pan; single-finger touch pan uses the same path as mouse. Pinch zoom is not implemented.
+- **Pinch** was left out of A1 and A2 and added by [LIB-110](../../work/LIB-110-pinch-zoom.md). A2 sets `touch-action: none` on the scene canvas so Pointer Events can pan; single-finger touch pan uses the same path as mouse.
 - Maximum scale is **8**.
 - Visible control is **Reset view** only (no +/- buttons).
 - Keyboard zoom is not required.
