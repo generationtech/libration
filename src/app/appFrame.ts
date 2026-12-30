@@ -388,7 +388,7 @@ function followTrackedObject(
 }
 
 function reportClickedPlace(
-  { clickedPlace, layout, camera, frame }: MapView,
+  { clickedPlace, timeZones, layout, camera, frame }: MapView,
   listener: AppFrameListener,
   nowMs: number,
   hour12: boolean,
@@ -405,7 +405,7 @@ function reportClickedPlace(
     frame,
   });
   listener.onClickedPlace(
-    describeMapPoint(clickedPlace, nowMs, hour12),
+    describeMapPoint(clickedPlace, nowMs, hour12, timeZones),
     at && { x: (scene.x + at.x) / canvasCssWidth, y: (scene.y + at.y) / canvasCssHeight },
   );
 }

@@ -30,6 +30,7 @@ import {
 } from "../core/sceneCamera";
 import { nearestEquivalentLongitudeDeg } from "../core/longitudeContinuity";
 import { geographicViewOf, sceneCameraOf, viewBetween, type GeographicView } from "../core/mapGlide";
+import type { TimeZoneGrid } from "../core/timeZoneGrid";
 import type { MapPoint } from "../core/mapPoint";
 import {
   nextAnchorContinuousLonDeg,
@@ -88,6 +89,8 @@ export class MapView {
   pointer: ScenePoint | null = null;
   /** The place the user clicked, kept while the map moves under it. */
   clickedPlace: MapPoint | null = null;
+  /** For the clock at the clicked place; null until a place has been clicked and it has loaded. */
+  timeZones: TimeZoneGrid | null = null;
   /** Called when the user changes the view, but not when the view changes by itself. */
   onUserChange: (() => void) | null = null;
   private anchorLonDeg: number | null = null;

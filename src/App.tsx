@@ -11,6 +11,7 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 import { clockSpeed, isClockPaused } from "./app/timeNavigation";
+import { loadTimeZoneGrid } from "./app/timeZoneGridLoader";
 import {
   useCallback,
   useEffect,
@@ -58,7 +59,7 @@ import {
   resolveStartupWorkingV2,
 } from "./config/v2/workingV2Persistence";
 import { resolveReferenceFrameCivilTimeZone } from "./core/displayTimeReference";
-import type { MapPointText } from "./core/mapPoint";
+import { isSameMapPointText, type MapPointText } from "./core/mapPoint";
 import { isIdentitySceneCamera } from "./core/sceneCamera";
 import {
   isTrackingModeActive,
@@ -188,6 +189,17 @@ export default function App() {
   const [readoutTopPx, setReadoutTopPx] = useState(0);
   const [clickedPlace, setClickedPlace] = useState<MapPointText | null>(null);
   const clickedPlaceRef = useRef<HTMLDivElement | null>(null);
+  const isPlaceClicked = clickedPlace !== null;
+  useEffect(() => {
+    if (isPlaceClicked && view.timeZones === null) {
+      loadTimeZoneGrid().then(
+        (timeZones) => {
+          view.timeZones = timeZones;
+        },
+        (error: unknown) => console.warn("No clock time for clicked places:", error),
+      );
+    }
+  }, [isPlaceClicked, view]);
   const controlsRef = useRef<HTMLDivElement | null>(null);
   const [controlsHeightPx, setControlsHeightPx] = useState(0);
 
@@ -439,9 +451,7 @@ export default function App() {
       onMapTop: setMapTopPx,
       onReadoutTop: setReadoutTopPx,
       onClickedPlace: (text, at) => {
-        setClickedPlace((shown) =>
-          shown?.position === text?.position && shown?.solarTime === text?.solarTime ? shown : text,
-        );
+        setClickedPlace((shown) => (isSameMapPointText(shown, text) ? shown : text));
         if (clickedPlaceRef.current) {
           placeMapPointReadout(clickedPlaceRef.current, at);
         }

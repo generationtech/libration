@@ -24,11 +24,12 @@ export function placeMapPointReadout(element: HTMLElement, place: CanvasPlace | 
   if (place !== null) {
     element.style.left = `${place.x * 100}%`;
     element.style.top = `${place.y * 100}%`;
+    element.style.setProperty("--place-y", String(place.y));
     element.classList.toggle("map-point--card-left", place.x > 0.5);
   }
 }
 
-/** Marks a clicked place and says where it is and what time the Sun gives it. */
+/** Marks a clicked place and says where it is, and its time by the clock and by the Sun. */
 export function MapPointReadout(props: {
   text: MapPointText;
   onClose: () => void;
@@ -40,9 +41,26 @@ export function MapPointReadout(props: {
       <section className="map-point__card" aria-label="Clicked place">
         <div>
           <p className="map-point__position">{props.text.position}</p>
+          {props.text.clocks.map(({ time, zone }) => (
+            <p key={zone} className="map-point__time">
+              <span>{time}</span>
+              <br />
+              {zone}
+            </p>
+          ))}
           <p className="map-point__time">
             Solar time <span>{props.text.solarTime}</span>
           </p>
+          {props.text.clocks.length > 0 ? (
+            <a
+              className="map-point__credit"
+              href="https://www.openstreetmap.org/copyright"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Time zones © OpenStreetMap
+            </a>
+          ) : null}
         </div>
         <button
           type="button"

@@ -13,9 +13,15 @@
 
 const MS_PER_HOUR = 3_600_000;
 
+/** Making one is much slower than using it, and some callers ask every frame. */
+const offsetFormats = new Map<string, Intl.DateTimeFormat>();
+
 function parseGmtLongOffsetToHours(s: string | undefined): number | undefined {
   if (!s) {
     return undefined;
+  }
+  if (s === "GMT") {
+    return 0;
   }
   const m = s.match(/GMT([+-])(\d{1,2})(?::(\d{2}))?/);
   if (!m) {
@@ -33,10 +39,12 @@ function parseGmtLongOffsetToHours(s: string | undefined): number | undefined {
  */
 export function utcOffsetHoursForTimeZone(nowMs: number, timeZone: string): number {
   const d = new Date(nowMs);
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone,
-    timeZoneName: "longOffset",
-  }).formatToParts(d);
+  let format = offsetFormats.get(timeZone);
+  if (!format) {
+    format = new Intl.DateTimeFormat("en-US", { timeZone, timeZoneName: "longOffset" });
+    offsetFormats.set(timeZone, format);
+  }
+  const parts = format.formatToParts(d);
   const tzName = parts.find((p) => p.type === "timeZoneName")?.value;
   const parsed = parseGmtLongOffsetToHours(tzName);
   if (parsed !== undefined) {

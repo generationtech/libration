@@ -51,6 +51,7 @@ An ADR belongs here when a future developer could plausibly reconsider the decis
 | [0043](0043-zoomed-maps-are-sharpened-by-bundled-tiles.md) | Zoomed maps are sharpened by bundled tiles over the whole image | Accepted |
 | [0044](0044-time-navigation-is-runtime-state.md) | Moving the shown time is runtime state, not configuration | Accepted |
 | [0045](0045-archives-followed-by-product-time.md) | Live layers follow the shown time through archives | Accepted |
+| [0046](0046-bundled-time-zone-grid.md) | Time zones come from a bundled OpenStreetMap grid | Accepted |
 
 Format: `NNNN-short-title.md`, with Context, Decision, Consequences, and Status.
 

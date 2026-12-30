@@ -26,7 +26,9 @@ A change of target or mode, a target that stops being available, and Reset view 
 
 A click that hits no trackable object sets `MapView.clickedPlace`, which is neither saved nor linked. `src/core/mapPoint.ts` inverts the scene mapping to find the place, puts it back on whichever world copy is in view, and describes it. Beyond a pole there is no place. Latitude and longitude get two decimals when the map is zoomed in far enough to tell them apart, else one.
 
-The time is apparent solar time, reckoned from the subsolar longitude, so noon falls where the Sun is drawn. It is not the clock time there, for which the app has no time zone boundaries. It is written in 12 or 24 hours as the top band is.
+It gives the clock time there and the solar time, in 12 or 24 hours as the top band is. Solar time is apparent, reckoned from the subsolar longitude, so noon falls where the Sun is drawn.
+
+The clock comes from a bundled grid of time zones, 0.02° a cell ([ADR 0046](../decisions/0046-bundled-time-zone-grid.md)). `src/core/timeZoneGrid.ts` reads it and describes the format; `src/app/timeZoneGridLoader.ts` loads it at the first click, and until then, or if it fails, the card has solar time only. Offsets come from `Intl` at the time on screen. A place claimed by two zones gets a clock for each while they disagree. At sea the clock is the whole hour nearest the longitude, and south of 60° S a place without a zone gets none.
 
 `renderAppFrame` reports the text and the position through `AppFrameListener.onClickedPlace` every frame. `App` moves the readout (`src/components/mapPoint/`) directly, and renders it again only when its text changes. Escape closes Config if it is open, otherwise the readout.
 

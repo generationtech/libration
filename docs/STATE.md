@@ -20,27 +20,29 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-123](work/LIB-123-moon-orbit.md) — the Moon's distance, perigee, apogee, and nodes, with the nodes marked on the lunar locus.
+[LIB-124](work/LIB-124-clock-time.md) — clicked places give their clock time as well as solar time.
 
-Previous: [LIB-122](work/LIB-122-lunar-horizon.md) — an optional line where the Moon is rising and setting, and a tint where it is up in a dark sky.
+Previous: [LIB-123](work/LIB-123-moon-orbit.md) — the Moon's distance, perigee, apogee, and nodes, with the nodes marked on the lunar locus.
 
-Before that: [LIB-121](work/LIB-121-sky-panel.md) — a panel with the Sun and Moon over the reference city: altitude, direction, rise, and set.
+Before that: [LIB-122](work/LIB-122-lunar-horizon.md) — an optional line where the Moon is rising and setting, and a tint where it is up in a dark sky.
 
-Then: [LIB-120](work/LIB-120-animated-moves.md) — the map glides when the target changes or the view is reset.
+Then: [LIB-121](work/LIB-121-sky-panel.md) — a panel with the Sun and Moon over the reference city: altitude, direction, rise, and set.
 
-Before that: [LIB-119](work/LIB-119-click-to-inspect.md) — click the map to read the latitude, longitude, and solar time of a place.
+Before that: [LIB-120](work/LIB-120-animated-moves.md) — the map glides when the target changes or the view is reset.
 
-Then: [LIB-118](work/LIB-118-past-clouds.md) — clouds of the time shown, from archived satellite images.
+Then: [LIB-119](work/LIB-119-click-to-inspect.md) — click the map to read the latitude, longitude, and solar time of a place.
 
-Before that: [LIB-117](work/LIB-117-past-iss.md) — the ISS at the time shown, from archived orbits.
+Before that: [LIB-118](work/LIB-118-past-clouds.md) — clouds of the time shown, from archived satellite images.
 
-Then: [LIB-116](work/LIB-116-past-earthquakes.md) — earthquakes of the time shown, from the USGS catalogue.
+Then: [LIB-117](work/LIB-117-past-iss.md) — the ISS at the time shown, from archived orbits.
 
-Before that: [LIB-115](work/LIB-115-timeline.md) — a timeline that moves the shown time.
+Before that: [LIB-116](work/LIB-116-past-earthquakes.md) — earthquakes of the time shown, from the USGS catalogue.
 
-Then: [LIB-114](work/LIB-114-visible-lunar-locus.md) — the lunar locus is silver instead of near-black, so it can be seen.
+Then: [LIB-115](work/LIB-115-timeline.md) — a timeline that moves the shown time.
 
-Before that: [LIB-113](work/LIB-113-density-by-zoom.md) — a finer grid and more earthquake labels as the map is zoomed in.
+Before that: [LIB-114](work/LIB-114-visible-lunar-locus.md) — the lunar locus is silver instead of near-black, so it can be seen.
+
+Then: [LIB-113](work/LIB-113-density-by-zoom.md) — a finer grid and more earthquake labels as the map is zoomed in.
 
 Earlier: [LIB-107](work/LIB-107-visual-refinement.md) — a new look for the map, the instrument, and the controls. Merged into `claude-era` with LIB-108 and LIB-109 on 2026-12-30.
 

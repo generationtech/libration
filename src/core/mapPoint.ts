@@ -24,6 +24,8 @@ import { canonicalLongitudeDeg, wrappedLongitudeDeltaDeg } from "./longitudeCont
 import type { SceneReferenceFrame } from "./sceneReferenceFrame";
 import { subsolarPoint } from "./subsolarPoint";
 import { formatWallClockInTimeZone } from "./timeFormat";
+import { timeZonesAt, type TimeZoneGrid } from "./timeZoneGrid";
+import { utcOffsetHoursForTimeZone } from "./timeZoneOffset";
 
 export type MapPoint = {
   readonly lonDeg: number;
@@ -39,7 +41,15 @@ export type MapPointView = {
   readonly frame: SceneReferenceFrame;
 };
 
-export type MapPointText = { readonly position: string; readonly solarTime: string };
+/** A clock there: its weekday and time, and whose time that is. */
+export type MapPointClock = { readonly time: string; readonly zone: string };
+
+export type MapPointText = {
+  readonly position: string;
+  readonly solarTime: string;
+  /** Usually one. Two where two zones claim the place and disagree; none while it is not known. */
+  readonly clocks: readonly MapPointClock[];
+};
 
 /** The place under a point of the scene, or null beyond a pole. */
 export function mapPointAtScenePoint(
@@ -72,7 +82,12 @@ export function scenePointOfMapPoint(
   return inView <= widthPx && y >= 0 && y <= heightPx ? { x: inView, y } : null;
 }
 
-export function describeMapPoint(point: MapPoint, utcMs: number, hour12: boolean): MapPointText {
+export function describeMapPoint(
+  point: MapPoint,
+  utcMs: number,
+  hour12: boolean,
+  timeZones: TimeZoneGrid | null,
+): MapPointText {
   const angle = (deg: number, positive: string, negative: string): string => {
     const size = Math.abs(deg).toFixed(point.decimals);
     return Number(size) % 180 === 0 ? `${size}°` : `${size}° ${deg > 0 ? positive : negative}`;
@@ -82,7 +97,77 @@ export function describeMapPoint(point: MapPoint, utcMs: number, hour12: boolean
     solarTime: formatWallClockInTimeZone(solarClockMs(point.lonDeg, utcMs), "UTC", hour12, {
       includeSeconds: false,
     }),
+    clocks: timeZones ? clocksAt(point, utcMs, hour12, timeZones) : [],
   };
+}
+
+export function isSameMapPointText(a: MapPointText | null, b: MapPointText | null): boolean {
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
+/** South of this, a place without a zone may be ice as well as sea, so nothing is said of it. */
+const ANTARCTIC_LAT_DEG = -60;
+
+function clocksAt(
+  point: MapPoint,
+  utcMs: number,
+  hour12: boolean,
+  timeZones: TimeZoneGrid,
+): MapPointClock[] {
+  const clock = (offsetHours: number, whose: string): MapPointClock => {
+    const localMs = utcMs + offsetHours * 3_600_000;
+    const time = formatWallClockInTimeZone(localMs, "UTC", hour12, { includeSeconds: false });
+    return {
+      time: `${weekdayFormat.format(localMs)} ${time}`,
+      zone: [whose, formatOffset(offsetHours)].filter(Boolean).join(", "),
+    };
+  };
+  const zones = timeZonesAt(timeZones, point);
+  if (zones.length === 0) {
+    // Ships keep the whole hour nearest their longitude.
+    return point.latDeg < ANTARCTIC_LAT_DEG ? [] : [clock(Math.round(point.lonDeg / 15), "At sea")];
+  }
+  const namesByOffset = new Map<number, string[]>();
+  for (const zone of zones) {
+    const offsetHours = zoneOffsetHours(zone, utcMs);
+    if (offsetHours !== null) {
+      const names = namesByOffset.get(offsetHours) ?? [];
+      namesByOffset.set(offsetHours, [...names, zonePlaceName(zone)]);
+    }
+  }
+  return [...namesByOffset].map(([offsetHours, names]) => {
+    const place = names.filter(Boolean).join(" or ");
+    return clock(offsetHours, place && `${place} time`);
+  });
+}
+
+const weekdayFormat = new Intl.DateTimeFormat(undefined, { weekday: "short", timeZone: "UTC" });
+
+/** Null when this browser's time zone data is older than the zone. */
+function zoneOffsetHours(zone: string, utcMs: number): number | null {
+  try {
+    return utcOffsetHoursForTimeZone(utcMs, zone);
+  } catch {
+    return null;
+  }
+}
+
+/** The place an IANA zone is named after: "Buenos Aires" of America/Argentina/Buenos_Aires. */
+function zonePlaceName(zone: string): string {
+  if (zone.startsWith("Etc/")) {
+    return "";
+  }
+  const place = zone.slice(zone.lastIndexOf("/") + 1).replace(/_/g, " ");
+  return place === "DumontDUrville" ? "Dumont d’Urville" : place;
+}
+
+function formatOffset(offsetHours: number): string {
+  const minutes = Math.round(Math.abs(offsetHours) * 60);
+  if (minutes === 0) {
+    return "UTC";
+  }
+  const rest = minutes % 60 === 0 ? "" : `:${String(minutes % 60).padStart(2, "0")}`;
+  return `UTC${offsetHours < 0 ? "−" : "+"}${Math.floor(minutes / 60)}${rest}`;
 }
 
 const MS_PER_DEGREE = 86_400_000 / 360;

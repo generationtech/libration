@@ -37,7 +37,8 @@
   line-height: 1.4;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  transform: translateY(-50%);
+  /* Beside the place, and as far up its own height as the place is down the canvas: never cut off. */
+  transform: translateY(calc(var(--place-y, 0.5) * -100%));
   pointer-events: auto;
 }
 
@@ -60,6 +61,24 @@
 
 .map-point__time span {
   color: var(--ivory);
+}
+
+.map-point__time + .map-point__time {
+  margin-top: 0.25rem;
+}
+
+.map-point__credit {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--ivory-faint);
+  font-size: 0.6875rem;
+  text-decoration: none;
+}
+
+.map-point__credit:hover,
+.map-point__credit:focus-visible {
+  color: var(--ivory);
+  text-decoration: underline;
 }
 
 .map-point__close {

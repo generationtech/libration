@@ -19,6 +19,7 @@ import {
   anchoredSceneReferenceFrame,
 } from "./sceneReferenceFrame";
 import { subsolarPoint } from "./subsolarPoint";
+import type { TimeZoneGrid } from "./timeZoneGrid";
 
 const size = { widthPx: 1440, heightPx: 720 };
 const whole = { ...size, camera: IDENTITY_SCENE_CAMERA, frame: EARTH_FIXED_SCENE_REFERENCE_FRAME };
@@ -67,7 +68,7 @@ describe("scenePointOfMapPoint", () => {
 describe("describeMapPoint", () => {
   const at = Date.parse("2030-06-15T12:00:00Z");
   const position = (lonDeg: number, latDeg: number) =>
-    describeMapPoint({ lonDeg, latDeg, decimals: 1 }, at, false).position;
+    describeMapPoint({ lonDeg, latDeg, decimals: 1 }, at, false, null).position;
 
   it("names hemispheres, except on their borders", () => {
     expect(position(-118.24, 34.05)).toBe("34.0° N, 118.2° W");
@@ -79,10 +80,60 @@ describe("describeMapPoint", () => {
   it("has noon under the Sun and midnight opposite it", () => {
     const sunLon = subsolarPoint(at).lonDeg + 0.01;
     const time = (lonDeg: number, hour12: boolean) =>
-      describeMapPoint({ lonDeg, latDeg: 0, decimals: 1 }, at, hour12).solarTime;
+      describeMapPoint({ lonDeg, latDeg: 0, decimals: 1 }, at, hour12, null).solarTime;
     expect(time(sunLon, false)).toBe("12:00");
     expect(time(sunLon + 45, false)).toBe("15:00");
     expect(time(sunLon + 45, true)).toMatch(/^3:00\sPM$/);
     expect(time(sunLon + 180, false)).toBe("00:00");
+  });
+});
+
+describe("the clock at a place", () => {
+  /** One row of cells: zones by longitude, 90 degrees each. */
+  const timeZones = (areas: string[][]): TimeZoneGrid => ({
+    release: "test",
+    rows: 2,
+    areas,
+    rowStarts: Uint32Array.from([0, 4, 8]),
+    columns: Uint16Array.from([0, 1, 2, 3, 0, 1, 2, 3]),
+    areaOfRun: Uint16Array.from([0, 1, 2, 3, 0, 1, 2, 3]),
+  });
+  const grid = timeZones([
+    [],
+    ["America/Argentina/Buenos_Aires"],
+    ["Asia/Shanghai", "Asia/Urumqi"],
+    ["Asia/Hebron", "Asia/Jerusalem"],
+  ]);
+  const clocks = (lonDeg: number, utcMs: number, latDeg = 10) =>
+    describeMapPoint({ lonDeg, latDeg, decimals: 1 }, utcMs, false, grid).clocks;
+  const winter = Date.UTC(2026, 0, 15, 22, 30);
+
+  it("is named after its zone, on the weekday it is there", () => {
+    expect(clocks(-45, winter)).toEqual([
+      { time: "Thu 19:30", zone: "Buenos Aires time, UTC−3" },
+    ]);
+  });
+
+  it("is given twice where two zones claim the place and disagree", () => {
+    expect(clocks(45, winter)).toEqual([
+      { time: "Fri 06:30", zone: "Shanghai time, UTC+8" },
+      { time: "Fri 04:30", zone: "Urumqi time, UTC+6" },
+    ]);
+  });
+
+  it("is given once while they agree", () => {
+    expect(clocks(135, winter)).toEqual([
+      { time: "Fri 00:30", zone: "Hebron or Jerusalem time, UTC+2" },
+    ]);
+  });
+
+  it("follows the longitude at sea, and is not guessed on Antarctic ice", () => {
+    expect(clocks(-100, winter)).toEqual([{ time: "Thu 15:30", zone: "At sea, UTC−7" }]);
+    expect(clocks(-100, winter, -75)).toEqual([]);
+  });
+
+  it("is not given before the zones are known", () => {
+    const point = { lonDeg: 0, latDeg: 0, decimals: 1 };
+    expect(describeMapPoint(point, winter, false, null).clocks).toEqual([]);
   });
 });
