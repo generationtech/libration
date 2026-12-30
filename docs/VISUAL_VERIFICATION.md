@@ -1,12 +1,14 @@
 # Visual verification
 
-This document owns how a Cursor coding agent verifies visual changes against the running Libration application.
+This document owns how visual changes are verified against the running Libration application, and the catalog of scenarios used to do it.
 
-It is a development procedure, not a screenshot-regression framework. Inspection is qualitative. Pixel-perfect comparison is not claimed and is not required.
+Verification is done by the agent, unattended: the application is rendered in headless Chromium inside the development container, captured to PNG, and the PNG is looked at. Nobody sends screenshots to anybody.
+
+Inspection is a judgement about what the image shows. Pixel comparison is used to find *where* something changed; it does not decide whether the change is right.
 
 ## When visual verification is required
 
-Perform it when a work item can materially alter rendered output, including changes to:
+When a work item can alter rendered output, including changes to:
 
 - rendering, `RenderPlan`, or backends
 - scene layers, maps/substrates, illumination
@@ -15,52 +17,66 @@ Perform it when a work item can materially alter rendered output, including chan
 - configuration controls whose visible behaviour changes
 - visual assets, CSS, or UI presentation
 
-Do not require it for changes that cannot affect rendered output, such as documentation-only work.
+If it is uncertain whether a change can affect rendering, verify. A work item that requires visual verification is not complete without it.
 
-If it is uncertain whether a change can affect rendering, perform visual verification.
+## The harness
 
-A work item that requires visual verification cannot be marked complete without it. If it cannot be performed, record the limitation and leave the item `active` or `blocked`.
-
-## How to run Libration
+`./dev shot` starts a private Vite dev server and headless Chromium in one container, opens the application at a fixed viewport, waits until the frame stops changing, and writes PNGs under `.artifacts/visual/` (git-ignored). Read a PNG to see it.
 
 ```bash
-npm run dev
+./dev shot baseline                      # one scenario -> .artifacts/visual/shots/baseline.png
+./dev shot solar-eclipse-2017 --param eclipseStation=ge
+./dev shot --all --out .artifacts/visual/after
+./dev shot                               # ordinary startup, no scenario ("plain")
+./dev shot --list                        # scenario ids
+./dev shot --help                        # every option
 ```
 
-The Vite dev server listens at **http://localhost:1420** (`strictPort: true`).
+Facts worth knowing:
 
-Named visual scenarios use:
+- **Captures are repeatable.** Scenarios pause product time and disable live feeds, and the browser, fonts, and software renderer are pinned by the container. The same source produces byte-identical PNGs across runs; all 27 scenarios were confirmed identical between two independent captures when the harness was installed (LIB-094). Any pixel difference between two captures of a scenario is therefore caused by a source change.
+- **It runs with no network.** A capture cannot depend on a live feed. To verify live Clouds, earthquakes, or ISS, pass `--online` as the first argument (`./dev shot --online ...`).
+- **It is independent of `./dev up`.** The harness uses its own server on a private port; the LAN dev server on 1420 can be running or not.
+- **A full run takes about a minute** for all scenarios, about ten seconds for one.
+- Each capture reports the DEV banner text, uncaught page errors, console errors, failed requests, and whether the frame settled. An unknown scenario or an uncaught page error fails the run.
 
-```text
-http://localhost:1420/?scenario=<id>
+### Interaction
+
+`--do` applies steps in order before the final capture. Use it for anything a pointer or keyboard would do:
+
+```bash
+./dev shot milky-way \
+  --do key:c --do shot:config-open --do key:Escape \
+  --do 'select:[data-testid=tracking-target-select]=Moon' \
+  --do 'wheel:@960,600,-400'
 ```
 
-Example: `http://localhost:1420/?scenario=baseline`
+Verbs: `key`, `click`, `hover`, `wheel`, `drag`, `select`, `fill`, `check`, `uncheck`, `wait`, `shot` (intermediate capture), `eval` (print a page expression). Selectors are Playwright selectors (`text=Layers`, CSS, `data-testid`); `@x,y` is a CSS-pixel point. The canvas is `aria-hidden`: scene content is reachable only by coordinates, so read a capture first to find where to click.
 
-Open that URL in **Cursor’s built-in browser**. Do not substitute Playwright, Puppeteer, MCP browser servers, or screenshot tooling.
+When a check needs logic the verbs cannot express — loops, timing, reading state between steps — write a short script against `tools/visual/harness.ts` and run it with `./dev visual-run <script.ts>`. Keep throwaway scripts under `.artifacts/`.
+
+### Before/after comparison
+
+For any change that is not supposed to move pixels everywhere, compare against the committed state:
+
+```bash
+./dev shot --all --ref HEAD --out .artifacts/visual/before      # from a clean worktree of HEAD
+./dev shot --all --out .artifacts/visual/after --compare .artifacts/visual/before
+```
+
+`--ref` captures any commit without disturbing the working tree. `--compare` reports, per scenario, identical or the count, fraction, largest channel delta, and bounding box of differing pixels, and writes a diff image (changed pixels in magenta) to `<out>-diff/`.
+
+Use the comparison in both directions: scenarios that were meant to change should show a difference where expected and nowhere else; scenarios that were not meant to change should be identical. An unexpected difference is a finding until explained. Then look at the after-image itself — a diff says a pixel moved, not that the result is good.
 
 ## Canonical viewport
 
-**1920 × 1080 CSS pixels** is the canonical verification viewport.
+**1920 × 1080 CSS pixels** at device scale factor 1 is the canonical verification viewport and the harness default. `--viewport WxH` and `--dpr n` change it; use them when the work item is about layout at other sizes, not as a ritual device matrix.
 
-It is not the only supported resolution. Do not invent a device matrix.
-
-If Cursor cannot programmatically guarantee that exact size, use the closest controllable 1920×1080 browser viewport and **report the limitation** rather than claiming exactness.
+The viewport is set before navigation, so the canvas initializes at that size.
 
 ### README and docs PNG capture
 
-A PNG that is nominally 1920×1080 is not proof of one Libration viewport. LIB-022’s `Page.captureScreenshot` files were 1920×1080 and still contained two full scene copies plus a partial third.
-
-`CanvasRenderBackend.applyViewport` writes inline `style.width` / `style.height` in CSS pixels from the first layout. `Emulation.setDeviceMetricsOverride` after that load changes `window.innerWidth` but leaves the canvas locked to the Cursor pane size (~670×770). Forcing `canvas.style` to `100%` and dispatching `resize` does paint one genuine wide world on the **canvas bitmap**. Capturing the **compositor surface** with `Page.captureScreenshot` (`fromSurface: true`) under a 1920×1080 override then **tiles that smaller surface** across the PNG (LIB-022 period was an exact 912 px repeat, including duplicated chrome).
-
-Do this instead:
-
-1. Set device metrics to 1920×1080 **before** navigation/reload so layout initializes at that size.
-2. After load, `html`/`body` `overflow: hidden` and `margin: 0` (the UA 8px body margin otherwise locks the canvas ~16px short of 1920); set the scene canvas CSS to `100%` width/height and dispatch `resize` so remaining slack is absorbed.
-3. Export with `canvas.toDataURL('image/png')`. Honest backing size may be 1919×1079 (`Math.floor(1920 * dpr)` at dpr slightly under 1). Do not upscale.
-4. Confirm left vs +~900 px columns are **not** pixel-identical before accepting the file.
-
-Do not stretch a pane-sized canvas without reload, tile/stitch viewports, or crop one repeated copy and scale it. Hide the DEV scenario banner and Config launcher only as session CSS; they are DOM overlays and are already absent from a canvas export. Procedure detail: [`docs/work/LIB-023-repair-readme-screenshot-capture.md`](work/LIB-023-repair-readme-screenshot-capture.md).
+Use `--canvas --hide-overlays`: `--canvas` captures the render canvas element alone, and `--hide-overlays` hides the DEV banner, tracking controls, Reset view, and Config launcher (DOM overlays, not canvas content). The canvas is the viewport less the document's default 8 px body margin, so a 1920×1080 viewport yields a slightly smaller image; do not upscale it.
 
 ## Scenario selection
 
@@ -87,6 +103,8 @@ Case list: [`docs/specs/scene/camera-and-reference-frame.md`](specs/scene/camera
 ## Scenario catalog
 
 Scenarios are development-only fixtures. They feed ordinary configuration and demo-time inputs through existing startup boundaries. They are not a parallel renderer.
+
+The checklists below name scenarios by URL (`http://localhost:1420/?scenario=<id>`). In the harness that is `./dev shot <id>`, with extra query parameters passed as `--param k=v`. The URL form works as written for a person against `./dev up`.
 
 Activation is **startup/reload only**: change `?scenario=` and reload. Production builds ignore `?scenario=` and behave as ordinary Libration.
 
@@ -174,7 +192,7 @@ When inspecting E6:
 
 ### Eclipse presentation semantics + label placement (LIB-042)
 
-Use `?scenario=solar-eclipse-2017` (7-day horizon) plus `eclipseStation=`. The 2017 showcase still defaults Event labels **OFF**; turn Event labels ON to inspect map text. Viewport in Cursor’s side pane is acceptable; record that it is not canonical 1920×1080.
+Use `?scenario=solar-eclipse-2017` (7-day horizon) plus `eclipseStation=`. The 2017 showcase still defaults Event labels **OFF**; turn Event labels ON to inspect map text.
 
 When inspecting:
 
@@ -192,7 +210,7 @@ When inspecting:
 
 ### Lunar eclipse presentation (LIB-043 / LIB-044 / LIB-046)
 
-Use `?scenario=lunar-eclipse-2029` plus `eclipseStation=`. Viewport in Cursor’s side pane is acceptable; record that it is not canonical 1920×1080. Preserve world framing and config across stations.
+Use `?scenario=lunar-eclipse-2029` plus `eclipseStation=`. Preserve world framing and config across stations.
 
 Stations (product UTC): upcoming `2029-06-25T18:00:00.000Z`; pre-active `2029-06-26T00:29:32.000Z`; early `00:50:00.000Z`; deep partial `02:20:00.000Z`; totality `03:22:05.000Z`; egress `04:40:00.000Z`; after `06:20:00.000Z`.
 
@@ -211,7 +229,7 @@ When inspecting:
 
 ### Lunar eclipse visibility footprint color (LIB-055)
 
-Use `?scenario=lunar-eclipse-2029` with the footprint visible, then the other lunar stations below. Viewport in Cursor’s side pane is acceptable; record that it is not canonical 1920×1080.
+Use `?scenario=lunar-eclipse-2029` with the footprint visible, then the other lunar stations below.
 
 When inspecting:
 
@@ -336,24 +354,21 @@ When inspecting E4:
 - Confirm local copy says the event is not visible from the city when that is true — never that the global event is absent.
 - Confirm ordinary `http://localhost:1420/` has no empty eclipse chrome furniture when no eclipse is relevant.
 
-## Cursor inspection loop
+## Inspection loop
 
-This is an iterative sub-loop. Use the rendered application as feedback; do not only capture a screenshot after implementation.
+Use the rendered application as feedback while implementing, not as a formality afterwards.
 
-1. Start the dev server (`npm run dev`).
-2. Open the relevant scenario URL in Cursor’s built-in browser.
-3. Set or confirm the canonical viewport (or the closest achievable size).
-4. Confirm the scenario banner shows the requested id and UTC instant (`scenario: <id> · <iso> · persistence isolated`).
-5. Inspect the rendered application against the work item’s acceptance criteria and the checklist below.
-6. Interact with controls only when the work item requires interaction verification.
-7. If a defect is visible, return to implementation and correct it.
-8. Reload the scenario and reinspect.
-9. Repeat until the acceptance criteria are satisfied.
-10. Record what was actually inspected (see evidence format).
+1. Before changing anything, capture the scenarios the work can affect from the committed state (`--ref HEAD`).
+2. Implement. Capture the scenario under change and read the PNG. Check it against the acceptance criteria and the checklist below.
+3. Confirm the banner in the report names the requested scenario and UTC instant.
+4. Interact (`--do`) when the work item concerns controls, pointer behaviour, or anything that only appears after input.
+5. If a defect is visible, fix it and capture again.
+6. Before completing, run the before/after comparison across every scenario the change could plausibly reach — all of them for cross-cutting changes — and account for each difference.
+7. Record what was actually inspected (see evidence format).
 
-Reload at least the scenario under change when checking repeatability.
+After work that touches startup or persistence, also capture ordinary startup (`./dev shot` with no scenario) and confirm there is no scenario banner. The harness uses a fresh browser profile each time, so ordinary startup shows factory configuration; checking that a persisted configuration survives a reload needs a `visual-run` script that reloads within one context.
 
-After scenario work that touches startup or persistence, also open `http://localhost:1420/` **without** `?scenario=` and confirm ordinary startup (no scenario banner; persisted user configuration still applies).
+Ordinary startup follows the real clock, so its frame may not settle and its captures are not comparable between runs. Use scenarios for comparison.
 
 ### Event playback smoke (LIB-047 / LIB-052 / LIB-053)
 
@@ -420,7 +435,7 @@ When the lunar locus is in view, accelerated demo playback through at least one 
 
 DEV `?scenario=` fixtures force Clouds, Earthquakes, ISS orbital track, and cloud participation **off**, except the named presentation scenarios that turn their own overlay on (`clouds`, `earthquake-presentation`, `iss-presentation`). That isolation is intentional and applies only when a scenario is applied.
 
-To verify those three overlays live, use **ordinary non-scenario** current-time mode (`http://localhost:1420/` with no `?scenario=`). Enable one Layer masters checkbox at a time, wait for acquisition, then confirm a visible map change without toggling unrelated controls. Classify each source as live-provider success, stale live, or unavailable. Production must never look live when the data is a fixture. Clouds status must use an observation-age range (for example `Clouds · observations 5–17 min old`), not “live · now”. Disable must remove the presentation; re-enable must show it again.
+To verify those three overlays live, use **ordinary non-scenario** current-time mode with the network enabled (`./dev shot --online`, no scenario, enabling the overlay through `--do` steps or a `visual-run --online` script). Enable one Layer masters checkbox at a time, wait for acquisition, then confirm a visible map change without toggling unrelated controls. Classify each source as live-provider success, stale live, or unavailable. Production must never look live when the data is a fixture. Clouds status must use an observation-age range (for example `Clouds · observations 5–17 min old`), not “live · now”. Disable must remove the presentation; re-enable must show it again.
 
 Do not treat a DEV scenario session as evidence that live layers work.
 
@@ -455,7 +470,7 @@ Ordinary non-scenario current time, **new process** (`http://localhost:1420/` wi
 5. Disable ISS for ~5 s, then re-enable. If a usable live TLE is still in memory, the overlay returns immediately; a background refresh may still run.
 6. Historical Demo (for example 2017-08-21) with ISS still checked: no loading hint implying it should appear; live-only suppression copy; no ISS on the map. Return to current: acquisition/reuse starts without re-checking the box.
 
-Repeat from a fresh `npm run dev` at least once so React StrictMode remount is included.
+Every harness run is a fresh process and a fresh page load, so React StrictMode remount is always included.
 
 ### Earthquake live provenance and filters
 
@@ -574,17 +589,14 @@ Chrome → Bottom HUD still exposes “Show seconds on lower-left reference time
 Record actual observations, not “looks fine”:
 
 ```text
-Visual verification:
-- Scenario: terminator
-- Viewport: 1920×1080
-- Browser: Cursor built-in browser
-- Inspected: terminator geometry, twilight transition, seam continuity,
-  chrome/scene layout
-- Result: PASS
-- Observations: no clipping, seam discontinuity, or unexpected layout shift observed
+Visual:
+- terminator, night (1920×1080): terminator geometry, twilight transition, seam
+  continuity, chrome/scene layout. No clipping or seam discontinuity.
+- Compared all scenarios against HEAD: terminator, night, twilight-presentation
+  differ in the twilight band as intended; the other 24 identical.
 ```
 
-If multiple scenarios were inspected, record each. If visual verification was required but could not be performed, do not mark the work item complete.
+Name the scenarios, what was inspected, and what was seen. If a comparison was run, say which scenarios differed and why that is expected. Captures stay in `.artifacts/` and are not committed.
 
 ## Containment (for implementers)
 

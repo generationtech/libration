@@ -10,6 +10,7 @@ These files exist because the reasoning in them is valuable even though their st
 | [`ROADMAP-2026-08.md`](ROADMAP-2026-08.md) | The pre-modernization roadmap: the phase model (Phases 0–13), the `DLC-*` and `DLU-*` tracks, and their completion records. The authoritative record of what was built and in what order. |
 | [`dynamic-data-lifecycle-execution-2026-08.md`](dynamic-data-lifecycle-execution-2026-08.md) | The original dynamic-data lifecycle plan with its `P10-*`, `DLC-*`, and `DLU-*` step tables and per-step progress log. Its still-valid contract material now lives in [`docs/specs/scene/dynamic-data-lifecycle.md`](../specs/scene/dynamic-data-lifecycle.md). |
 | [`AI_COENGINEERING-2026-08.md`](AI_COENGINEERING-2026-08.md) | How the project previously divided work between an external planning model and an in-editor implementation model, with its prompt templates and stop conditions. |
+| [`DEVELOPMENT_LOG-2026-08.md`](DEVELOPMENT_LOG-2026-08.md) | The per-item completion log kept from LIB-001 through LIB-093, with the verification each item recorded. Archived 2026-12-29 when git history became the only chronology. |
 | [`DEVELOPMENT_STRATEGY-2026-08.md`](DEVELOPMENT_STRATEGY-2026-08.md) | The pre-modernization engineering strategy: implementation criteria and definition of done. |
 
 ## Reading these safely

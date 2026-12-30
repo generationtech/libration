@@ -5,64 +5,43 @@
 | ID | LIB-### |
 | Status | proposed |
 | Created | YYYY-MM-DD |
-| Approved | |
 | Completed | |
 
-Keep sections short. A typo fix may be a few lines; a subsystem change should still fit this shape.
+Keep every section short. Delete a section that has nothing to say.
 
 ## Objective
 
-One to three sentences.
+One to three sentences: what changes for the product or the project, and why now.
 
 ## Scope
 
-**In scope**
+**In**
 
 -
 
-**Out of scope**
+**Out**
 
 -
 
-## Architectural boundaries
+## Approach
 
-Link the relevant invariants or ADRs. Do not paste them.
-
-- [`ARCHITECTURE.md`](../../ARCHITECTURE.md)
+The design decision, and the boundaries it touches. Link invariants and ADRs; do not paste them. Note here if a new ADR is needed.
 
 ## Acceptance criteria
 
-Observable outcomes. A criterion is met or it is not.
-
--
-
-## Verification plan
-
-- Focused tests:
-- Full suite: yes (`npm test`)
-- Type-check: yes (`npx tsc --noEmit`)
-- Build: no / yes — why
-- Visual verification: no / required — if required, follow [`docs/VISUAL_VERIFICATION.md`](../VISUAL_VERIFICATION.md)
-
-## Documentation impact
-
-Authoritative document(s) whose truth is expected to change, or `None`.
+Observable outcomes. Each is met or it is not.
 
 -
 
 ## Completion record
 
-Fill only when completing.
+Fill when completing.
 
-**Implementation summary**
+**Summary** — what was built, in a few lines.
 
-**Commands run**
+**Verification** — commands actually run and their actual results.
 
-**Actual results**
-
-**Visual verification**
-
-Not applicable / evidence in the format from [`docs/VISUAL_VERIFICATION.md`](../VISUAL_VERIFICATION.md).
+**Visual** — scenarios captured, what was inspected, what was observed. Or "not applicable" with the reason.
 
 **Not verified**
 

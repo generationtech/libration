@@ -2,135 +2,107 @@
 
 This document owns how Libration work is defined, executed, verified, and closed.
 
-Current development state lives only in [`docs/STATE.md`](STATE.md). This file does not track what is active.
+Current development state lives only in [`docs/STATE.md`](STATE.md). Who decides what is in [`AGENTS.md`](../AGENTS.md).
 
-The workflow supports both external design followed by in-editor implementation, and in-editor planning followed by implementation. Chat history is not project memory.
+The workflow is built for an AI agent working without a human in the loop for individual steps. Its purpose is that work can be interrupted at any point and resumed by a session that knows nothing but the repository, and that every claim of completion is backed by something that was actually run or actually looked at.
 
 ## Work items
 
-Work lives in `docs/work/LIB-###-slug.md`, using a single ascending identifier sequence (`LIB-001`, `LIB-002`, …). Copy [`docs/work/TEMPLATE.md`](work/TEMPLATE.md).
+Work lives in `docs/work/LIB-###-slug.md`, on one ascending identifier sequence. Copy [`docs/work/TEMPLATE.md`](work/TEMPLATE.md).
+
+A work item is required for any change to product behaviour, rendered output, persisted configuration, architecture, or the development process. Typo fixes, comment corrections, and link repairs need none.
+
+Size an item so it changes one architectural area and can be verified as a unit. Split direction that spans several areas into several items and list them in `docs/STATE.md` in the order they will be done.
 
 ### Lifecycle
 
 ```
-proposed → approved → active → complete
+proposed → active → complete
 ```
 
 Also valid: `blocked`, `abandoned`.
 
-| Transition | Who |
-|------------|-----|
-| create `proposed` | Human, or an agent when instructed or when capturing a follow-up |
-| `proposed` → `approved` | **Human only.** Agents never approve their own work. |
-| `approved` → `active` | Agent or human, following activation below |
-| `active` → `complete` | Agent or human, after the definition of done |
-| `active` → `blocked` | Agent or human, when progress cannot continue |
-| any → `abandoned` | Human |
+- **proposed** — written down, not started. The agent proposes freely: follow-ups it discovers, and the breakdown of direction the human has given.
+- **active** — being executed. The agent activates an item when it falls inside the direction the human has set. Exactly one item is active at a time.
+- **complete** — acceptance criteria met and the definition of done satisfied.
+- **blocked** — cannot proceed; `docs/STATE.md` says what on.
+- **abandoned** — will not be done; the item says why.
 
-Exactly one work item is `active` at a time unless a human explicitly changes that policy.
+Items LIB-001 through LIB-093 were written under an earlier, human-gated workflow. Their status fields, approval fields, and completion records are historical and are left as written. Investigation items from that period still marked `proposed` are closed; their outcomes are recorded in the items that implemented them.
 
-### Activation
+### Scope
 
-When an approved item is selected:
+The active item owns its scope. Work discovered along the way is recorded under **Discovered, not done** on that item and, if it is worth doing, becomes a new `proposed` item. It is never silently absorbed.
 
-1. Set its status to `active`.
-2. Point `docs/STATE.md` at it.
-3. Do only its authorized scope.
-
-If several approved items exist, activate the **lowest identifier** unless `STATE.md` or a human names another.
-
-Do not automatically activate the next item after completion unless this workflow still calls for it **and** an approved item exists.
-
-### No approved work
-
-If nothing is `active` or `approved`:
-
-- `docs/STATE.md` status is **AWAITING SCOPE**.
-- Stop. Do not start speculative work from [`docs/FUTURE_FEATURES.md`](FUTURE_FEATURES.md) or invent a product task.
-- An agent may suggest or draft a `proposed` item. It must not start that item.
-
-This is a normal, valid state.
-
-### Scope control
-
-The active work item owns its scope.
-
-Discovered work is recorded under **Discovered, not done** on that item. Optionally convert it into a new `proposed` item or a [`docs/FUTURE_FEATURES.md`](FUTURE_FEATURES.md) entry. Never silently absorb it into the active task.
+If the work turns out to need something the item did not anticipate — a new model, a persisted-configuration change, an invariant that has to move — say so on the item, decide, and record the decision (an ADR if it is durable). That is a reason to think, not a reason to stop.
 
 ## `docs/STATE.md`
 
-A snapshot, not a log. Ordinary size is about 40 lines.
+A snapshot, not a log. About 40 lines.
 
-It owns: overall status, the active item, the last completed item, blockers, known failing verification, awaiting-human-decision, and the exact next action.
-
-Statuses:
+It owns: overall status, the active item and its next concrete step, the queue of proposed items in intended order, the last completed item, blockers, known failing verification, and anything waiting on the human.
 
 | Status | Meaning |
 |--------|---------|
 | `ACTIVE` | A work item is being executed |
 | `BLOCKED` | Work cannot proceed |
-| `READY` | Approved work exists; none is active |
-| `AWAITING SCOPE` | No approved or active item |
+| `IDLE` | Nothing active; the queue or the human supplies the next item |
 
-Never append history, embed the roadmap, duplicate architecture, or list completed work here.
+Update it when an item is activated, when the next step changes in a way a resuming session would need, and when an item closes. Never append history, embed the roadmap, or duplicate architecture here.
 
 ## Definition of done
 
-Required for every work item:
+Every work item:
 
-1. `npx tsc --noEmit`
-2. Full test suite (`npm test`) before completion
-3. `docs/STATE.md` update
-4. Work-item completion record with actual evidence
-5. Concise [`docs/DEVELOPMENT_LOG.md`](DEVELOPMENT_LOG.md) append
+1. `./dev check` passes — type-check of `src` and `tools`, the full Vitest suite, and the production build.
+2. If the change can alter rendered output, visual verification per [`docs/VISUAL_VERIFICATION.md`](VISUAL_VERIFICATION.md) has been done and the captures have actually been looked at.
+3. The document that owns any changed truth is updated — and only that document.
+4. The work item's completion record is filled in with real evidence.
+5. `docs/STATE.md` is updated.
+6. The work is committed.
 
-### Focused tests
+Run the narrowest relevant tests while iterating (`./dev test <path>`). They are iteration aids, not a substitute for the gate.
 
-Run the narrowest relevant tests while implementing. They are iteration aids, not a substitute for the completion suite.
-
-### Build
-
-Run `npm run build` when the change touches build configuration, dependencies, application entry points, `index.html`, the asset pipeline, or anything else where bundling behaviour is materially relevant. Do not require it for documentation-only changes.
-
-### Visual verification
-
-If a work item can alter rendered output, it cannot be completed without following [`docs/VISUAL_VERIFICATION.md`](VISUAL_VERIFICATION.md). Record actual scenario, viewport, browser, inspected properties, and result in the work-item completion record. “Looks fine” is not evidence. If visual verification was required but could not be performed, do not mark the item complete.
-
-### Documentation
-
-Update only the authoritative document whose durable truth actually changed. Do not synchronize a ledger across many files.
+A documentation-only change needs steps 3–6 only.
 
 ## Evidence
 
-Completion records must include commands actually run, actual result summaries, visual evidence when applicable, and a **Not verified** line.
+The completion record states the commands actually run and their actual summary results, what was visually inspected and what was seen, and a **Not verified** line.
 
-1. “Expected to pass” is not “passed.”
+1. "Expected to pass" is not "passed."
 2. If a command was not run, say so.
-3. Record the actual meaningful summary output.
-4. Never hide a pre-existing failure.
-5. Never classify a new failure as pre-existing without evidence.
+3. "Looks fine" is not visual evidence. Name the scenario, what was inspected, and what was observed.
+4. Never hide a pre-existing failure, and never call a new failure pre-existing without evidence.
 
-A summary that says “complete” without this evidence is incomplete.
+Keep it short. Evidence is a few lines of facts, not a narrative.
 
 ## Known-failure ratchet
 
-Known failures are enumerated in `docs/STATE.md`. Each tolerated failure must already be approved or known, with an owning proposed/approved remediation item **or** a named later modernization stage.
+Known failures are enumerated in `docs/STATE.md`, each with the item that will remove it. The list may shrink. A work item that introduces a failure not on the list is not complete; adding to the list is a decision for the human.
 
-- The list may shrink.
-- The list may not grow without explicit human approval.
-- A work item that introduces a new unenumerated failure is not complete.
+## Commits
+
+Git history is the chronology of the project; there is no separate development log. (The log kept through LIB-093 is archived at [`docs/history/DEVELOPMENT_LOG-2026-08.md`](history/DEVELOPMENT_LOG-2026-08.md).)
+
+- Commit when an item completes, and at coherent checkpoints inside a long item. Each commit leaves `./dev check` passing.
+- Subject in the existing style: `type(area): summary`, for example `feat(scene): add ISS as a trackable map target`. Reference the item id in the body.
+- Commits are local. Pushing, tagging, and releases are the human's to authorise.
+
+### Branches
+
+| Branch | Role |
+|--------|------|
+| `claude-era` | All current development. Every commit goes here. |
+| `cursor-era` | Fixed marker of the last commit of the earlier Cursor-based, human-gated process (`bee96ba`, LIB-093). Never committed to. |
+| `main` | Left at that same commit. Not committed to, merged into, or moved unless the human says so. |
+
+If a session finds a different branch checked out, switch to `claude-era` before doing anything else. `./dev shot --ref cursor-era` captures the pre-transition rendering for comparison.
 
 ## Completion transaction
 
-1. Satisfy the item’s acceptance criteria.
-2. Run required verification.
-3. Fill the completion record with actual evidence.
-4. Set the work item to `complete`.
-5. Update `docs/STATE.md`.
-6. Append a short `docs/DEVELOPMENT_LOG.md` entry.
-7. Update any owning durable document whose truth changed.
-8. Stop.
-
-## When to stop
-
-Stop and ask when: the architectural boundary is unclear; persisted user configuration would change; a backend change appears to need product knowledge; docs and source disagree; two sources of truth appear; the work needs a new model rather than a patch; or there is no approved item.
+1. Satisfy the acceptance criteria.
+2. Run the definition of done.
+3. Fill the completion record; set the item to `complete`.
+4. Update `docs/STATE.md`: last completed, next item or `IDLE`.
+5. Commit.
+6. Activate the next queued item if it is inside the human's direction; otherwise report and stop.

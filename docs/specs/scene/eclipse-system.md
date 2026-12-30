@@ -489,7 +489,7 @@ E1 followed existing overlay patterns: `source.kind === "derived"` product `sola
 
 ## 14. Visual verification strategy
 
-Production eclipse implementation must be inspected in Cursor’s in-editor Browser per [`docs/VISUAL_VERIFICATION.md`](../../VISUAL_VERIFICATION.md). Scenarios are DEV-only, startup/reload, paused demo UTC, persistence isolated, no scenario ids in layers/`RenderPlan`/Canvas.
+Production eclipse implementation must be visually verified per [`docs/VISUAL_VERIFICATION.md`](../../VISUAL_VERIFICATION.md). Scenarios are DEV-only, startup/reload, paused demo UTC, persistence isolated, no scenario ids in layers/`RenderPlan`/Canvas.
 
 **Do not add scenarios in this architecture item.** E1 added production-backed DEV scenes `solar-eclipse-total`, `solar-eclipse-annular`, `solar-eclipse-partial`, and `solar-eclipse-dateline`. E2 added `solar-eclipse-forecast`, `solar-eclipse-forecast-annular`, `solar-eclipse-forecast-partial`, and `solar-eclipse-forecast-multiple` (catalog in [`docs/VISUAL_VERIFICATION.md`](../../VISUAL_VERIFICATION.md)). Lunar scenes belong to later slices.
 
@@ -583,7 +583,7 @@ Do **not** create these work items here. Finite vertical slices, derived from th
 - **Status:** Production. See [`docs/IMPLEMENTATION.md`](../../IMPLEMENTATION.md).
 - **User-visible:** On a frozen known instant, a scientifically grounded solar footprint/path on the map. Ambient Sun/Moon unchanged.
 - **Principal risks:** Authority licence/coverage; dateline-crossing regions; disagreement with ambient Moon marker.
-- **Completion evidence:** Independent fixture tests for that event; plan-builder tests; Cursor visual verification of the DEV scene.
+- **Completion evidence:** Independent fixture tests for that event; plan-builder tests; visual verification of the DEV scene.
 
 ### E2 — Solar forecast window and progression — **implemented (LIB-015)**
 

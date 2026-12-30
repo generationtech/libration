@@ -1,0 +1,254 @@
+#!/usr/bin/env bash
+#
+# Libration development entry point.
+#
+# Every toolchain command runs inside a rootless Podman container built from
+# tools/dev/Containerfile. The host needs Podman and nothing else: no Node, no
+# browser. Run `./dev help` for the command list.
+
+set -euo pipefail
+
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CONTAINERFILE="$REPO/tools/dev/Containerfile"
+CACHE_DIR="${LIBRATION_DEV_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/libration-dev}"
+DEV_PORT="${LIBRATION_DEV_PORT:-1420}"
+PREVIEW_PORT="${LIBRATION_PREVIEW_PORT:-4173}"
+BIND_ADDR="${LIBRATION_DEV_BIND:-0.0.0.0}"
+DEV_NAME="libration-dev"
+PREVIEW_NAME="libration-preview"
+
+# A `su`/`sudo -u` shell does not inherit the logind runtime dir. Without it
+# Podman falls back to /tmp and the cgroupfs manager.
+if [[ -z "${XDG_RUNTIME_DIR:-}" && -d "/run/user/$(id -u)" ]]; then
+  export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+  export DBUS_SESSION_BUS_ADDRESS="unix:path=${XDG_RUNTIME_DIR}/bus"
+fi
+
+die() { echo "dev: $*" >&2; exit 1; }
+
+command -v podman >/dev/null || die "podman is not installed"
+
+# The image tag is a hash of the Containerfile, so editing it rebuilds on next use.
+image_tag() {
+  echo "localhost/libration-dev:$(sha256sum "$CONTAINERFILE" | cut -c1-12)"
+}
+
+ensure_image() {
+  local tag; tag="$(image_tag)"
+  if ! podman image exists "$tag"; then
+    echo "dev: building $tag" >&2
+    podman build -t "$tag" -f "$CONTAINERFILE" "$REPO/tools/dev" >&2
+  fi
+  echo "$tag"
+}
+
+# Arguments shared by every container: the repo at /work, a persistent cache
+# outside the repo, and the invoking user's uid so files stay owned by them.
+common_args() {
+  mkdir -p "$CACHE_DIR"
+  printf '%s\n' \
+    --userns=keep-id \
+    --security-opt=label=disable \
+    --shm-size=1g \
+    -v "$REPO:/work" \
+    -v "$CACHE_DIR:/cache" \
+    -w /work
+}
+
+# Extra `podman run` arguments for the next one-off command.
+RUN_EXTRA=()
+
+# Headless Chromium aborts in-flight requests with ERR_NETWORK_CHANGED when the
+# rootless network interface finishes coming up just after container start.
+# Visual capture needs only loopback, so it runs with no network at all, which
+# also guarantees a capture cannot depend on a live feed.
+offline() { RUN_EXTRA+=(--network=none); }
+
+# Run a one-off command in a fresh container.
+run() {
+  local tag; tag="$(ensure_image)"
+  local -a args; mapfile -t args < <(common_args)
+  local -a tty=()
+  if [[ -t 0 && -t 1 ]]; then tty=(-it); fi
+  podman run --rm "${tty[@]}" "${args[@]}" "${RUN_EXTRA[@]}" "$tag" "$@"
+}
+
+needs_modules() {
+  [[ -d "$REPO/node_modules" ]] || die "node_modules is missing: run ./dev setup"
+}
+
+is_running() { [[ "$(podman container inspect -f '{{.State.Running}}' "$1" 2>/dev/null)" == "true" ]]; }
+
+lan_urls() {
+  local port="$1" ip
+  echo "  http://$(hostname):${port}/"
+  for ip in $(hostname -I 2>/dev/null); do echo "  http://${ip}:${port}/"; done
+}
+
+# Start a long-lived server container. $1 name, $2 port, rest: command.
+serve() {
+  local name="$1" port="$2"; shift 2
+  local tag; tag="$(ensure_image)"
+  local -a args; mapfile -t args < <(common_args)
+  podman rm -f "$name" >/dev/null 2>&1 || true
+  podman run -d --name "$name" "${args[@]}" \
+    -p "${BIND_ADDR}:${port}:${port}" \
+    -e "__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=$(hostname)" \
+    "$tag" "$@" >/dev/null
+  local i
+  for i in $(seq 1 60); do
+    if curl -fsS -o /dev/null "http://127.0.0.1:${port}/" 2>/dev/null; then
+      echo "dev: $name is serving on port ${port}:"
+      lan_urls "$port"
+      return 0
+    fi
+    is_running "$name" || { podman logs "$name" >&2 || true; die "$name exited during startup"; }
+    sleep 0.5
+  done
+  podman logs --tail 40 "$name" >&2 || true
+  die "$name did not answer on port ${port} within 30s"
+}
+
+usage() {
+  cat <<EOF
+Usage: ./dev <command> [args]
+
+Environment
+  setup              Build the image, npm ci, and download headless Chromium
+  image              Build the image only (--force to rebuild)
+  shell              Interactive shell in the container
+  run <cmd...>       Run any command in the container
+  npm <args...>      Run npm in the container
+
+Verification
+  check              Type-check, full test suite, production build (the completion gate)
+  tsc                Type-check src and tools
+  test [args...]     Vitest; pass file paths or -t patterns to narrow
+  build              Production build (tsc && vite build)
+  shot <args...>     Capture scenario screenshots (see: ./dev shot --help)
+  visual-run <ts>    Run a script that drives tools/visual/harness.ts
+                     Both run with no network; pass --online first to verify live feeds
+
+Servers (reachable from the LAN)
+  up                 Start the Vite dev server in the background on port ${DEV_PORT}
+  down               Stop the dev server
+  logs [-f]          Dev server output
+  status             What is running, and its URLs
+  preview            Build, then serve the production build on port ${PREVIEW_PORT}
+  preview-down       Stop the production preview
+
+Overrides: LIBRATION_DEV_PORT, LIBRATION_PREVIEW_PORT, LIBRATION_DEV_BIND (default 0.0.0.0),
+LIBRATION_DEV_CACHE (default ~/.cache/libration-dev).
+EOF
+}
+
+cmd="${1:-help}"
+[[ $# -gt 0 ]] && shift
+
+case "$cmd" in
+  help|-h|--help)
+    usage
+    ;;
+
+  image)
+    if [[ "${1:-}" == "--force" ]]; then podman rmi -f "$(image_tag)" >/dev/null 2>&1 || true; fi
+    ensure_image
+    ;;
+
+  setup)
+    ensure_image >/dev/null
+    run npm ci
+    run npx playwright install --only-shell chromium
+    ;;
+
+  shell)
+    run bash
+    ;;
+
+  run)
+    [[ $# -gt 0 ]] || die "run: missing command"
+    run "$@"
+    ;;
+
+  npm)
+    run npm "$@"
+    ;;
+
+  tsc)
+    needs_modules
+    run bash -c 'set -e; npx tsc --noEmit; npx tsc --noEmit -p tsconfig.tools.json'
+    ;;
+
+  test)
+    needs_modules
+    run npx vitest run "$@"
+    ;;
+
+  build)
+    needs_modules
+    run npm run build
+    ;;
+
+  check)
+    needs_modules
+    run bash -c 'set -e
+      echo "== tsc --noEmit (src, tools)"; npx tsc --noEmit; npx tsc --noEmit -p tsconfig.tools.json
+      echo "== vitest run";   npx vitest run
+      echo "== vite build";   npx vite build
+      echo "== check passed"'
+    ;;
+
+  shot)
+    needs_modules
+    if [[ "${1:-}" == "--online" ]]; then shift; else offline; fi
+    run npx tsx tools/visual/cli.ts "$@"
+    ;;
+
+  visual-run)
+    needs_modules
+    if [[ "${1:-}" == "--online" ]]; then shift; else offline; fi
+    [[ $# -gt 0 ]] || die "visual-run: missing script path"
+    run npx tsx "$@"
+    ;;
+
+  up)
+    needs_modules
+    serve "$DEV_NAME" "$DEV_PORT" npx vite --host 0.0.0.0 --port "$DEV_PORT" --strictPort
+    ;;
+
+  down)
+    podman rm -f "$DEV_NAME" >/dev/null 2>&1 || true
+    echo "dev: $DEV_NAME stopped"
+    ;;
+
+  logs)
+    podman logs "$@" "$DEV_NAME"
+    ;;
+
+  preview)
+    needs_modules
+    run npm run build
+    serve "$PREVIEW_NAME" "$PREVIEW_PORT" npx vite preview --host 0.0.0.0 --port "$PREVIEW_PORT" --strictPort
+    ;;
+
+  preview-down)
+    podman rm -f "$PREVIEW_NAME" >/dev/null 2>&1 || true
+    echo "dev: $PREVIEW_NAME stopped"
+    ;;
+
+  status)
+    for pair in "$DEV_NAME:$DEV_PORT" "$PREVIEW_NAME:$PREVIEW_PORT"; do
+      name="${pair%%:*}"; port="${pair##*:}"
+      if is_running "$name"; then
+        echo "$name: running"; lan_urls "$port"
+      else
+        echo "$name: stopped"
+      fi
+    done
+    ;;
+
+  *)
+    usage >&2
+    die "unknown command: $cmd"
+    ;;
+esac

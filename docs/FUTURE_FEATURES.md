@@ -467,7 +467,6 @@ Candidates:
 
 Candidates:
 
-- stronger Cursor rules.
 - docs freshness checklist.
 - source validation scripts.
 - map catalog validation command.

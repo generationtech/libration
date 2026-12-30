@@ -285,7 +285,7 @@ describe("catalog JSON helpers", () => {
     };
     await writeFile(path, JSON.stringify(initial, null, 2), "utf8");
     await upsertBaseMapCatalogEntryInFile(path, { id: "a", label: "A2", newField: true });
-    const out = JSON.parse(await readFile(path, "utf8")) as { entries: { id: string }[] };
+    const out = JSON.parse(await readFile(path, "utf8")) as { entries: { id: string; label: string }[] };
     expect(out.entries).toHaveLength(1);
     expect(out.entries[0]!.label).toBe("A2");
     expect(out.entries[0]!.id).toBe("a");

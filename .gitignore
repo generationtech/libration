@@ -30,3 +30,6 @@ tmp/
 # NASA eclipse catalog dumps (development ingest only; runtime uses the generated JSON)
 tools/eclipse/source/eclipse_besselian_from_mysqldump2.csv
 tools/eclipse/source/5MKLEcatalog.txt
+
+# Development artifacts (screenshots, diffs, temporary worktrees)
+.artifacts/

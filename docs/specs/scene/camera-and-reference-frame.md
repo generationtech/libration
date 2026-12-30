@@ -524,7 +524,7 @@ Reuse [`docs/VISUAL_VERIFICATION.md`](../../VISUAL_VERIFICATION.md) and existing
 - Identity camera: existing plan-level geometry tests remain valid (full-world mapping).
 - New focused tests: scale≠1 moves projected points and raster dest rects; stroke/marker CSS sizes unchanged; inverse mapping round-trips; clamp min/max; identity equals current helpers; hover hit uses the same transform.
 - Resize: identity still fills the scene rect.
-- `npx tsc --noEmit` and `npm test` on completion.
+- `./dev check` on completion.
 - Do not weaken existing assertions.
 
 ### 12.2 Visual (A1)
@@ -670,7 +670,7 @@ Meaningful issues for implementers; not a backlog of extras.
 3. **Viewport-derived glyph sizes** vs world scale — easy to get wrong if builders use scaled width as `w`.
 4. **Illumination and base-map softness** when zoomed in; accepted, not a tile project.
 5. **Chrome vs map registration** only at identity — will look “wrong” if someone expects meridians to follow zoom. Document in UI copy only if users need it; do not zoom chrome to hide it.
-6. **Wheel vs overlay stacking** and Cursor-browser verification environment.
+6. **Wheel vs overlay stacking** and the verification environment.
 7. **Antimeridian at zoom + later pan** near ±180°: identity already has wrap copies; pan will expose more. A1 zoom about centre mostly hides the dateline; still verify dateline scenarios at identity and modest zoom.
 8. **Persisted config temptation.** Putting scale on `SceneConfig` would change the persistence boundary; A1 must not.
 

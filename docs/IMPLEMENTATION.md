@@ -18,13 +18,26 @@ Everything below was established by reading the source at the time of writing. W
 Libration is a **single-page browser application**. The stack is React 19, TypeScript, and Vite 7. Rendering is done with the Canvas 2D API onto one full-window canvas element. Persistence is browser `localStorage`.
 
 ```bash
-npm install        # once
-npm run dev        # Vite dev server, http://localhost:1420
-npm test           # Vitest, run mode
-npm run build      # tsc && vite build
+./dev setup        # once per clone
+./dev up           # Vite dev server on port 1420, all interfaces
+./dev check        # tsc (src and tools), Vitest run mode, vite build
 ```
 
 The dev server port is fixed at `1420` with `strictPort: true` in `vite.config.ts`, because a Tauri desktop shell expects a known port.
+
+### Development environment
+
+The toolchain runs in a rootless Podman container; the host needs Podman and nothing else. `./dev` at the repository root is the only entry point.
+
+- **Image.** `tools/dev/Containerfile`: Node 24 pinned by digest, the OS libraries headless Chromium needs, and ImageMagick for `maps:prep`. The image tag is a hash of the Containerfile, so editing it rebuilds on next use. Nothing from the repository is copied in.
+- **Mounts.** The repository is bind-mounted at `/work` and a cache directory outside the repository (`~/.cache/libration-dev`: npm cache and the Chromium binary) at `/cache`. Containers run with `--userns=keep-id`, so files written from inside — `node_modules`, `dist`, captures — are owned by the invoking user.
+- **One-off commands** (`check`, `test`, `tsc`, `build`, `npm`, `run`, `shell`) each run in a fresh container that is removed on exit.
+- **Servers.** `./dev up` runs the Vite dev server detached as container `libration-dev`, published on `0.0.0.0:1420` with the host name added to Vite's allowed hosts so it can be opened by name from another machine. `./dev preview` builds and serves the production bundle the same way on port 4173.
+- **Visual harness.** `./dev shot` and `./dev visual-run` run `tools/visual/` with no container network: a private Vite server on a free loopback port plus headless Chromium (Playwright). It does not use port 1420 and does not share a dependency cache with the interactive server. Procedure: [`docs/VISUAL_VERIFICATION.md`](VISUAL_VERIFICATION.md).
+
+`playwright` is a development dependency used only by `tools/visual/`. Nothing under `src/` imports it, and the production bundle does not contain it.
+
+The plain npm scripts in `package.json` still work on a host with a suitable Node (20.19+ or 22.12+).
 
 ### The Tauri shell
 
@@ -736,7 +749,8 @@ Not a defect list. These are places where the code is doing something subtle for
 | `src/components/config/` | Configuration panel shell, tab strip, and the six tab implementations |
 | `src/assets/` | Bundled catalogs (base maps, emissive composition, solar and lunar eclipse authority) and the generated font manifest |
 | `src/data/` | Static reference data (cities) |
-| `tools/` | `maps:prep`, `fonts:prep`, and `eclipse:prep` asset preparation |
+| `tools/` | `maps:prep`, `fonts:prep`, and `eclipse:prep` asset preparation; `tools/dev/` (container image); `tools/visual/` (headless capture harness and pixel diff) |
+| `dev` | Development entry point: runs every toolchain command in the container |
 | `src-tauri/` | Tauri desktop shell (present, not load-bearing) |
 
 Tests are colocated as `*.test.ts` / `*.test.tsx` next to the modules they cover.
@@ -746,7 +760,7 @@ Tests are colocated as `*.test.ts` / `*.test.tsx` next to the modules they cover
 ## 14. Where to read next
 
 - [`ARCHITECTURE.md`](../ARCHITECTURE.md) — the boundaries and invariants this implementation must preserve.
-- [`docs/VISUAL_VERIFICATION.md`](VISUAL_VERIFICATION.md) — Cursor-native visual verification procedure.
+- [`docs/VISUAL_VERIFICATION.md`](VISUAL_VERIFICATION.md) — visual verification procedure and scenario catalog.
 - [`docs/decisions/`](decisions/) — why the durable choices were made.
 - [`docs/PROJECT_STRATEGY.md`](PROJECT_STRATEGY.md) — what the product is for.
 - [`docs/specs/scene/dynamic-data-lifecycle.md`](specs/scene/dynamic-data-lifecycle.md) — the dynamic-data contract in full.

@@ -1,0 +1,42 @@
+# Libration development image.
+#
+# Holds the whole toolchain so the host needs only rootless Podman:
+#   - Node (pinned by digest)
+#   - the OS libraries headless Chromium needs (the browser binary itself is
+#     downloaded by `./dev setup` at the Playwright version in package-lock.json)
+#   - ImageMagick, which `npm run maps:prep` shells out to
+#
+# Built and run only through ./dev at the repository root. The repository is
+# bind-mounted at /work; nothing from it is copied into the image.
+
+FROM docker.io/library/node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202
+
+# Only used to resolve the Chromium OS-dependency list. Keep it near the
+# `playwright` version in package.json; the dependency list changes rarely.
+ARG PLAYWRIGHT_VERSION=1.66.1
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      ca-certificates \
+      curl \
+      git \
+      imagemagick \
+      tini \
+ && npx --yes playwright@${PLAYWRIGHT_VERSION} install-deps chromium \
+ && rm -rf /var/lib/apt/lists/* /root/.npm /tmp/*
+
+# The container runs as the invoking host user (--userns=keep-id), whose uid is
+# not known at build time: give it a writable home and cache mount point.
+RUN mkdir -p /home/dev /cache /work \
+ && chmod 1777 /home/dev /cache
+
+ENV HOME=/home/dev \
+    npm_config_cache=/cache/npm \
+    npm_config_update_notifier=false \
+    npm_config_fund=false \
+    PLAYWRIGHT_BROWSERS_PATH=/cache/ms-playwright \
+    CI=1
+
+WORKDIR /work
+ENTRYPOINT ["tini", "--"]
+CMD ["bash"]

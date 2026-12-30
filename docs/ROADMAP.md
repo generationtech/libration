@@ -1,6 +1,6 @@
 # Roadmap
 
-This document owns **strategic future direction** and **approved but not started work**.
+This document owns **strategic future direction**: the themes the human owner has set for the product.
 
 It does not own active work, completed work, historical execution, or speculative ideas.
 
@@ -10,27 +10,21 @@ It does not own active work, completed work, historical execution, or speculativ
 | How work is executed | [`docs/WORKFLOW.md`](WORKFLOW.md) |
 | Speculative / unapproved ideas | [`docs/FUTURE_FEATURES.md`](FUTURE_FEATURES.md) |
 | What exists today | [`docs/IMPLEMENTATION.md`](IMPLEMENTATION.md) |
-| Completed execution history | [`docs/history/`](history/), [`docs/DEVELOPMENT_LOG.md`](DEVELOPMENT_LOG.md) |
+| Completed execution history | git history, [`docs/work/`](work/), [`docs/history/`](history/) |
 
 Phase names below (8, 9, 11–13) are continuity labels from the pre-modernization plan. They are **not** a status mechanism. Nothing here is scheduled by phase number.
 
-An idea on this page is direction, not permission to start — except items listed as **approved work items**.
-
----
-
-## Approved, not started
-
-None.
+A theme on this page is direction. It becomes work when the human owner asks for it; the agent then breaks it into work items ([`docs/WORKFLOW.md`](WORKFLOW.md)). The queue of concrete next items lives in [`docs/STATE.md`](STATE.md), not here.
 
 ---
 
 ## Strategic direction
 
-These themes are the product’s intended future shape. They become work only when a human approves a `docs/work/LIB-###` item. Details and extras live in [`docs/FUTURE_FEATURES.md`](FUTURE_FEATURES.md).
+These themes are the product’s intended future shape. Details and extras live in [`docs/FUTURE_FEATURES.md`](FUTURE_FEATURES.md).
 
 ### Preferred next development direction
 
-**Scene camera, then scene reference frame**, after the Libration **2.0.0** baseline. Architecture: [`docs/specs/scene/camera-and-reference-frame.md`](specs/scene/camera-and-reference-frame.md), [ADR 0026](decisions/0026-scene-camera-independent-of-projection-and-reference-frame.md). Earth-fixed full-world presentation remains the default (identity camera and Earth-fixed identity frame). Do not start a listed slice until a work item is approved.
+**Scene camera, then scene reference frame**, after the Libration **2.0.0** baseline. Architecture: [`docs/specs/scene/camera-and-reference-frame.md`](specs/scene/camera-and-reference-frame.md), [ADR 0026](decisions/0026-scene-camera-independent-of-projection-and-reference-frame.md). Earth-fixed full-world presentation remains the default (identity camera and Earth-fixed identity frame).
 
 | Phase | Slice | Work item |
 |-------|--------|-----------|
@@ -58,7 +52,7 @@ Moon visual development through [LIB-011](work/LIB-011-observer-oriented-lunar-l
 
 ### Visual verification and contributor workflow
 
-Keep the Cursor-native verification path as the default for visually impacting work. Procedure: [`docs/VISUAL_VERIFICATION.md`](VISUAL_VERIFICATION.md).
+Visual verification is unattended: headless capture, interaction, and before/after pixel comparison in the development container ([LIB-094](work/LIB-094-containerized-dev-environment-and-autonomous-workflow.md)). Procedure: [`docs/VISUAL_VERIFICATION.md`](VISUAL_VERIFICATION.md). Committed screenshot baselines in the test suite remain a candidate, not a commitment.
 
 ### Map inventory (Phase 8 remainder)
 

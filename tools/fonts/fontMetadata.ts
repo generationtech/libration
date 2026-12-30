@@ -13,8 +13,11 @@
 
 import { createHash } from "node:crypto";
 import { readFile, stat } from "node:fs/promises";
-import { parse as parseFont } from "opentype.js";
+import { parse as parseFontUntyped, type Font } from "opentype.js";
 import type { FontAssetDbEntry } from "./fontTypes.ts";
+
+/** opentype.js accepts parse options at runtime; `@types/opentype.js` omits the parameter. */
+const parseFont = parseFontUntyped as (buffer: ArrayBuffer, options?: { lowMemory?: boolean }) => Font;
 
 export type FileIdentity = {
   sizeBytes: number;

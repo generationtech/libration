@@ -32,29 +32,32 @@ The application works fully offline. Maps, fonts, and fallback data are bundled.
 
 ## Running it
 
+Development runs in a rootless [Podman](https://podman.io/) container. Podman is the only thing the host needs — no Node, no browser, no Rust toolchain.
+
 ```bash
-npm install
-npm run dev
+./dev setup        # once: build the image, install dependencies, download headless Chromium
+./dev up           # dev server in the background, reachable from the LAN
 ```
 
-The dev server runs at **http://localhost:1420** on a fixed port. Open it in a browser; no Rust toolchain is needed.
+The dev server listens on **port 1420** on every interface; `./dev up` prints the URLs. `./dev down` stops it. Press `C` in the application to open the configuration panel, `Escape` to close it.
 
-Press `C` to open the configuration panel, `Escape` to close it.
+With Node 20.19+ or 22.12+ installed, the plain `npm install` / `npm run dev` path works too and serves **http://localhost:1420**.
 
 ## Verifying it
 
 ```bash
-npm test           # Vitest suite
-npm run build      # tsc type-check, then production build
+./dev check        # type-check, full Vitest suite, production build
+./dev test <path>  # focused tests
+./dev shot --all   # screenshot every development scenario in headless Chromium
 ```
 
-Tests are colocated with the modules they cover. Because rendering intent is a declarative `RenderPlan`, most visual geometry is verified at plan level rather than against pixels.
+Tests are colocated with the modules they cover. Because rendering intent is a declarative `RenderPlan`, most visual geometry is verified at plan level. Rendered output is checked by capturing deterministic development scenarios and comparing them before and after a change; see [`docs/VISUAL_VERIFICATION.md`](docs/VISUAL_VERIFICATION.md).
 
 ## Asset tooling
 
 ```bash
-npm run maps:prep -- --help    # onboard a curated base-map family
-npm run fonts:prep             # regenerate the bundled font manifest
+./dev npm run maps:prep -- --help    # onboard a curated base-map family
+./dev npm run fonts:prep             # regenerate the bundled font manifest
 ```
 
 ## Documentation
@@ -64,9 +67,9 @@ npm run fonts:prep             # regenerate the bundled font manifest
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | Durable boundaries and invariants |
 | [`docs/IMPLEMENTATION.md`](docs/IMPLEMENTATION.md) | How the current code actually works |
 | [`docs/STATE.md`](docs/STATE.md) | Current development state and next action |
-| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Approved future direction |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Future direction |
 | [`docs/WORKFLOW.md`](docs/WORKFLOW.md) | How work items are executed |
-| [`docs/VISUAL_VERIFICATION.md`](docs/VISUAL_VERIFICATION.md) | Cursor-native visual verification |
+| [`docs/VISUAL_VERIFICATION.md`](docs/VISUAL_VERIFICATION.md) | Visual verification procedure and scenario catalog |
 | [`docs/decisions/`](docs/decisions/) | Why the durable choices were made |
 | [`docs/PROJECT_STRATEGY.md`](docs/PROJECT_STRATEGY.md) | Product thesis and design principles |
 | [`docs/FUTURE_FEATURES.md`](docs/FUTURE_FEATURES.md) | Speculative and future ideas |
