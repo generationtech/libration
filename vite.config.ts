@@ -45,6 +45,8 @@ export default defineConfig(async () => ({
     watch: {
       // 3. tell Vite to ignore watching `src-tauri`
       ignored: ["**/src-tauri/**"],
+      // Without this, a file read while it is being saved can be served empty until its next change.
+      awaitWriteFinish: { stabilityThreshold: 100, pollInterval: 20 },
     },
   },
 }));
