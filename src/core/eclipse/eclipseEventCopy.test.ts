@@ -44,4 +44,11 @@ describe("eclipse event copy", () => {
     expect(formatEclipseRelativeTime(t0, Date.parse("2024-04-08T18:00:00.000Z"))).toBe("in 5d");
     expect(formatEclipseRelativeTime(t0, t0 - 1_000)).toBe("now");
   });
+
+  it("calls it tomorrow by the calendar of the zone", () => {
+    const morning = Date.parse("2026-06-21T13:00:00.000Z");
+    const night = Date.parse("2026-06-22T02:00:00.000Z");
+    expect(formatEclipseRelativeTime(morning, night)).toBe("tomorrow");
+    expect(formatEclipseRelativeTime(morning, night, "America/New_York")).toBe("in 13h");
+  });
 });

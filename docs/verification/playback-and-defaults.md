@@ -32,6 +32,10 @@ Needs `./dev visual-run`, or `./dev shot` with `--do key:e`; no scenario opens t
 3. A click moves the scene to the event and opens its details in view, even for the last one on screen. Play runs through it and ends at real speed.
 4. For a conjunction with the planets off, "Show on the map" turns them on and goes away.
 
+## Lines above the clock (LIB-131)
+
+`baseline` shows a lunar eclipse and a supermoon together, `readability` a solstice that has passed, `terminator` an equinox to come, and `zoomed` a solstice. Instrument → Clock readout → "Announce events" removes all but the eclipse.
+
 ## Sky panel (LIB-121)
 
 Needs `./dev visual-run`; no scenario opens the panel.

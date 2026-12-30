@@ -17,6 +17,7 @@
  */
 
 import { formatWallClockInTimeZone } from "../timeFormat";
+import { getCalendarYmdInZone } from "../wallTimeInZone";
 import type { SolarEclipseSubtype } from "./solarEclipseTypes";
 import type { LunarEclipseSubtype } from "./lunarEclipseTypes";
 
@@ -84,14 +85,16 @@ export function formatEclipseUtcClock(utcMs: number): string {
   return `${formatWallClockInTimeZone(utcMs, "UTC", false, { includeSeconds: false })} UTC`;
 }
 
-function utcDayNumber(utcMs: number): number {
-  return Math.floor(utcMs / 86_400_000);
+function dayNumberInZone(utcMs: number, timeZone: string): number {
+  const { y, m, d } = getCalendarYmdInZone(utcMs, timeZone);
+  return Date.UTC(y, m - 1, d) / 86_400_000;
 }
 
 /**
  * Restrained product-time countdown. Uses the supplied instants only — never wall clock.
+ * "Tomorrow" is the next calendar day of `timeZone`.
  */
-export function formatEclipseRelativeTime(fromMs: number, toMs: number): string {
+export function formatEclipseRelativeTime(fromMs: number, toMs: number, timeZone = "UTC"): string {
   const delta = toMs - fromMs;
   if (!(Number.isFinite(delta) && Number.isFinite(fromMs) && Number.isFinite(toMs))) {
     return "";
@@ -108,7 +111,10 @@ export function formatEclipseRelativeTime(fromMs: number, toMs: number): string 
   if (totalHours < 12) {
     return minutes > 0 ? `in ${totalHours}h ${minutes}m` : `in ${totalHours}h`;
   }
-  if (utcDayNumber(toMs) === utcDayNumber(fromMs) + 1 && delta < 36 * 3_600_000) {
+  if (
+    delta < 36 * 3_600_000 &&
+    dayNumberInZone(toMs, timeZone) === dayNumberInZone(fromMs, timeZone) + 1
+  ) {
     return "tomorrow";
   }
   const days = Math.floor(totalHours / 24);

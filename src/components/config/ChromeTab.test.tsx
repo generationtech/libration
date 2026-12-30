@@ -174,6 +174,15 @@ describe("ChromeTab topics", () => {
     expect(screen.queryByRole("checkbox", { name: /Show UTC time row/i })).toBeNull();
   });
 
+  it("turns the lines for solstices, supermoons, and conjunctions off", () => {
+    render(<ChromeTabTestHarness initial={defaultLibrationConfigV2()} />);
+    selectChromeTopic("bottomHud");
+    const announce = screen.getByTestId("chrome-bottom-hud-event-notices");
+    expect(announce).toBeChecked();
+    fireEvent.click(announce);
+    expect(announce).not.toBeChecked();
+  });
+
   it("bottom readout font stores override and clears on Default", () => {
     let last: LibrationConfigV2 | null = null;
     const initial = defaultLibrationConfigV2();

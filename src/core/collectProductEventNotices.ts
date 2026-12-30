@@ -16,6 +16,7 @@
  * Presentation arbitration only. Independent of Data event-playback filters.
  */
 
+import { astronomicalEventNotices } from "./astronomicalEvents/astronomicalEventNotices";
 import {
   buildLunarEclipsePresentationState,
   buildSolarEclipsePresentationState,
@@ -37,6 +38,7 @@ export function collectProductEventNotices(args: {
   readonly displayTimeMode: DisplayTimeMode;
   readonly milkyWayPresentation: MilkyWayPresentation;
   readonly milkyWayObserver: MilkyWayViewingObserver | null;
+  readonly astronomicalEventsEnabled: boolean;
   readonly productUtcMs: number;
 }): EventNoticeStack {
   const candidates: EventNotice[] = [];
@@ -99,6 +101,10 @@ export function collectProductEventNotices(args: {
       sortTimeUtcMs: presented.window.startUtcMs,
       text,
     });
+  }
+
+  if (args.astronomicalEventsEnabled) {
+    candidates.push(...astronomicalEventNotices(args.productUtcMs, args.timeZone));
   }
 
   return arbitrateEventNotices(candidates);

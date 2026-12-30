@@ -32,9 +32,9 @@ Strategic pointer: [`docs/ROADMAP.md`](ROADMAP.md) (phase 7 of the plan). Curren
 | 1 | Preferred remaining direction | [Lunar visibility and moonlight geometry](#lunar-visibility-and-moonlight-geometry), shipped except intensity contours |
 | 2 | High-value follow-on | [Reference-city Moon altitude and azimuth](#reference-city-moon-altitude-and-azimuth), shipped except the always-visible status |
 | 3 | High-value follow-on | [Lunar nodes and eclipse relationships](#lunar-nodes-and-eclipse-relationships), shipped except the 18.6-year cycle |
-| 4 | Later Moon enhancement | [Earth-Moon distance, perigee, and apogee](#earth-moon-distance-perigee-and-apogee), shipped except Supermoon and Micromoon names |
+| 4 | Later Moon enhancement | [Earth-Moon distance, perigee, and apogee](#earth-moon-distance-perigee-and-apogee), shipped except the Micromoon name |
 | 5 | Later Moon enhancement | [Symbolic lunar surface and face orientation](#symbolic-lunar-surface-and-face-orientation) |
-| 6 | Longer-term product direction | [Astronomical Events](#astronomical-events) |
+| 6 | Longer-term product direction | [Astronomical Events](#astronomical-events), shipped except meteor showers |
 | 7 | Longer-term product direction | [Accessible versus technical terminology](#accessible-versus-technical-terminology) |
 
 ### Visual-design principle
@@ -61,7 +61,6 @@ The following remain **unapproved** recoverable extras, not a continuation of th
 
 - past/future active-corridor split
 - swept penumbra union (E2 uses a representative greatest-eclipse partial outline)
-- event browser / history / search-by-date catalog
 - map click-inspect of eclipse overlays (scene pointer inspection remains Phase 11)
 - atmospheric eclipse color (horizon shifts, corona, Purkinje, sky color); map illumination attenuation from local obscuration is production ([LIB-027](work/LIB-027-continuous-solar-eclipse-obscuration-shading.md))
 - advanced style options beyond the E6 color / thickness / opacity families
@@ -126,7 +125,7 @@ Prefer restrained decorations over additional large map-spanning lines.
 
 **Shipped** ([LIB-123](work/LIB-123-moon-orbit.md)): the sky panel gives the Moon's distance, apparent size, whether it is coming closer, and its next perigee and apogee.
 
-**Candidate.** Naming a **Supermoon** or **Micromoon**. The words have no single accepted threshold; Libration must define and document whatever classification it uses.
+**Candidate.** Naming a **Micromoon**. Supermoons are named and defined in [ADR 0049](decisions/0049-seasons-supermoons-and-conjunctions-defined.md).
 
 **Do not** resize the Moon glyph by distance. Its size is the user's choice, with clear semantics.
 
@@ -154,11 +153,7 @@ Prefer an experimental / DEV visual exploration before committing to production 
 
 ### Astronomical Events
 
-**Candidate.** Longer-term architectural / product direction. Not a framework, not an implementation plan, and **not** a reason to generalize the Eclipse System into an events platform on the way in.
-
-Conceptual purpose: determine what noteworthy astronomical events are approaching, active, or recently passed at Libration’s authoritative / simulated **product time**.
-
-Directional examples, not committed scope: solar eclipses; lunar eclipses; notable perigee / full-Moon combinations; solstices / equinoxes; conjunctions; meteor-shower peaks; other future astronomical events.
+**Shipped, except meteor-shower peaks** ([LIB-128](work/LIB-128-astronomical-events.md) to [LIB-131](work/LIB-131-event-notices.md)): solstices, equinoxes, supermoons, and conjunctions beside the eclipses, in playback, in a browser, and above the clock.
 
 **Events must follow product time.** If the user accelerates demo time by months or years, future event behaviour should eventually arrive, activate, and pass according to simulated time. Do not tie event detection to wall-clock time. See the time model in [`docs/IMPLEMENTATION.md`](IMPLEMENTATION.md) and [ADR 0004](decisions/0004-one-canonical-utc-instant-per-frame.md).
 
@@ -444,6 +439,5 @@ These are larger future directions, not near-term tasks:
 - OBS/streaming background mode.
 - kiosk mode.
 - educational mode explaining longitude, time, seasons, and projection. Explanatory astronomical overlays should still follow the [visual-design principle](#visual-design-principle).
-- astronomical events following product time — see [Astronomical Events](#astronomical-events). Longer-term direction, not a framework to build before or instead of the Eclipse System.
 - mission-control style scene packs.
 - personal travel/world-clock dashboard.

@@ -64,6 +64,7 @@ describe("collectProductEventNotices", () => {
       displayTimeMode: "12hr",
       milkyWayPresentation: eventsOn,
       milkyWayObserver: KNOX,
+      astronomicalEventsEnabled: false,
       productUtcMs: utcMs,
     });
     const families = new Set(stack.visible.map((n) => n.family));
@@ -88,6 +89,7 @@ describe("collectProductEventNotices", () => {
       displayTimeMode: "12hr",
       milkyWayPresentation: eventsOn,
       milkyWayObserver: KNOX,
+      astronomicalEventsEnabled: false,
       productUtcMs: utcMs,
     });
     const solar = stack.visible.find((n) => n.family === "solarEclipse");
@@ -111,6 +113,7 @@ describe("collectProductEventNotices", () => {
       displayTimeMode: "12hr",
       milkyWayPresentation: DEFAULT_MILKY_WAY_PRESENTATION,
       milkyWayObserver: KNOX,
+      astronomicalEventsEnabled: false,
       productUtcMs: utcMs,
     });
     expect(stack.visible.some((n) => n.family === "milkyWay")).toBe(false);
@@ -129,6 +132,7 @@ describe("collectProductEventNotices", () => {
       displayTimeMode: "12hr",
       milkyWayPresentation: eventsOn,
       milkyWayObserver: KNOX,
+      astronomicalEventsEnabled: false,
       productUtcMs: utcMs,
     });
     expect(stack.visible.some((n) => n.family === "solarEclipse" || n.family === "lunarEclipse")).toBe(false);
@@ -148,8 +152,28 @@ describe("collectProductEventNotices", () => {
       displayTimeMode: "12hr",
       milkyWayPresentation: mergeMilkyWayPresentation(eventsOn, { eventLabelAdvanceHorizonId: "6h" }),
       milkyWayObserver: KNOX,
+      astronomicalEventsEnabled: false,
       productUtcMs: utcMs,
     });
     expect(stack.visible.some((n) => n.family === "milkyWay")).toBe(false);
+  });
+
+  it("announces a supermoon beside the eclipse it brings, unless that is off", () => {
+    // The total lunar eclipse of 16 May 2022 falls on a supermoon.
+    const utcMs = Date.UTC(2022, 4, 16, 3);
+    const families = (astronomicalEventsEnabled: boolean) =>
+      collectProductEventNotices({
+        eclipseInput: eclipseInput(utcMs, 7 * 86_400_000),
+        chromeStatusEnabled: true,
+        eclipseUnsupported: false,
+        timeZone: "America/New_York",
+        displayTimeMode: "12hr",
+        milkyWayPresentation: DEFAULT_MILKY_WAY_PRESENTATION,
+        milkyWayObserver: KNOX,
+        astronomicalEventsEnabled,
+        productUtcMs: utcMs,
+      }).visible.map((n) => n.family);
+    expect(families(true)).toEqual(["lunarEclipse", "supermoon"]);
+    expect(families(false)).toEqual(["lunarEclipse"]);
   });
 });

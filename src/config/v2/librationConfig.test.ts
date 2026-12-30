@@ -137,6 +137,14 @@ describe("librationConfig v2 (Phase 1)", () => {
     expect(normalizeLibrationConfig(saved as typeof config).chrome.layout.skyPanelVisible).toBe(true);
   });
 
+  it("announces events unless that was turned off", () => {
+    expect(normalizeDisplayChromeLayout({}).eventNoticesVisible).toBe(true);
+    const config = defaultLibrationConfigV2();
+    config.chrome.layout.eventNoticesVisible = false;
+    const saved: unknown = JSON.parse(JSON.stringify(config));
+    expect(normalizeLibrationConfig(saved as typeof config).chrome.layout.eventNoticesVisible).toBe(false);
+  });
+
   it("normalizeDisplayChromeLayout defaults bottomTimeShowSeconds to false and accepts true", () => {
     expect(normalizeDisplayChromeLayout({}).bottomTimeShowSeconds).toBe(false);
     expect(

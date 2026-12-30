@@ -351,6 +351,11 @@ export interface DisplayChromeLayoutConfig {
    * Same inclusive bounds as top-band hour-marker size multiplier; default 1 when omitted.
    */
   bottomTimeStackSizeMultiplier?: number;
+  /**
+   * Lines above the readout for solstices, equinoxes, supermoons, and conjunctions. Omitted means shown.
+   * Eclipses and the Milky Way have their own settings.
+   */
+  eventNoticesVisible?: boolean;
   /** Panel with the Sun and Moon in the reference city's sky. Omitted means hidden. */
   skyPanelVisible?: boolean;
   /** Center tickmark tape (baseline + ticks) between the circle band and NATO row. */
@@ -423,6 +428,7 @@ export const DEFAULT_DISPLAY_CHROME_LAYOUT_CONFIG: DisplayChromeLayoutConfig = {
   bottomTimeStackShowTime: true,
   bottomTimeShowSeconds: false,
   bottomTimeStackSizeMultiplier: 1,
+  eventNoticesVisible: true,
   skyPanelVisible: false,
   tickTapeVisible: true,
   timezoneLetterRowVisible: false,

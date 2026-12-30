@@ -5,12 +5,13 @@ Status: ACTIVE
 
 ## Active work item
 
-[LIB-131](work/LIB-131-event-notices.md) — announce solstices, equinoxes, supermoons, and conjunctions above the clock. The last item of phase 8 of the [plan](ROADMAP.md#planned-phases).
+None. Phase 8 of the [plan](ROADMAP.md#planned-phases) is complete; phase 9, presets and settings, is next when the owner says so.
 
 ## Queue
 
 Candidates, not yet written up:
 
+- Say "tomorrow" by local date in eclipse and Milky Way lines (LIB-131).
 - Make the hour marker size setting even across its range (LIB-126).
 - Smoother accelerated playback: about 27 ms of work a frame, 53 during a solar eclipse (LIB-106).
 - happy-dom 21, to clear the one remaining dev-toolchain audit advisory.
@@ -19,11 +20,13 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-130](work/LIB-130-event-browser.md) — a list of the year's events to go to and play.
+[LIB-131](work/LIB-131-event-notices.md) — lines above the clock for solstices, equinoxes, supermoons, and conjunctions.
 
-Previous: [LIB-129](work/LIB-129-event-playback-types.md) — event playback visits seasons, supermoons, and conjunctions.
+Previous: [LIB-130](work/LIB-130-event-browser.md) — a list of the year's events to go to and play.
 
-Before that: [LIB-128](work/LIB-128-astronomical-events.md) — seasons, supermoons, and conjunctions worked out for 1900 to 2100.
+Before that: [LIB-129](work/LIB-129-event-playback-types.md) — event playback visits seasons, supermoons, and conjunctions.
+
+Then: [LIB-128](work/LIB-128-astronomical-events.md) — seasons, supermoons, and conjunctions worked out for 1900 to 2100.
 
 Then: [LIB-127](work/LIB-127-quieter-band-defaults.md) — smaller hours and no zone letters by default.
 

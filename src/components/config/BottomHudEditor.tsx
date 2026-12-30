@@ -126,6 +126,32 @@ export function BottomHudEditor({ config, updateConfig }: BottomHudEditorProps) 
           }
         />
       </ConfigControlRow>
+      <ConfigControlRow label="Announce events">
+        <input
+          type="checkbox"
+          className="config-input config-input--checkbox"
+          data-testid="chrome-bottom-hud-event-notices"
+          checked={lay.eventNoticesVisible !== false}
+          readOnly={!wired}
+          disabled={!wired}
+          tabIndex={wired ? 0 : -1}
+          aria-label="Announce solstices, equinoxes, supermoons, and conjunctions"
+          onChange={
+            wired && updateConfig
+              ? (e) => {
+                  const checked = e.currentTarget.checked;
+                  updateConfig((draft) => {
+                    draft.chrome.layout.eventNoticesVisible = checked;
+                  });
+                }
+              : undefined
+          }
+        />
+      </ConfigControlRow>
+      <p className="config-section__hint">
+        Solstices, equinoxes, supermoons, and conjunctions, above the date from the day before. Eclipses and the Milky
+        Way have their own settings under Layers.
+      </p>
       <ConfigControlRow label="Text size">
         <input
           type="range"

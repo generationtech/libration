@@ -413,7 +413,7 @@ function reportClickedPlace(
 }
 
 function resolveEventNoticeTexts(
-  { scene, displayTime }: AppConfig,
+  { scene, displayTime, displayChromeLayout }: AppConfig,
   frame: EclipseFrame,
   productUtcMs: number,
 ): string[] {
@@ -445,6 +445,7 @@ function resolveEventNoticeTexts(
     displayTimeMode: displayTimeModeFromTopBandTimeMode(displayTime.topBandMode),
     milkyWayPresentation: milkyWayPresentationFromScene(scene),
     milkyWayObserver: observer,
+    astronomicalEventsEnabled: displayChromeLayout.eventNoticesVisible !== false,
     productUtcMs,
   });
   return [

@@ -19,10 +19,18 @@
 
 export const EVENT_NOTICE_MAX_VISIBLE = 2;
 
-export const EVENT_NOTICE_FAMILIES = ["solarEclipse", "lunarEclipse", "milkyWay"] as const;
+export const EVENT_NOTICE_FAMILIES = [
+  "solarEclipse",
+  "lunarEclipse",
+  "milkyWay",
+  "season",
+  "supermoon",
+  "conjunction",
+] as const;
 export type EventNoticeFamily = (typeof EVENT_NOTICE_FAMILIES)[number];
 
-export type EventNoticeLifecycle = "upcoming" | "active";
+/** `past` is for an event that is a single moment and is still worth a line for a while. */
+export type EventNoticeLifecycle = "upcoming" | "active" | "past";
 
 export type EventNotice = {
   readonly id: string;
@@ -44,13 +52,17 @@ const FAMILY_RANK: Record<EventNoticeFamily, number> = {
   solarEclipse: 0,
   lunarEclipse: 1,
   milkyWay: 2,
+  season: 3,
+  supermoon: 4,
+  conjunction: 5,
 };
 
+const LIFECYCLE_RANK: Record<EventNoticeLifecycle, number> = { active: 0, upcoming: 1, past: 2 };
+
 function compareNotices(a: EventNotice, b: EventNotice): number {
-  const aActive = a.lifecycle === "active" ? 0 : 1;
-  const bActive = b.lifecycle === "active" ? 0 : 1;
-  if (aActive !== bActive) {
-    return aActive - bActive;
+  const lifecycle = LIFECYCLE_RANK[a.lifecycle] - LIFECYCLE_RANK[b.lifecycle];
+  if (lifecycle !== 0) {
+    return lifecycle;
   }
   if (a.sortTimeUtcMs !== b.sortTimeUtcMs) {
     return a.sortTimeUtcMs - b.sortTimeUtcMs;

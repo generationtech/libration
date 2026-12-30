@@ -192,7 +192,7 @@ export function EventPanel(props: EventPanelProps): ReactElement {
                 <span>{event.title}</span>
                 {isNext ? (
                   <span className="event-panel__until">
-                    {formatEclipseRelativeTime(nowMs, event.utcMs)}
+                    {formatEclipseRelativeTime(nowMs, event.utcMs, timeZone)}
                   </span>
                 ) : null}
               </button>
