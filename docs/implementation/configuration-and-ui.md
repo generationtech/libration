@@ -94,11 +94,13 @@ The scene fills the window. The configuration UI is an overlay panel.
 | Instrument (id `chrome`) | Internal **Instrument topic** selector (UI-only, not persisted; inactive topics unmount; same sticky `.config-topic-nav` inside `.config-tab-panel` as Layers; changing topic resets that panel’s `scrollTop` and does not call `updateConfig`). Default **Reference time** (hour format, time zone, reference meridian). Other topics: Clock readout; Hour markers; Tick marks; Zone letters. |
 | Geography | Geographic meridian when the reference meridian under Instrument is Automatic (Greenwich vs fixed coordinate) |
 | Data | Internal **Data topic** selector (UI-only, not persisted; same sticky `.config-topic-nav` as Layers/Instrument). Default **Time**: data mode and generic Demo-time controls. **Event playback**: merged solar / lunar / Milky Way sequencing through the shared Demo clock ([ADR 0019](../decisions/0019-domain-event-playback-belongs-to-data.md), [ADR 0020](../decisions/0020-event-playback-merges-enabled-domain-sources.md)). Data owns when the product is viewed; Layers own what is rendered. |
-| General | Application-level settings, presets |
+| General | Main and panel fonts, saved configurations, and **Factory look** |
 
 Panel wording is written for the person using the instrument, not for the code: ids, stored values, and test ids keep their internal names (`chrome`, `layerMasters`, `utc24`), and a control's `aria-label` says what its visible label says.
 
 Each Layers topic is a module in `src/components/config/layersTopics/`, or one of the `*Section.tsx` files for the larger subjects. `LayersTab.tsx` only selects between them. Single-value controls use the rows in `ConfigFieldRows.tsx`, and scene edits go through `sceneEdit.ts`; a read-only panel has no editor, so its controls are disabled.
+
+**Factory look.** `src/config/factoryLook.ts` defines which part of a configuration is its look: `scene`, `chrome.layout`, and `pins.presentation`. Restoring replaces only those with the ones a fresh install has; `chrome.displayTime`, chosen and custom pins, geography, data mode, and saved configurations stay. `App` keeps the replaced look for the session, and the panel offers to put it back until the look is edited again.
 
 Every edit routes through `updateConfig` → `commitWorkingV2Update`, so the panel cannot bypass normalization or persistence. Changes are saved immediately; there is no explicit save action.
 

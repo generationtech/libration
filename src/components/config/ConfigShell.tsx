@@ -27,6 +27,7 @@ import type {
   CloudsProvenance,
 } from "../../lifecycle/cloudProvenance";
 import { CONFIG_TAB_DEFS, type ConfigTabId } from "./configTabs";
+import type { FactoryLookUiProps } from "./FactoryLookSection";
 import type { UserPresetsUiProps } from "./userPresetsPanelTypes";
 import { ConfigTabPanel } from "./ConfigTabPanel";
 import { ConfigTabStrip } from "./ConfigTabStrip";
@@ -66,6 +67,8 @@ export type ConfigShellProps = {
   cloudsProvenance?: CloudsProvenance | null;
   /** User-named full v2 snapshots (Phase 5); optional when panel is read-only. */
   userPresetsUi?: UserPresetsUiProps;
+  /** Restoring the factory look, and undoing that; optional when panel is read-only. */
+  factoryLookUi?: FactoryLookUiProps;
   /** Demo play / pause / reset; runtime-only, does not mutate persisted config. */
   demoTransport?: DemoTransportUiProps;
   /** Runtime event-playback session; Data → Event playback only. */
@@ -84,6 +87,7 @@ function renderActiveTabContent(
   cloudsConfigStatusHint: ConfigShellProps["cloudsConfigStatusHint"],
   cloudsProvenance: ConfigShellProps["cloudsProvenance"],
   userPresetsUi: ConfigShellProps["userPresetsUi"],
+  factoryLookUi: ConfigShellProps["factoryLookUi"],
   demoTransport: ConfigShellProps["demoTransport"],
   eventPlaybackSession: ConfigShellProps["eventPlaybackSession"],
 ): ReactNode {
@@ -123,6 +127,7 @@ function renderActiveTabContent(
           config={config}
           updateConfig={updateConfig}
           userPresetsUi={userPresetsUi}
+          factoryLookUi={factoryLookUi}
         />
       );
   }
@@ -141,6 +146,7 @@ export function ConfigShell({
   cloudsConfigStatusHint,
   cloudsProvenance,
   userPresetsUi,
+  factoryLookUi,
   demoTransport,
   eventPlaybackSession,
 }: ConfigShellProps) {
@@ -218,6 +224,7 @@ export function ConfigShell({
             cloudsConfigStatusHint,
             cloudsProvenance,
             userPresetsUi,
+            factoryLookUi,
             demoTransport,
             eventPlaybackSession,
           )}

@@ -21,6 +21,7 @@ import type { LibrationConfigV2 } from "../../config/v2/librationConfig";
 import type { FontAssetId } from "../../typography/fontAssetTypes";
 import { defaultFontAssetRegistry } from "../../typography/fontAssetRegistry";
 import { ConfigControlRow } from "./ConfigControlRow";
+import { FactoryLookSection, type FactoryLookUiProps } from "./FactoryLookSection";
 import type { UserPresetsUiProps } from "./userPresetsPanelTypes";
 
 export type GeneralTabProps = {
@@ -28,9 +29,15 @@ export type GeneralTabProps = {
   /** When set, panel font override can be edited. */
   updateConfig?: (updater: (draft: LibrationConfigV2) => void) => void;
   userPresetsUi?: UserPresetsUiProps;
+  factoryLookUi?: FactoryLookUiProps;
 };
 
-export function GeneralTab({ config, updateConfig, userPresetsUi }: GeneralTabProps) {
+export function GeneralTab({
+  config,
+  updateConfig,
+  userPresetsUi,
+  factoryLookUi,
+}: GeneralTabProps) {
   const [newPresetName, setNewPresetName] = useState("");
   const [saveError, setSaveError] = useState<string | null>(null);
   const wired = Boolean(updateConfig);
@@ -255,6 +262,8 @@ export function GeneralTab({ config, updateConfig, userPresetsUi }: GeneralTabPr
           )}
         </section>
       ) : null}
+
+      {factoryLookUi ? <FactoryLookSection config={config} {...factoryLookUi} /> : null}
     </div>
   );
 }

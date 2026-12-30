@@ -353,6 +353,36 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("restores the factory look, keeps the time zone, and can undo it", async () => {
+    const user = userEvent.setup();
+    localStorage.removeItem(WORKING_V2_LOCAL_STORAGE_KEY);
+    render(<App />);
+    await user.keyboard("c");
+    const grid = () => screen.getByRole("checkbox", { name: "Grid" });
+    const factoryGrid = (grid() as HTMLInputElement).checked;
+
+    await user.click(screen.getByRole("tab", { name: "General" }));
+    expect(screen.getByRole("button", { name: "Restore factory look" })).toBeDisabled();
+
+    await user.click(screen.getByRole("tab", { name: "Layers" }));
+    await user.click(grid());
+    await user.click(screen.getByRole("tab", { name: "Instrument" }));
+    await user.selectOptions(screen.getByRole("combobox", { name: "Time zone source" }), "fixed");
+
+    await user.click(screen.getByRole("tab", { name: "General" }));
+    await user.click(screen.getByRole("button", { name: "Restore factory look" }));
+    const stored = () => JSON.parse(localStorage.getItem(WORKING_V2_LOCAL_STORAGE_KEY)!);
+    expect(stored().chrome.displayTime.referenceTimeZone.source).toBe("fixed");
+    await user.click(screen.getByRole("tab", { name: "Layers" }));
+    expect((grid() as HTMLInputElement).checked).toBe(factoryGrid);
+
+    await user.click(screen.getByRole("tab", { name: "General" }));
+    await user.click(screen.getByRole("button", { name: "Undo restore" }));
+    await user.click(screen.getByRole("tab", { name: "Layers" }));
+    expect((grid() as HTMLInputElement).checked).toBe(!factoryGrid);
+    expect(stored().chrome.displayTime.referenceTimeZone.source).toBe("fixed");
+  });
+
   it("p toggles the performance overlay and leaves the configuration panel alone", async () => {
     const user = userEvent.setup();
     render(<App />);

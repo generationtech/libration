@@ -31,6 +31,7 @@ import { EclipseInfoPanel } from "./components/eclipse/EclipseInfoPanel";
 import { PerformanceOverlay } from "./components/performance/PerformanceOverlay";
 import { calendarMonthUtc1To12FromUnixMs } from "./config/baseMapMonthResolve";
 import { getActiveAppConfig } from "./config/displayPresets";
+import { applyLook, factoryLook, lookOf, type ConfigLook } from "./config/factoryLook";
 import { appConfigToV2, type LibrationConfigV2 } from "./config/v2/librationConfig";
 import { isSceneLayerEnabled } from "./config/v2/sceneConfig";
 import { loadUserPresets } from "./config/v2/userPresetsPersistence";
@@ -194,6 +195,30 @@ export default function App() {
 
   const eventPlayback = useEventPlayback(clock, workingV2Ref, updateConfig);
   const publishEventPlayback = eventPlayback.publish;
+
+  /** What the last factory-look restore replaced, for the rest of this session. */
+  const [replacedLook, setReplacedLook] = useState<ConfigLook | null>(null);
+  const factoryLookUi = useMemo(
+    () => ({
+      canUndo: replacedLook !== null,
+      onRestore: () => {
+        const current = workingV2Ref.current;
+        if (!current) {
+          return;
+        }
+        setReplacedLook(lookOf(current));
+        updateConfig((draft) => applyLook(draft, factoryLook()));
+      },
+      onUndo: () => {
+        if (replacedLook === null) {
+          return;
+        }
+        updateConfig((draft) => applyLook(draft, replacedLook));
+        setReplacedLook(null);
+      },
+    }),
+    [replacedLook, updateConfig, workingV2Ref],
+  );
 
   const userPresetsUi = useMemo(
     () => ({
@@ -486,6 +511,7 @@ export default function App() {
             cloudsConfigStatusHint={liveDataStatus.cloudsHint}
             cloudsProvenance={liveDataStatus.cloudsProvenance}
             userPresetsUi={ALLOW_PHASE3_MUTATIONS ? userPresetsUi : undefined}
+            factoryLookUi={ALLOW_PHASE3_MUTATIONS ? factoryLookUi : undefined}
             demoTransport={{
               paused: demoPaused,
               onPause: () => {
