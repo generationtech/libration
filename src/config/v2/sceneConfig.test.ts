@@ -39,6 +39,8 @@ import {
   timeZonesPresentationFromScene,
   applyCivilDatesPresentationToScene,
   civilDatesPresentationFromScene,
+  applySolarMeridiansPresentationToScene,
+  solarMeridiansPresentationFromScene,
   lunarHorizonPresentationFromScene,
   lunarLocusPresentationFromScene,
   applySolarAnalemmaStrokeToScene,
@@ -133,7 +135,7 @@ describe("SceneConfig (Phase 1)", () => {
     } as LibrationConfigV2);
     expect(v2.scene?.orderingMode).toBe("user");
     expect(v2.scene?.baseMap.opacity).toBe(1);
-    expect(v2.scene?.layers).toHaveLength(19);
+    expect(v2.scene?.layers).toHaveLength(20);
     expect(v2.scene?.layers.some((l) => l.id === "lunarEclipse")).toBe(true);
     expect(v2.scene?.layers.some((l) => l.id === "planetaryObjects")).toBe(true);
     expect(v2.scene?.layers.some((l) => l.id === "milkyWay")).toBe(true);
@@ -959,6 +961,24 @@ describe("SceneConfig (Phase 1)", () => {
       strokeThickness: "normal",
       showNames: true,
       showTint: false,
+    });
+  });
+
+  it("adds solarMeridians off to a scene saved before it existed, and repairs its values", () => {
+    const base = defaultLibrationConfigV2();
+    const added = normalizeLibrationConfig({
+      ...base,
+      scene: { ...base.scene, layers: base.scene.layers.filter((row) => row.id !== "solarMeridians") },
+    });
+    expect(isSceneLayerEnabled(added.scene, "solarMeridians")).toBe(false);
+    const repaired = normalizeLibrationConfig({
+      ...base,
+      scene: applySolarMeridiansPresentationToScene(base.scene, { strokeColor: 7, showNames: false }),
+    });
+    expect(solarMeridiansPresentationFromScene(repaired.scene)).toEqual({
+      strokeColor: "#ffc878",
+      strokeThickness: "normal",
+      showNames: false,
     });
   });
 

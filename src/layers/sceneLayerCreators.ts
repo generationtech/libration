@@ -21,6 +21,7 @@ import { createLunarEclipseLayer } from "./lunarEclipseLayer";
 import { createLunarGroundTrackLayer } from "./lunarGroundTrackLayer";
 import { createLunarHorizonLayer } from "./lunarHorizonLayer";
 import { createCivilDatesLayer } from "./civilDatesLayer";
+import { createSolarMeridiansLayer } from "./solarMeridiansLayer";
 import { createTimeZonesLayer } from "./timeZonesLayer";
 import { createLunarLocusLayer } from "./lunarLocusLayer";
 import { createMilkyWayLayer } from "./milkyWayLayer";
@@ -74,6 +75,7 @@ const SCENE_LAYER_CREATORS = {
   lunarGroundTrack: createLunarGroundTrackLayer,
   timeZones: createTimeZonesLayer,
   civilDates: createCivilDatesLayer,
+  solarMeridians: createSolarMeridiansLayer,
   lunarHorizon: createLunarHorizonLayer,
   lunarLocus: createLunarLocusLayer,
   solarAnalemma: createSolarAnalemmaLayer,

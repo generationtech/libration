@@ -29,6 +29,7 @@ import { normalizeLunarGroundTrackExtentHours } from "../../../core/lunarGroundT
 import { normalizeLunarGroundTrackStrokeCss } from "../../../core/lunarGroundTrackAppearance";
 import { normalizeLunarHorizonPresentation } from "../../../core/lunarHorizonPresentation";
 import { normalizeCivilDatesPresentation } from "../../../core/civilDatesPresentation";
+import { normalizeSolarMeridiansPresentation } from "../../../core/solarMeridiansPresentation";
 import { normalizeTimeZonesPresentation } from "../../../core/timeZonesPresentation";
 import {
   DEFAULT_LUNAR_LOCUS_STROKE_RGB,
@@ -89,6 +90,7 @@ const DERIVED_PARAMETER_NORMALIZERS: ReadonlyMap<string, (p: Parameters) => Para
   ["milkyWay", (p) => milkyWayPresentationToParameters(normalizeMilkyWayPresentation(p))],
   ["timeZones", (p) => ({ ...p, ...normalizeTimeZonesPresentation(p) })],
   ["civilDates", (p) => ({ ...p, ...normalizeCivilDatesPresentation(p) })],
+  ["solarMeridians", (p) => ({ ...p, ...normalizeSolarMeridiansPresentation(p) })],
   ["lunarHorizon", (p) => ({ ...p, ...normalizeLunarHorizonPresentation(p) })],
   ["sublunarPoint", (p) => ({ ...p, ...normalizeSublunarMarkerAppearance(p) })],
   [

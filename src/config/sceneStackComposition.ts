@@ -63,6 +63,7 @@ const COMPOSITION_ELIGIBLE_DERIVED_PRODUCTS = new Set<string>([
   "milkyWay",
   "timeZones",
   "civilDates",
+  "solarMeridians",
   "lunarHorizon",
 ]);
 

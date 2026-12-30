@@ -177,7 +177,7 @@ Do not settle the preference name, schema, or complete consequences now.
 1. **Aurora.** It glows on the night side and moves with the Sun, so it suits a wall screen best.
 2. **Plate boundaries and volcanoes together.** They explain the earthquakes already on the map.
 3. **Rain and snow.** It goes with the clouds. The [roadmap](ROADMAP.md) excludes weather beyond clouds, so rain, storms, and wind each wait for the owner's word.
-4. **Time lines:** time zone boundaries, the date line and civil date, noon and midnight. The owner chose this one to be built first.
+4. **Time lines:** time zone boundaries, the date line and civil date, noon and midnight. The owner chose this one to be built first; **shipped** 2026-12-30.
 
 ### Live layers
 
@@ -203,7 +203,7 @@ Sources were called on 2026-12-30. "Open" means it answered without a key and al
 ### Fixed overlays
 
 - **Earth:** tectonic plates ([PB2002 as GeoJSON](https://github.com/fraxen/tectonicplates), ODC-By 1.0, credit Hugo Ahlenius, Nordpil, and Peter Bird), ocean currents, climate bands, country borders.
-- **Time:** time zone boundaries (**shipped**, [LIB-137](work/LIB-137-time-zone-boundaries.md)), the date line and dates (**shipped**, [LIB-138](work/LIB-138-dates-and-date-line.md)), noon and midnight lines.
+- **Time:** time zone boundaries (**shipped**, [LIB-137](work/LIB-137-time-zone-boundaries.md)), the date line and dates (**shipped**, [LIB-138](work/LIB-138-dates-and-date-line.md)), noon and midnight lines (**shipped**, [LIB-139](work/LIB-139-solar-noon-and-midnight.md)).
 - **Places and routes:** city labels, own pins and routes, great-circle paths, antipodes, shipping lanes, flight routes.
 
 ### Sky layers
@@ -289,7 +289,6 @@ Families already in the bundled catalog are listed in [`docs/implementation/maps
 - lunar standstill envelopes (related to the nodal cycle already visible as lunar-locus amplitude change; not a production control today). See also [Lunar nodes and eclipse relationships](#lunar-nodes-and-eclipse-relationships).
 - great-circle paths.
 - antipode markers.
-- local noon/midnight curves.
 - reference-city meridian line.
 - read-point alignment marker.
 - UTC meridian reference.

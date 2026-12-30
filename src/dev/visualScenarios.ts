@@ -86,6 +86,7 @@ export const VISUAL_SCENARIO_IDS = [
   "lunar-horizon",
   "time-zones",
   "civil-dates",
+  "solar-noon-midnight",
   "full-top-band",
   "moon-libration",
   "iss-presentation",
@@ -123,6 +124,7 @@ export const VISUAL_SCENARIO_UTC = {
   "lunar-horizon": "2026-10-20T22:00:00.000Z",
   "time-zones": "2026-07-15T09:40:00.000Z",
   "civil-dates": "2026-07-15T17:20:00.000Z",
+  "solar-noon-midnight": "2026-07-15T09:40:00.000Z",
   /** Needle between two hours. */
   "full-top-band": "2026-10-20T14:37:00.000Z",
   "moon-libration": "2021-12-10T00:00:00.000Z",
@@ -475,6 +477,22 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
           solarShading: true,
           grid: false,
           civilDates: true,
+          cityPins: false,
+        });
+      }),
+  },
+  "solar-noon-midnight": {
+    id: "solar-noon-midnight",
+    startIsoUtc: VISUAL_SCENARIO_UTC["solar-noon-midnight"],
+    purpose: "All three Time layers together: solar noon and midnight over time zones and dates.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC["solar-noon-midnight"], (draft) => {
+        draft.scene = applyLayerEnablementToScene(draft.scene, {
+          solarShading: true,
+          grid: false,
+          timeZones: true,
+          civilDates: true,
+          solarMeridians: true,
           cityPins: false,
         });
       }),

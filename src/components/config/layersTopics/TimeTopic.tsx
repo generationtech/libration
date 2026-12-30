@@ -14,8 +14,10 @@
 import type { ReactElement } from "react";
 import {
   applyCivilDatesPresentationToScene,
+  applySolarMeridiansPresentationToScene,
   applyTimeZonesPresentationToScene,
   civilDatesPresentationFromScene,
+  solarMeridiansPresentationFromScene,
   timeZonesPresentationFromScene,
   type SceneConfig,
 } from "../../../config/v2/sceneConfig";
@@ -39,6 +41,7 @@ const ZONE_LABEL_OPTIONS: readonly { value: TimeZoneLabelId; label: string }[] =
 export function TimeTopic(props: { scene: SceneConfig; edit?: EditScene }): ReactElement {
   const { scene, edit } = props;
   const zones = timeZonesPresentationFromScene(scene);
+  const solar = solarMeridiansPresentationFromScene(scene);
   const dates = civilDatesPresentationFromScene(scene);
   return (
     <>
@@ -101,6 +104,34 @@ export function TimeTopic(props: { scene: SceneConfig; edit?: EditScene }): Reac
           edit &&
           ((strokeThickness) =>
             edit((s) => applyCivilDatesPresentationToScene(s, { strokeThickness })))
+        }
+      />
+      <ConfigCheckboxRow
+        label="Name solar noon and midnight"
+        checked={solar.showNames}
+        onChange={
+          edit &&
+          ((showNames) => edit((s) => applySolarMeridiansPresentationToScene(s, { showNames })))
+        }
+      />
+      <ConfigColorRow
+        label="Solar noon color"
+        title="Color of solar noon and, fainter, of solar midnight."
+        value={solar.strokeColor}
+        onChange={
+          edit &&
+          ((strokeColor) => edit((s) => applySolarMeridiansPresentationToScene(s, { strokeColor })))
+        }
+      />
+      <ConfigSelectRow
+        label="Solar noon thickness"
+        title="Stroke weight of solar noon and solar midnight."
+        value={solar.strokeThickness}
+        options={THICKNESS_OPTIONS}
+        onChange={
+          edit &&
+          ((strokeThickness) =>
+            edit((s) => applySolarMeridiansPresentationToScene(s, { strokeThickness })))
         }
       />
     </>

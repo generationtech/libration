@@ -5,7 +5,7 @@ Status: IDLE
 
 ## Active work item
 
-None. LIB-139 (solar noon and midnight) is next.
+None. The three Time layers the owner asked for are built. Next: owner direction, either another group from the map layer backlog or phase 10.
 
 ## Queue
 
@@ -22,11 +22,13 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-138](work/LIB-138-dates-and-date-line.md) — the map can show the date line, midnight by the clock, and the date on each side
+[LIB-139](work/LIB-139-solar-noon-and-midnight.md) — the map can show where it is noon and midnight by the Sun; the Time layers are complete
 
-Previous: [LIB-137](work/LIB-137-time-zone-boundaries.md) — the map can show where clocks change, with the offset or local time of each zone
+Previous: [LIB-138](work/LIB-138-dates-and-date-line.md) — the map can show the date line, midnight by the clock, and the date on each side
 
-Before that: [LIB-136](work/LIB-136-first-run.md) — a first visit starts with the time and hour format of the device, and a short welcome to set them and choose a preset
+Before that: [LIB-137](work/LIB-137-time-zone-boundaries.md) — the map can show where clocks change, with the offset or local time of each zone
+
+Then: [LIB-136](work/LIB-136-first-run.md) — a first visit starts with the time and hour format of the device, and a short welcome to set them and choose a preset
 
 Then: [LIB-135](work/LIB-135-settings-search.md) — settings can be found by a word, from the panel or with the / key
 
@@ -39,8 +41,6 @@ Then: [LIB-132](work/LIB-132-undo-and-redo.md) — undo and redo for settings, b
 Then: [LIB-131](work/LIB-131-event-notices.md) — lines above the clock for solstices, equinoxes, supermoons, and conjunctions.
 
 Then: [LIB-130](work/LIB-130-event-browser.md) — a list of the year's events to go to and play.
-
-Then: [LIB-129](work/LIB-129-event-playback-types.md) — event playback visits seasons, supermoons, and conjunctions.
 
 ## Blockers
 

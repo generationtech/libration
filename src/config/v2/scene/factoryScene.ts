@@ -65,6 +65,7 @@ import {
 } from "../../../core/lunarGroundTrackAppearance";
 import { normalizeLunarHorizonPresentation } from "../../../core/lunarHorizonPresentation";
 import { normalizeCivilDatesPresentation } from "../../../core/civilDatesPresentation";
+import { normalizeSolarMeridiansPresentation } from "../../../core/solarMeridiansPresentation";
 import { normalizeTimeZonesPresentation } from "../../../core/timeZonesPresentation";
 import { DEFAULT_LUNAR_LOCUS_STROKE_RGB } from "../../../core/lunarLocus";
 import {
@@ -310,6 +311,19 @@ const CIVIL_DATES: SceneLayerInstance = {
   },
 };
 
+const SOLAR_MERIDIANS: SceneLayerInstance = {
+  id: "solarMeridians",
+  family: "astronomy",
+  type: "astronomyVector",
+  enabled: false,
+  order: 2.63,
+  source: {
+    kind: "derived",
+    product: "solarMeridians",
+    parameters: { ...normalizeSolarMeridiansPresentation(undefined) },
+  },
+};
+
 const LUNAR_HORIZON: SceneLayerInstance = {
   id: "lunarHorizon",
   family: "astronomy",
@@ -396,6 +410,7 @@ const DEFAULT_STACK: readonly SceneLayerInstance[] = [
   MILKY_WAY,
   TIME_ZONES,
   CIVIL_DATES,
+  SOLAR_MERIDIANS,
   LUNAR_HORIZON,
   SOLAR_ECLIPSE_ROW,
   LUNAR_ECLIPSE_ROW,

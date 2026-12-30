@@ -11,7 +11,7 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
-/** What the layers drawn from the time zone map have in common: how lines and text look, and the credit. */
+/** What the layers of the Time group have in common: how lines and text look, and the credit. */
 
 import { parseCssColorToRgba8888 } from "../../color/contrastForegroundOnCssBackground";
 import { PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID } from "../../config/productTextFont";
@@ -19,6 +19,7 @@ import { sceneLabelEdge } from "../../config/sceneLabelStyle";
 import type { TimeZoneMapLine } from "../../core/timeZoneMap";
 import { createPathBuilder } from "./pathBuilder";
 import { createDescriptorPathItem } from "./pathItemFactories";
+import type { RenderPathDescriptor } from "./pathTypes";
 import type { RenderPath2DItem, RenderTextItem } from "./renderPlanTypes";
 import { addMapLines, type MapScreen } from "./timeZoneMapPaths";
 
@@ -40,15 +41,24 @@ export function createMapInk(css: string, opacity: number): MapInk {
   return (alpha) => `rgba(${r}, ${g}, ${b}, ${alpha * opacity})`;
 }
 
+type StrokeStyle = { ink: MapInk; alpha: number; widthPx: number; opacity: number };
+
 export function mapLineItems(
   lines: readonly TimeZoneMapLine[],
   screen: MapScreen,
   heightPx: number,
-  style: { ink: MapInk; alpha: number; widthPx: number; opacity: number },
+  style: StrokeStyle,
 ): RenderPath2DItem[] {
   const path = createPathBuilder();
   addMapLines(path, lines, screen, heightPx);
-  const pathDescriptor = path.build();
+  return casedStrokeItems(path.build(), style);
+}
+
+/** A stroke over a dark one a little wider. */
+export function casedStrokeItems(
+  pathDescriptor: RenderPathDescriptor,
+  style: StrokeStyle,
+): RenderPath2DItem[] {
   if (pathDescriptor.commands.length === 0) {
     return [];
   }

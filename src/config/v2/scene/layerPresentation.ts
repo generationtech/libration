@@ -45,6 +45,10 @@ import {
   normalizeCivilDatesPresentation,
 } from "../../../core/civilDatesPresentation";
 import {
+  type SolarMeridiansPresentation,
+  normalizeSolarMeridiansPresentation,
+} from "../../../core/solarMeridiansPresentation";
+import {
   type TimeZonesPresentation,
   normalizeTimeZonesPresentation,
 } from "../../../core/timeZonesPresentation";
@@ -370,6 +374,21 @@ export function applyCivilDatesPresentationToScene(
     ...patch,
   });
   return mergeLayerParameters(scene, "civilDates", "derived", { ...next });
+}
+
+export function solarMeridiansPresentationFromScene(scene: SceneConfig): SolarMeridiansPresentation {
+  return normalizeSolarMeridiansPresentation(layerParameters(scene, "solarMeridians", "derived"));
+}
+
+export function applySolarMeridiansPresentationToScene(
+  scene: SceneConfig,
+  patch: { [K in keyof SolarMeridiansPresentation]?: unknown },
+): SceneConfig {
+  const next = normalizeSolarMeridiansPresentation({
+    ...solarMeridiansPresentationFromScene(scene),
+    ...patch,
+  });
+  return mergeLayerParameters(scene, "solarMeridians", "derived", { ...next });
 }
 
 export function lunarHorizonPresentationFromScene(scene: SceneConfig): LunarHorizonPresentation {

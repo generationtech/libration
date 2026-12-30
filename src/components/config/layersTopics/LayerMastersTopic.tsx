@@ -66,7 +66,7 @@ const LAYER_GROUPS: readonly { title: string; keys: readonly SceneContentId[] }[
     ],
   },
   { title: "Planets and stars", keys: ["planetaryObjects", "milkyWay"] },
-  { title: "Time", keys: ["timeZones", "civilDates"] },
+  { title: "Time", keys: ["timeZones", "civilDates", "solarMeridians"] },
   { title: "Live data", keys: ["globalCloudsIr", "earthquakes", "orbitalTracks"] },
 ];
 
@@ -87,6 +87,7 @@ const LAYER_LABELS: Record<SceneContentId, string> = {
   lunarLocus: "Lunar locus",
   timeZones: "Time zones",
   civilDates: "Dates",
+  solarMeridians: "Solar noon and midnight",
   lunarHorizon: "Lunar horizon",
   solarEclipse: "Solar eclipses",
   lunarEclipse: "Lunar eclipses",
@@ -100,6 +101,8 @@ const LAYER_TITLES: Partial<Record<SceneContentId, string>> = {
     "The small loop traced by the point beneath the Moon when it is marked once each lunar day.",
   timeZones: "Lines where clocks change at the time shown, and what they are set to.",
   civilDates: "The date line, where it is midnight by the clock, and the date on each side.",
+  solarMeridians:
+    "Where the Sun is at its highest and at its lowest right now. Clocks there may be an hour or more off.",
   lunarHorizon:
     "Where the Moon is rising and setting right now, and where it is up in a dark sky.",
   solarEclipse:

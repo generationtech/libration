@@ -97,3 +97,12 @@ Scenario `civil-dates`; switch it on under Config → Layers → Show or hide.
 - The tint ends exactly at the lines, with no seam at 180° when panned.
 - A place changes its tint only at its own midnight, also when time plays.
 - With Time zones on as well, the credit is drawn once.
+
+## Solar noon and midnight (LIB-139)
+
+Scenario `solar-noon-midnight`, with all three Time layers on.
+
+- Noon runs through the Sun marker, midnight half the world away, through the middle of the night.
+- Both go west 15° an hour. Following the Sun, they stand still.
+- Names stay in view, on the left of a line close to the right edge.
+- The three layers can be told apart by color, and no text of one covers that of another.

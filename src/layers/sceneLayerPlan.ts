@@ -34,6 +34,7 @@ import {
   lunarHorizonPresentationFromScene,
   timeZonesPresentationFromScene,
   civilDatesPresentationFromScene,
+  solarMeridiansPresentationFromScene,
   milkyWayPresentationFromScene,
   resolveMoonlightPresentationMode,
   solarEclipsePresentationFromScene,
@@ -373,6 +374,15 @@ function resolveDerivedOverlaySpec(
           opacity,
           presentation: civilDatesPresentationFromScene(config.scene),
           showCredit: !isSceneLayerEnabled(config.scene, "timeZones"),
+        },
+      };
+    case "solarMeridians":
+      return {
+        kind: "solarMeridians",
+        input: {
+          zIndex,
+          opacity,
+          presentation: solarMeridiansPresentationFromScene(config.scene),
         },
       };
     case "lunarHorizon":
