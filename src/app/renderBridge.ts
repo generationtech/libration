@@ -30,30 +30,32 @@ export {
   type DisplayChromeState,
 } from "../renderer/displayChrome";
 
-export function createViewportFromWindow(): Viewport {
-  return {
-    width: window.innerWidth,
-    height: window.innerHeight,
-    devicePixelRatio: window.devicePixelRatio,
-  };
+/** The screen the layout is designed for, in CSS pixels. */
+const DESIGN_VIEWPORT = { width: 1920, height: 1080 };
+
+/**
+ * How much larger than the design screen this one is; never below 1. The layout is computed for
+ * the screen divided by this and drawn this much larger, so a wall display shows the same
+ * composition as a desk monitor instead of one with tiny text and controls.
+ */
+export function presentationScaleForSize(widthPx: number, heightPx: number): number {
+  const scale = Math.min(widthPx / DESIGN_VIEWPORT.width, heightPx / DESIGN_VIEWPORT.height);
+  return Number.isFinite(scale) ? Math.max(1, scale) : 1;
 }
 
 /**
- * Viewport matching the canvas element’s layout box (CSS pixels × device pixel ratio).
- * Used by the shell when the map surface is not full-window (e.g. side configuration panel).
+ * Viewport for the canvas element's layout box. `width` and `height` are layout pixels: CSS pixels
+ * divided by {@link presentationScaleForSize}, which `devicePixelRatio` makes up for.
  */
 export function createViewportFromCanvas(canvas: HTMLCanvasElement): Viewport {
-  const w = canvas.clientWidth;
-  const h = canvas.clientHeight;
+  const w = Math.max(1, canvas.clientWidth);
+  const h = Math.max(1, canvas.clientHeight);
+  const scale = presentationScaleForSize(w, h);
   const dpr =
     typeof window !== "undefined" && window.devicePixelRatio > 0
       ? window.devicePixelRatio
       : 1;
-  return {
-    width: Math.max(1, w),
-    height: Math.max(1, h),
-    devicePixelRatio: dpr,
-  };
+  return { width: w / scale, height: h / scale, devicePixelRatio: dpr * scale };
 }
 
 export function buildSceneRenderInput(options: {

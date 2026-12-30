@@ -1,11 +1,11 @@
 # Development state
 
 Updated: 2026-12-29
-Status: IDLE
+Status: ACTIVE
 
 ## Active work item
 
-None. Phase 3 (performance) is complete. Next: the visual evaluations the owner wants to do together, then phase 4, finishing the scene view (saved camera and tracking, view in the URL, pinch zoom).
+[LIB-107](work/LIB-107-visual-refinement.md) — refine the look of the whole product, on its own branch, `claude-era-visual-refinement`. `claude-era` keeps the current look until the owner decides. Phase 4, finishing the scene view (saved camera and tracking, view in the URL, pinch zoom), follows.
 
 ## Queue
 
@@ -36,7 +36,7 @@ None.
 
 ## Waiting on the human
 
-- **Visual evaluations.** What the owner wants to look at together.
+- **The new look.** Whether LIB-107 should be merged into `claude-era`.
 - **Direction.** The product themes to work on next ([`docs/ROADMAP.md`](ROADMAP.md)).
 - **Firewall.** `ufw` is active on the development host; if the LAN URL does not load, opening ports 1420 and 4173 needs root.
 - **2.0.0 release.** Tag `v2.0.0` is on the remote (checked 2026-12-29); `main` is 15 commits ahead of it. Whether a GitHub Release was published was not checked.

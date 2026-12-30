@@ -16,6 +16,7 @@ import {
   buildDisplayChromeState,
   buildSceneRenderInput,
   createViewportFromCanvas,
+  presentationScaleForSize,
 } from "./renderBridge";
 import { createTimeContext } from "../core/time";
 import { sceneLayerViewportRectPx } from "../renderer/sceneViewportLayout";
@@ -69,6 +70,23 @@ describe("renderBridge", () => {
     const tiny = { clientWidth: 0, clientHeight: 0 } as HTMLCanvasElement;
     expect(createViewportFromCanvas(tiny).width).toBeGreaterThanOrEqual(1);
     expect(createViewportFromCanvas(tiny).height).toBeGreaterThanOrEqual(1);
+  });
+
+  it("lays a wall-sized canvas out at the design size and makes up the difference in pixels", () => {
+    expect(presentationScaleForSize(1280, 720)).toBe(1);
+    expect(presentationScaleForSize(1920, 1080)).toBe(1);
+    expect(presentationScaleForSize(3840, 2160)).toBe(2);
+    expect(presentationScaleForSize(3440, 1440)).toBeCloseTo(1440 / 1080);
+
+    const wall = createViewportFromCanvas({
+      clientWidth: 3840,
+      clientHeight: 2160,
+    } as HTMLCanvasElement);
+    expect(wall).toEqual({
+      width: 1920,
+      height: 1080,
+      devicePixelRatio: 2,
+    });
   });
 
   it("re-exports display chrome builder for the same orchestration surface as scene input", () => {

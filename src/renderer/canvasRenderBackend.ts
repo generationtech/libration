@@ -180,12 +180,9 @@ export class CanvasRenderBackend implements RenderBackend {
 
   private applyViewport(viewport: Viewport): void {
     const dpr = viewport.devicePixelRatio > 0 ? viewport.devicePixelRatio : 1;
-    const w = Math.max(1, Math.floor(viewport.width * dpr));
-    const h = Math.max(1, Math.floor(viewport.height * dpr));
-    this.canvas.width = w;
-    this.canvas.height = h;
-    this.canvas.style.width = `${viewport.width}px`;
-    this.canvas.style.height = `${viewport.height}px`;
+    // The page's stylesheet sizes the element; only the pixel buffer is set here.
+    this.canvas.width = Math.max(1, Math.round(viewport.width * dpr));
+    this.canvas.height = Math.max(1, Math.round(viewport.height * dpr));
   }
 
   /** The layer's plan, or null when its payload is not one this backend draws. */
