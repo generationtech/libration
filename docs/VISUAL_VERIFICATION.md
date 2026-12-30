@@ -120,7 +120,7 @@ Read the one for the feature being changed; the others are not needed.
 |-----------|----------------|
 | [`scene-camera.md`](verification/scene-camera.md) | Zoom, pan, reference frame, tracking |
 | [`eclipses.md`](verification/eclipses.md) | Solar and lunar eclipse presentation, eclipse shading, alignment beam |
-| [`celestial-overlays.md`](verification/celestial-overlays.md) | Lunar locus, planets, Milky Way |
+| [`celestial-overlays.md`](verification/celestial-overlays.md) | Lunar locus, lunar horizon, planets, Milky Way |
 | [`live-layers.md`](verification/live-layers.md) | Clouds, earthquakes, ISS, live provenance |
 | [`playback-and-defaults.md`](verification/playback-and-defaults.md) | Event playback, default HUD and city pins |
 

@@ -40,6 +40,10 @@ import {
 } from "../../../core/issOrbitalPresentation";
 import { normalizeLunarGroundTrackExtentHours } from "../../../core/lunarGroundTrack";
 import { normalizeLunarGroundTrackStrokeCss } from "../../../core/lunarGroundTrackAppearance";
+import {
+  type LunarHorizonPresentation,
+  normalizeLunarHorizonPresentation,
+} from "../../../core/lunarHorizonPresentation";
 import { DEFAULT_LUNAR_LOCUS_STROKE_RGB } from "../../../core/lunarLocus";
 import {
   type MilkyWayPresentation,
@@ -330,6 +334,21 @@ export function applyEclipseInfoPresentationToScene(
     ...scene,
     eclipseInfo: normalizeEclipseInfoPresentation({ ...current, ...patch }),
   };
+}
+
+export function lunarHorizonPresentationFromScene(scene: SceneConfig): LunarHorizonPresentation {
+  return normalizeLunarHorizonPresentation(layerParameters(scene, "lunarHorizon", "derived"));
+}
+
+export function applyLunarHorizonPresentationToScene(
+  scene: SceneConfig,
+  patch: { [K in keyof LunarHorizonPresentation]?: unknown },
+): SceneConfig {
+  const next = normalizeLunarHorizonPresentation({
+    ...lunarHorizonPresentationFromScene(scene),
+    ...patch,
+  });
+  return mergeLayerParameters(scene, "lunarHorizon", "derived", { ...next });
 }
 
 export function lunarLocusStrokeFromScene(scene: SceneConfig): AstronomyPathStroke {

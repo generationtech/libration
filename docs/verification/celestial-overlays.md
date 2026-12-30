@@ -1,6 +1,15 @@
-# Lunar locus, planets, and Milky Way
+# Lunar locus, lunar horizon, planets, and Milky Way
 
 Feature checklist for [visual verification](../VISUAL_VERIFICATION.md). Scenario ids are defined in [`scenarios.md`](scenarios.md); `http://localhost:1420/?scenario=<id>` below is `./dev shot <id>` in the harness.
+
+## Lunar horizon (LIB-122)
+
+Scenario `lunar-horizon`; switch it on under Config → Layers → Show or hide.
+
+- One line around the area where the Moon is up. Moonrise is west of the Moon and Moonset east, each name on the Moon's side of the line and never cut off at the edge.
+- The tint lies between the line and the dark side of twilight, never over daylight. Around new Moon it is gone; around full Moon it is nearly the whole night.
+- With the Moon far north or south the tint runs to that pole with no vertical seam at the map's edge. Check while tracking the Moon and zoomed in.
+- Off, nothing changes on the map.
 
 ## Lunar locus cycle continuity
 

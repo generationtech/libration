@@ -16,16 +16,18 @@ import {
   LUNAR_GROUND_TRACK_EXTENT_HOURS,
   applyLunarGroundTrackColorToScene,
   applyLunarGroundTrackExtentToScene,
+  applyLunarHorizonPresentationToScene,
   applyLunarLocusStrokeToScene,
   applySolarAnalemmaStrokeToScene,
   lunarGroundTrackColorsFromScene,
   lunarGroundTrackExtentsFromScene,
+  lunarHorizonPresentationFromScene,
   lunarLocusStrokeFromScene,
   solarAnalemmaStrokeFromScene,
   type SceneConfig,
 } from "../../../config/v2/sceneConfig";
 import { ASTRONOMY_PATH_THICKNESS_IDS } from "../../../core/astronomyOverlayStrokeAppearance";
-import { ConfigColorRow, ConfigSelectRow, capitalizedOptions } from "../ConfigFieldRows";
+import { ConfigCheckboxRow, ConfigColorRow, ConfigSelectRow, capitalizedOptions } from "../ConfigFieldRows";
 import type { EditScene } from "../sceneEdit";
 
 const EXTENT_OPTIONS = LUNAR_GROUND_TRACK_EXTENT_HOURS.map((h) => ({
@@ -39,6 +41,7 @@ export function AstronomyPathsTopic(props: { scene: SceneConfig; edit?: EditScen
   const extents = lunarGroundTrackExtentsFromScene(scene);
   const colors = lunarGroundTrackColorsFromScene(scene);
   const locus = lunarLocusStrokeFromScene(scene);
+  const horizon = lunarHorizonPresentationFromScene(scene);
   const analemma = solarAnalemmaStrokeFromScene(scene);
   return (
     <>
@@ -96,6 +99,36 @@ export function AstronomyPathsTopic(props: { scene: SceneConfig; edit?: EditScen
         onChange={
           edit &&
           ((strokeThickness) => edit((s) => applyLunarLocusStrokeToScene(s, { strokeThickness })))
+        }
+      />
+      <ConfigColorRow
+        label="Lunar horizon color"
+        title="Color of the line where the Moon is on the horizon, and of the moonlit area."
+        value={horizon.strokeColor}
+        onChange={
+          edit &&
+          ((strokeColor) => edit((s) => applyLunarHorizonPresentationToScene(s, { strokeColor })))
+        }
+      />
+      <ConfigSelectRow
+        label="Lunar horizon thickness"
+        title="Stroke weight of the Lunar horizon."
+        value={horizon.strokeThickness}
+        options={THICKNESS_OPTIONS}
+        onChange={
+          edit &&
+          ((strokeThickness) =>
+            edit((s) => applyLunarHorizonPresentationToScene(s, { strokeThickness })))
+        }
+      />
+      <ConfigCheckboxRow
+        label="Lunar horizon moonlit area"
+        title="Tints where the Moon is up and the sky is dark enough for moonlight."
+        checked={horizon.moonlitAreaVisible}
+        onChange={
+          edit &&
+          ((moonlitAreaVisible) =>
+            edit((s) => applyLunarHorizonPresentationToScene(s, { moonlitAreaVisible })))
         }
       />
       <ConfigColorRow

@@ -83,6 +83,7 @@ export const VISUAL_SCENARIO_IDS = [
   "readability",
   "lunar-track",
   "lunar-locus",
+  "lunar-horizon",
   "moon-libration",
   "iss-presentation",
   "earthquake-presentation",
@@ -116,6 +117,7 @@ export const VISUAL_SCENARIO_UTC = {
   readability: "2026-06-21T12:00:00.000Z",
   "lunar-track": "2026-01-16T22:00:00.000Z",
   "lunar-locus": LUNAR_LOCUS_EPOCH_UTC.recent,
+  "lunar-horizon": "2026-10-20T22:00:00.000Z",
   "moon-libration": "2021-12-10T00:00:00.000Z",
   "iss-presentation": ISS_PRESENTATION_SCENARIO_UTC,
   "earthquake-presentation": EARTHQUAKE_PRESENTATION_SCENARIO_UTC,
@@ -414,6 +416,22 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
     purpose:
       "Production lunar locus overlay: Moon marker on, locus on, ground track off, analemma off.",
     buildConfig: () => withDemoAt(VISUAL_SCENARIO_UTC["lunar-locus"], applyLunarLocusScene),
+  },
+  "lunar-horizon": {
+    id: "lunar-horizon",
+    startIsoUtc: VISUAL_SCENARIO_UTC["lunar-horizon"],
+    purpose:
+      "Lunar horizon two days after first quarter: moonrise and moonset lines with names, and the tint where the Moon is up in a dark sky.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC["lunar-horizon"], (draft) => {
+        draft.scene = applyLayerEnablementToScene(draft.scene, {
+          solarShading: true,
+          grid: true,
+          sublunarMarker: true,
+          lunarHorizon: true,
+          cityPins: false,
+        });
+      }),
   },
   "moon-libration": {
     id: "moon-libration",

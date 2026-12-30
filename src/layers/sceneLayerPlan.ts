@@ -31,6 +31,7 @@ import {
   issOrbitalPresentationFromScene,
   lunarEclipsePresentationFromScene,
   planetaryObjectsPresentationFromScene,
+  lunarHorizonPresentationFromScene,
   milkyWayPresentationFromScene,
   resolveMoonlightPresentationMode,
   solarEclipsePresentationFromScene,
@@ -350,6 +351,15 @@ function resolveDerivedOverlaySpec(
           futureHours: lunarExtentHoursFromOptionalParameters(source.parameters, "futureHours"),
           pastColor: lunarStrokeCssFromOptionalParameters(source.parameters, "pastColor"),
           futureColor: lunarStrokeCssFromOptionalParameters(source.parameters, "futureColor"),
+        },
+      };
+    case "lunarHorizon":
+      return {
+        kind: "lunarHorizon",
+        input: {
+          zIndex,
+          opacity,
+          presentation: lunarHorizonPresentationFromScene(config.scene),
         },
       };
     case "sublunarLocus":

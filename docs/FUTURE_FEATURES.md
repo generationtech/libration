@@ -8,7 +8,7 @@ It is not a commitment to implement anything. It is a retention document so that
 
 **It is not a status surface.** For what the product does today see [`docs/IMPLEMENTATION.md`](IMPLEMENTATION.md). Nothing here should be read as approved or scheduled work; an idea reaching this list means only that it was worth keeping.
 
-The Eclipse System (E1–E6) is production. Remaining ideas in [Moon, Sun-Moon-Earth, and observer astronomy](#moon-sun-moon-earth-and-observer-astronomy) are unapproved. **Lunar visibility and moonlight geometry** remains the strongest candidate in that family; it is not approved. Strategic next direction is scene camera then scene reference frame ([`docs/ROADMAP.md`](ROADMAP.md)), not this inventory.
+The Eclipse System (E1–E6) is production. Remaining ideas in [Moon, Sun-Moon-Earth, and observer astronomy](#moon-sun-moon-earth-and-observer-astronomy) are unapproved. Strategic next direction is scene camera then scene reference frame ([`docs/ROADMAP.md`](ROADMAP.md)), not this inventory.
 
 ## Status vocabulary
 
@@ -29,7 +29,7 @@ Strategic pointer: [`docs/ROADMAP.md`](ROADMAP.md) (phase 7 of the plan). Curren
 
 | Rank | Role | Entry |
 |------|------|--------|
-| 1 | Preferred remaining direction | [Lunar visibility and moonlight geometry](#lunar-visibility-and-moonlight-geometry) |
+| 1 | Preferred remaining direction | [Lunar visibility and moonlight geometry](#lunar-visibility-and-moonlight-geometry), shipped except intensity contours |
 | 2 | High-value follow-on | [Reference-city Moon altitude and azimuth](#reference-city-moon-altitude-and-azimuth), shipped except the always-visible status |
 | 3 | High-value follow-on | [Lunar nodes and eclipse relationships](#lunar-nodes-and-eclipse-relationships) |
 | 4 | Later Moon enhancement | [Earth-Moon distance, perigee, and apogee](#earth-moon-distance-perigee-and-apogee) |
@@ -72,19 +72,9 @@ Do not treat those extras as approved work. Related inventory pointer: the [deri
 
 ### Lunar visibility and moonlight geometry
 
-**Candidate.** Strong follow-on / enabling feature. Related to, but not the same as, the Eclipse System. Lunar eclipse presentation no longer paints the geometric *current-instant* Moon-above-horizon contour ([LIB-046](work/LIB-046-remove-lunar-eclipse-moon-visible-geography.md)); illumination still uses that geometry internally (`lunarDot ≥ 0`). [LIB-054](work/LIB-054-static-lunar-eclipse-visibility-footprint.md) adds an *event-static* visibility footprint for lunar eclipses only. A standing ambient Lunar Visibility overlay remains unapproved.
+**Shipped, except intensity contours** ([LIB-122](work/LIB-122-lunar-horizon.md)): an optional line where the Moon is on the horizon, and a tint where it is up in a dark sky.
 
-Expose the geometry behind Moon visibility and the existing moonlight / solar-shading behaviour, rather than inventing an unrelated night-side effect. Current moonlight already participates in the upstream illumination raster; see [`docs/IMPLEMENTATION.md`](IMPLEMENTATION.md).
-
-Related but distinct concepts:
-
-- **Lunar horizon boundary.** A precise geographic boundary separating locations where the Moon is above the horizon from those where it is below. Attractive because it is geometrically meaningful, visually lightweight, conceptually related to the solar terminator, and useful for understanding Moon visibility.
-- **Moonlight participation.** Optionally expose the geometry that determines where the existing moonlight contribution can actually participate. Integrate with current solar shading / moonlight behaviour.
-- **Lunar illumination / intensity contours.** Configurable boundaries for meaningful moonlight intensity or illumination thresholds. Not assumed to be required in a first realization.
-
-Preserve an expectation of **options**, without freezing controls: off; boundary line; line plus subtle region; illumination contours; styling choices.
-
-This is explanatory astronomy. A default ambient map should not be forced to show it.
+**Candidate.** Lines of equal moonlight strength or of equal Moon altitude, inside the lunar horizon.
 
 ### Milky Way observing quality
 
@@ -264,7 +254,7 @@ Families already in the bundled catalog are listed in [`docs/implementation/maps
 - analemma variants.
 - equinox and solstice reference overlays.
 - **Eclipse System** — see [Eclipse System](#eclipse-system). Replaces the earlier “eclipse path overlays” one-liner. E1–E6 are production. Deferred extras remain unapproved. Architecture in [`docs/specs/scene/eclipse-system.md`](specs/scene/eclipse-system.md).
-- lunar horizon / moonlight-participation / illumination-contour geometry — see [Lunar visibility and moonlight geometry](#lunar-visibility-and-moonlight-geometry).
+- moonlight strength or Moon altitude contours — see [Lunar visibility and moonlight geometry](#lunar-visibility-and-moonlight-geometry).
 - lunar standstill envelopes (related to the nodal cycle already visible as lunar-locus amplitude change; not a production control today). See also [Lunar nodes and eclipse relationships](#lunar-nodes-and-eclipse-relationships).
 - lunar nodes on or near the lunar locus — see [Lunar nodes and eclipse relationships](#lunar-nodes-and-eclipse-relationships).
 - Earth-Moon distance / perigee / apogee presentation — see [Earth-Moon distance, perigee, and apogee](#earth-moon-distance-perigee-and-apogee). Do not auto-resize the Moon glyph.

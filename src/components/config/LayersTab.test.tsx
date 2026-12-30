@@ -20,6 +20,7 @@ import { createLayerRegistryFromConfig } from "../../app/bootstrap";
 import { commitWorkingV2Update, deriveAppConfigFromV2 } from "../../app/workingV2Commit";
 import { defaultLibrationConfigV2, normalizeLibrationConfig, type LibrationConfigV2 } from "../../config/v2/librationConfig";
 import {
+  lunarHorizonPresentationFromScene,
   DEFAULT_EMISSIVE_NIGHT_LIGHTS_ASSET_ID,
   DEFAULT_EMISSIVE_NIGHT_LIGHTS_PRESENTATION,
   applyLayerEnablementToScene,
@@ -337,6 +338,33 @@ describe("LayersTab lunar ground track stroke colors", () => {
 describe("LayersTab Moon and astronomy path styling", () => {
   afterEach(() => {
     cleanup();
+  });
+
+  it("sets the lunar horizon's color, thickness, and moonlit area", () => {
+    let current = normalizeLibrationConfig(defaultLibrationConfigV2());
+    function Harness() {
+      const [config, setConfig] = useState(current);
+      current = config;
+      const updateConfig = useCallback((updater: (draft: LibrationConfigV2) => void) => {
+        setConfig((prev) => {
+          const draft = normalizeLibrationConfig(prev);
+          updater(draft);
+          return normalizeLibrationConfig(draft);
+        });
+      }, []);
+      return <LayersTab config={config} updateConfig={updateConfig} />;
+    }
+    render(<Harness />);
+    selectLayersTopic("astronomyPaths");
+    expect((screen.getByLabelText("Lunar horizon moonlit area") as HTMLInputElement).checked).toBe(true);
+    fireEvent.change(screen.getByLabelText("Lunar horizon color"), { target: { value: "#112233" } });
+    fireEvent.change(screen.getByLabelText("Lunar horizon thickness"), { target: { value: "thick" } });
+    fireEvent.click(screen.getByLabelText("Lunar horizon moonlit area"));
+    expect(lunarHorizonPresentationFromScene(current.scene)).toEqual({
+      strokeColor: "#112233",
+      strokeThickness: "thick",
+      moonlitAreaVisible: false,
+    });
   });
 
   it("updates Moon, locus, and analemma styles independently", () => {

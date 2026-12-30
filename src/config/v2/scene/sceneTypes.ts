@@ -157,6 +157,7 @@ export const SCENE_STACK_LAYER_IDS = [
   "staticEquirectOverlay",
   "globalCloudsIr",
   "milkyWay",
+  "lunarHorizon",
   "solarEclipse",
   "lunarEclipse",
   "earthquakes",

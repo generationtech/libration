@@ -63,6 +63,7 @@ import {
   DEFAULT_LUNAR_GROUND_TRACK_FUTURE_COLOR,
   DEFAULT_LUNAR_GROUND_TRACK_PAST_COLOR,
 } from "../../../core/lunarGroundTrackAppearance";
+import { normalizeLunarHorizonPresentation } from "../../../core/lunarHorizonPresentation";
 import { DEFAULT_LUNAR_LOCUS_STROKE_RGB } from "../../../core/lunarLocus";
 import {
   DEFAULT_MILKY_WAY_PRESENTATION,
@@ -281,6 +282,19 @@ const SUBSOLAR: SceneLayerInstance = {
   source: { kind: "derived", product: "subsolarPoint" },
 };
 
+const LUNAR_HORIZON: SceneLayerInstance = {
+  id: "lunarHorizon",
+  family: "astronomy",
+  type: "astronomyVector",
+  enabled: false,
+  order: 2.65,
+  source: {
+    kind: "derived",
+    product: "lunarHorizon",
+    parameters: { ...normalizeLunarHorizonPresentation(undefined) },
+  },
+};
+
 const LUNAR_GROUND_TRACK_ROW: SceneLayerInstance = {
   id: "lunarGroundTrack",
   family: "astronomy",
@@ -351,6 +365,7 @@ const DEFAULT_STACK: readonly SceneLayerInstance[] = [
   STATIC_EQUIRECT,
   GLOBAL_CLOUDS_IR,
   MILKY_WAY,
+  LUNAR_HORIZON,
   SOLAR_ECLIPSE_ROW,
   LUNAR_ECLIPSE_ROW,
   CITY,

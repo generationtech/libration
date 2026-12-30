@@ -20,6 +20,7 @@ import { isSublunarMarkerPayload, sublunarMarkerAppearanceFromPayload } from "..
 import { isEquirectangularGridPayload } from "../layers/equirectGridPayload";
 import { isEquirectangularPolylinePayload } from "../layers/equirectPolylinePayload";
 import { isLunarGroundTrackPayload } from "../layers/lunarGroundTrackPayload";
+import { isLunarHorizonPayload } from "../layers/lunarHorizonPayload";
 import { isLunarLocusPayload } from "../layers/lunarLocusPayload";
 import { isPlanetaryObjectsPayload } from "../layers/planetaryObjectsPayload";
 import { isMilkyWayPayload } from "../layers/milkyWayPayload";
@@ -36,6 +37,7 @@ import { buildBaseRasterMapRenderPlan } from "./renderPlan/sceneBaseRasterMapPla
 import { buildEquirectangularGridOverlayRenderPlan } from "./renderPlan/equirectGridOverlayPlan";
 import { buildEquirectangularPolylineOverlayRenderPlan } from "./renderPlan/equirectPolylineOverlayPlan";
 import { buildLunarGroundTrackRenderPlan } from "./renderPlan/lunarGroundTrackPlan";
+import { buildLunarHorizonRenderPlan } from "./renderPlan/lunarHorizonPlan";
 import { buildLunarLocusRenderPlan } from "./renderPlan/lunarLocusPlan";
 import { buildPlanetaryObjectsRenderPlan } from "./renderPlan/planetaryObjectsPlan";
 import { buildMilkyWayRenderPlan } from "./renderPlan/milkyWayPlan";
@@ -491,6 +493,16 @@ export class CanvasRenderBackend implements RenderBackend {
     }
     if (isLunarGroundTrackPayload(layer.data)) {
       return buildLunarGroundTrackRenderPlan({
+        viewportWidthPx: w,
+        viewportHeightPx: h,
+        camera,
+        frame,
+        layerOpacity: layer.opacity,
+        payload: layer.data,
+      });
+    }
+    if (isLunarHorizonPayload(layer.data)) {
+      return buildLunarHorizonRenderPlan({
         viewportWidthPx: w,
         viewportHeightPx: h,
         camera,

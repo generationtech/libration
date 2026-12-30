@@ -60,6 +60,7 @@ const LAYER_GROUPS: readonly { title: string; keys: readonly SceneContentId[] }[
       "sublunarMarker",
       "lunarGroundTrack",
       "lunarLocus",
+      "lunarHorizon",
       "solarEclipse",
       "lunarEclipse",
     ],
@@ -83,6 +84,7 @@ const LAYER_LABELS: Record<SceneContentId, string> = {
   sublunarMarker: "Sublunar marker",
   lunarGroundTrack: "Lunar ground track",
   lunarLocus: "Lunar locus",
+  lunarHorizon: "Lunar horizon",
   solarEclipse: "Solar eclipses",
   lunarEclipse: "Lunar eclipses",
   solarAnalemma: "Solar analemma (ground track)",
@@ -93,6 +95,8 @@ const LAYER_TITLES: Partial<Record<SceneContentId, string>> = {
     "Shows the geographic path of the point on Earth directly beneath the Moon around the time shown.",
   lunarLocus:
     "The small loop traced by the point beneath the Moon when it is marked once each lunar day.",
+  lunarHorizon:
+    "Where the Moon is rising and setting right now, and where it is up in a dark sky.",
   solarEclipse:
     "The path and reach of a solar eclipse. Nothing is drawn unless an eclipse is near.",
   planetaryObjects:

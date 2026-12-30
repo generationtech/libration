@@ -34,6 +34,8 @@ import {
   DEFAULT_CLOUDS_LAYER_OPACITY,
   applyLunarGroundTrackColorToScene,
   applyLunarLocusStrokeToScene,
+  applyLunarHorizonPresentationToScene,
+  lunarHorizonPresentationFromScene,
   lunarLocusStrokeFromScene,
   applySolarAnalemmaStrokeToScene,
   applyIssOrbitalPresentationToScene,
@@ -127,7 +129,7 @@ describe("SceneConfig (Phase 1)", () => {
     } as LibrationConfigV2);
     expect(v2.scene?.orderingMode).toBe("user");
     expect(v2.scene?.baseMap.opacity).toBe(1);
-    expect(v2.scene?.layers).toHaveLength(16);
+    expect(v2.scene?.layers).toHaveLength(17);
     expect(v2.scene?.layers.some((l) => l.id === "lunarEclipse")).toBe(true);
     expect(v2.scene?.layers.some((l) => l.id === "planetaryObjects")).toBe(true);
     expect(v2.scene?.layers.some((l) => l.id === "milkyWay")).toBe(true);
@@ -895,6 +897,28 @@ describe("SceneConfig (Phase 1)", () => {
       scene: { ...base.scene, layers: base.scene.layers.filter((row) => row.id !== "lunarLocus") },
     });
     expect(isSceneLayerEnabled(v2.scene, "lunarLocus")).toBe(false);
+  });
+
+  it("adds lunarHorizon off to a scene saved before it existed, and repairs its values", () => {
+    const base = defaultLibrationConfigV2();
+    const added = normalizeLibrationConfig({
+      ...base,
+      scene: { ...base.scene, layers: base.scene.layers.filter((row) => row.id !== "lunarHorizon") },
+    });
+    expect(isSceneLayerEnabled(added.scene, "lunarHorizon")).toBe(false);
+    const repaired = normalizeLibrationConfig({
+      ...base,
+      scene: applyLunarHorizonPresentationToScene(base.scene, {
+        strokeColor: "nonsense",
+        strokeThickness: "huge",
+        moonlitAreaVisible: false,
+      }),
+    });
+    expect(lunarHorizonPresentationFromScene(repaired.scene)).toEqual({
+      strokeColor: "#c5d4e8",
+      strokeThickness: "normal",
+      moonlitAreaVisible: false,
+    });
   });
 
   it("keeps lunarLocus independent of the Moon marker and lunar ground track", () => {
