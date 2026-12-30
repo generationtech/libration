@@ -202,8 +202,16 @@ body {
   max-height: 100vh;
 }
 
-/* On a narrow screen the bar is trimmed to fit. The panel covers the view; its Close button leads back. */
+/*
+ * On a narrow screen the bar is trimmed to fit and sits at the top of the map, clear of the clock.
+ * The panel covers the view; its Close button leads back.
+ */
 @media (max-width: 48rem) {
+  .scene-toolbar {
+    top: calc(var(--map-top) + 0.5rem);
+    bottom: auto;
+  }
+
   .scene-toolbar__label,
   .scene-toolbar__divider {
     display: none;

@@ -79,7 +79,9 @@ The scene fills the window. The configuration UI is an overlay panel.
 
 **Opening and closing:** press `C` to toggle, `Escape` to close, use the Config button in the toolbar, or the Close button in the panel header. The `C` handler ignores repeats, ignores modified keypresses (`Ctrl` / `Meta` / `Alt`), and ignores the key entirely when focus is in a text-entry element, so typing a lowercase "c" into a field does not close the panel. `P` follows the same rules and toggles the performance overlay ([frame profiling](rendering-and-chrome.md#frame-profiling)).
 
-**Toolbar.** Target, Mode, Reset view, and Config share one bar, `.scene-toolbar`, at the bottom right; it moves beside the panel when that is open. After 12 seconds without input and with the panel closed, `useIdle` adds `app-shell--idle`, which fades the bar and hides the pointer over the canvas; any input brings both back, and keyboard focus still reaches the bar. The screenshot tools hold the bar visible so a capture does not depend on how long it took.
+**Toolbar.** Target, Mode, Reset view, and Config share one bar, `.scene-toolbar`, at the bottom right; it moves beside the panel when that is open. On a screen up to 48rem wide it is trimmed and sits at the top of the map instead, clear of the clock readout: the frame reports where the map starts (`onMapTop`), and the shell passes that to CSS as `--map-top`. After 12 seconds without input and with the panel closed, `useIdle` adds `app-shell--idle`, which fades the bar and hides the pointer over the canvas; any input brings both back, and keyboard focus still reaches the bar. The screenshot tools hold the bar visible so a capture does not depend on how long it took.
+
+**Eclipse information.** `EclipseInfoPanel` opens by itself for a new event, except on a phone-sized screen (up to 48rem wide or 30rem high), where it starts as its "Eclipse info" button.
 
 **Size.** The controls are laid out in rem. `followPresentationScale` (`src/app/documentScale.ts`) sets the root font size to the same scale the canvas uses, so on a 4K screen the controls double with the instrument.
 

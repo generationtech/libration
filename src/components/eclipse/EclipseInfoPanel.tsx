@@ -122,6 +122,13 @@ function panelEventKey(view: EclipseEventInformationView): string | null {
   return `${view.kind}:${view.lifecycle}:${view.title}`;
 }
 
+/** A phone, either way up, where the open panel would hide most of the map. */
+const SMALL_SCREEN_QUERY = "(max-width: 48rem), (max-height: 30rem)";
+
+function isSmallScreen(): boolean {
+  return window.matchMedia(SMALL_SCREEN_QUERY).matches;
+}
+
 export function EclipseInfoPanel(props: {
   config: LibrationConfigV2;
   productInstantMs: number;
@@ -135,13 +142,13 @@ export function EclipseInfoPanel(props: {
   const available = model.eventInformationEnabled && content;
   const eventKey = panelEventKey(model.view);
   const [dismissedKey, setDismissedKey] = useState<string | null>(null);
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(() => !isSmallScreen());
 
   useEffect(() => {
     if (!available || eventKey === null) {
       return;
     }
-    if (dismissedKey !== eventKey) {
+    if (dismissedKey !== eventKey && !isSmallScreen()) {
       setOpen(true);
     }
   }, [available, eventKey, dismissedKey]);

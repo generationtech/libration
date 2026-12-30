@@ -10,7 +10,15 @@
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { createAppSession, type AppFrameListener } from "./app/appFrame";
 import { startCanvasSession } from "./app/canvasSession";
 import { followPresentationScale } from "./app/documentScale";
@@ -148,6 +156,7 @@ export default function App() {
   const [liveDataStatus, setLiveDataStatus] = useState(NO_LIVE_DATA_STATUS);
   const [issTrackable, setIssTrackable] = useState(false);
   const [targetCatalog, setTargetCatalog] = useState(NO_TARGETS);
+  const [mapTopPx, setMapTopPx] = useState(0);
 
   const [userPresetsEpoch, setUserPresetsEpoch] = useState(0);
   const bumpUserPresets = useCallback(() => setUserPresetsEpoch((n) => n + 1), []);
@@ -364,6 +373,7 @@ export default function App() {
       onLiveDataStatus: setLiveDataStatus,
       onIssTrackable: setIssTrackable,
       onTargetCatalog: setTargetCatalog,
+      onMapTop: setMapTopPx,
     };
     const stop = startCanvasSession(canvas, session, listener);
     return () => {
@@ -384,7 +394,7 @@ export default function App() {
     .join(" ");
 
   return (
-    <div className={shellClass}>
+    <div className={shellClass} style={{ "--map-top": `${mapTopPx}px` } as CSSProperties}>
       {import.meta.env.DEV && scenarioRuntime.kind === "applied" ? (
         <div
           className="visual-scenario-banner"

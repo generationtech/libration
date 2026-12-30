@@ -107,7 +107,12 @@ export type AppSession = {
   view: MapView;
   profiler: FrameProfiler;
   /** The latest values given to the listener, so it hears only about changes. */
-  reported: { status: LiveDataStatus; targetCatalogKey: string; issTrackable: boolean };
+  reported: {
+    status: LiveDataStatus;
+    targetCatalogKey: string;
+    issTrackable: boolean;
+    mapTopPx: number;
+  };
 };
 
 export function createAppSession(options: {
@@ -126,7 +131,12 @@ export function createAppSession(options: {
     clock: createProductClock(Date.now(), options.pausedDemo),
     view: options.view,
     profiler: new FrameProfiler(),
-    reported: { status: NO_LIVE_DATA_STATUS, targetCatalogKey: "", issTrackable: false },
+    reported: {
+      status: NO_LIVE_DATA_STATUS,
+      targetCatalogKey: "",
+      issTrackable: false,
+      mapTopPx: 0,
+    },
   };
 }
 
@@ -141,6 +151,8 @@ export type AppFrameListener = {
   onLiveDataStatus: (status: LiveDataStatus) => void;
   onIssTrackable: (trackable: boolean) => void;
   onTargetCatalog: (catalog: TrackableTargetCatalog) => void;
+  /** Where the map starts below the top band, in CSS pixels. */
+  onMapTop: (px: number) => void;
 };
 
 export function renderAppFrame(
@@ -187,6 +199,10 @@ export function renderAppFrame(
     }),
   );
   const sceneRect = sceneLayerViewportRectPx(viewport, chromeState.topBand.height);
+  if (sceneRect.y !== session.reported.mapTopPx) {
+    session.reported.mapTopPx = sceneRect.y;
+    listener.onMapTop(sceneRect.y);
+  }
   view.layout = {
     canvasCssWidth: viewport.width,
     canvasCssHeight: viewport.height,

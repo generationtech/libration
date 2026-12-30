@@ -35,6 +35,17 @@
   line-height: 1.4;
 }
 
+/* On a narrow screen the toolbar is at the top of the map, so this takes the corner. */
+@media (max-width: 48rem) {
+  .eclipse-info-overlay {
+    bottom: 0.875rem;
+  }
+
+  .eclipse-info-panel {
+    max-height: calc(100vh - var(--map-top) - 5rem);
+  }
+}
+
 .eclipse-info-panel__header {
   display: flex;
   align-items: flex-start;

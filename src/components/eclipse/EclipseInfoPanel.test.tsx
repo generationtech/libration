@@ -12,7 +12,7 @@
  */
 
 /** @vitest-environment happy-dom */
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
@@ -28,6 +28,7 @@ import {
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
 });
 
 function configAt() {
@@ -130,5 +131,19 @@ describe("EclipseInfoPanel", () => {
     expect(screen.getByTestId("eclipse-info-chip")).toBeTruthy();
     await user.click(screen.getByTestId("eclipse-info-chip"));
     expect(screen.getByTestId("eclipse-event-information").textContent).toMatch(/Total solar eclipse/);
+  });
+
+  it("starts closed on a small screen, stays closed for the next event, and opens on request", async () => {
+    vi.spyOn(window, "matchMedia").mockReturnValue({ matches: true } as MediaQueryList);
+    const user = userEvent.setup();
+    const at = (iso: string) => (
+      <EclipseInfoPanel config={configAt()} productInstantMs={Date.parse(iso)} configOpen={false} />
+    );
+    const { rerender } = render(at("2024-04-03T18:00:00.000Z"));
+    expect(screen.queryByTestId("eclipse-event-information")).toBeNull();
+    rerender(at("2022-05-16T04:11:29.000Z"));
+    expect(screen.queryByTestId("eclipse-event-information")).toBeNull();
+    await user.click(screen.getByTestId("eclipse-info-chip"));
+    expect(screen.getByTestId("eclipse-event-information").textContent).toMatch(/Total lunar eclipse/);
   });
 });
