@@ -73,6 +73,10 @@ import {
   normalizeRoutesPresentation,
 } from "../../../core/routesPresentation";
 import {
+  type OppositesPresentation,
+  normalizeOppositesPresentation,
+} from "../../../core/oppositesPresentation";
+import {
   type TimeZonesPresentation,
   normalizeTimeZonesPresentation,
 } from "../../../core/timeZonesPresentation";
@@ -503,6 +507,21 @@ export function applyRoutesPresentationToScene(
     ...patch,
   });
   return mergeLayerParameters(scene, "routes", "derived", { ...next });
+}
+
+export function oppositesPresentationFromScene(scene: SceneConfig): OppositesPresentation {
+  return normalizeOppositesPresentation(layerParameters(scene, "opposites", "derived"));
+}
+
+export function applyOppositesPresentationToScene(
+  scene: SceneConfig,
+  patch: { [K in keyof OppositesPresentation]?: unknown },
+): SceneConfig {
+  const next = normalizeOppositesPresentation({
+    ...oppositesPresentationFromScene(scene),
+    ...patch,
+  });
+  return mergeLayerParameters(scene, "opposites", "derived", { ...next });
 }
 
 export function lunarHorizonPresentationFromScene(scene: SceneConfig): LunarHorizonPresentation {

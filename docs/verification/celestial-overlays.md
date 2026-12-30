@@ -131,6 +131,13 @@ Scenario `own-routes`; make routes under Config → Pins → Routes.
 - Routes bend towards the nearer pole. Each label is beside its route, on no line, pin, or other label, and above the clock.
 - Moving a pin moves its routes and changes their length.
 
+## Opposite points (LIB-147)
+
+Scenario `opposite-points`; switch it on under Config → Layers → Show or hide.
+
+- Rings are open and pins are filled. A ring at the edge of the map shows on both sides.
+- Switching the pins layer off leaves the rings.
+
 ## Climate bands (LIB-141)
 
 Scenario `climate-bands`; switch it on under Config → Layers → Show or hide.

@@ -160,6 +160,7 @@ export const SCENE_STACK_LAYER_IDS = [
   "timeZones",
   "cityLabels",
   "routes",
+  "opposites",
   "civilDates",
   "solarMeridians",
   "climateBands",

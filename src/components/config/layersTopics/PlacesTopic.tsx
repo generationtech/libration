@@ -14,8 +14,10 @@
 import type { ReactElement } from "react";
 import {
   applyCityLabelsPresentationToScene,
+  applyOppositesPresentationToScene,
   applyRoutesPresentationToScene,
   cityLabelsPresentationFromScene,
+  oppositesPresentationFromScene,
   routesPresentationFromScene,
   type SceneConfig,
 } from "../../../config/v2/sceneConfig";
@@ -35,6 +37,7 @@ import type { EditScene } from "../sceneEdit";
 export function PlacesTopic(props: { scene: SceneConfig; edit?: EditScene }): ReactElement {
   const { scene, edit } = props;
   const routes = routesPresentationFromScene(scene);
+  const opposites = oppositesPresentationFromScene(scene);
   const cities = cityLabelsPresentationFromScene(scene);
   return (
     <>
@@ -87,6 +90,19 @@ export function PlacesTopic(props: { scene: SceneConfig; edit?: EditScene }): Re
         checked={routes.showLabels}
         onChange={
           edit && ((showLabels) => edit((s) => applyRoutesPresentationToScene(s, { showLabels })))
+        }
+      />
+      <ConfigColorRow
+        label="Opposite point color"
+        value={opposites.color}
+        onChange={edit && ((color) => edit((s) => applyOppositesPresentationToScene(s, { color })))}
+      />
+      <ConfigCheckboxRow
+        label="Opposite point names"
+        checked={opposites.showLabels}
+        onChange={
+          edit &&
+          ((showLabels) => edit((s) => applyOppositesPresentationToScene(s, { showLabels })))
         }
       />
     </>

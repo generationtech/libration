@@ -66,7 +66,7 @@ const LAYER_GROUPS: readonly { title: string; keys: readonly SceneContentId[] }[
     ],
   },
   { title: "Planets and stars", keys: ["planetaryObjects", "milkyWay"] },
-  { title: "Places and routes", keys: ["cityPins", "cityLabels", "routes"] },
+  { title: "Places and routes", keys: ["cityPins", "cityLabels", "routes", "opposites"] },
   { title: "Earth", keys: ["climateBands", "oceanCurrents", "tectonicPlates", "countryBorders"] },
   { title: "Time", keys: ["timeZones", "civilDates", "solarMeridians"] },
   { title: "Live data", keys: ["globalCloudsIr", "earthquakes", "orbitalTracks"] },
@@ -93,6 +93,7 @@ const LAYER_LABELS: Record<SceneContentId, string> = {
   oceanCurrents: "Ocean currents",
   cityLabels: "City labels",
   routes: "Your routes",
+  opposites: "Opposite points",
   timeZones: "Time zones",
   civilDates: "Dates",
   solarMeridians: "Solar noon and midnight",
@@ -119,6 +120,8 @@ const LAYER_TITLES: Partial<Record<SceneContentId, string>> = {
     "The cities of the world, more of them the closer you look. Capitals have a ring.",
   routes:
     "The shortest ways between your pins, with their length. Make them under Pins.",
+  opposites:
+    "The places straight through the Earth from your pins.",
   timeZones: "Lines where clocks change at the time shown, and what they are set to.",
   civilDates: "The date line, where it is midnight by the clock, and the date on each side.",
   solarMeridians:

@@ -72,6 +72,7 @@ import { normalizeTectonicPlatesPresentation } from "../../../core/tectonicPlate
 import { normalizeOceanCurrentsPresentation } from "../../../core/oceanCurrentsPresentation";
 import { normalizeCityLabelsPresentation } from "../../../core/cityLabelsPresentation";
 import { normalizeRoutesPresentation } from "../../../core/routesPresentation";
+import { normalizeOppositesPresentation } from "../../../core/oppositesPresentation";
 import { normalizeTimeZonesPresentation } from "../../../core/timeZonesPresentation";
 import { DEFAULT_LUNAR_LOCUS_STROKE_RGB } from "../../../core/lunarLocus";
 import {
@@ -408,6 +409,19 @@ const ROUTES: SceneLayerInstance = {
   },
 };
 
+const OPPOSITES: SceneLayerInstance = {
+  id: "opposites",
+  family: "reference",
+  type: "referenceGrid",
+  enabled: false,
+  order: 2.8,
+  source: {
+    kind: "derived",
+    product: "opposites",
+    parameters: { ...normalizeOppositesPresentation(undefined) },
+  },
+};
+
 const LUNAR_HORIZON: SceneLayerInstance = {
   id: "lunarHorizon",
   family: "astronomy",
@@ -495,6 +509,7 @@ const DEFAULT_STACK: readonly SceneLayerInstance[] = [
   TIME_ZONES,
   CITY_LABELS,
   ROUTES,
+  OPPOSITES,
   CIVIL_DATES,
   SOLAR_MERIDIANS,
   CLIMATE_BANDS,

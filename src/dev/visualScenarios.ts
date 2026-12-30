@@ -93,6 +93,7 @@ export const VISUAL_SCENARIO_IDS = [
   "country-borders",
   "city-labels",
   "own-routes",
+  "opposite-points",
   "full-top-band",
   "moon-libration",
   "iss-presentation",
@@ -137,6 +138,7 @@ export const VISUAL_SCENARIO_UTC = {
   "country-borders": "2026-04-10T12:00:00.000Z",
   "city-labels": "2026-04-10T12:00:00.000Z",
   "own-routes": "2026-04-10T12:00:00.000Z",
+  "opposite-points": "2026-04-10T12:00:00.000Z",
   /** Needle between two hours. */
   "full-top-band": "2026-10-20T14:37:00.000Z",
   "moon-libration": "2021-12-10T00:00:00.000Z",
@@ -577,6 +579,23 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
           cityLabels: true,
           cityPins: true,
         });
+      }),
+  },
+  "opposite-points": {
+    id: "opposite-points",
+    startIsoUtc: VISUAL_SCENARIO_UTC["opposite-points"],
+    purpose: "Rings at the places straight through the Earth from the pins.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC["opposite-points"], (draft) => {
+        draft.scene = applyLayerEnablementToScene(draft.scene, {
+          solarShading: true,
+          grid: false,
+          opposites: true,
+          cityPins: true,
+        });
+        draft.pins.custom = [
+          { id: "h", label: "Hamilton", latitude: -37.8, longitude: 175.3, enabled: true },
+        ];
       }),
   },
   "own-routes": {

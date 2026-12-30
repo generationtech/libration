@@ -41,6 +41,7 @@ import {
   oceanCurrentsPresentationFromScene,
   cityLabelsPresentationFromScene,
   routesPresentationFromScene,
+  oppositesPresentationFromScene,
   timeZonesPresentationFromScene,
   civilDatesPresentationFromScene,
   solarMeridiansPresentationFromScene,
@@ -262,9 +263,15 @@ function astronomyPathThicknessFromOptionalParameters(
 function resolveCityLabelHints(
   config: AppConfig,
 ): readonly { latDeg: number; lonDeg: number; name: string }[] {
-  if (!isSceneLayerEnabled(config.scene, "cityPins") || !config.pinPresentation.showLabels) {
-    return [];
-  }
+  return isSceneLayerEnabled(config.scene, "cityPins") && config.pinPresentation.showLabels
+    ? resolveShownPins(config)
+    : [];
+}
+
+/** The pins that are switched on, whether or not their layer is. */
+function resolveShownPins(
+  config: AppConfig,
+): readonly { latDeg: number; lonDeg: number; name: string }[] {
   return [
     ...resolveCitiesForPins(config).map((c) => ({
       latDeg: c.latitude,
@@ -483,6 +490,17 @@ function resolveDerivedOverlaySpec(
           presentation: routesPresentationFromScene(config.scene),
           pinNames: drawnPinNames(config),
           routes: resolvePinRoutes(config),
+        },
+      };
+    case "opposites":
+      return {
+        kind: "opposites",
+        input: {
+          zIndex,
+          opacity,
+          presentation: oppositesPresentationFromScene(config.scene),
+          pinNames: drawnPinNames(config),
+          pins: resolveShownPins(config),
         },
       };
     case "lunarHorizon":

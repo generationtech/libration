@@ -204,7 +204,7 @@ Sources were called on 2026-12-30. "Open" means it answered without a key and al
 
 - **Earth:** tectonic plates ([PB2002 as GeoJSON](https://github.com/fraxen/tectonicplates), ODC-By 1.0, credit Hugo Ahlenius, Nordpil, and Peter Bird; **shipped**, [LIB-142](work/LIB-142-tectonic-plates.md)), ocean currents ([drifter climatology](https://erddap.aoml.noaa.gov/gdp/erddap/griddap/drifter_annualmeans.html), CC BY 4.0, credit NOAA Global Drifter Program; **shipped**, [LIB-143](work/LIB-143-ocean-currents.md)), climate bands (**shipped**, [LIB-141](work/LIB-141-climate-bands.md)), country borders (**shipped**, [LIB-140](work/LIB-140-country-borders.md)).
 - **Time:** time zone boundaries (**shipped**, [LIB-137](work/LIB-137-time-zone-boundaries.md)), the date line and dates (**shipped**, [LIB-138](work/LIB-138-dates-and-date-line.md)), noon and midnight lines (**shipped**, [LIB-139](work/LIB-139-solar-noon-and-midnight.md)).
-- **Places and routes:** city labels (**shipped**, [LIB-144](work/LIB-144-city-labels.md)), own pins (**shipped**, [LIB-145](work/LIB-145-pins-from-the-map.md)), own routes along great circles (**shipped**, [LIB-146](work/LIB-146-own-routes.md)), antipodes, shipping lanes, flight routes.
+- **Places and routes:** city labels (**shipped**, [LIB-144](work/LIB-144-city-labels.md)), own pins (**shipped**, [LIB-145](work/LIB-145-pins-from-the-map.md)), own routes along great circles (**shipped**, [LIB-146](work/LIB-146-own-routes.md)), opposite points (**shipped**, [LIB-147](work/LIB-147-opposite-points.md)), shipping lanes, flight routes.
 
 ### Sky layers
 
@@ -279,7 +279,6 @@ Families already in the bundled catalog are listed in [`docs/implementation/maps
 - **Eclipse System** — see [Eclipse System](#eclipse-system). Replaces the earlier “eclipse path overlays” one-liner. E1–E6 are production. Deferred extras remain unapproved. Architecture in [`docs/specs/scene/eclipse-system.md`](specs/scene/eclipse-system.md).
 - moonlight strength or Moon altitude contours — see [Lunar visibility and moonlight geometry](#lunar-visibility-and-moonlight-geometry).
 - lunar standstill envelopes (related to the nodal cycle already visible as lunar-locus amplitude change; not a production control today). See also [Lunar nodes and eclipse relationships](#lunar-nodes-and-eclipse-relationships).
-- antipode markers.
 - reference-city meridian line.
 - read-point alignment marker.
 - UTC meridian reference.
