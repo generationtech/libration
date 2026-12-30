@@ -203,7 +203,7 @@ Sources were called on 2026-12-30. "Open" means it answered without a key and al
 ### Fixed overlays
 
 - **Earth:** tectonic plates ([PB2002 as GeoJSON](https://github.com/fraxen/tectonicplates), ODC-By 1.0, credit Hugo Ahlenius, Nordpil, and Peter Bird), ocean currents, climate bands, country borders.
-- **Time:** time zone boundaries (**shipped**, [LIB-137](work/LIB-137-time-zone-boundaries.md)), the date line and civil date, noon and midnight lines.
+- **Time:** time zone boundaries (**shipped**, [LIB-137](work/LIB-137-time-zone-boundaries.md)), the date line and dates (**shipped**, [LIB-138](work/LIB-138-dates-and-date-line.md)), noon and midnight lines.
 - **Places and routes:** city labels, own pins and routes, great-circle paths, antipodes, shipping lanes, flight routes.
 
 ### Sky layers
@@ -405,8 +405,7 @@ Candidates:
 - compare two reference cities.
 - meeting-planning mode.
 - compact chrome status of the Moon's altitude and azimuth for the reference city — see [Reference-city Moon altitude and azimuth](#reference-city-moon-altitude-and-azimuth).
-- civil-date boundary visualization.
-- date-line explanation aids.
+- the date line as it was before 1995 and 2011, when Kiribati and Samoa moved it.
 - leap second and time standard notes if ever needed.
 
 ## Display chrome

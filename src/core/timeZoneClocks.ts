@@ -61,7 +61,15 @@ export function linesWhereClocksDiffer(
   map: TimeZoneMap,
   offsets: AreaOffsets,
 ): TimeZoneMapLine[] {
-  const keys = offsets.map((area) => area.join());
+  return linesBetweenDifferent(map, offsets);
+}
+
+/** The lines between two areas that both have values, and not the same ones. */
+export function linesBetweenDifferent(
+  map: TimeZoneMap,
+  valuesByArea: readonly (readonly number[])[],
+): TimeZoneMapLine[] {
+  const keys = valuesByArea.map((values) => values.join());
   return map.lines.filter(
     ({ left, right }) =>
       left !== NO_AREA && right !== NO_AREA && keys[left] && keys[right] && keys[left] !== keys[right],

@@ -91,7 +91,7 @@ export function descriptionForLayersTopic(id: LayersTopicId): string {
     case "spaceObjects":
       return "The ISS, the planets, and the Milky Way.";
     case "time":
-      return "Lines where clocks change.";
+      return "Lines where clocks or the date change.";
     case "earthquakes":
       return "Live USGS earthquakes from the past day. Filters are applied locally.";
     case "weather":

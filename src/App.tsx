@@ -250,7 +250,9 @@ export default function App() {
           }
         : {}),
     });
-    if (session.timeZoneMap === null && isSceneLayerEnabled(scene, "timeZones")) {
+    const usesTimeZoneMap =
+      isSceneLayerEnabled(scene, "timeZones") || isSceneLayerEnabled(scene, "civilDates");
+    if (session.timeZoneMap === null && usesTimeZoneMap) {
       loadTimeZoneMap().then(
         (map) => {
           session.timeZoneMap = map;

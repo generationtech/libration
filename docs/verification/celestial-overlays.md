@@ -87,3 +87,13 @@ Scenario `time-zones`; switch it on under Config → Layers → Show or hide.
 - The OpenStreetMap credit shows at the upper right, also with labels off.
 - Panned past 180°, lines and labels go on without a gap.
 - The offset agrees with that of a clicked place on either side of a line.
+
+## Dates (LIB-138)
+
+Scenario `civil-dates`; switch it on under Config → Layers → Show or hide.
+
+- The date line is stronger than midnight and never moves; midnight goes west by a time zone an hour.
+- Each side of a line has its own date. From 10:00 to 12:00 UTC there are three.
+- The tint ends exactly at the lines, with no seam at 180° when panned.
+- A place changes its tint only at its own midnight, also when time plays.
+- With Time zones on as well, the credit is drawn once.

@@ -85,6 +85,7 @@ export const VISUAL_SCENARIO_IDS = [
   "lunar-locus",
   "lunar-horizon",
   "time-zones",
+  "civil-dates",
   "full-top-band",
   "moon-libration",
   "iss-presentation",
@@ -121,6 +122,7 @@ export const VISUAL_SCENARIO_UTC = {
   "lunar-locus": LUNAR_LOCUS_EPOCH_UTC.recent,
   "lunar-horizon": "2026-10-20T22:00:00.000Z",
   "time-zones": "2026-07-15T09:40:00.000Z",
+  "civil-dates": "2026-07-15T17:20:00.000Z",
   /** Needle between two hours. */
   "full-top-band": "2026-10-20T14:37:00.000Z",
   "moon-libration": "2021-12-10T00:00:00.000Z",
@@ -459,6 +461,20 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
           solarShading: true,
           grid: false,
           timeZones: true,
+          cityPins: false,
+        });
+      }),
+  },
+  "civil-dates": {
+    id: "civil-dates",
+    startIsoUtc: VISUAL_SCENARIO_UTC["civil-dates"],
+    purpose: "Dates: the date line, midnight by the clock in Asia, the date on each side, and the tint.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC["civil-dates"], (draft) => {
+        draft.scene = applyLayerEnablementToScene(draft.scene, {
+          solarShading: true,
+          grid: false,
+          civilDates: true,
           cityPins: false,
         });
       }),

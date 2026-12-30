@@ -21,6 +21,7 @@ import {
 } from "../../core/sceneCamera";
 import { sceneFrameLongitudeDeg, type SceneReferenceFrame } from "../../core/sceneReferenceFrame";
 import { TIME_ZONE_MAP_DETAIL_DEG, type TimeZoneMapLine } from "../../core/timeZoneMap";
+import type { MapOutline } from "../../core/timeZoneMapOutline";
 import { equirectXFromUnwrappedLon } from "./equirectSeamPath";
 import type { PathBuilder } from "./pathBuilder";
 
@@ -98,6 +99,42 @@ export function addMapLines(
         } else {
           path.lineTo(x, y);
         }
+      }
+    }
+  }
+}
+
+/** Adds every outline that may be in view, closed. To be filled, holes and all, as one path. */
+export function addMapOutlines(
+  path: PathBuilder,
+  outlines: readonly MapOutline[],
+  screen: MapScreen,
+  heightPx: number,
+): void {
+  const detail = mapLineDetail(screen);
+  for (const { steps, bounds } of outlines) {
+    if (screen.y(bounds.south) < 0 || screen.y(bounds.north) > heightPx) {
+      continue;
+    }
+    for (const shift of screen.copies(bounds.west, bounds.east)) {
+      let isStarted = false;
+      for (const { line, isReversed, shiftDeg } of steps) {
+        const points = line.lonLat[detail]!;
+        for (let i = 0; i < points.length; i += 2) {
+          const at = isReversed ? points.length - 2 - i : i;
+          const x = screen.x(points[at]! + shiftDeg) + shift;
+          const y = screen.y(points[at + 1]!);
+          if (!isStarted) {
+            path.moveTo(x, y);
+            isStarted = true;
+          } else if (i > 0) {
+            // The first point of a step is the last of the one before.
+            path.lineTo(x, y);
+          }
+        }
+      }
+      if (isStarted) {
+        path.closePath();
       }
     }
   }

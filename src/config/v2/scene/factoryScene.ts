@@ -64,6 +64,7 @@ import {
   DEFAULT_LUNAR_GROUND_TRACK_PAST_COLOR,
 } from "../../../core/lunarGroundTrackAppearance";
 import { normalizeLunarHorizonPresentation } from "../../../core/lunarHorizonPresentation";
+import { normalizeCivilDatesPresentation } from "../../../core/civilDatesPresentation";
 import { normalizeTimeZonesPresentation } from "../../../core/timeZonesPresentation";
 import { DEFAULT_LUNAR_LOCUS_STROKE_RGB } from "../../../core/lunarLocus";
 import {
@@ -296,6 +297,19 @@ const TIME_ZONES: SceneLayerInstance = {
   },
 };
 
+const CIVIL_DATES: SceneLayerInstance = {
+  id: "civilDates",
+  family: "reference",
+  type: "referenceGrid",
+  enabled: false,
+  order: 2.62,
+  source: {
+    kind: "derived",
+    product: "civilDates",
+    parameters: { ...normalizeCivilDatesPresentation(undefined) },
+  },
+};
+
 const LUNAR_HORIZON: SceneLayerInstance = {
   id: "lunarHorizon",
   family: "astronomy",
@@ -381,6 +395,7 @@ const DEFAULT_STACK: readonly SceneLayerInstance[] = [
   GLOBAL_CLOUDS_IR,
   MILKY_WAY,
   TIME_ZONES,
+  CIVIL_DATES,
   LUNAR_HORIZON,
   SOLAR_ECLIPSE_ROW,
   LUNAR_ECLIPSE_ROW,

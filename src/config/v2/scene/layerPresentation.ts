@@ -41,6 +41,10 @@ import {
 import { normalizeLunarGroundTrackExtentHours } from "../../../core/lunarGroundTrack";
 import { normalizeLunarGroundTrackStrokeCss } from "../../../core/lunarGroundTrackAppearance";
 import {
+  type CivilDatesPresentation,
+  normalizeCivilDatesPresentation,
+} from "../../../core/civilDatesPresentation";
+import {
   type TimeZonesPresentation,
   normalizeTimeZonesPresentation,
 } from "../../../core/timeZonesPresentation";
@@ -351,6 +355,21 @@ export function applyTimeZonesPresentationToScene(
 ): SceneConfig {
   const next = normalizeTimeZonesPresentation({ ...timeZonesPresentationFromScene(scene), ...patch });
   return mergeLayerParameters(scene, "timeZones", "derived", { ...next });
+}
+
+export function civilDatesPresentationFromScene(scene: SceneConfig): CivilDatesPresentation {
+  return normalizeCivilDatesPresentation(layerParameters(scene, "civilDates", "derived"));
+}
+
+export function applyCivilDatesPresentationToScene(
+  scene: SceneConfig,
+  patch: { [K in keyof CivilDatesPresentation]?: unknown },
+): SceneConfig {
+  const next = normalizeCivilDatesPresentation({
+    ...civilDatesPresentationFromScene(scene),
+    ...patch,
+  });
+  return mergeLayerParameters(scene, "civilDates", "derived", { ...next });
 }
 
 export function lunarHorizonPresentationFromScene(scene: SceneConfig): LunarHorizonPresentation {

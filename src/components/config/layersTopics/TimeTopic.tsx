@@ -13,13 +13,20 @@
 
 import type { ReactElement } from "react";
 import {
+  applyCivilDatesPresentationToScene,
   applyTimeZonesPresentationToScene,
+  civilDatesPresentationFromScene,
   timeZonesPresentationFromScene,
   type SceneConfig,
 } from "../../../config/v2/sceneConfig";
 import { ASTRONOMY_PATH_THICKNESS_IDS } from "../../../core/astronomyOverlayStrokeAppearance";
 import type { TimeZoneLabelId } from "../../../core/timeZonesPresentation";
-import { ConfigColorRow, ConfigSelectRow, capitalizedOptions } from "../ConfigFieldRows";
+import {
+  ConfigCheckboxRow,
+  ConfigColorRow,
+  ConfigSelectRow,
+  capitalizedOptions,
+} from "../ConfigFieldRows";
 import type { EditScene } from "../sceneEdit";
 
 const THICKNESS_OPTIONS = capitalizedOptions(ASTRONOMY_PATH_THICKNESS_IDS);
@@ -32,6 +39,7 @@ const ZONE_LABEL_OPTIONS: readonly { value: TimeZoneLabelId; label: string }[] =
 export function TimeTopic(props: { scene: SceneConfig; edit?: EditScene }): ReactElement {
   const { scene, edit } = props;
   const zones = timeZonesPresentationFromScene(scene);
+  const dates = civilDatesPresentationFromScene(scene);
   return (
     <>
       <ConfigSelectRow
@@ -58,6 +66,41 @@ export function TimeTopic(props: { scene: SceneConfig; edit?: EditScene }): Reac
           edit &&
           ((strokeThickness) =>
             edit((s) => applyTimeZonesPresentationToScene(s, { strokeThickness })))
+        }
+      />
+      <ConfigCheckboxRow
+        label="Show date names"
+        title="The day on each side of the date line and of midnight."
+        checked={dates.showNames}
+        onChange={
+          edit && ((showNames) => edit((s) => applyCivilDatesPresentationToScene(s, { showNames })))
+        }
+      />
+      <ConfigCheckboxRow
+        label="Tint every other date"
+        title="Colors the places where it is one date, and not those where it is the date before or after."
+        checked={dates.showTint}
+        onChange={
+          edit && ((showTint) => edit((s) => applyCivilDatesPresentationToScene(s, { showTint })))
+        }
+      />
+      <ConfigColorRow
+        label="Date color"
+        title="Color of the date line, of midnight, and of the tint."
+        value={dates.strokeColor}
+        onChange={
+          edit && ((strokeColor) => edit((s) => applyCivilDatesPresentationToScene(s, { strokeColor })))
+        }
+      />
+      <ConfigSelectRow
+        label="Date line thickness"
+        title="Stroke weight of the date line. Midnight is thinner."
+        value={dates.strokeThickness}
+        options={THICKNESS_OPTIONS}
+        onChange={
+          edit &&
+          ((strokeThickness) =>
+            edit((s) => applyCivilDatesPresentationToScene(s, { strokeThickness })))
         }
       />
     </>

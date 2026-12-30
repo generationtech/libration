@@ -33,6 +33,7 @@ import {
   planetaryObjectsPresentationFromScene,
   lunarHorizonPresentationFromScene,
   timeZonesPresentationFromScene,
+  civilDatesPresentationFromScene,
   milkyWayPresentationFromScene,
   resolveMoonlightPresentationMode,
   solarEclipsePresentationFromScene,
@@ -362,6 +363,16 @@ function resolveDerivedOverlaySpec(
           opacity,
           presentation: timeZonesPresentationFromScene(config.scene),
           hour12: config.displayTime.topBandMode === "local12",
+        },
+      };
+    case "civilDates":
+      return {
+        kind: "civilDates",
+        input: {
+          zIndex,
+          opacity,
+          presentation: civilDatesPresentationFromScene(config.scene),
+          showCredit: !isSceneLayerEnabled(config.scene, "timeZones"),
         },
       };
     case "lunarHorizon":

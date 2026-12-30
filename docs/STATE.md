@@ -5,7 +5,7 @@ Status: IDLE
 
 ## Active work item
 
-None. LIB-138 (dates and the date line) is next, then LIB-139 (solar noon and midnight).
+None. LIB-139 (solar noon and midnight) is next.
 
 ## Queue
 
@@ -22,11 +22,13 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-137](work/LIB-137-time-zone-boundaries.md) — the map can show where clocks change, with the offset or local time of each zone
+[LIB-138](work/LIB-138-dates-and-date-line.md) — the map can show the date line, midnight by the clock, and the date on each side
 
-Previous: [LIB-136](work/LIB-136-first-run.md) — a first visit starts with the time and hour format of the device, and a short welcome to set them and choose a preset
+Previous: [LIB-137](work/LIB-137-time-zone-boundaries.md) — the map can show where clocks change, with the offset or local time of each zone
 
-Before that: [LIB-135](work/LIB-135-settings-search.md) — settings can be found by a word, from the panel or with the / key
+Before that: [LIB-136](work/LIB-136-first-run.md) — a first visit starts with the time and hour format of the device, and a short welcome to set them and choose a preset
+
+Then: [LIB-135](work/LIB-135-settings-search.md) — settings can be found by a word, from the panel or with the / key
 
 Then: [LIB-134](work/LIB-134-settings-files.md) — settings and presets can be saved to a file and opened in another browser
 
@@ -39,8 +41,6 @@ Then: [LIB-131](work/LIB-131-event-notices.md) — lines above the clock for sol
 Then: [LIB-130](work/LIB-130-event-browser.md) — a list of the year's events to go to and play.
 
 Then: [LIB-129](work/LIB-129-event-playback-types.md) — event playback visits seasons, supermoons, and conjunctions.
-
-Then: [LIB-128](work/LIB-128-astronomical-events.md) — seasons, supermoons, and conjunctions worked out for 1900 to 2100.
 
 ## Blockers
 
