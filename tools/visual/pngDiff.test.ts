@@ -11,9 +11,9 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
-import { decode, encode } from "fast-png";
+import { decode } from "fast-png";
 import { describe, expect, it } from "vitest";
-import { diffPng } from "./pngDiff";
+import { diffRgba, type Rgba } from "./pngDiff";
 
 function solid(width: number, height: number, rgba: [number, number, number, number]): Uint8Array {
   const data = new Uint8Array(width * height * 4);
@@ -21,14 +21,14 @@ function solid(width: number, height: number, rgba: [number, number, number, num
   return data;
 }
 
-function png(width: number, height: number, data: Uint8Array): Uint8Array {
-  return encode({ width, height, data, channels: 4, depth: 8 });
+function image(width: number, height: number, data: Uint8Array): Rgba {
+  return { width, height, data };
 }
 
-describe("diffPng", () => {
+describe("diffRgba", () => {
   it("reports identical images with no diff image", () => {
-    const a = png(4, 3, solid(4, 3, [10, 20, 30, 255]));
-    const result = diffPng(a, a);
+    const a = image(4, 3, solid(4, 3, [10, 20, 30, 255]));
+    const result = diffRgba(a, a);
     expect(result.comparable).toBe(true);
     expect(result.differingPixels).toBe(0);
     expect(result.differingFraction).toBe(0);
@@ -43,7 +43,7 @@ describe("diffPng", () => {
     // Pixels (1,1) and (2,2).
     other[(1 * 4 + 1) * 4] = 110;
     other[(2 * 4 + 2) * 4 + 2] = 31;
-    const result = diffPng(png(4, 3, base), png(4, 3, other));
+    const result = diffRgba(image(4, 3, base), image(4, 3, other));
     expect(result.differingPixels).toBe(2);
     expect(result.differingFraction).toBeCloseTo(2 / 12);
     expect(result.maxChannelDelta).toBe(100);
@@ -61,15 +61,15 @@ describe("diffPng", () => {
     const base = solid(2, 2, [100, 100, 100, 255]);
     const other = base.slice();
     other[0] = 102;
-    const result = diffPng(png(2, 2, base), png(2, 2, other), 2);
+    const result = diffRgba(image(2, 2, base), image(2, 2, other), 2);
     expect(result.differingPixels).toBe(0);
     expect(result.maxChannelDelta).toBe(2);
     expect(result.diffPng).toBeNull();
-    expect(diffPng(png(2, 2, base), png(2, 2, other), 1).differingPixels).toBe(1);
+    expect(diffRgba(image(2, 2, base), image(2, 2, other), 1).differingPixels).toBe(1);
   });
 
   it("refuses to compare images of different size", () => {
-    const result = diffPng(png(2, 2, solid(2, 2, [0, 0, 0, 255])), png(3, 2, solid(3, 2, [0, 0, 0, 255])));
+    const result = diffRgba(image(2, 2, solid(2, 2, [0, 0, 0, 255])), image(3, 2, solid(3, 2, [0, 0, 0, 255])));
     expect(result.comparable).toBe(false);
     expect(result.width).toBe(2);
     expect(result.otherWidth).toBe(3);

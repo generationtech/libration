@@ -46,12 +46,12 @@ With Node 20.19+ or 22.12+ installed, the plain `npm install` / `npm run dev` pa
 ## Verifying it
 
 ```bash
-./dev check        # type-check, full Vitest suite, production build
+./dev check        # type-check, full Vitest suite, production build, screenshot baselines
 ./dev test <path>  # focused tests
 ./dev shot --all   # screenshot every development scenario in headless Chromium
 ```
 
-Tests are colocated with the modules they cover. Because rendering intent is a declarative `RenderPlan`, most visual geometry is verified at plan level. Rendered output is checked by capturing deterministic development scenarios and comparing them before and after a change; see [`docs/VISUAL_VERIFICATION.md`](docs/VISUAL_VERIFICATION.md).
+Tests are colocated with the modules they cover. Because rendering intent is a declarative `RenderPlan`, most visual geometry is verified at plan level. Rendered output is checked by capturing deterministic development scenarios and comparing them with committed baselines; see [`docs/VISUAL_VERIFICATION.md`](docs/VISUAL_VERIFICATION.md).
 
 ## Asset tooling
 

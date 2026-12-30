@@ -21,7 +21,7 @@ If it is uncertain whether a change can affect rendering, verify. A work item th
 
 ## The harness
 
-`./dev shot` starts a private Vite dev server and headless Chromium in one container, opens the application at a fixed viewport, waits until the frame stops changing, and writes PNGs under `.artifacts/visual/` (git-ignored). Read a PNG to see it.
+`./dev shot` starts a private Vite dev server and headless Chromium in one container, opens the application at a fixed viewport, waits until the frame has been unchanged for 1.5 seconds, and writes PNGs under `.artifacts/visual/` (git-ignored). Read a PNG to see it.
 
 ```bash
 ./dev shot baseline                      # one scenario -> .artifacts/visual/shots/baseline.png
@@ -37,7 +37,7 @@ Facts worth knowing:
 - **Captures are repeatable.** Scenarios pause product time and disable live feeds, and the browser, fonts, and software renderer are pinned by the container. The same source produces byte-identical PNGs across runs; all 27 scenarios were confirmed identical between two independent captures when the harness was installed (LIB-094). Any pixel difference between two captures of a scenario is therefore caused by a source change.
 - **It runs with no network.** A capture cannot depend on a live feed. To verify live Clouds, earthquakes, or ISS, pass `--online` as the first argument (`./dev shot --online ...`).
 - **It is independent of `./dev up`.** The harness uses its own server on a private port; the LAN dev server on 1420 can be running or not.
-- **A full run takes about a minute** for all scenarios, about ten seconds for one.
+- **A full run takes about a minute** for all scenarios, about ten seconds for one. Each parallel job is its own browser, because pages in one browser wait on each other to paint.
 - Each capture reports the DEV banner text, uncaught page errors, console errors, failed requests, and whether the frame settled. An unknown scenario or an uncaught page error fails the run.
 
 ### Interaction
@@ -55,9 +55,31 @@ Verbs: `key`, `click`, `hover`, `wheel`, `drag`, `select`, `fill`, `check`, `unc
 
 When a check needs logic the verbs cannot express — loops, timing, reading state between steps — write a short script against `tools/visual/harness.ts` and run it with `./dev visual-run <script.ts>`. Keep throwaway scripts under `.artifacts/`.
 
+### Committed baselines
+
+`tools/visual/baselines/` holds one 1920×1080 screenshot per scenario, as lossless WebP. `./dev check` renders every scenario and requires an exact pixel match, so an unintended visual change fails the gate.
+
+```bash
+./dev baselines check                    # what ./dev check runs
+./dev baselines check terminator night   # only these
+./dev baselines update terminator        # accept the current rendering
+./dev baselines update --all             # accept all; also drops baselines without a scenario
+```
+
+The check fails when pixels differ, a scenario has no baseline, a baseline has no scenario, the banner names another scenario, the frame does not settle, or the page throws. For a pixel difference or a missing baseline it writes the new capture, and for a difference also a diff image, to `.artifacts/visual/baseline-check/`.
+
+When it fails, look at the capture and the diff:
+
+- **Not intended:** fix the change. Never update a baseline to make the gate pass.
+- **Intended:** update exactly the scenarios that were meant to change, in the same commit as the change, and say on the work item which ones and why.
+
+Each update adds about 1.3 MB per scenario to the repository for good, so update once, when the rendering is final.
+
+A new scenario needs a baseline: `./dev baselines update <id>` after looking at it. The baselines were recorded on the development host. The container pins the browser and fonts, but a different CPU has not been tried; if every scenario differs slightly on another machine, suspect that before the source.
+
 ### Before/after comparison
 
-For any change that is not supposed to move pixels everywhere, compare against the committed state:
+The baselines answer whether anything moved in the default view of a scenario. To compare against another commit, at another viewport, or after interaction, capture both sides:
 
 ```bash
 ./dev shot --all --ref HEAD --out .artifacts/visual/before      # from a clean worktree of HEAD
@@ -111,7 +133,7 @@ Use the rendered application as feedback while implementing, not as a formality 
 3. Confirm the banner in the report names the requested scenario and UTC instant.
 4. Interact (`--do`) when the work item concerns controls, pointer behaviour, or anything that only appears after input.
 5. If a defect is visible, fix it and capture again.
-6. Before completing, run the before/after comparison across every scenario the change could plausibly reach — all of them for cross-cutting changes — and account for each difference.
+6. Before completing, run `./dev baselines check` and account for each difference. Update the baselines of the scenarios that were meant to change.
 7. Record what was actually inspected (see evidence format).
 
 After work that touches startup or persistence, also capture ordinary startup (`./dev shot` with no scenario) and confirm there is no scenario banner. The harness uses a fresh browser profile each time, so ordinary startup shows factory configuration; checking that a persisted configuration survives a reload needs a `visual-run` script that reloads within one context.
@@ -175,7 +197,7 @@ Visual:
   differ in the twilight band as intended; the other 24 identical.
 ```
 
-Name the scenarios, what was inspected, and what was seen. If a comparison was run, say which scenarios differed and why that is expected. Captures stay in `.artifacts/` and are not committed.
+Name the scenarios, what was inspected, and what was seen. If a comparison was run, say which scenarios differed and why that is expected. Captures stay in `.artifacts/`; only baselines are committed.
 
 ## Containment (for implementers)
 

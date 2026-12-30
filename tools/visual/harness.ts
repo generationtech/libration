@@ -19,7 +19,8 @@
  * same DEV `?scenario=` fixtures a person would open; it is not a second
  * renderer and nothing under `src/` imports it.
  *
- * Use it from `tools/visual/cli.ts` (`./dev shot`) for ordinary captures, or
+ * Use it from `tools/visual/cli.ts` (`./dev shot`) for ordinary captures and
+ * `tools/visual/baselines.ts` (`./dev baselines`) for the committed baselines, or
  * import it from a throwaway script when a check needs bespoke interaction.
  */
 
@@ -110,6 +111,8 @@ export interface OpenedPage {
   banner: string | null;
   /** False when the frame kept changing (for example live, unpaused time). */
   stable: boolean;
+  /** The settled viewport frame, before any interaction. */
+  frame: Buffer;
   close(): Promise<void>;
 }
 
@@ -133,27 +136,61 @@ export function buildAppUrl(baseUrl: string, options: OpenOptions): string {
   return url.toString();
 }
 
+/** How long the frame must stay unchanged before it counts as settled. */
+const SETTLE_QUIET_MS = 1500;
+
+export interface SettledFrame {
+  /** False when the frame kept changing (for example live, unpaused time). */
+  stable: boolean;
+  /** The last viewport frame seen, as PNG. */
+  png: Buffer;
+}
+
 /**
- * Wait until two consecutive viewport screenshots are byte-identical.
+ * Wait until viewport screenshots stay byte-identical for `SETTLE_QUIET_MS`,
+ * and return the settled frame.
  *
  * Scenarios pause product time, so a settled page stops changing once fonts and
  * rasters have decoded. An unpaused clock never settles; the caller is told.
+ *
+ * Frames are read over CDP with fast PNG encoding: the same pixels as
+ * `page.screenshot()` in about a third of the time.
  */
-export async function settle(page: Page, options: { attempts?: number; intervalMs?: number } = {}): Promise<boolean> {
+export async function settleFrame(
+  page: Page,
+  options: { attempts?: number; intervalMs?: number } = {},
+): Promise<SettledFrame> {
   const attempts = options.attempts ?? 24;
   const intervalMs = options.intervalMs ?? 250;
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   await page.waitForLoadState("networkidle").catch(() => undefined);
-  let previous: Buffer | null = null;
-  for (let i = 0; i < attempts; i += 1) {
-    const current = await page.screenshot();
-    if (previous && previous.equals(current)) {
-      return true;
+  const cdp = await page.context().newCDPSession(page);
+  const frame = async (): Promise<Buffer> => {
+    const shot = await cdp.send("Page.captureScreenshot", { format: "png", optimizeForSpeed: true });
+    return Buffer.from(shot.data, "base64");
+  };
+  try {
+    let png = await frame();
+    let unchangedSince = Date.now();
+    for (let i = 1; i < attempts; i += 1) {
+      await page.waitForTimeout(intervalMs);
+      const current = await frame();
+      if (!png.equals(current)) {
+        png = current;
+        unchangedSince = Date.now();
+      } else if (Date.now() - unchangedSince >= SETTLE_QUIET_MS) {
+        return { stable: true, png };
+      }
     }
-    previous = current;
-    await page.waitForTimeout(intervalMs);
+    return { stable: false, png };
+  } finally {
+    await cdp.detach();
   }
-  return false;
+}
+
+/** {@link settleFrame} for callers that only need to know whether it settled. */
+export async function settle(page: Page, options: { attempts?: number; intervalMs?: number } = {}): Promise<boolean> {
+  return (await settleFrame(page, options)).stable;
 }
 
 /**
@@ -205,7 +242,9 @@ export async function openApp(browser: Browser, baseUrl: string, options: OpenOp
       throw new Error(`Application did not mount at ${url}:\n${JSON.stringify(diagnostics, null, 2)}`);
     }
   }
-  const stable = await settle(page);
+  // A blinking caret in a focused field would keep the frame from settling.
+  await page.addStyleTag({ content: "* { caret-color: transparent !important; }" });
+  const settled = await settleFrame(page);
   const bannerLocator = page.locator(".visual-scenario-banner").first();
   const banner = (await bannerLocator.count()) > 0 ? ((await bannerLocator.textContent()) ?? "").trim() : null;
 
@@ -213,7 +252,8 @@ export async function openApp(browser: Browser, baseUrl: string, options: OpenOp
     page,
     diagnostics,
     banner,
-    stable,
+    stable: settled.stable,
+    frame: settled.png,
     close: () => context.close(),
   };
 }

@@ -12,13 +12,13 @@
  */
 
 /**
- * Pixel comparison of two PNG captures. Development tooling only.
+ * Pixel comparison of two decoded captures. Development tooling only.
  *
  * The result says where and how much two images differ. Whether a difference is
  * a regression is a judgement for whoever reads it; this module does not decide.
  */
 
-import { decode, encode } from "fast-png";
+import { encode } from "fast-png";
 
 export interface PngDiffResult {
   /** False when dimensions differ; the pixel fields are then zero. */
@@ -37,44 +37,18 @@ export interface PngDiffResult {
   diffPng: Uint8Array | null;
 }
 
-interface Rgba {
+/** An 8-bit RGBA image. */
+export interface Rgba {
   width: number;
   height: number;
   data: Uint8Array;
 }
 
-function toRgba8(bytes: Uint8Array): Rgba {
-  const image = decode(bytes);
-  const { width, height, channels, depth } = image;
-  const shift = depth === 16 ? 8 : 0;
-  const source = image.data;
-  const data = new Uint8Array(width * height * 4);
-  for (let i = 0, o = 0; i < width * height; i += 1, o += 4) {
-    const s = i * channels;
-    const read = (c: number): number => (source[s + c] as number) >> shift;
-    if (channels >= 3) {
-      data[o] = read(0);
-      data[o + 1] = read(1);
-      data[o + 2] = read(2);
-      data[o + 3] = channels === 4 ? read(3) : 255;
-    } else {
-      const gray = read(0);
-      data[o] = gray;
-      data[o + 1] = gray;
-      data[o + 2] = gray;
-      data[o + 3] = channels === 2 ? read(1) : 255;
-    }
-  }
-  return { width, height, data };
-}
-
 /**
- * Compare two PNGs. A pixel differs when any channel differs by more than
+ * Compare two images. A pixel differs when any channel differs by more than
  * `tolerance` (default 0: exact).
  */
-export function diffPng(baseBytes: Uint8Array, otherBytes: Uint8Array, tolerance = 0): PngDiffResult {
-  const base = toRgba8(baseBytes);
-  const other = toRgba8(otherBytes);
+export function diffRgba(base: Rgba, other: Rgba, tolerance = 0): PngDiffResult {
   const shape = {
     width: base.width,
     height: base.height,

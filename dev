@@ -121,13 +121,15 @@ Environment
   npm <args...>      Run npm in the container
 
 Verification
-  check              Type-check, full test suite, production build (the completion gate)
+  check              Type-check, full test suite, production build, visual baselines
+                     (the completion gate)
   tsc                Type-check src and tools
   test [args...]     Vitest; pass file paths or -t patterns to narrow
   build              Production build (tsc && vite build)
   shot <args...>     Capture scenario screenshots (see: ./dev shot --help)
+  baselines <cmd>    Check or update the committed screenshots (see: ./dev baselines --help)
   visual-run <ts>    Run a script that drives tools/visual/harness.ts
-                     Both run with no network; pass --online first to verify live feeds
+                     shot and visual-run run with no network; pass --online first to verify live feeds
 
 Servers (reachable from the LAN)
   up                 Start the Vite dev server in the background on port ${DEV_PORT}
@@ -194,14 +196,23 @@ case "$cmd" in
     run bash -c 'set -e
       echo "== tsc --noEmit (src, tools)"; npx tsc --noEmit; npx tsc --noEmit -p tsconfig.tools.json
       echo "== vitest run";   npx vitest run
-      echo "== vite build";   npx vite build
-      echo "== check passed"'
+      echo "== vite build";   npx vite build'
+    echo "== visual baselines"
+    offline
+    run npx tsx tools/visual/baselines.ts check
+    echo "== check passed"
     ;;
 
   shot)
     needs_modules
     if [[ "${1:-}" == "--online" ]]; then shift; else offline; fi
     run npx tsx tools/visual/cli.ts "$@"
+    ;;
+
+  baselines)
+    needs_modules
+    offline
+    run npx tsx tools/visual/baselines.ts "$@"
     ;;
 
   visual-run)

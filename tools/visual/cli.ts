@@ -22,7 +22,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { Page } from "playwright";
+import type { Browser, Page } from "playwright";
 import {
   CANONICAL_VIEWPORT,
   capture,
@@ -34,7 +34,8 @@ import {
   type ShotOptions,
   type Viewport,
 } from "./harness";
-import { diffPng } from "./pngDiff";
+import { decodeCapture } from "./baselineStore";
+import { diffRgba } from "./pngDiff";
 
 const HELP = `Usage: ./dev shot [scenario...] [options]
 
@@ -55,7 +56,7 @@ Capture
   --dpr <n>             Device scale factor (default 1)
   --canvas              Capture the render canvas only, without DOM overlays
   --hide-overlays       Hide DEV banner, tracking controls, Reset view, Config launcher
-  --jobs <n>            Parallel pages (default 4)
+  --jobs <n>            Parallel browsers (default 6)
 
 Interaction, applied in order before the final capture; repeatable
   --do key:<Key>                    Press a key (c, Escape, ArrowLeft, ...)
@@ -118,7 +119,7 @@ function parseArgs(argv: string[]): Options {
     dpr: 1,
     canvasOnly: false,
     hideOverlays: false,
-    jobs: 4,
+    jobs: 6,
     actions: [],
     compare: null,
     diffOut: null,
@@ -356,11 +357,10 @@ async function main(): Promise<void> {
     const shot: ShotOptions = { canvasOnly: options.canvasOnly, hideOverlays: options.hideOverlays };
 
     const server = await startAppServer({ appRoot, repoRoot, cacheKey: worktree ? "ref" : "tree" });
-    const browser = await launchBrowser();
     const reports: CaptureReport[] = [];
     try {
       let next = 0;
-      const worker = async (): Promise<void> => {
+      const capturePages = async (browser: Browser): Promise<void> => {
         for (;;) {
           const index = next;
           next += 1;
@@ -399,7 +399,11 @@ async function main(): Promise<void> {
               if (!existsSync(basePath)) {
                 report.diff = "no baseline";
               } else {
-                const result = diffPng(await readFile(basePath), await readFile(file), options.tolerance);
+                const result = diffRgba(
+                  await decodeCapture(await readFile(basePath)),
+                  await decodeCapture(await readFile(file)),
+                  options.tolerance,
+                );
                 if (!result.comparable) {
                   report.differs = true;
                   report.diff = `size ${result.width}x${result.height} -> ${result.otherWidth}x${result.otherHeight}`;
@@ -424,9 +428,17 @@ async function main(): Promise<void> {
           }
         }
       };
+      // One browser each: pages in a shared browser wait on a single compositor.
+      const worker = async (): Promise<void> => {
+        const browser = await launchBrowser();
+        try {
+          await capturePages(browser);
+        } finally {
+          await browser.close();
+        }
+      };
       await Promise.all(Array.from({ length: Math.min(options.jobs, targets.length) }, worker));
     } finally {
-      await browser.close();
       await server.close();
     }
 

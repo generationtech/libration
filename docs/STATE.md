@@ -1,17 +1,15 @@
 # Development state
 
 Updated: 2026-12-29
-Status: ACTIVE
+Status: IDLE
 
 ## Active work item
 
-[LIB-098](work/LIB-098-committed-visual-baselines.md) — Committed visual baselines in the completion gate.
-
-Next step: commit the baselines and the comparison tool, and run the comparison from `./dev check`.
+None. Phase 1, regression safety net (LIB-096 to LIB-098), is complete.
 
 ## Queue
 
-Nothing queued. LIB-098 is the last item of phase 1, regression safety net.
+Nothing queued.
 
 Candidates, not yet written up:
 
@@ -20,11 +18,11 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-097](work/LIB-097-remove-page-margin.md) — Page margin around the canvas removed.
+[LIB-098](work/LIB-098-committed-visual-baselines.md) — Committed visual baselines in the completion gate.
 
-Previous: [LIB-096](work/LIB-096-vitest-5-upgrade.md) — Vitest 5 upgrade.
+Previous: [LIB-097](work/LIB-097-remove-page-margin.md) — Page margin around the canvas removed.
 
-Before that: [LIB-095](work/LIB-095-split-reference-docs-by-subsystem.md) — Reference docs split by subsystem.
+Before that: [LIB-096](work/LIB-096-vitest-5-upgrade.md) — Vitest 5 upgrade.
 
 The LIB-093 commit (`bee96ba`) is where `main` and `cursor-era` sit.
 

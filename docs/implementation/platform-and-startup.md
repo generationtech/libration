@@ -9,7 +9,7 @@ Libration is a **single-page browser application**. The stack is React 19, TypeS
 ```bash
 ./dev setup        # once per clone
 ./dev up           # Vite dev server on port 1420, all interfaces
-./dev check        # tsc (src and tools), Vitest run mode, vite build
+./dev check        # tsc (src and tools), Vitest run mode, vite build, screenshot baselines
 ```
 
 The dev server port is fixed at `1420` with `strictPort: true` in `vite.config.ts`, because a Tauri desktop shell expects a known port.
@@ -18,11 +18,11 @@ The dev server port is fixed at `1420` with `strictPort: true` in `vite.config.t
 
 The toolchain runs in a rootless Podman container; the host needs Podman and nothing else. `./dev` at the repository root is the only entry point.
 
-- **Image.** `tools/dev/Containerfile`: Node 24 pinned by digest, the OS libraries headless Chromium needs, and ImageMagick for `maps:prep`. The image tag is a hash of the Containerfile, so editing it rebuilds on next use. Nothing from the repository is copied in.
+- **Image.** `tools/dev/Containerfile`: Node 24 pinned by digest, the OS libraries headless Chromium needs, and ImageMagick for `maps:prep` and the screenshot baselines. The image tag is a hash of the Containerfile, so editing it rebuilds on next use. Nothing from the repository is copied in.
 - **Mounts.** The repository is bind-mounted at `/work` and a cache directory outside the repository (`~/.cache/libration-dev`: npm cache and the Chromium binary) at `/cache`. Containers run with `--userns=keep-id`, so files written from inside — `node_modules`, `dist`, captures — are owned by the invoking user.
 - **One-off commands** (`check`, `test`, `tsc`, `build`, `npm`, `run`, `shell`) each run in a fresh container that is removed on exit.
 - **Servers.** `./dev up` runs the Vite dev server detached as container `libration-dev`, published on `0.0.0.0:1420` with the host name added to Vite's allowed hosts so it can be opened by name from another machine. `./dev preview` builds and serves the production bundle the same way on port 4173.
-- **Visual harness.** `./dev shot` and `./dev visual-run` run `tools/visual/` with no container network: a private Vite server on a free loopback port plus headless Chromium (Playwright). It does not use port 1420 and does not share a dependency cache with the interactive server. Procedure: [`docs/VISUAL_VERIFICATION.md`](../VISUAL_VERIFICATION.md).
+- **Visual harness.** `./dev shot`, `./dev baselines`, and `./dev visual-run` run `tools/visual/` with no container network: a private Vite server on a free loopback port plus headless Chromium (Playwright). It does not use port 1420 and does not share a dependency cache with the interactive server. `./dev check` uses it to compare every scenario with the lossless WebP baselines in `tools/visual/baselines/`; ImageMagick encodes and decodes them. Procedure: [`docs/VISUAL_VERIFICATION.md`](../VISUAL_VERIFICATION.md).
 
 `playwright` is a development dependency used only by `tools/visual/`. Nothing under `src/` imports it, and the production bundle does not contain it.
 

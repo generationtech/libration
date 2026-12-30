@@ -52,7 +52,7 @@ Moon visual development through [LIB-011](work/LIB-011-observer-oriented-lunar-l
 
 ### Visual verification and contributor workflow
 
-Visual verification is unattended: headless capture, interaction, and before/after pixel comparison in the development container ([LIB-094](work/LIB-094-containerized-dev-environment-and-autonomous-workflow.md)). Procedure: [`docs/VISUAL_VERIFICATION.md`](VISUAL_VERIFICATION.md). Committed screenshot baselines in the test suite remain a candidate, not a commitment.
+Visual verification is unattended: headless capture, interaction, and before/after pixel comparison in the development container ([LIB-094](work/LIB-094-containerized-dev-environment-and-autonomous-workflow.md)). Procedure: [`docs/VISUAL_VERIFICATION.md`](VISUAL_VERIFICATION.md). Every scenario has a committed screenshot baseline that `./dev check` compares against ([LIB-098](work/LIB-098-committed-visual-baselines.md)).
 
 ### Map inventory (Phase 8 remainder)
 
