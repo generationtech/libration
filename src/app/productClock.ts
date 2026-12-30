@@ -13,7 +13,7 @@
 
 /**
  * Decides which instant each frame shows: the wall clock, or Demo time driven by its transport
- * controls and by event playback.
+ * controls, by event playback, and by the timeline.
  */
 
 import type { DataConfig } from "../config/appConfig";
@@ -43,6 +43,7 @@ import {
   eventPlaybackStructuralFingerprint,
   type EventPlaybackListedEvent,
 } from "./eventPlaybackRuntime";
+import { expireNavigation, navigatedData, type TimeNavigation } from "./timeNavigation";
 
 export type EventPlaybackState = EventPlaybackSequenceState<EventPlaybackListedEvent>;
 
@@ -53,10 +54,14 @@ export type ProductClock = {
   /** Whether that instant is close enough to now for live-only data. */
   liveEnough: boolean;
   demoPlayback: DemoPlaybackState | null;
+  /** Set while the timeline, not the configured Demo time, decides what is shown. */
+  navigation: TimeNavigation | null;
   /** A transport request from the UI, taken by the next frame. */
   pendingTransport: "pause" | "resume" | "reset" | null;
   eventPlayback: EventPlaybackState;
   demoActive: boolean;
+  /** What the latest frame told the UI. */
+  reportedPaused: boolean;
   /** Null when the next frame must not measure elapsed time. */
   lastFrameMs: number | null;
 };
@@ -77,9 +82,11 @@ export function createProductClock(
           pausedDemo.speedMultiplier,
         )
       : null,
+    navigation: null,
     pendingTransport: null,
     eventPlayback: inactiveEventPlaybackState<EventPlaybackListedEvent>(),
     demoActive: pausedDemo !== undefined,
+    reportedPaused: pausedDemo !== undefined,
     lastFrameMs: null,
   };
 }
@@ -99,7 +106,7 @@ export type ProductClockFrame = {
   deltaMs: number;
   simulated: boolean;
   liveEnough: boolean;
-  /** Set when a transport request or a Demo on/off change may have changed it. */
+  /** Set when the pause may have changed. */
   demoPaused?: boolean;
 };
 
@@ -107,8 +114,20 @@ export type ProductClockFrame = {
 export function advanceProductClock(
   clock: ProductClock,
   realNowMs: number,
-  host: ProductClockHost,
+  configuredHost: ProductClockHost,
 ): ProductClockFrame {
+  if (clock.pendingTransport === "reset") {
+    clock.navigation = null;
+  }
+  expireNavigation(clock, configuredHost.data());
+  const host: ProductClockHost = {
+    ...configuredHost,
+    data: () => navigatedData(clock, configuredHost.data()),
+    startDemoAt: (isoUtc) => {
+      configuredHost.startDemoAt(isoUtc);
+      expireNavigation(clock, configuredHost.data());
+    },
+  };
   const data = host.data();
   const demoActive = isDemoTimeActive(data);
   const demoChanged = demoActive !== clock.demoActive;
@@ -129,6 +148,9 @@ export function advanceProductClock(
     effective = advanceEventPlayback(clock, realNowMs, effective, transport, host);
     host.onEventPlayback(clock.eventPlayback);
   }
+  if (clock.navigation) {
+    clock.navigation.overPlayback = clock.eventPlayback.phase !== "inactive";
+  }
 
   if (demoChanged) {
     clock.lastFrameMs = null;
@@ -139,15 +161,16 @@ export function advanceProductClock(
   clock.lastFrameMs = nowMs;
   clock.productInstantMs = nowMs;
   clock.liveEnough = isProductTimeLiveEnough(nowMs, realNowMs);
+  const demoPaused = demoActive && Boolean(clock.demoPlayback?.paused);
+  const pauseReported = transport === null && !demoChanged && demoPaused === clock.reportedPaused;
+  clock.reportedPaused = demoPaused;
   return {
     realNowMs,
     nowMs,
     deltaMs,
     simulated: effective.simulated,
     liveEnough: clock.liveEnough,
-    ...(transport !== null || demoChanged
-      ? { demoPaused: demoActive && Boolean(clock.demoPlayback?.paused) }
-      : {}),
+    ...(pauseReported ? {} : { demoPaused }),
   };
 }
 

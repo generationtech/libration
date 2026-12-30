@@ -79,33 +79,54 @@ body {
   cursor: grabbing;
 }
 
-/* One bar for everything that acts on the view. */
-.scene-toolbar {
+/*
+ * Everything that acts on the view: the toolbar in the corner, and the timeline beside it where
+ * there is room between the toolbar and the clock, else above it.
+ */
+.scene-controls {
+  --controls-right: 0.875rem;
+  /* The clock's corner. */
+  --controls-left: 19rem;
+
   position: fixed;
-  right: 0.875rem;
+  right: var(--controls-right);
   bottom: 0.875rem;
   z-index: 30;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  max-width: calc(100vw - 1.75rem);
+  flex-flow: row-reverse wrap-reverse;
+  /* The bottom edge, since the wrap is reversed. */
+  align-items: flex-start;
+  gap: 0.5rem;
+  max-width: calc(100vw - var(--controls-right) - var(--controls-left));
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+}
+
+.scene-controls__panel {
+  pointer-events: auto;
   box-sizing: border-box;
-  padding: 0.25rem;
+  max-width: 100%;
   border: 1px solid var(--hairline);
   border-radius: 0.625rem;
   background: var(--surface);
   box-shadow: 0 0.25rem 1.25rem rgba(0, 0, 0, 0.35);
   font-size: 0.8125rem;
   line-height: 1.25;
-  transition: opacity 0.6s ease;
 }
 
-.app-shell--config-open .scene-toolbar {
-  right: calc(var(--config-panel-width) + 0.875rem);
+.scene-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 0.25rem;
 }
 
-/* Left alone, the bar and the pointer go away; any input brings them back. */
-.app-shell--idle .scene-toolbar {
+.app-shell--config-open .scene-controls {
+  --controls-right: calc(var(--config-panel-width) + 0.875rem);
+}
+
+/* Left alone, the controls and the pointer go away; any input brings them back. */
+.app-shell--idle .scene-controls {
   opacity: 0;
 }
 
@@ -167,16 +188,16 @@ body {
   background: var(--hairline-strong);
 }
 
-.scene-toolbar :is(select, button):hover:not(:disabled) {
+.scene-controls :is(select, button):hover:not(:disabled) {
   background-color: rgba(206, 216, 230, 0.09);
 }
 
-.scene-toolbar :is(select, button):focus-visible {
+.scene-controls :is(select, button):focus-visible {
   outline: 2px solid var(--brass);
   outline-offset: 1px;
 }
 
-.scene-toolbar :is(select, button):disabled {
+.scene-controls :is(select, button):disabled {
   color: var(--ivory-faint);
   opacity: 0.6;
   cursor: default;
@@ -207,9 +228,12 @@ body {
  * The panel covers the view; its Close button leads back.
  */
 @media (max-width: 48rem) {
-  .scene-toolbar {
+  .scene-controls {
+    --controls-left: 0.875rem;
+
     top: calc(var(--map-top) + 0.5rem);
     bottom: auto;
+    flex-wrap: wrap;
   }
 
   .scene-toolbar__label,
@@ -230,13 +254,18 @@ body {
     padding: 0 0.5rem;
   }
 
-  .app-shell--config-open .scene-toolbar {
+  /* What cannot be used gives up its room. */
+  .scene-toolbar :is(select, button):disabled {
+    display: none;
+  }
+
+  .app-shell--config-open .scene-controls {
     display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scene-toolbar {
+  .scene-controls {
     transition: none;
   }
 }

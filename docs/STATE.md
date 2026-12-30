@@ -1,15 +1,16 @@
 # Development state
 
 Updated: 2026-12-30
-Status: IDLE
+Status: ACTIVE
 
 ## Active work item
 
-None. Phase 5 of the [plan](ROADMAP.md#planned-phases), zoom fidelity, is complete. Phase 6, time navigation, is next when the owner starts it.
+[LIB-116](work/LIB-116-past-earthquakes.md) — past earthquakes, and the archive path the next two items reuse. Second of four items in phase 6 of the [plan](ROADMAP.md#planned-phases), time navigation.
 
 ## Queue
 
-Empty.
+1. [LIB-117](work/LIB-117-past-iss.md) — past ISS.
+2. [LIB-118](work/LIB-118-past-clouds.md) — past clouds.
 
 Candidates, not yet written up:
 

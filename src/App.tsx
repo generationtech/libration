@@ -43,6 +43,7 @@ import { ConfigShell } from "./components/config/ConfigShell";
 import { ALLOW_PHASE3_MUTATIONS } from "./components/config/phase3Flags";
 import { EclipseInfoPanel } from "./components/eclipse/EclipseInfoPanel";
 import { PerformanceOverlay } from "./components/performance/PerformanceOverlay";
+import { Timeline } from "./components/timeline/Timeline";
 import { calendarMonthUtc1To12FromUnixMs } from "./config/baseMapMonthResolve";
 import { getActiveAppConfig } from "./config/displayPresets";
 import { applyLook, factoryLook, lookOf, type ConfigLook } from "./config/factoryLook";
@@ -53,6 +54,7 @@ import {
   getLocalStorageIfAvailable,
   resolveStartupWorkingV2,
 } from "./config/v2/workingV2Persistence";
+import { resolveReferenceFrameCivilTimeZone } from "./core/displayTimeReference";
 import { isIdentitySceneCamera } from "./core/sceneCamera";
 import {
   isTrackingModeActive,
@@ -161,6 +163,7 @@ export default function App() {
   const [configViewTick, bumpConfigView] = useReducer((n: number) => n + 1, 0);
   const [isConfigOpen, setIsConfigOpen] = useState(false);
   const isConfigOpenRef = useRef(false);
+  const [isTimelineOpen, setIsTimelineOpen] = useState(false);
   const [isPerformanceShown, setIsPerformanceShown] = useState(false);
   const [configPanelInstantMs, setConfigPanelInstantMs] = useState(() => Date.now());
   const [eclipsePanelInstantMs, setEclipsePanelInstantMs] = useState(() =>
@@ -173,6 +176,8 @@ export default function App() {
   const [issTrackable, setIssTrackable] = useState(false);
   const [targetCatalog, setTargetCatalog] = useState(NO_TARGETS);
   const [mapTopPx, setMapTopPx] = useState(0);
+  const controlsRef = useRef<HTMLDivElement | null>(null);
+  const [controlsHeightPx, setControlsHeightPx] = useState(0);
 
   const [userPresetsEpoch, setUserPresetsEpoch] = useState(0);
   const bumpUserPresets = useCallback(() => setUserPresetsEpoch((n) => n + 1), []);
@@ -319,6 +324,16 @@ export default function App() {
 
   useEffect(() => followPresentationScale(window), []);
 
+  useEffect(() => {
+    const controls = controlsRef.current;
+    if (!controls || typeof ResizeObserver === "undefined") {
+      return;
+    }
+    const observer = new ResizeObserver(() => setControlsHeightPx(controls.offsetHeight));
+    observer.observe(controls);
+    return () => observer.disconnect();
+  }, []);
+
   const isScenario = scenario !== null;
   useEffect(
     () => (isScenario ? undefined : keepMapView(view, getLocalStorageIfAvailable())),
@@ -338,7 +353,7 @@ export default function App() {
         return;
       }
       const key = e.key.toLowerCase();
-      if (key !== "c" && key !== "p") {
+      if (key !== "c" && key !== "p" && key !== "t") {
         return;
       }
       if (e.repeat) {
@@ -353,6 +368,8 @@ export default function App() {
       e.preventDefault();
       if (key === "p") {
         setIsPerformanceShown((shown) => !shown);
+      } else if (key === "t") {
+        setIsTimelineOpen((open) => !open);
       } else {
         setIsConfigOpen((open) => !open);
       }
@@ -411,12 +428,26 @@ export default function App() {
     trackableTargetAvailabilityFromCatalog(targetCatalog, issTrackable),
   );
 
-  const shellClass = ["app-shell", isConfigOpen && "app-shell--config-open", isIdle && "app-shell--idle"]
+  const { displayTime } = derivedAppConfigRef.current;
+
+  const shellClass = [
+    "app-shell",
+    isConfigOpen && "app-shell--config-open",
+    isIdle && "app-shell--idle",
+  ]
     .filter(Boolean)
     .join(" ");
 
   return (
-    <div className={shellClass} style={{ "--map-top": `${mapTopPx}px` } as CSSProperties}>
+    <div
+      className={shellClass}
+      style={
+        {
+          "--map-top": `${mapTopPx}px`,
+          "--controls-height": `${controlsHeightPx}px`,
+        } as CSSProperties
+      }
+    >
       {import.meta.env.DEV && scenarioRuntime.kind === "applied" ? (
         <div
           className="visual-scenario-banner"
@@ -446,82 +477,110 @@ export default function App() {
         productInstantMs={eclipsePanelInstantMs}
         configOpen={isConfigOpen}
       />
-      <div className="scene-toolbar">
-        <label className="scene-toolbar__field">
-          <span className="scene-toolbar__label">Target</span>
-          <select
-            className="scene-toolbar__select"
-            aria-label="Tracking target"
-            data-testid="tracking-target-select"
-            value={trackingTargetSelectValue(trackingSelection.target)}
-            onChange={(event) => {
-              const parsed = tryParseTrackingTargetSelectValue(event.currentTarget.value);
-              if (!parsed.ok) {
-                return;
-              }
-              view.select(setTrackingTarget(view.selection, parsed.target, view.availability));
+      <div ref={controlsRef} className="scene-controls">
+        <div className="scene-controls__panel scene-toolbar">
+          <label className="scene-toolbar__field">
+            <span className="scene-toolbar__label">Target</span>
+            <select
+              className="scene-toolbar__select"
+              aria-label="Tracking target"
+              data-testid="tracking-target-select"
+              value={trackingTargetSelectValue(trackingSelection.target)}
+              onChange={(event) => {
+                const parsed = tryParseTrackingTargetSelectValue(event.currentTarget.value);
+                if (!parsed.ok) {
+                  return;
+                }
+                view.select(setTrackingTarget(view.selection, parsed.target, view.availability));
+              }}
+            >
+              {trackingTargetOptions.ungrouped.map((option) => (
+                <option key={option.value} value={option.value} disabled={option.disabled}>
+                  {option.label}
+                </option>
+              ))}
+              {trackingTargetOptions.groups.map((group) => (
+                <optgroup key={group.label} label={group.label}>
+                  {group.options.map((option) => (
+                    <option key={option.value} value={option.value} disabled={option.disabled}>
+                      {option.label}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+          </label>
+          <label className="scene-toolbar__field">
+            <span className="scene-toolbar__label">Mode</span>
+            <select
+              className="scene-toolbar__select"
+              aria-label="Tracking mode"
+              data-testid="tracking-mode-select"
+              disabled={!isTrackingModeActive(trackingSelection)}
+              value={trackingSelection.rememberedMode}
+              onChange={(event) => {
+                const mode = parseTrackingModeSelectValue(event.currentTarget.value);
+                if (mode === null) {
+                  return;
+                }
+                view.select(setTrackingMode(view.selection, mode));
+              }}
+            >
+              <option value="longitude">Longitude</option>
+              <option value="position">Position</option>
+            </select>
+          </label>
+          <span className="scene-toolbar__divider" aria-hidden />
+          <button
+            type="button"
+            className="scene-toolbar__button"
+            aria-label="Reset map view"
+            disabled={cameraIsAtDefault}
+            onClick={() => view.resetCamera()}
+          >
+            Reset view
+          </button>
+          <button
+            type="button"
+            className="scene-toolbar__button"
+            aria-label={isTimelineOpen ? "Close timeline" : "Open timeline"}
+            aria-expanded={isTimelineOpen}
+            onClick={() => setIsTimelineOpen((open) => !open)}
+          >
+            Timeline
+          </button>
+          <button
+            type="button"
+            className="scene-toolbar__button"
+            aria-label={
+              isConfigOpen ? "Close configuration panel" : "Open configuration panel"
+            }
+            aria-expanded={isConfigOpen}
+            aria-controls={CONFIG_PANEL_DOM_ID}
+            onClick={() => {
+              setIsConfigOpen((open) => !open);
             }}
           >
-            {trackingTargetOptions.ungrouped.map((option) => (
-              <option key={option.value} value={option.value} disabled={option.disabled}>
-                {option.label}
-              </option>
-            ))}
-            {trackingTargetOptions.groups.map((group) => (
-              <optgroup key={group.label} label={group.label}>
-                {group.options.map((option) => (
-                  <option key={option.value} value={option.value} disabled={option.disabled}>
-                    {option.label}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
-        </label>
-        <label className="scene-toolbar__field">
-          <span className="scene-toolbar__label">Mode</span>
-          <select
-            className="scene-toolbar__select"
-            aria-label="Tracking mode"
-            data-testid="tracking-mode-select"
-            disabled={!isTrackingModeActive(trackingSelection)}
-            value={trackingSelection.rememberedMode}
-            onChange={(event) => {
-              const mode = parseTrackingModeSelectValue(event.currentTarget.value);
-              if (mode === null) {
-                return;
-              }
-              view.select(setTrackingMode(view.selection, mode));
-            }}
-          >
-            <option value="longitude">Longitude</option>
-            <option value="position">Position</option>
-          </select>
-        </label>
-        <span className="scene-toolbar__divider" aria-hidden />
-        <button
-          type="button"
-          className="scene-toolbar__button"
-          aria-label="Reset map view"
-          disabled={cameraIsAtDefault}
-          onClick={() => view.resetCamera()}
-        >
-          Reset view
-        </button>
-        <button
-          type="button"
-          className="scene-toolbar__button"
-          aria-label={
-            isConfigOpen ? "Close configuration panel" : "Open configuration panel"
-          }
-          aria-expanded={isConfigOpen}
-          aria-controls={CONFIG_PANEL_DOM_ID}
-          onClick={() => {
-            setIsConfigOpen((open) => !open);
-          }}
-        >
-          Config
-        </button>
+            Config
+          </button>
+        </div>
+        {isTimelineOpen ? (
+          <div className="scene-controls__panel">
+            <Timeline
+              clock={clock}
+              configuredData={() => derivedAppConfigRef.current.data}
+              topBandMode={displayTime.topBandMode}
+              resolvedReferenceTimeZone={resolveReferenceFrameCivilTimeZone(displayTime)}
+              onLive={() => {
+                if (derivedAppConfigRef.current.data.demoTime.enabled) {
+                  updateConfig((draft) => {
+                    draft.data.demoTime.enabled = false;
+                  });
+                }
+              }}
+            />
+          </div>
+        ) : null}
       </div>
       {isConfigOpen ? (
         <div

@@ -245,7 +245,7 @@ export async function openApp(browser: Browser, baseUrl: string, options: OpenOp
   // A blinking caret in a focused field would keep the frame from settling, and the toolbar fades
   // away when idle, which would make a capture depend on how long it took.
   await page.addStyleTag({
-    content: "* { caret-color: transparent !important; } .scene-toolbar { opacity: 1 !important; }",
+    content: "* { caret-color: transparent !important; } .scene-controls { opacity: 1 !important; }",
   });
   const settled = await settleFrame(page);
   const bannerLocator = page.locator(".visual-scenario-banner").first();
@@ -272,7 +272,7 @@ export interface ShotOptions {
 
 const HIDE_OVERLAYS_CSS = `
   .visual-scenario-banner,
-  .scene-toolbar { visibility: hidden !important; }
+  .scene-controls { visibility: hidden !important; }
 `;
 
 export async function capture(page: Page, filePath: string, options: ShotOptions = {}): Promise<void> {

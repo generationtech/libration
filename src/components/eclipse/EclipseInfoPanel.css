@@ -1,7 +1,7 @@
 .eclipse-info-overlay {
   position: fixed;
   right: 0.875rem;
-  bottom: 4.25rem;
+  bottom: calc(var(--controls-height) + 1.625rem);
   z-index: 15;
   width: min(20rem, calc(100vw - 1.75rem));
   display: flex;
@@ -25,7 +25,7 @@
 .eclipse-info-panel {
   box-sizing: border-box;
   width: 100%;
-  max-height: calc(100vh - 14rem);
+  max-height: calc(100vh - var(--controls-height) - var(--map-top) - 5.25rem);
   overflow: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--ink-edge) transparent;

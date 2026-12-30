@@ -1,0 +1,111 @@
+/* The timeline sits beside the scene toolbar, in the same finish. */
+
+.timeline {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: 40rem;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.25rem;
+}
+
+.timeline__controls {
+  display: flex;
+  align-items: center;
+}
+
+.timeline__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  padding: 0;
+}
+
+.timeline__icon svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.timeline__readout {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.timeline__live[aria-pressed="true"] {
+  color: var(--brass);
+}
+
+.timeline__goto {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.timeline__goto input {
+  box-sizing: border-box;
+  height: 2rem;
+  min-width: 0;
+  padding: 0 0.5rem;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 0.4rem;
+  font: inherit;
+  color: var(--ivory);
+  background: transparent;
+}
+
+.timeline__goto input[type="text"] {
+  width: 6.5rem;
+}
+
+.timeline__goto input[aria-invalid="true"] {
+  border-color: var(--ivory-soft);
+}
+
+.timeline__goto input:focus-visible,
+.timeline__tape:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 1px;
+}
+
+.timeline__tape {
+  display: block;
+  width: 100%;
+  height: 2.25rem;
+  border-radius: 0.4rem;
+  font-family: var(--display-font);
+  font-size: 0.8125rem;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+/* On a narrow screen the date gets a row of its own. */
+@media (max-width: 48rem) {
+  .timeline {
+    width: 100%;
+  }
+
+  .timeline__controls {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .timeline__readout,
+  .timeline__goto {
+    order: -1;
+    flex: 1 0 100%;
+  }
+}

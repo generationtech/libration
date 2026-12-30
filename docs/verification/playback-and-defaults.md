@@ -14,6 +14,15 @@ Does not require a new `?scenario=` id. Use a range that includes at least one s
 6. Data → Time pause/speed stay in sync. Editing Demo start, **Use current time**, or leaving Demo mode, deactivates playback.
 7. Same-UTC check: 2017-08-21 GE via Data → Time vs via Event playback at the same instant — eclipse overlay equivalent; live-only ISS/clouds/quakes remain suppressed on historical instants.
 
+## Timeline (LIB-115)
+
+Needs `./dev visual-run`; no scenario opens the timeline.
+
+1. `T` and the Timeline button open and close it. It never covers the clock, the eclipse panel, or Config, at 390, 1280, 1920, and 3840 px wide.
+2. Dragging the dates moves the scene and holds the clock; on release it runs on from there. A click goes to that time.
+3. Pause, step, each speed, and a typed date work from live and from another time without a jump.
+4. Editing Demo time or starting event playback takes over. Live returns to the present; so does a reload.
+
 ## Default HUD and pin presentation
 
 Factory/fresh config (missing `libration.workingConfigV2.v1`, or reset to defaults), ordinary mode:

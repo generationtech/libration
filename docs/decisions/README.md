@@ -49,6 +49,7 @@ An ADR belongs here when a future developer could plausibly reconsider the decis
 | [0041](0041-visual-language.md) | Visual language: an observatory instrument |
 | [0042](0042-the-map-view-is-saved-and-linkable.md) | The map view is saved, and its address is a link to it |
 | [0043](0043-zoomed-maps-are-sharpened-by-bundled-tiles.md) | Zoomed maps are sharpened by bundled tiles over the whole image | Accepted |
+| [0044](0044-time-navigation-is-runtime-state.md) | Moving the shown time is runtime state, not configuration | Accepted |
 
 Format: `NNNN-short-title.md`, with Context, Decision, Consequences, and Status.
 
