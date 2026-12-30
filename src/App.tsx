@@ -26,6 +26,7 @@ import { commitWorkingV2Update } from "./app/workingV2Commit";
 import { ConfigShell } from "./components/config/ConfigShell";
 import { ALLOW_PHASE3_MUTATIONS } from "./components/config/phase3Flags";
 import { EclipseInfoPanel } from "./components/eclipse/EclipseInfoPanel";
+import { PerformanceOverlay } from "./components/performance/PerformanceOverlay";
 import { calendarMonthUtc1To12FromUnixMs } from "./config/baseMapMonthResolve";
 import { getActiveAppConfig } from "./config/displayPresets";
 import { appConfigToV2, type LibrationConfigV2 } from "./config/v2/librationConfig";
@@ -130,6 +131,7 @@ export default function App() {
   const [configViewTick, bumpConfigView] = useReducer((n: number) => n + 1, 0);
   const [isConfigOpen, setIsConfigOpen] = useState(false);
   const isConfigOpenRef = useRef(false);
+  const [isPerformanceShown, setIsPerformanceShown] = useState(false);
   const [configPanelInstantMs, setConfigPanelInstantMs] = useState(() => Date.now());
   const [eclipsePanelInstantMs, setEclipsePanelInstantMs] = useState(() =>
     scenario ? Date.parse(scenario.startIsoUtc) : Date.now(),
@@ -270,7 +272,8 @@ export default function App() {
         setIsConfigOpen(false);
         return;
       }
-      if (e.key !== "c" && e.key !== "C") {
+      const key = e.key.toLowerCase();
+      if (key !== "c" && key !== "p") {
         return;
       }
       if (e.repeat) {
@@ -283,7 +286,11 @@ export default function App() {
         return;
       }
       e.preventDefault();
-      setIsConfigOpen((open) => !open);
+      if (key === "p") {
+        setIsPerformanceShown((shown) => !shown);
+      } else {
+        setIsConfigOpen((open) => !open);
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
@@ -363,6 +370,7 @@ export default function App() {
       <div className="app-main">
         <canvas ref={canvasRef} className="render-canvas" aria-hidden />
       </div>
+      {isPerformanceShown ? <PerformanceOverlay profiler={session.profiler} /> : null}
       <EclipseInfoPanel
         config={eclipseInfoConfig}
         productInstantMs={eclipsePanelInstantMs}

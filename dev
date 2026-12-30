@@ -128,6 +128,7 @@ Verification
   build              Production build (tsc && vite build)
   shot <args...>     Capture scenario screenshots (see: ./dev shot --help)
   baselines <cmd>    Check or update the committed screenshots (see: ./dev baselines --help)
+  perf [scenario...] Frame timings per scenario (see: ./dev perf --help)
   visual-run <ts>    Run a script that drives tools/visual/harness.ts
                      shot and visual-run run with no network; pass --online first to verify live feeds
 
@@ -213,6 +214,12 @@ case "$cmd" in
     needs_modules
     offline
     run npx tsx tools/visual/baselines.ts "$@"
+    ;;
+
+  perf)
+    needs_modules
+    offline
+    run npx tsx tools/visual/perf.ts "$@"
     ;;
 
   visual-run)

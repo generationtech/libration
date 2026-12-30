@@ -77,7 +77,7 @@ Documents and user presets saved by earlier builds also carry a flat `layers` re
 
 The scene fills the window. The configuration UI is an overlay panel.
 
-**Opening and closing:** press `C` to toggle, `Escape` to close, or use the launcher button. The `C` handler ignores repeats, ignores modified keypresses (`Ctrl` / `Meta` / `Alt`), and ignores the key entirely when focus is in a text-entry element, so typing a lowercase "c" into a field does not close the panel.
+**Opening and closing:** press `C` to toggle, `Escape` to close, or use the launcher button. The `C` handler ignores repeats, ignores modified keypresses (`Ctrl` / `Meta` / `Alt`), and ignores the key entirely when focus is in a text-entry element, so typing a lowercase "c" into a field does not close the panel. `P` follows the same rules and toggles the performance overlay ([frame profiling](rendering-and-chrome.md#frame-profiling)).
 
 **Tabs** are declared once in `src/components/config/configTabs.ts`:
 

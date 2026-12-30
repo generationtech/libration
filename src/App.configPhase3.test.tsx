@@ -353,6 +353,18 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("p toggles the performance overlay and leaves the configuration panel alone", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.keyboard("p");
+    expect(screen.getByTestId("performance-overlay")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("complementary", { name: "Configuration" }),
+    ).not.toBeInTheDocument();
+    await user.keyboard("p");
+    expect(screen.queryByTestId("performance-overlay")).not.toBeInTheDocument();
+  });
+
   it("Escape closes the configuration panel when it is open", async () => {
     const user = userEvent.setup();
     render(<App />);

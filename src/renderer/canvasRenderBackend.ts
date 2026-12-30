@@ -59,14 +59,20 @@ import {
   EARTH_FIXED_SCENE_REFERENCE_FRAME,
   type SceneReferenceFrame,
 } from "../core/sceneReferenceFrame";
+import { NO_FRAME_PROBE, type FrameProbe } from "../core/frameProfiler";
+import type { RenderPlan } from "./renderPlan/renderPlanTypes";
 import type { RenderBackend } from "./RenderBackend";
 import type { RenderableLayerState, SceneRenderInput, Viewport } from "./types";
+
+/** Only a base map asks for its failures to be reported; the app then excludes that map. */
+function reportsLoadFailure(layer: RenderableLayerState): boolean {
+  return isEquirectangularRasterPayload(layer.data) && layer.data.emitLoadFailure === true;
+}
 
 /**
  * Minimal canvas 2D backend: clears to scene background and draws composited layers.
  * Layer-type dispatch stays inside the renderer; layer definitions remain data-only.
  */
-
 export class CanvasRenderBackend implements RenderBackend {
   private readonly rasterImages = new Map<string, HTMLImageElement>();
   private emissiveRasterCache: { assetId: string; buf: EmissiveRasterSampleBuffer } | null = null;
@@ -80,6 +86,7 @@ export class CanvasRenderBackend implements RenderBackend {
      * the payload; the app maps this to base map exclusion only.
      */
     private readonly onRasterImageLoadFailed?: (src: string) => void,
+    private readonly probe: FrameProbe = NO_FRAME_PROBE,
   ) {}
 
   async initialize(viewport: Viewport): Promise<void> {
@@ -140,7 +147,20 @@ export class CanvasRenderBackend implements RenderBackend {
       if (!layer.visible) continue;
       ctx.save();
       ctx.globalAlpha = layer.opacity;
-      this.drawLayer(ctx, layer, sceneViewport, camera, sceneReferenceFrame);
+      const plan = this.probe.measure(`plan ${layer.id}`, () =>
+        this.layerPlan(layer, sceneViewport, camera, sceneReferenceFrame),
+      );
+      if (plan) {
+        if (layer.type === "vector") {
+          ctx.setLineDash([]);
+        }
+        this.probe.measure(`draw ${layer.id}`, () =>
+          executeRenderPlanOnCanvas(ctx, plan, {
+            resolveRasterImage: (src) =>
+              this.ensureRasterImage(src, { reportLoadFailure: reportsLoadFailure(layer) }),
+          }),
+        );
+      }
       ctx.restore();
     }
 
@@ -164,34 +184,31 @@ export class CanvasRenderBackend implements RenderBackend {
     this.canvas.style.height = `${viewport.height}px`;
   }
 
-  private drawLayer(
-    ctx: CanvasRenderingContext2D,
+  /** The layer's plan, or null when its payload is not one this backend draws. */
+  private layerPlan(
     layer: RenderableLayerState,
     viewport: Viewport,
     camera: SceneCamera,
     frame: SceneReferenceFrame,
-  ): void {
+  ): RenderPlan | null {
+    if (viewport.width <= 0 || viewport.height <= 0) {
+      return null;
+    }
     switch (layer.type) {
       case "raster":
-        this.drawRasterLayer(ctx, layer, viewport, camera, frame);
-        break;
+        return this.rasterLayerPlan(layer, viewport, camera, frame);
       case "vector":
-        this.drawVectorLayer(ctx, layer, viewport, camera, frame);
-        break;
+        return this.vectorLayerPlan(layer, viewport, camera, frame);
       case "text":
-        this.drawTextLayer(ctx, layer, viewport);
-        break;
+        return this.textLayerPlan(layer, viewport);
       case "illumination":
-        this.drawIlluminationLayer(ctx, layer, viewport, camera, frame);
-        break;
+        return this.illuminationLayerPlan(layer, viewport, camera, frame);
       case "points":
-        this.drawPointsLayer(ctx, layer, viewport, camera, frame);
-        break;
+        return this.pointsLayerPlan(layer, viewport, camera, frame);
       case "tracks":
-        this.drawTracksLayer(ctx, layer, viewport, camera, frame);
-        break;
+        return this.tracksLayerPlan(layer, viewport, camera, frame);
       default:
-        break;
+        return null;
     }
   }
 
@@ -232,58 +249,41 @@ export class CanvasRenderBackend implements RenderBackend {
     return img;
   }
 
-  private drawRasterLayer(
-    ctx: CanvasRenderingContext2D,
+  private rasterLayerPlan(
     layer: RenderableLayerState,
     viewport: Viewport,
     camera: SceneCamera,
     frame: SceneReferenceFrame,
-  ): void {
+  ): RenderPlan | null {
     if (!isEquirectangularRasterPayload(layer.data)) {
-      return;
+      return null;
     }
-    const w = viewport.width;
-    const h = viewport.height;
-    if (w <= 0 || h <= 0) {
-      return;
-    }
-    const reportLoadFailure = layer.data.emitLoadFailure === true;
-    executeRenderPlanOnCanvas(
-      ctx,
-      buildBaseRasterMapRenderPlan({
-        src: layer.data.src,
-        viewportWidthPx: w,
-        viewportHeightPx: h,
-        camera,
-        frame,
-        presentation: layer.data.presentation ?? { ...DEFAULT_BASE_MAP_PRESENTATION },
-        readabilityNightVeil01: layer.data.readability?.nightVeil01,
-        overlayReadabilityLiftScale01: layer.data.readability?.overlayReadabilityLiftScale01,
-      }),
-      {
-        resolveRasterImage: (s) => this.ensureRasterImage(s, { reportLoadFailure }),
-      },
-    );
+    const { width: w, height: h } = viewport;
+    return buildBaseRasterMapRenderPlan({
+      src: layer.data.src,
+      viewportWidthPx: w,
+      viewportHeightPx: h,
+      camera,
+      frame,
+      presentation: layer.data.presentation ?? { ...DEFAULT_BASE_MAP_PRESENTATION },
+      readabilityNightVeil01: layer.data.readability?.nightVeil01,
+      overlayReadabilityLiftScale01: layer.data.readability?.overlayReadabilityLiftScale01,
+    });
   }
 
   /**
    * Solar day/night mask: sampling and patch layout are emitted as {@link RenderPlan} items; execution is mechanical.
    */
-  private drawIlluminationLayer(
-    ctx: CanvasRenderingContext2D,
+  private illuminationLayerPlan(
     layer: RenderableLayerState,
     viewport: Viewport,
     camera: SceneCamera,
     frame: SceneReferenceFrame,
-  ): void {
+  ): RenderPlan | null {
     if (!isSolarShadingPayload(layer.data)) {
-      return;
+      return null;
     }
-    const w = viewport.width;
-    const h = viewport.height;
-    if (w <= 0 || h <= 0) {
-      return;
-    }
+    const { width: w, height: h } = viewport;
 
     const {
       subsolarLatDeg,
@@ -324,310 +324,232 @@ export class CanvasRenderBackend implements RenderBackend {
       }
     }
 
-    executeRenderPlanOnCanvas(
-      ctx,
-      buildSolarShadingIlluminationRenderPlan({
-        viewportWidthPx: w,
-        viewportHeightPx: h,
-        camera,
-        frame,
-        subsolarLatDeg,
-        subsolarLonDeg,
-        sublunarLatDeg,
-        sublunarLonDeg,
-        lunarIlluminatedFraction,
-        moonlightTransmission01,
-        daylightTransmissionField,
-        layerOpacity: layer.opacity,
-        moonlightPolicy,
-        emissiveNightLightsMode,
-        emissiveRaster,
-        emissivePresentationIntensity,
-        emissiveDriverExponent,
-        cloudParticipationMode,
-        cloudOpacityRaster,
-        cloudParticipationIntensity,
-      }),
-    );
+    return buildSolarShadingIlluminationRenderPlan({
+      viewportWidthPx: w,
+      viewportHeightPx: h,
+      camera,
+      frame,
+      subsolarLatDeg,
+      subsolarLonDeg,
+      sublunarLatDeg,
+      sublunarLonDeg,
+      lunarIlluminatedFraction,
+      moonlightTransmission01,
+      daylightTransmissionField,
+      layerOpacity: layer.opacity,
+      moonlightPolicy,
+      emissiveNightLightsMode,
+      emissiveRaster,
+      emissivePresentationIntensity,
+      emissiveDriverExponent,
+      cloudParticipationMode,
+      cloudOpacityRaster,
+      cloudParticipationIntensity,
+    });
   }
 
   /**
    * Equirectangular lat/lon grid: complements map + shading without dominating the frame.
    * Plan-backed: geometry and stroke hierarchy are emitted as {@link RenderPlan} line items; execution is mechanical.
    */
-  private drawVectorLayer(
-    ctx: CanvasRenderingContext2D,
+  private vectorLayerPlan(
     layer: RenderableLayerState,
     viewport: Viewport,
     camera: SceneCamera,
     frame: SceneReferenceFrame,
-  ): void {
-    const w = viewport.width;
-    const h = viewport.height;
-    if (w <= 0 || h <= 0) {
-      return;
-    }
-    ctx.setLineDash([]);
+  ): RenderPlan | null {
+    const { width: w, height: h } = viewport;
     if (isEquirectangularGridPayload(layer.data)) {
       const { meridianStepDeg, parallelStepDeg, readability } = layer.data;
-      executeRenderPlanOnCanvas(
-        ctx,
-        buildEquirectangularGridOverlayRenderPlan({
-          viewportWidthPx: w,
-          viewportHeightPx: h,
-          camera,
+      return buildEquirectangularGridOverlayRenderPlan({
+        viewportWidthPx: w,
+        viewportHeightPx: h,
+        camera,
         frame,
-          meridianStepDeg,
-          parallelStepDeg,
-          layerOpacity: layer.opacity,
-          readability: readability ?? null,
-        }),
-      );
-      return;
+        meridianStepDeg,
+        parallelStepDeg,
+        layerOpacity: layer.opacity,
+        readability: readability ?? null,
+      });
     }
     if (isEquirectangularPolylinePayload(layer.data)) {
       const { points, closed, readability, strokeColor, strokeThickness } = layer.data;
-      executeRenderPlanOnCanvas(
-        ctx,
-        buildEquirectangularPolylineOverlayRenderPlan({
-          viewportWidthPx: w,
-          viewportHeightPx: h,
-          camera,
+      return buildEquirectangularPolylineOverlayRenderPlan({
+        viewportWidthPx: w,
+        viewportHeightPx: h,
+        camera,
         frame,
-          points,
-          closed,
-          layerOpacity: layer.opacity,
-          readability: readability ?? null,
-          strokeColor,
-          strokeThickness,
-        }),
-      );
-      return;
+        points,
+        closed,
+        layerOpacity: layer.opacity,
+        readability: readability ?? null,
+        strokeColor,
+        strokeThickness,
+      });
     }
     if (isResolvedRenderPlanPayload(layer.data)) {
-      executeRenderPlanOnCanvas(ctx, layer.data.plan);
-      return;
+      return layer.data.plan;
     }
     if (isLunarGroundTrackPayload(layer.data)) {
-      executeRenderPlanOnCanvas(
-        ctx,
-        buildLunarGroundTrackRenderPlan({
-          viewportWidthPx: w,
-          viewportHeightPx: h,
-          camera,
+      return buildLunarGroundTrackRenderPlan({
+        viewportWidthPx: w,
+        viewportHeightPx: h,
+        camera,
         frame,
-          layerOpacity: layer.opacity,
-          payload: layer.data,
-        }),
-      );
-      return;
+        layerOpacity: layer.opacity,
+        payload: layer.data,
+      });
     }
     if (isLunarLocusPayload(layer.data)) {
-      executeRenderPlanOnCanvas(
-        ctx,
-        buildLunarLocusRenderPlan({
-          viewportWidthPx: w,
-          viewportHeightPx: h,
-          camera,
+      return buildLunarLocusRenderPlan({
+        viewportWidthPx: w,
+        viewportHeightPx: h,
+        camera,
         frame,
-          layerOpacity: layer.opacity,
-          payload: layer.data,
-        }),
-      );
-      return;
+        layerOpacity: layer.opacity,
+        payload: layer.data,
+      });
     }
     if (isMilkyWayPayload(layer.data)) {
-      executeRenderPlanOnCanvas(
-        ctx,
-        buildMilkyWayRenderPlan({
-          viewportWidthPx: w,
-          viewportHeightPx: h,
-          camera,
+      return buildMilkyWayRenderPlan({
+        viewportWidthPx: w,
+        viewportHeightPx: h,
+        camera,
         frame,
-          layerOpacity: layer.opacity,
-          payload: layer.data,
-        }),
-      );
-      return;
+        layerOpacity: layer.opacity,
+        payload: layer.data,
+      });
     }
     if (isPlanetaryObjectsPayload(layer.data)) {
-      executeRenderPlanOnCanvas(
-        ctx,
-        buildPlanetaryObjectsRenderPlan({
-          viewportWidthPx: w,
-          viewportHeightPx: h,
-          camera,
+      return buildPlanetaryObjectsRenderPlan({
+        viewportWidthPx: w,
+        viewportHeightPx: h,
+        camera,
         frame,
-          layerOpacity: layer.opacity,
-          payload: layer.data,
-        }),
-      );
-      return;
+        layerOpacity: layer.opacity,
+        payload: layer.data,
+      });
     }
     if (isEquirectRegionOverlayPayload(layer.data)) {
-      executeRenderPlanOnCanvas(
-        ctx,
-        buildEquirectRegionOverlayRenderPlan({
-          viewportWidthPx: w,
-          viewportHeightPx: h,
-          camera,
+      return buildEquirectRegionOverlayRenderPlan({
+        viewportWidthPx: w,
+        viewportHeightPx: h,
+        camera,
         frame,
-          layerOpacity: layer.opacity,
-          payload: layer.data,
-        }),
-      );
+        layerOpacity: layer.opacity,
+        payload: layer.data,
+      });
     }
+    return null;
   }
 
   /**
    * Bounded corner readouts (UTC / local): plan-backed text primitives; execution is mechanical.
    */
-  private drawTextLayer(
-    ctx: CanvasRenderingContext2D,
+  private textLayerPlan(
     layer: RenderableLayerState,
     viewport: Viewport,
-  ): void {
+  ): RenderPlan | null {
     if (!isTextOverlayPayload(layer.data)) {
-      return;
-    }
-
-    const vw = viewport.width;
-    if (vw <= 0) {
-      return;
+      return null;
     }
 
     const { placement, primary, label } = layer.data;
-    executeRenderPlanOnCanvas(
-      ctx,
-      buildSceneTextOverlayRenderPlan({
-        viewportWidthPx: vw,
-        layerOpacity: layer.opacity,
-        placement,
-        label,
-        primary,
-      }),
-    );
+    return buildSceneTextOverlayRenderPlan({
+      viewportWidthPx: viewport.width,
+      layerOpacity: layer.opacity,
+      placement,
+      label,
+      primary,
+    });
   }
 
   /**
    * Point markers: subsolar/sublunar/dynamic point-features/city pins. Geometry and labels
    * are emitted as {@link RenderPlan} (path2d + text); execution is mechanical.
    */
-  private drawPointsLayer(
-    ctx: CanvasRenderingContext2D,
+  private pointsLayerPlan(
     layer: RenderableLayerState,
     viewport: Viewport,
     camera: SceneCamera,
     frame: SceneReferenceFrame,
-  ): void {
+  ): RenderPlan | null {
     if (isSubsolarMarkerPayload(layer.data)) {
-      executeRenderPlanOnCanvas(
-        ctx,
-        buildSubsolarMarkerRenderPlan({
-          viewportWidthPx: viewport.width,
-          viewportHeightPx: viewport.height,
-          camera,
+      return buildSubsolarMarkerRenderPlan({
+        viewportWidthPx: viewport.width,
+        viewportHeightPx: viewport.height,
+        camera,
         frame,
-          lonDeg: layer.data.lonDeg,
-          latDeg: layer.data.latDeg,
-          readability: layer.data.readability ?? null,
-        }),
-      );
-      return;
+        lonDeg: layer.data.lonDeg,
+        latDeg: layer.data.latDeg,
+        readability: layer.data.readability ?? null,
+      });
     }
     if (isSublunarMarkerPayload(layer.data)) {
-      executeRenderPlanOnCanvas(
-        ctx,
-        buildSublunarMarkerRenderPlan({
-          viewportWidthPx: viewport.width,
-          viewportHeightPx: viewport.height,
-          camera,
+      return buildSublunarMarkerRenderPlan({
+        viewportWidthPx: viewport.width,
+        viewportHeightPx: viewport.height,
+        camera,
         frame,
-          lonDeg: layer.data.lonDeg,
-          latDeg: layer.data.latDeg,
-          illuminatedFraction: layer.data.illuminatedFraction,
-          waxing: layer.data.waxing,
-          librationLongitudeDeg: layer.data.librationLongitudeDeg,
-          librationLatitudeDeg: layer.data.librationLatitudeDeg,
-          librationOrientationDeg: layer.data.librationOrientationDeg,
-          appearance: sublunarMarkerAppearanceFromPayload(layer.data),
-          readability: layer.data.readability ?? null,
-          earthShadowOverlay: layer.data.earthShadowOverlay ?? null,
-          earthShadowCue: layer.data.earthShadowCue ?? null,
-        }),
-      );
-      return;
+        lonDeg: layer.data.lonDeg,
+        latDeg: layer.data.latDeg,
+        illuminatedFraction: layer.data.illuminatedFraction,
+        waxing: layer.data.waxing,
+        librationLongitudeDeg: layer.data.librationLongitudeDeg,
+        librationLatitudeDeg: layer.data.librationLatitudeDeg,
+        librationOrientationDeg: layer.data.librationOrientationDeg,
+        appearance: sublunarMarkerAppearanceFromPayload(layer.data),
+        readability: layer.data.readability ?? null,
+        earthShadowOverlay: layer.data.earthShadowOverlay ?? null,
+        earthShadowCue: layer.data.earthShadowCue ?? null,
+      });
     }
     if (isDynamicPointFeaturesPayload(layer.data)) {
-      const w = viewport.width;
-      const h = viewport.height;
-      if (w <= 0 || h <= 0) {
-        return;
-      }
-      executeRenderPlanOnCanvas(
-        ctx,
-        buildDynamicPointFeaturesRenderPlan({
-          viewportWidthPx: w,
-          viewportHeightPx: h,
-          camera,
-        frame,
-          layerOpacity: layer.opacity,
-          payload: layer.data,
-        }),
-      );
-      return;
-    }
-    if (!isCityPinsPayload(layer.data)) {
-      return;
-    }
-    const w = viewport.width;
-    const h = viewport.height;
-    if (w <= 0 || h <= 0) {
-      return;
-    }
-
-    executeRenderPlanOnCanvas(
-      ctx,
-      buildCityPinsRenderPlan({
+      const { width: w, height: h } = viewport;
+      return buildDynamicPointFeaturesRenderPlan({
         viewportWidthPx: w,
         viewportHeightPx: h,
         camera,
         frame,
         layerOpacity: layer.opacity,
         payload: layer.data,
-      }),
-    );
+      });
+    }
+    if (!isCityPinsPayload(layer.data)) {
+      return null;
+    }
+    const { width: w, height: h } = viewport;
+    return buildCityPinsRenderPlan({
+      viewportWidthPx: w,
+      viewportHeightPx: h,
+      camera,
+      frame,
+      layerOpacity: layer.opacity,
+      payload: layer.data,
+    });
   }
 
   /**
    * Dynamic tracks (DLC-3 / DLU-1): ISS orbital paths and similar trail overlays.
    * Dispatched on layer type `tracks` — must not be nested under `points` only.
    */
-  private drawTracksLayer(
-    ctx: CanvasRenderingContext2D,
+  private tracksLayerPlan(
     layer: RenderableLayerState,
     viewport: Viewport,
     camera: SceneCamera,
     frame: SceneReferenceFrame,
-  ): void {
+  ): RenderPlan | null {
     if (!isDynamicTracksPayload(layer.data)) {
-      return;
+      return null;
     }
-    const w = viewport.width;
-    const h = viewport.height;
-    if (w <= 0 || h <= 0) {
-      return;
-    }
-    executeRenderPlanOnCanvas(
-      ctx,
-      buildDynamicTracksRenderPlan({
-        viewportWidthPx: w,
-        viewportHeightPx: h,
-        camera,
-        frame,
-        layerOpacity: layer.opacity,
-        payload: layer.data,
-      }),
-    );
+    const { width: w, height: h } = viewport;
+    return buildDynamicTracksRenderPlan({
+      viewportWidthPx: w,
+      viewportHeightPx: h,
+      camera,
+      frame,
+      layerOpacity: layer.opacity,
+      payload: layer.data,
+    });
   }
 }

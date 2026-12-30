@@ -459,7 +459,6 @@ Candidates:
 - diagnostics panel.
 - failed raster diagnostics.
 - asset validation report.
-- performance overlay.
 - screenshot/export frame.
 - portable config export/import.
 

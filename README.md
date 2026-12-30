@@ -39,7 +39,7 @@ Development runs in a rootless [Podman](https://podman.io/) container. Podman is
 ./dev up           # dev server in the background, reachable from the LAN
 ```
 
-The dev server listens on **port 1420** on every interface; `./dev up` prints the URLs. `./dev down` stops it. Press `C` in the application to open the configuration panel, `Escape` to close it.
+The dev server listens on **port 1420** on every interface; `./dev up` prints the URLs. `./dev down` stops it. Press `C` in the application to open the configuration panel, `Escape` to close it. `P` shows where the time in each frame goes.
 
 With Node 20.19+ or 22.12+ installed, the plain `npm install` / `npm run dev` path works too and serves **http://localhost:1420**.
 

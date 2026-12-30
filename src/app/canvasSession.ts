@@ -33,12 +33,15 @@ export function startCanvasSession(
   const renderFrame = (): void => {
     if (stopped) return;
     frameNumber += 1;
-    renderAppFrame(session, listener, canvas, backend, frameNumber);
+    session.profiler.frame(() =>
+      renderAppFrame(session, listener, canvas, backend, frameNumber),
+    );
   };
   const backend = new CanvasRenderBackend(
     canvas,
     renderFrame,
     addEquirectBaseMapImageLoadFailure,
+    session.profiler,
   );
   const onResize = (): void => {
     if (stopped) return;

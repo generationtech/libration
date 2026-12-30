@@ -40,6 +40,16 @@ There is one `<canvas>`. The frame paints it twice: the backend paints the scene
 
 The ordering constraint is not stylistic. Chrome must produce its height **before** the scene viewport is computed, because the scene's usable rectangle is `full viewport minus reserved top height` (`sceneLayerViewportRectPx` in `src/renderer/sceneViewportLayout.ts`). Reversing that order would make the map's vertical extent depend on content that has not been measured yet. See the chrome invariants in [`ARCHITECTURE.md`](../../ARCHITECTURE.md).
 
+## Frame profiling
+
+`FrameProfiler` (`src/core/frameProfiler.ts`) lives on the `AppSession`. `renderAppFrame` reports its steps to it, and the backend reports `plan <layer id>` and `draw <layer id>` for every visible scene layer. It records only while `PerformanceOverlay` is mounted; otherwise a step is a plain call. `P` toggles the overlay in any build, and `./dev perf [scenario...]` prints the same figures headless.
+
+Read it with these limits in mind:
+
+- It times the main thread. A GPU-backed canvas defers drawing, so time spent there shows as an interval longer than the work, not in a `draw` step.
+- Headless Chromium draws in software. Its `plan` steps are representative; its `draw` steps and intervals are not.
+- Steps must not nest, or their time is counted twice.
+
 ## Rendering pipeline
 
 ```

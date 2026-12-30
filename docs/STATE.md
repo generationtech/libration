@@ -1,15 +1,15 @@
 # Development state
 
 Updated: 2026-12-29
-Status: IDLE
+Status: ACTIVE
 
 ## Active work item
 
-None. Phase 2, structural debt in the hot files, is complete (LIB-099 to LIB-103).
+LIB-105 — bring the illumination raster down from ~150 ms a frame, pixels unchanged. Phase 3 is performance: measure, reduce, then hold a budget.
 
 ## Queue
 
-Nothing is written up.
+1. LIB-106 — set a frame budget from the resulting numbers and enforce it.
 
 Candidates, not yet written up:
 
@@ -19,9 +19,9 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-103](work/LIB-103-split-app-frame-loop.md) — the frame loop, product clock, map view, and pointer input split out of `App.tsx`.
+[LIB-104](work/LIB-104-frame-profiler.md) — frame profiler, performance overlay, and `./dev perf`.
 
-Previous: [LIB-102](work/LIB-102-split-layers-tab.md) — `LayersTab.tsx` split into one module per topic, on shared control rows.
+Previous: [LIB-103](work/LIB-103-split-app-frame-loop.md) — the frame loop, product clock, map view, and pointer input split out of `App.tsx`.
 
 The LIB-093 commit (`bee96ba`) is where `main` and `cursor-era` sit.
 

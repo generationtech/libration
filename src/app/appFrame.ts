@@ -36,6 +36,7 @@ import { resolveEclipseFrame } from "../core/eclipse/eclipseEventService";
 import { resolveReferenceCityEclipseCircumstances } from "../core/eclipse/referenceCityEclipseCircumstances";
 import { forecastHorizonMsFromDays } from "../core/eclipse/solarEclipseAppearance";
 import type { EclipseFrame } from "../core/eclipse/solarEclipseTypes";
+import { FrameProfiler } from "../core/frameProfiler";
 import { computeOverlayReadabilityFrameFromTimeMs } from "../core/overlayReadabilityFrame";
 import { resolveReferenceCityObserverLocation } from "../core/referenceCityObserver";
 import { createTimeContext } from "../core/time";
@@ -103,6 +104,7 @@ export type AppSession = {
   lifecycleHostRef: MutableRefObject<DynamicDataLifecycleHost>;
   clock: ProductClock;
   view: MapView;
+  profiler: FrameProfiler;
   /** The latest values given to the listener, so it hears only about changes. */
   reported: { status: LiveDataStatus; targetCatalogKey: string; issTrackable: boolean };
 };
@@ -122,6 +124,7 @@ export function createAppSession(options: {
     lifecycleHostRef: { current: options.lifecycleHost },
     clock: createProductClock(Date.now(), options.pausedDemo),
     view: options.view,
+    profiler: new FrameProfiler(),
     reported: { status: NO_LIVE_DATA_STATUS, targetCatalogKey: "", issTrackable: false },
   };
 }
@@ -146,12 +149,16 @@ export function renderAppFrame(
   backend: CanvasRenderBackend,
   frameNumber: number,
 ): void {
-  const { view } = session;
-  const clockFrame = advanceSessionClock(session, listener);
+  const { view, profiler } = session;
+  const clockFrame = profiler.measure("clock", () => advanceSessionClock(session, listener));
   const config = session.derivedAppConfigRef.current;
   const { scene } = config;
-  const eclipseFrame = resolveSceneEclipseFrame(scene, clockFrame.nowMs);
-  const time = buildFrameTime(scene, clockFrame, eclipseFrame, session.lifecycleHostRef.current);
+  const eclipseFrame = profiler.measure("eclipse frame", () =>
+    resolveSceneEclipseFrame(scene, clockFrame.nowMs),
+  );
+  const time = profiler.measure("time context", () =>
+    buildFrameTime(scene, clockFrame, eclipseFrame, session.lifecycleHostRef.current),
+  );
   const status = resolveLiveDataStatus(time, scene, clockFrame.liveEnough);
   if (!sameLiveDataStatus(status, session.reported.status)) {
     session.reported.status = status;
@@ -160,20 +167,24 @@ export function renderAppFrame(
 
   const viewport = createViewportFromCanvas(canvas);
   const registry = session.registryRef.current;
-  registry.update(time);
-  const layers = buildRenderableLayerStates(registry, time);
+  const layers = profiler.measure("layer states", () => {
+    registry.update(time);
+    return buildRenderableLayerStates(registry, time);
+  });
   followTrackedObject(session, listener, layers, time);
 
   const frame = { frameNumber, now: time.now, deltaMs: time.deltaMs };
-  const chromeState = buildDisplayChromeState({
-    time,
-    viewport,
-    frame,
-    displayTime: config.displayTime,
-    geography: config.geography,
-    displayChromeLayout: config.displayChromeLayout,
-    eventNoticeTexts: resolveEventNoticeTexts(config, eclipseFrame, time.now),
-  });
+  const chromeState = profiler.measure("chrome layout", () =>
+    buildDisplayChromeState({
+      time,
+      viewport,
+      frame,
+      displayTime: config.displayTime,
+      geography: config.geography,
+      displayChromeLayout: config.displayChromeLayout,
+      eventNoticeTexts: resolveEventNoticeTexts(config, eclipseFrame, time.now),
+    }),
+  );
   const sceneRect = sceneLayerViewportRectPx(viewport, chromeState.topBand.height);
   view.layout = {
     canvasCssWidth: viewport.width,
@@ -181,13 +192,15 @@ export function renderAppFrame(
     scene: sceneRect,
   };
   const layersForRender = withEarthquakeHover(layers, scene, view, sceneRect);
-  view.hitTargets = collectTrackableMapObjectHitTargets({
-    layers: layersForRender,
-    viewportWidthPx: sceneRect.width,
-    viewportHeightPx: sceneRect.height,
-    camera: view.camera,
-    frame: view.frame,
-  });
+  view.hitTargets = profiler.measure("hit targets", () =>
+    collectTrackableMapObjectHitTargets({
+      layers: layersForRender,
+      viewportWidthPx: sceneRect.width,
+      viewportHeightPx: sceneRect.height,
+      camera: view.camera,
+      frame: view.frame,
+    }),
+  );
   const input = buildSceneRenderInput({
     frame,
     viewport,
@@ -211,7 +224,7 @@ export function renderAppFrame(
   backend.render(input);
   const ctx2d = canvas.getContext("2d");
   if (ctx2d) {
-    renderDisplayChrome(ctx2d, chromeState, viewport);
+    profiler.measure("chrome draw", () => renderDisplayChrome(ctx2d, chromeState, viewport));
   }
 }
 

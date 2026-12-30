@@ -1,0 +1,35 @@
+.performance-overlay {
+  position: fixed;
+  left: 0.75rem;
+  top: 6rem;
+  z-index: 40;
+  padding: 0.4rem 0.6rem;
+  pointer-events: none;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  color: #f4f1e8;
+  background: rgba(18, 22, 28, 0.88);
+  border: 1px solid rgba(244, 241, 232, 0.28);
+  border-radius: 4px;
+}
+
+.performance-overlay table {
+  border-collapse: collapse;
+}
+
+.performance-overlay th,
+.performance-overlay td {
+  padding: 0 0 0 1rem;
+  text-align: right;
+  font-weight: 400;
+}
+
+.performance-overlay th {
+  font-weight: 600;
+}
+
+.performance-overlay :is(th, td):first-child {
+  padding-left: 0;
+  text-align: left;
+}
