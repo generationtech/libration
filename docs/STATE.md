@@ -1,11 +1,13 @@
 # Development state
 
 Updated: 2026-12-29
-Status: IDLE
+Status: ACTIVE
 
 ## Active work item
 
-None. Phase 4, finishing the scene view (saved camera and tracking, view in the URL, pinch zoom), is next.
+[LIB-108](work/LIB-108-visual-refinement-follow-up.md) — the four faults LIB-107 left, on `claude-era-visual-refinement`. Next: hour numbers on narrow screens, then labels, the factory look, and the map fleck.
+
+After it: Phase 4, finishing the scene view (saved camera and tracking, view in the URL, pinch zoom).
 
 ## Queue
 
@@ -15,8 +17,6 @@ Candidates, not yet written up:
 
 - Smoother accelerated playback: about 27 ms of work a frame, 53 during a solar eclipse (LIB-106).
 - happy-dom 21, to clear the one remaining dev-toolchain audit advisory.
-- A way back to the factory look from Config, and plainer labels in the Chrome topics (LIB-107).
-- Hour numbers overlap on a phone-width screen (LIB-107).
 - Tidy the scaffold-era Tauri assumptions in `vite.config.ts`.
 
 ## Last completed

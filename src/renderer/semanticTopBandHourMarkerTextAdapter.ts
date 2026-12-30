@@ -27,11 +27,13 @@ import { createHourMarkerGlyph } from "../glyphs/glyphFactory.ts";
 import { emitGlyphToRenderPlan, type GlyphRenderContext } from "../glyphs/glyphToRenderPlan.ts";
 import type { HourMarkerContent } from "../glyphs/hourMarkerContent.ts";
 import { tryEmitNoonMidnightIndicatorDiskContent } from "./noonMidnightIndicatorRenderPlan.ts";
+import { hourLabelStep } from "./topBandHourLabelThinning.ts";
 import { topBandWrapOffsetsForCenteredExtent } from "./topBandWrapOffsets.ts";
 import type { RenderPlan } from "./renderPlan/renderPlanTypes.ts";
 
 /**
- * Emits hour-disk text glyphs for each laid-out instance, including phased wrap duplicates at the viewport seam.
+ * Emits hour-disk text glyphs, including phased wrap duplicates at the viewport seam. When 24 labels would run into
+ * each other, only every n-th hour is emitted ({@link hourLabelStep}).
  */
 export function emitLaidOutSemanticTopBandHourTextMarkersToRenderPlan(
   laidOut: readonly LaidOutSemanticTopBandHourTextMarker[],
@@ -51,7 +53,8 @@ export function emitLaidOutSemanticTopBandHourTextMarkersToRenderPlan(
   const typographyOverrides =
     resolveTopBandHourMarkerTextTypographyOverridesFromEffectiveSelection(effectiveTopBandHourMarkerSelection);
 
-  for (const inst of laidOut) {
+  const labels = laidOut.map((inst) => {
+    const items: RenderPlan["items"] = [];
     for (const wrapK of topBandWrapOffsetsForCenteredExtent(
       inst.centerX,
       inst.wrapHalfExtentPx,
@@ -73,7 +76,7 @@ export function emitLaidOutSemanticTopBandHourTextMarkersToRenderPlan(
           effectiveTopBandHourMarkers,
         },
         glyphRenderContext,
-        out,
+        items,
       );
       if (handled) {
         continue;
@@ -88,7 +91,15 @@ export function emitLaidOutSemanticTopBandHourTextMarkersToRenderPlan(
         typographyOverrides,
         markerColor,
       );
-      emitGlyphToRenderPlan(glyph, layout, glyphRenderContext, out);
+      emitGlyphToRenderPlan(glyph, layout, glyphRenderContext, items);
+    }
+    return { structuralHour0To23: inst.structuralHour0To23, sizePx: inst.sizePx, items };
+  });
+
+  const step = hourLabelStep(labels, viewportWidthPx / 24);
+  for (const label of labels) {
+    if (label.structuralHour0To23 % step === 0) {
+      out.push(...label.items);
     }
   }
 }

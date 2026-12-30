@@ -53,6 +53,7 @@ import { emitLaidOutSemanticTopBandAnalogClockMarkersToRenderPlan } from "../sem
 import { emitLaidOutSemanticTopBandRadialLineMarkersToRenderPlan } from "../semanticTopBandHourMarkerRadialLineAdapter.ts";
 import { emitLaidOutSemanticTopBandRadialWedgeMarkersToRenderPlan } from "../semanticTopBandHourMarkerRadialWedgeAdapter.ts";
 import { emitLaidOutSemanticTopBandHourTextMarkersToRenderPlan } from "../semanticTopBandHourMarkerTextAdapter.ts";
+import { adjacentHourLabelsClear, type HourLabelItems } from "../topBandHourLabelThinning.ts";
 import { topBandWrapOffsetsForCenteredExtent } from "../topBandWrapOffsets";
 import { resolveTopBandTextDiskRowIntrinsicContentHeightPxForProductPath } from "../topBandTextDiskRowIntrinsicProductPath.ts";
 import {
@@ -69,8 +70,7 @@ import {
 import { tryEmitNoonMidnightIndicatorDiskContent } from "../noonMidnightIndicatorRenderPlan.ts";
 import type { RenderPlan } from "./renderPlanTypes";
 import type { RenderTextItem } from "./renderPlanTypes";
-import { canvasFontStringFromRenderTextItem } from "../canvas/canvasTextFontBridge.ts";
-import { tryCreateOffscreenCanvas2dContext } from "../topBandHourMarkerTextInkMeasure.ts";
+import { measureRenderTextWidthPx } from "../renderTextWidth.ts";
 import { halfwayRgbStringBetweenCssColors } from "../../color/halfwayRgbBetweenCssColors.ts";
 
 const IN_DISK_HOUR_ERR = "top-band in-disk hour markers:";
@@ -179,19 +179,6 @@ function utcFocusForcedAnchorColor(effectiveMarkers: EffectiveTopBandHourMarkers
     effectiveMarkers.indicatorEntriesArea.effectiveBackgroundColor,
     effectiveMarkers.indicatorEntriesArea.effectiveForegroundColor,
   );
-}
-
-function measureRenderTextWidthPx(item: RenderTextItem): number {
-  const ctx = tryCreateOffscreenCanvas2dContext();
-  if (ctx === undefined) {
-    return item.text.length * item.font.sizePx * 0.56;
-  }
-  ctx.font = canvasFontStringFromRenderTextItem(item);
-  const textWidth = ctx.measureText(item.text).width;
-  const letterSpacingEm = item.letterSpacingEm ?? 0;
-  const letterSpacingPx = item.font.sizePx * letterSpacingEm;
-  const trackingWidth = item.text.length > 1 ? letterSpacingPx * (item.text.length - 1) : 0;
-  return Math.max(0, textWidth + trackingWidth);
 }
 
 function textItemAtCenterX(
@@ -565,6 +552,7 @@ export function buildTopBandCircleBandHourStackRenderPlan(options: {
     const typographyOverrides =
       resolveTopBandHourMarkerTextTypographyOverridesFromEffectiveSelection(topBandSel);
     const forcedAnchorColor = utcFocusForcedAnchorColor(effectiveMarkers);
+    const labels = new Map<number, HourLabelItems>();
     for (let i = 0; i < markers.length; i += 1) {
       const m = markers[i]!;
       const labelHour = hour0To23FromPad2TapeLabel(m.currentHourLabel);
@@ -587,6 +575,8 @@ export function buildTopBandCircleBandHourStackRenderPlan(options: {
         cy: yDiskRow0 + diskBandH * 0.5,
         size: markerContentSizePx,
       };
+      const labelItems: RenderPlan["items"] = [];
+      labels.set(i, { structuralHour0To23: m.structuralHour0To23, sizePx: markerContentSizePx, items: labelItems });
       if (i === focusedIndex) {
         const handled = tryEmitNoonMidnightIndicatorDiskContent(
           {
@@ -603,7 +593,7 @@ export function buildTopBandCircleBandHourStackRenderPlan(options: {
             effectiveTopBandHourMarkers: effectiveMarkers,
           },
           gctx,
-          items,
+          labelItems,
         );
         if (handled) {
           continue;
@@ -614,7 +604,14 @@ export function buildTopBandCircleBandHourStackRenderPlan(options: {
         displayLabel: m.currentHourLabel,
       };
       const glyph = createHourMarkerGlyph(hourContent, hourSpec, typographyOverrides, markerColor);
-      emitGlyphToRenderPlan(glyph, layout, gctx, items);
+      emitGlyphToRenderPlan(glyph, layout, gctx, labelItems);
+    }
+    const focused = labels.get(focusedIndex);
+    const neighboursFit =
+      focused === undefined ||
+      [...labels.values()].every((l) => l === focused || adjacentHourLabelsClear(focused, l, hourSpacingPx));
+    for (const label of neighboursFit ? labels.values() : [focused]) {
+      items.push(...label.items);
     }
     const viewportCenterX = vw * 0.5;
     const annotationSide = utcFocusAnnotationSide(utcFocusReadPointX!, viewportCenterX);

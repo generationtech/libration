@@ -134,6 +134,8 @@ The circular hour markers and the tick rail are **not** on the structural grid. 
 
 `TopBandLongitudeAnchor` holds the resolved reference meridian and its exact x on the strip. That x uses the same `mapXFromLongitudeDeg` as map pins, so the read-point indicator sits at the same place a pin at that longitude would. A selected reference city contributes **longitude for spatial registration only**; the civil time itself comes from the IANA zone.
 
+Hour labels have a minimum readable size, so on a narrow screen the plan labels every second, third, sixth, or twelfth hour instead of all 24 (`topBandHourLabelThinning.ts`). Midnight and noon are always labelled, and the ticks always show every hour. In UTC mode the hours either side of the current one are dropped instead.
+
 Tick geometry uses the same phased formula with fractional hour arguments. The intra-hour cadence is three majors per hour (at 1/4, 1/2, 3/4) and two minors per quarter (at 1/3 and 2/3 along each quarter), giving eight minors per hour.
 
 ### Why they must not be unified
