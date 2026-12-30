@@ -5,11 +5,15 @@ Status: ACTIVE
 
 ## Active work item
 
-None. Phase 7 of the [plan](ROADMAP.md#planned-phases) is complete. Phase 8, astronomical events, starts when the owner says so.
+[LIB-128](work/LIB-128-astronomical-events.md) — work out seasons, supermoons, and conjunctions. The first item of phase 8 of the [plan](ROADMAP.md#planned-phases).
 
 ## Queue
 
-Empty.
+The rest of phase 8:
+
+1. LIB-129 — play seasons, supermoons, and conjunctions in event playback.
+2. LIB-130 — an event browser: a year's events in a panel, each of which the map can go to and play.
+3. LIB-131 — announce the new events above the clock, as eclipses are.
 
 Candidates, not yet written up:
 

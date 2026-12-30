@@ -38,6 +38,7 @@ Then, for implementation, [`ARCHITECTURE.md`](ARCHITECTURE.md) and [`docs/IMPLEM
 | Camera, reference frame, tracking | `impl/camera-and-tracking.md`; `docs/specs/scene/camera-and-reference-frame.md` |
 | Day/night, moonlight, readability | `impl/illumination.md` |
 | Eclipses | `impl/eclipses.md`; `docs/specs/scene/eclipse-system.md` |
+| Seasons, supermoons, conjunctions, event browser | `impl/astronomical-events.md`; ADR 0049 |
 | Configuration, persistence, Config panel | `impl/configuration-and-ui.md` |
 | Time or display modes | `impl/time.md`; ADRs 0004, 0013 |
 | Dynamic data | `impl/dynamic-data.md`; `docs/specs/scene/dynamic-data-lifecycle.md`; ADRs 0005, 0013 |

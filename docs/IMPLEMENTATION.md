@@ -21,6 +21,7 @@ Everything here was established by reading the source at the time of writing. Wh
 | [`camera-and-tracking.md`](implementation/camera-and-tracking.md) | Zoom, pan, scene reference frame, tracking targets and modes | 6 |
 | [`illumination.md`](implementation/illumination.md) | Day/night raster, moonlight, emissive lights, overlay readability | 6 |
 | [`eclipses.md`](implementation/eclipses.md) | Solar and lunar eclipse geometry, footprints, forecast, circumstances, beam, configuration | 6 |
+| [`astronomical-events.md`](implementation/astronomical-events.md) | Seasons, supermoons, conjunctions: how they are found, played, listed, and announced | — |
 | [`configuration-and-ui.md`](implementation/configuration-and-ui.md) | Config documents, storage keys, commit lifecycle, registry rebuilds, normalization, Config panel, event playback | 7, 11 |
 | [`time.md`](implementation/time.md) | Canonical instant, demo time, civil time | 8 |
 | [`dynamic-data.md`](implementation/dynamic-data.md) | Live acquisition, store, resolution; clouds, earthquakes, ISS | 9 |
