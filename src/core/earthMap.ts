@@ -12,10 +12,10 @@
  */
 
 /**
- * Bundled maps of things on Earth that do not change: borders, plates, currents.
+ * Bundled maps of things on Earth that do not change: borders, plates, currents, cities.
  *
- * The file is gzipped. Inside is a line of JSON, `{ stepsPerDeg, kinds, labels }`, then the lines, in
- * variable-length integers: how many, then for each the place of its kind in `kinds`, its number of
+ * The file is gzipped. Inside is a line of JSON, `{ stepsPerDeg, kinds, labels }`, with `places` if there
+ * are any, then the lines, in variable-length integers: how many, then for each the place of its kind in `kinds`, its number of
  * points, and its points, each less the one before, zigzag. The first point of a line is less the last
  * of the line before.
  */
@@ -24,13 +24,29 @@ import { type MapLabel, type MapLine, createMapLine } from "./mapLine";
 import { createVarintReader } from "./varint";
 
 /** Each is also the id of the scene layer that draws it. */
-export const EARTH_MAP_IDS = ["oceanCurrents", "tectonicPlates", "countryBorders"] as const;
+export const EARTH_MAP_IDS = [
+  "oceanCurrents",
+  "tectonicPlates",
+  "countryBorders",
+  "cityLabels",
+] as const;
 export type EarthMapId = (typeof EARTH_MAP_IDS)[number];
+
+export type MapPlace = {
+  readonly lonDeg: number;
+  readonly latDeg: number;
+  readonly name: string;
+  readonly isCapital: boolean;
+  /** How far in to show it from. Each step of one is a map twice as wide; 0 is a world of 256 pixels. */
+  readonly minZoom: number;
+};
 
 export type EarthMap = {
   /** Most important first. */
   readonly labels: readonly MapLabel[];
   readonly lines: Readonly<Record<string, readonly MapLine[]>>;
+  /** Most important first. */
+  readonly places: readonly MapPlace[];
 };
 
 /** Those loaded so far. */
@@ -40,11 +56,13 @@ export type EarthMapHeader = {
   readonly stepsPerDeg: number;
   readonly kinds: readonly string[];
   readonly labels: readonly MapLabel[];
+  /** Name, longitude, latitude, and zoom, then 1 for a capital. */
+  readonly places?: readonly (readonly [string, number, number, number, 1?])[];
 };
 
 export function decodeEarthMap(bytes: Uint8Array): EarthMap {
   const headerEnd = bytes.indexOf(10);
-  const { stepsPerDeg, kinds, labels } = JSON.parse(
+  const { stepsPerDeg, kinds, labels, places = [] } = JSON.parse(
     new TextDecoder().decode(bytes.subarray(0, headerEnd)),
   ) as EarthMapHeader;
   const { read, readSigned } = createVarintReader(bytes, headerEnd + 1);
@@ -62,5 +80,15 @@ export function decodeEarthMap(bytes: Uint8Array): EarthMap {
     }
     lines[kind]!.push(createMapLine(lonLat));
   }
-  return { labels, lines: Object.fromEntries(kinds.map((kind, i) => [kind, lines[i]!])) };
+  return {
+    labels,
+    lines: Object.fromEntries(kinds.map((kind, i) => [kind, lines[i]!])),
+    places: places.map(([name, lonDeg, latDeg, minZoom, capital]) => ({
+      lonDeg,
+      latDeg,
+      name,
+      isCapital: capital === 1,
+      minZoom,
+    })),
+  };
 }

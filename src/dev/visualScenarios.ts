@@ -91,6 +91,7 @@ export const VISUAL_SCENARIO_IDS = [
   "ocean-currents",
   "tectonic-plates",
   "country-borders",
+  "city-labels",
   "full-top-band",
   "moon-libration",
   "iss-presentation",
@@ -133,6 +134,7 @@ export const VISUAL_SCENARIO_UTC = {
   "tectonic-plates": "2026-04-10T04:00:00.000Z",
   "climate-bands": "2026-06-21T12:00:00.000Z",
   "country-borders": "2026-04-10T12:00:00.000Z",
+  "city-labels": "2026-04-10T12:00:00.000Z",
   /** Needle between two hours. */
   "full-top-band": "2026-10-20T14:37:00.000Z",
   "moon-libration": "2021-12-10T00:00:00.000Z",
@@ -558,6 +560,20 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
           grid: false,
           countryBorders: true,
           cityPins: false,
+        });
+      }),
+  },
+  "city-labels": {
+    id: "city-labels",
+    startIsoUtc: VISUAL_SCENARIO_UTC["city-labels"],
+    purpose: "City names across the world, clear of each other and of the names of the pins.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC["city-labels"], (draft) => {
+        draft.scene = applyLayerEnablementToScene(draft.scene, {
+          solarShading: true,
+          grid: false,
+          cityLabels: true,
+          cityPins: true,
         });
       }),
   },

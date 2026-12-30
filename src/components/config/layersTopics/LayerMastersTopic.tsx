@@ -50,7 +50,7 @@ const LIVE_LAYER_KEYS = new Set<SceneContentId>([
 const LAYER_GROUPS: readonly { title: string; keys: readonly SceneContentId[] }[] = [
   {
     title: "Map",
-    keys: ["baseMap", "solarShading", "grid", "cityPins", "staticEquirectOverlay"],
+    keys: ["baseMap", "solarShading", "grid", "staticEquirectOverlay"],
   },
   {
     title: "Sun and Moon",
@@ -66,6 +66,7 @@ const LAYER_GROUPS: readonly { title: string; keys: readonly SceneContentId[] }[
     ],
   },
   { title: "Planets and stars", keys: ["planetaryObjects", "milkyWay"] },
+  { title: "Places and routes", keys: ["cityPins", "cityLabels"] },
   { title: "Earth", keys: ["climateBands", "oceanCurrents", "tectonicPlates", "countryBorders"] },
   { title: "Time", keys: ["timeZones", "civilDates", "solarMeridians"] },
   { title: "Live data", keys: ["globalCloudsIr", "earthquakes", "orbitalTracks"] },
@@ -90,6 +91,7 @@ const LAYER_LABELS: Record<SceneContentId, string> = {
   climateBands: "Climate bands",
   tectonicPlates: "Tectonic plates",
   oceanCurrents: "Ocean currents",
+  cityLabels: "City labels",
   timeZones: "Time zones",
   civilDates: "Dates",
   solarMeridians: "Solar noon and midnight",
@@ -112,6 +114,8 @@ const LAYER_TITLES: Partial<Record<SceneContentId, string>> = {
     "Where the plates of Earth part, meet, and slide past each other. Teeth point from the plate that goes under to the one that stays up.",
   oceanCurrents:
     "The mean flow at the surface of the sea over a year, from drifting buoys. Coral where the water is warmer than usual for its latitude, blue where it is colder.",
+  cityLabels:
+    "The cities of the world, more of them the closer you look. Capitals have a ring.",
   timeZones: "Lines where clocks change at the time shown, and what they are set to.",
   civilDates: "The date line, where it is midnight by the clock, and the date on each side.",
   solarMeridians:

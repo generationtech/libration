@@ -647,6 +647,26 @@ describe("layer construction boundary", () => {
   });
 });
 
+describe("names of pins given to the city labels", () => {
+  const pinNames = (config: Partial<typeof DEFAULT_APP_CONFIG>, cityPins = true) => {
+    const spec = planSceneLayers({
+      ...DEFAULT_APP_CONFIG,
+      ...config,
+      scene: applyLayerEnablementToScene(DEFAULT_APP_CONFIG.scene, { cityLabels: true, cityPins }),
+    }).find(({ kind }) => kind === "cityLabels");
+    return spec?.kind === "cityLabels" ? spec.input.pinNames?.pins.map(({ name }) => name) : undefined;
+  };
+
+  it("are those on the map", () => {
+    const customPins = [
+      { id: "a", label: "Home", latitude: 1, longitude: 2, enabled: true },
+      { id: "b", label: "Hidden", latitude: 1, longitude: 2, enabled: false },
+    ];
+    expect(pinNames({ customPins, visibleCityIds: ["city.london"] })).toEqual(["London", "Home"]);
+    expect(pinNames({ customPins, visibleCityIds: ["city.london"] }, false)).toEqual([]);
+  });
+});
+
 describe("credits on the map", () => {
   const rowsWith = (enabled: Parameters<typeof applyLayerEnablementToScene>[1]) =>
     Object.fromEntries(

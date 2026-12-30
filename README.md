@@ -59,6 +59,7 @@ Tests are colocated with the modules they cover. Because rendering intent is a d
 ./dev npm run maps:prep -- --help    # onboard a curated base-map family
 ./dev npm run timezones:prep -- <release> <file>  # rebuild the time zone grid
 ./dev npm run earth:borders -- <file>  # rebuild the country borders
+./dev npm run earth:cities -- <file>  # rebuild the city names
 ./dev npm run earth:plates -- <steps> <plates>  # rebuild the tectonic plates
 ./dev npm run earth:currents -- <folder>  # rebuild the ocean currents
 ./dev npm run fonts:prep             # regenerate the bundled font manifest

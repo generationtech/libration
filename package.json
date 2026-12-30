@@ -15,6 +15,7 @@
     "timezones:map": "tsx tools/timezones/prepareTimeZoneMap.ts",
     "earth:borders": "tsx tools/earth/prepareCountryBorders.ts",
     "earth:plates": "tsx tools/earth/prepareTectonicPlates.ts",
+    "earth:cities": "tsx tools/earth/prepareCities.ts",
     "earth:currents": "tsx tools/earth/prepareOceanCurrents.ts",
     "eclipse:prep": "tsx tools/eclipse/generateSolarEclipseAuthority.ts && tsx tools/eclipse/generateLunarEclipseAuthority.ts",
     "preview": "vite preview",

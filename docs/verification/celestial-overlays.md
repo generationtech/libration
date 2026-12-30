@@ -115,6 +115,14 @@ Scenario `country-borders`; switch it on under Config → Layers → Show or hid
 - They can be seen on forest, sand, snow, and at night.
 - Disputed ones are dashed, with dashes of one length at every zoom: eastern Egypt–Sudan, Western Sahara, Kashmir.
 
+## City labels (LIB-144)
+
+Scenario `city-labels`; switch it on under Config → Layers → Show or hide.
+
+- No name covers another, or that of a pin. A city that has a pin is not named twice.
+- Capitals have a ring around their dot. Lagos, Johannesburg, and Sydney have none.
+- Zooming in brings more names. Dragging the map brings names in at its edges and changes none in the middle.
+
 ## Climate bands (LIB-141)
 
 Scenario `climate-bands`; switch it on under Config → Layers → Show or hide.

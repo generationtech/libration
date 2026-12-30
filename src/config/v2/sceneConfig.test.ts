@@ -49,6 +49,8 @@ import {
   tectonicPlatesPresentationFromScene,
   applyCountryBordersPresentationToScene,
   countryBordersPresentationFromScene,
+  applyCityLabelsPresentationToScene,
+  cityLabelsPresentationFromScene,
   lunarHorizonPresentationFromScene,
   lunarLocusPresentationFromScene,
   applySolarAnalemmaStrokeToScene,
@@ -143,7 +145,7 @@ describe("SceneConfig (Phase 1)", () => {
     } as LibrationConfigV2);
     expect(v2.scene?.orderingMode).toBe("user");
     expect(v2.scene?.baseMap.opacity).toBe(1);
-    expect(v2.scene?.layers).toHaveLength(24);
+    expect(v2.scene?.layers).toHaveLength(25);
     expect(v2.scene?.layers.some((l) => l.id === "lunarEclipse")).toBe(true);
     expect(v2.scene?.layers.some((l) => l.id === "planetaryObjects")).toBe(true);
     expect(v2.scene?.layers.some((l) => l.id === "milkyWay")).toBe(true);
@@ -1068,6 +1070,30 @@ describe("SceneConfig (Phase 1)", () => {
     expect(countryBordersPresentationFromScene(repaired.scene)).toEqual({
       strokeColor: "#ffe9b0",
       strokeThickness: "thick",
+    });
+  });
+
+  it("adds cityLabels off to a scene saved before it existed, and repairs its values", () => {
+    const base = defaultLibrationConfigV2();
+    const added = normalizeLibrationConfig({
+      ...base,
+      scene: { ...base.scene, layers: base.scene.layers.filter((row) => row.id !== "cityLabels") },
+    });
+    expect(isSceneLayerEnabled(added.scene, "cityLabels")).toBe(false);
+    const repaired = normalizeLibrationConfig({
+      ...base,
+      scene: applyCityLabelsPresentationToScene(base.scene, {
+        color: 7,
+        density: "all",
+        size: "large",
+        capitalsOnly: "yes",
+      }),
+    });
+    expect(cityLabelsPresentationFromScene(repaired.scene)).toEqual({
+      color: "#f0e6d2",
+      density: "normal",
+      size: "large",
+      capitalsOnly: false,
     });
   });
 

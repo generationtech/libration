@@ -38,6 +38,7 @@ import {
   climateBandsPresentationFromScene,
   tectonicPlatesPresentationFromScene,
   oceanCurrentsPresentationFromScene,
+  cityLabelsPresentationFromScene,
   timeZonesPresentationFromScene,
   civilDatesPresentationFromScene,
   solarMeridiansPresentationFromScene,
@@ -47,6 +48,7 @@ import {
   sublunarMarkerAppearanceFromScene,
   isSceneLayerEnabled,
 } from "../config/v2/sceneConfig";
+import type { DrawnPinNames } from "./cityLabelsPayload";
 import type { SceneLayerSpec } from "./sceneLayerCreators";
 import {
   DEFAULT_ASTRONOMY_PATH_THICKNESS,
@@ -275,6 +277,22 @@ function resolveCityLabelHints(
   ];
 }
 
+/** The same names, with how they are drawn. */
+function drawnPinNames(config: AppConfig): DrawnPinNames {
+  const { scale, labelMode, pinDateTimeDisplayMode } = config.pinPresentation;
+  const citiesWithTime = new Set(resolveCitiesForPins(config).map(({ name }) => name));
+  return {
+    scale,
+    pins: resolveCityLabelHints(config).map((pin) => ({
+      ...pin,
+      hasTime:
+        labelMode === "cityAndTime" &&
+        pinDateTimeDisplayMode !== "hidden" &&
+        citiesWithTime.has(pin.name),
+    })),
+  };
+}
+
 function resolveDerivedOverlaySpec(
   source: Extract<SceneLayerInstance["source"], { kind: "derived" }>,
   part: OverlayPart,
@@ -442,6 +460,16 @@ function resolveDerivedOverlaySpec(
           opacity,
           presentation: oceanCurrentsPresentationFromScene(config.scene),
           creditRow: creditRowOf(config.scene, "oceanCurrents"),
+        },
+      };
+    case "cityLabels":
+      return {
+        kind: "cityLabels",
+        input: {
+          zIndex,
+          opacity,
+          presentation: cityLabelsPresentationFromScene(config.scene),
+          pinNames: drawnPinNames(config),
         },
       };
     case "lunarHorizon":

@@ -70,6 +70,7 @@ import { normalizeCountryBordersPresentation } from "../../../core/countryBorder
 import { normalizeClimateBandsPresentation } from "../../../core/climateBandsPresentation";
 import { normalizeTectonicPlatesPresentation } from "../../../core/tectonicPlatesPresentation";
 import { normalizeOceanCurrentsPresentation } from "../../../core/oceanCurrentsPresentation";
+import { normalizeCityLabelsPresentation } from "../../../core/cityLabelsPresentation";
 import { normalizeTimeZonesPresentation } from "../../../core/timeZonesPresentation";
 import { DEFAULT_LUNAR_LOCUS_STROKE_RGB } from "../../../core/lunarLocus";
 import {
@@ -380,6 +381,19 @@ const OCEAN_CURRENTS: SceneLayerInstance = {
   },
 };
 
+const CITY_LABELS: SceneLayerInstance = {
+  id: "cityLabels",
+  family: "reference",
+  type: "referenceGrid",
+  enabled: false,
+  order: 2.9,
+  source: {
+    kind: "derived",
+    product: "cityLabels",
+    parameters: { ...normalizeCityLabelsPresentation(undefined) },
+  },
+};
+
 const LUNAR_HORIZON: SceneLayerInstance = {
   id: "lunarHorizon",
   family: "astronomy",
@@ -465,6 +479,7 @@ const DEFAULT_STACK: readonly SceneLayerInstance[] = [
   GLOBAL_CLOUDS_IR,
   MILKY_WAY,
   TIME_ZONES,
+  CITY_LABELS,
   CIVIL_DATES,
   SOLAR_MERIDIANS,
   CLIMATE_BANDS,

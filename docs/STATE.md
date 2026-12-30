@@ -1,11 +1,11 @@
 # Development state
 
 Updated: 2026-12-30
-Status: IDLE
+Status: ACTIVE
 
 ## Active work item
 
-None. The four Earth layers the owner asked for are built (LIB-140 to LIB-143). Next: owner direction, either another group from the map layer backlog or phase 10.
+[LIB-145](work/LIB-145-pins-from-the-map.md) — Pins from the map. Status: ACTIVE. Next action: the nearest city and an Add pin button on the card of a clicked place.
 
 ## Queue
 
@@ -23,11 +23,13 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-143](work/LIB-143-ocean-currents.md) — the map can show the currents of the sea, and whether their water is warm or cold
+[LIB-144](work/LIB-144-city-labels.md) — City labels: an optional layer with the names of the cities of the world, more of them the closer the camera is.
 
-Previous: [LIB-142](work/LIB-142-tectonic-plates.md) — the map can show the tectonic plates, what happens at each boundary, and which plate stays up
+Previous: [LIB-143](work/LIB-143-ocean-currents.md) — the map can show the currents of the sea, and whether their water is warm or cold
 
-Before that: [LIB-141](work/LIB-141-climate-bands.md) — the map can show the tropical, temperate, and polar bands
+Before that: [LIB-142](work/LIB-142-tectonic-plates.md) — the map can show the tectonic plates, what happens at each boundary, and which plate stays up
+
+Then: [LIB-141](work/LIB-141-climate-bands.md) — the map can show the tropical, temperate, and polar bands
 
 Then: [LIB-140](work/LIB-140-country-borders.md) — the map can show country borders, dashed where they are disputed
 
@@ -40,8 +42,6 @@ Then: [LIB-137](work/LIB-137-time-zone-boundaries.md) — the map can show where
 Then: [LIB-136](work/LIB-136-first-run.md) — a first visit starts with the time and hour format of the device, and a short welcome to set them and choose a preset
 
 Then: [LIB-135](work/LIB-135-settings-search.md) — settings can be found by a word, from the panel or with the / key
-
-Then: [LIB-134](work/LIB-134-settings-files.md) — settings and presets can be saved to a file and opened in another browser
 
 ## Blockers
 

@@ -69,6 +69,14 @@ describe("earth map file", () => {
     expect(map.lines.b![0]!.bounds.east).toBe(181);
   });
 
+  it("gives back places", () => {
+    const places = [
+      { lonDeg: 2.35, latDeg: 48.86, name: "Paris", isCapital: true, minZoom: 2 },
+      { lonDeg: -46.63, latDeg: -23.56, name: "São Paulo", isCapital: false, minZoom: 3.7 },
+    ];
+    expect(decodeEarthMap(encodeEarthMap([], [], places)).places).toEqual(places);
+  });
+
   it("leaves out points that add nothing, and lines that come to nothing", () => {
     const { lines } = decodeEarthMap(
       encodeEarthMap([
@@ -181,5 +189,20 @@ describe("bundled tectonic plates", () => {
     expect(named["Pacific"]!.radiusDeg).toBeGreaterThan(30);
     expect(Math.hypot(named["Australia"]!.lonDeg - 135, named["Australia"]!.latDeg + 28)).toBeLessThan(10);
     expect(map.labels.length).toBeGreaterThan(40);
+  });
+
+  it("has the cities of the world, the greatest first, with the capitals of today", () => {
+    const { places } = bundled("cities");
+    const zooms = places.map(({ minZoom }) => minZoom);
+    expect(zooms).toEqual([...zooms].sort((a, b) => a - b));
+    const find = (name: string) => places.find((place) => place.name === name);
+    expect(find("Paris")).toMatchObject({ isCapital: true });
+    expect(Math.abs(find("Paris")!.lonDeg - 2.35)).toBeLessThan(0.05);
+    for (const name of ["Astana", "Abuja", "Dodoma", "Juba", "Naypyidaw", "Pretoria"]) {
+      expect(find(name), name).toMatchObject({ isCapital: true });
+    }
+    for (const name of ["Lagos", "Johannesburg", "Yangon", "Sydney"]) {
+      expect(find(name), name).toMatchObject({ isCapital: false });
+    }
   });
 });

@@ -2,6 +2,20 @@
 
 Lines that do not change, for layers of the map. `src/core/earthMap.ts` reads these files and describes their format; the tools in `tools/earth/` make them. The sources are not committed. [ADR 0053](../../../docs/decisions/0053-bundled-maps-of-earth.md) says why they are bundled.
 
+## `cities.bin`
+
+| | |
+|---|---|
+| Source | [Natural Earth](https://www.naturalearthdata.com/) 5.1.2, `geojson/ne_10m_populated_places.geojson` in [nvkelso/natural-earth-vector](https://github.com/nvkelso/natural-earth-vector) |
+| SHA-256 of that file | `9b8e3de09048ef00dfc70357dbb9fa324493f214b5e0ae4daf1aa79a8d10116b` |
+| Licence | Public domain. No credit is needed |
+
+All 7342 places, with the zoom at which each should first be named. Capitals are those the source marks, corrected in `tools/earth/prepareCities.ts` where the seat has moved since or an official one is left out.
+
+```bash
+./dev npm run earth:cities -- path/to/ne_10m_populated_places.geojson
+```
+
 ## `country-borders.bin`
 
 | | |

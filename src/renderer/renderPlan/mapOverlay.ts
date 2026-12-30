@@ -16,6 +16,7 @@
 import { featureLabelSizePx } from "../../config/sceneLabelStyle";
 import {
   type AstronomyPathThicknessId,
+  DEFAULT_ASTRONOMY_PATH_THICKNESS,
   astronomyPathStrokeWidthPx,
 } from "../../core/astronomyOverlayStrokeAppearance";
 import { IDENTITY_SCENE_CAMERA, type SceneCamera } from "../../core/sceneCamera";
@@ -30,7 +31,8 @@ import {
 import { createMapScreen, type MapScreen } from "./mapPaths";
 
 export type MapOverlayPayload = {
-  presentation: { strokeThickness: AstronomyPathThicknessId };
+  /** Layers without lines have no thickness. */
+  presentation: { readonly strokeThickness: AstronomyPathThicknessId } | object;
   readability?: OverlayReadabilityHints;
 };
 
@@ -75,7 +77,12 @@ export function openMapOverlay(options: MapOverlayOptions<MapOverlayPayload>): M
       options.camera ?? IDENTITY_SCENE_CAMERA,
       options.frame ?? EARTH_FIXED_SCENE_REFERENCE_FRAME,
     ),
-    widthPx: astronomyPathStrokeWidthPx(veil, payload.presentation.strokeThickness),
+    widthPx: astronomyPathStrokeWidthPx(
+      veil,
+      "strokeThickness" in payload.presentation
+        ? payload.presentation.strokeThickness
+        : DEFAULT_ASTRONOMY_PATH_THICKNESS,
+    ),
     labelSizePx: featureLabelSizePx(w),
   };
 }

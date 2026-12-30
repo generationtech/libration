@@ -13,6 +13,7 @@
 
 /** Loads the bundled maps of Earth, each when a layer first needs it. */
 
+import cityLabelsUrl from "../assets/earth/cities.bin?url";
 import countryBordersUrl from "../assets/earth/country-borders.bin?url";
 import oceanCurrentsUrl from "../assets/earth/ocean-currents.bin?url";
 import tectonicPlatesUrl from "../assets/earth/tectonic-plates.bin?url";
@@ -23,4 +24,5 @@ export const EARTH_MAP_LOADERS: Readonly<Record<EarthMapId, () => Promise<EarthM
   oceanCurrents: onceLoaded(oceanCurrentsUrl, decodeEarthMap),
   tectonicPlates: onceLoaded(tectonicPlatesUrl, decodeEarthMap),
   countryBorders: onceLoaded(countryBordersUrl, decodeEarthMap),
+  cityLabels: onceLoaded(cityLabelsUrl, decodeEarthMap),
 };
