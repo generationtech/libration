@@ -1,11 +1,11 @@
 # Development state
 
 Updated: 2026-12-30
-Status: ACTIVE
+Status: IDLE
 
 ## Active work item
 
-[LIB-109](work/LIB-109-map-credit-and-phone-layout.md) — remove the miscredited map and clear the phone layout. Next action: run the gate and close it.
+None. Next is Phase 4, finishing the scene view (saved camera and tracking, view in the URL, pinch zoom).
 
 ## Queue
 
@@ -19,11 +19,13 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-108](work/LIB-108-visual-refinement-follow-up.md) — hour numbers on narrow screens, plain Config labels, a way back to the factory look, and the map fleck, on `claude-era-visual-refinement`.
+[LIB-109](work/LIB-109-map-credit-and-phone-layout.md) — the miscredited map removed and the phone layout cleared, on `claude-era-visual-refinement`.
 
-Previous: [LIB-107](work/LIB-107-visual-refinement.md) — a new look for the map, the instrument, and the controls, on its own branch, `claude-era-visual-refinement`. `claude-era` keeps the old look until the owner decides.
+Previous: [LIB-108](work/LIB-108-visual-refinement-follow-up.md) — hour numbers on narrow screens, plain Config labels, a way back to the factory look, and the map fleck, on `claude-era-visual-refinement`.
 
-Before that: [LIB-106](work/LIB-106-frame-budget.md) — a frame budget, enforced by `./dev check`.
+Before that: [LIB-107](work/LIB-107-visual-refinement.md) — a new look for the map, the instrument, and the controls, on its own branch, `claude-era-visual-refinement`. `claude-era` keeps the old look until the owner decides.
+
+Then: [LIB-106](work/LIB-106-frame-budget.md) — a frame budget, enforced by `./dev check`.
 
 The LIB-093 commit (`bee96ba`) is where `main` and `cursor-era` sit.
 
