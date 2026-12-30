@@ -23,9 +23,6 @@ describe("baseMapAssetResolve month-aware integration", () => {
     expect(resolveEquirectBaseMapImageSrc("equirect-world-political-v1", { productInstantMs: ms })).toBe(
       "/maps/world-equirectangular-political.jpg",
     );
-    expect(resolveEquirectBaseMapImageSrc("equirect-world-topography-ne-v1", { productInstantMs: ms })).toBe(
-      "/maps/world-equirectangular-topography.jpg",
-    );
     expect(resolveEquirectBaseMapImageSrc("equirect-world-legacy-v1", { productInstantMs: ms })).toBe(
       "/maps/world-equirectangular.jpg",
     );
@@ -58,6 +55,16 @@ describe("baseMapAssetResolve month-aware integration", () => {
     );
     expect(resolveEquirectBaseMapImageSrc("equirect-world-topography-v1", { productInstantMs: ms })).toBe(
       "/maps/variants/equirect-world-blue-marble-t-v1/09.jpg",
+    );
+  });
+
+  it("aliases the removed static topography id to the family its raster was copied from", () => {
+    const ms = Date.UTC(2024, 9, 1);
+    expect(resolveEquirectBaseMapAsset("equirect-world-topography-ne-v1").id).toBe(
+      "equirect-world-blue-marble-tb-v1",
+    );
+    expect(resolveEquirectBaseMapImageSrc("equirect-world-topography-ne-v1", { productInstantMs: ms })).toBe(
+      "/maps/variants/equirect-world-blue-marble-tb-v1/10.jpg",
     );
   });
 

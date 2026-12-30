@@ -48,7 +48,6 @@ The current active catalog should be treated as source of truth. Known family id
 - `equirect-world-legacy-v1`
 - `equirect-world-political-v1`
 - `equirect-world-geology-v1`
-- `equirect-world-topography-ne-v1`
 - `equirect-world-bathymetry-etopo-v1`
 - `equirect-world-landcover-modis-v1`
 - `equirect-world-climate-koppen-beck-v1`
@@ -350,7 +349,7 @@ public/maps/previews/world-equirectangular-geology-thumb.jpg
 
 ### Validation performed (onboarding)
 
-- Raster dimensions **5400×2700** (2:1); **8-bit sRGB** JPEG; matches other shipped static world substrates (`world-equirectangular-political.jpg`, `world-equirectangular-topography.jpg`).
+- Raster dimensions **5400×2700** (2:1); **8-bit sRGB** JPEG; matches other shipped static world substrates (`world-equirectangular-political.jpg`).
 
 ### Catalog notes
 
@@ -435,49 +434,13 @@ Notes:
 - **Layers map selector (shipped):** when a month-aware family is selected, `BaseMapStyleControl` shows catalog `shortDescription` plus an active month line (`Displaying: <month> (UTC civil month N)`) driven by render-clock `productInstantMs` while the config panel is open—display-only; does not change resolution policy.
 - Keep attribution and source processing notes explicit.
 - Ensure all monthly rasters are dimensionally and spatially identical.
-- **Repaired corner.** The source images have a pale wedge over the Arctic Ocean at ±180°, in the first 96 rows. `./dev npm run maps:repair-corner` (`tools/maps/repairBlueMarbleCorner.ts`) fills it from the ocean on both sides in all three families, their thumbnails, and `world-equirectangular-topography.jpg`. It rewrites only the affected JPEG blocks; everything below row 96 is unchanged. Run it again after `maps:prep` on any of these families; clean files are skipped.
+- **Repaired corner.** The source images have a pale wedge over the Arctic Ocean at ±180°, in the first 96 rows. `./dev npm run maps:repair-corner` (`tools/maps/repairBlueMarbleCorner.ts`) fills it from the ocean on both sides in all three families and their thumbnails. It rewrites only the affected JPEG blocks; everything below row 96 is unchanged. Run it again after `maps:prep` on any of these families; clean files are skipped.
 - **`equirect-world-blue-marble-bm-v1`** / **`equirect-world-blue-marble-t-v1`:** bundled catalog sets **`capabilities.fineScaleTexture`** and **`capabilities.sunGlintDense`** for upstream overlay-readability lift—curator signals for fine-scale natural-color texture and dense open-ocean sun glint; no runtime raster sampling.
 - **`equirect-world-blue-marble-tb-v1`:** bundled catalog sets **`capabilities.bathymetryShaded`** (with **`reliefShaded`**) for upstream overlay-readability lift—curator signal for shaded bathymetry; no runtime raster sampling (see overlay-readability `capabilities` section above).
 
-## equirect-world-topography-ne-v1
+## Removed: equirect-world-topography-ne-v1
 
-Status: **implemented** — static full-world equirectangular raster in the bundled catalog; not transitional.
-
-Variant mode: static.
-
-Role: terrain / shaded relief substrate (land elevation emphasis).
-
-Runtime asset:
-
-```text
-public/maps/world-equirectangular-topography.jpg
-```
-
-Preview thumbnail:
-
-```text
-public/maps/previews/world-equirectangular-topography-thumb.jpg
-```
-
-### Provenance and license
-
-- **Source lineage:** [Natural Earth](https://www.naturalearthdata.com/) 1:10m-scale geographic data (raster or vector derivatives), exported for Libration as a single global Plate Carrée JPEG (same pipeline class as `equirect-world-political-v1`).
-- **License / usage:** Natural Earth cartographic data are **public domain**; retain “Natural Earth” attribution in product and docs per their credit guidance.
-
-### Processing notes
-
-- Full-world equirectangular, **north-up**, **5400×2700** JPEG (**2:1** width:height), **RGB** (hypsometric-style relief coloring).
-- No reprojection applied in-repo beyond export to the world extent contract (lon −180..180, lat −90..90, no padding).
-- Preview thumbnail **800×400** from the ship JPEG (same pattern as other static families).
-
-### Catalog notes
-
-- Bundled catalog sets **`capabilities.reliefShaded`** for upstream overlay-readability lift—curator signal for strong local relief contrast competing with thin vector overlays (see `substrateOverlayReadabilityLiftScale.ts`); no runtime raster sampling.
-- Bundled catalog sets **`previewThumbnailSrc`** for the map selector (same pattern as political and geology static families).
-
-### Legacy ids (resolver aliases)
-
-Historical scene ids **`equirect-world-topography-v1`** and **`equirect-world-topo-v1`** still **alias to** the month-aware Blue Marble topography family **`equirect-world-blue-marble-t-v1`** for backward compatibility. They are **not** aliases for this static Natural Earth–lineage family. New scenes should persist **`equirect-world-topography-ne-v1`** when selecting this raster.
+Shipped until LIB-109 as "World topography (Natural Earth)". Its raster was not Natural Earth data: it was a copy of the October image of `equirect-world-blue-marble-tb-v1`. The family and its files were removed, and the id is a resolver alias for `equirect-world-blue-marble-tb-v1`.
 
 ## Future source candidates
 

@@ -536,7 +536,6 @@ describe("SceneConfig (Phase 1)", () => {
       "equirect-world-legacy-v1",
       "equirect-world-political-v1",
       "equirect-world-geology-v1",
-      "equirect-world-topography-ne-v1",
       "equirect-world-bathymetry-etopo-v1",
       "equirect-world-landcover-modis-v1",
       "equirect-world-climate-koppen-beck-v1",
@@ -560,9 +559,6 @@ describe("SceneConfig (Phase 1)", () => {
     );
     expect(resolveEquirectBaseMapImageSrc("equirect-world-geology-v1")).toBe(
       "/maps/world-equirectangular-geology.jpg",
-    );
-    expect(resolveEquirectBaseMapImageSrc("equirect-world-topography-ne-v1")).toBe(
-      "/maps/world-equirectangular-topography.jpg",
     );
     expect(resolveEquirectBaseMapImageSrc("equirect-world-bathymetry-etopo-v1")).toBe(
       "/maps/world-equirectangular-bathymetry.jpg",
@@ -641,19 +637,6 @@ describe("SceneConfig (Phase 1)", () => {
     const o = getEquirectBaseMapOptionForId(id);
     expect(o.transitionalPlaceholder).toBeUndefined();
     expect(o.previewThumbnailSrc).toBe("/maps/previews/world-equirectangular-geology-thumb.jpg");
-  });
-
-  it("Natural Earth static topography family is canonical, not transitional, and not a legacy alias target", () => {
-    const asset = resolveEquirectBaseMapAsset("equirect-world-topography-ne-v1");
-    expect(asset.id).toBe("equirect-world-topography-ne-v1");
-    expect(asset.transitionalPlaceholder).toBeUndefined();
-    expect(resolveEquirectBaseMapImageSrc("equirect-world-topography-ne-v1")).toBe(
-      "/maps/world-equirectangular-topography.jpg",
-    );
-    const o = getEquirectBaseMapOptionForId("equirect-world-topography-ne-v1");
-    expect(o.label).toBe("World topography (Natural Earth)");
-    expect(o.transitionalPlaceholder).toBeUndefined();
-    expect(o.previewThumbnailSrc).toBe("/maps/previews/world-equirectangular-topography-thumb.jpg");
   });
 
   it("ETOPO bathymetry base map is shipped as non-transitional in registry and options", () => {

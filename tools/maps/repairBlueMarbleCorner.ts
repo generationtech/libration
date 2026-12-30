@@ -87,5 +87,3 @@ for (const family of FAMILIES) {
   }
   repair(join(MAPS_DIR, "previews", `${family}-thumb.jpg`), 800);
 }
-repair(join(MAPS_DIR, "world-equirectangular-topography.jpg"), SOURCE_WIDTH);
-repair(join(MAPS_DIR, "previews", "world-equirectangular-topography-thumb.jpg"), 800);

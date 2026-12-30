@@ -52,10 +52,11 @@ const DEFINITIONS: readonly EquirectMapDefinition[] = CATALOG.definitions;
 const LEGACY_ID_ALIASES = new Map<string, string>([
   ["political-v1", "equirect-world-political-v1"],
   ["world-equirectangular-v1", CATALOG.defaultEquirectBaseMapId],
-  // Backward compatibility for historical topography ids that predate Blue Marble family ids.
-  // Distinct catalog family: `equirect-world-topography-ne-v1` (static Natural Earth–lineage relief raster).
+  // Historical topography ids that predate the Blue Marble family ids.
   ["equirect-world-topo-v1", "equirect-world-blue-marble-t-v1"],
   ["equirect-world-topography-v1", "equirect-world-blue-marble-t-v1"],
+  // Removed: its raster was a copy of this family's October image.
+  ["equirect-world-topography-ne-v1", "equirect-world-blue-marble-tb-v1"],
 ]);
 
 const FULL_WORLD_EXTENT = {

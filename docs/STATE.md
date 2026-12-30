@@ -1,11 +1,11 @@
 # Development state
 
 Updated: 2026-12-30
-Status: IDLE
+Status: ACTIVE
 
 ## Active work item
 
-None. Next is Phase 4, finishing the scene view (saved camera and tracking, view in the URL, pinch zoom).
+[LIB-109](work/LIB-109-map-credit-and-phone-layout.md) — remove the miscredited map and clear the phone layout. Next action: run the gate and close it.
 
 ## Queue
 
@@ -13,8 +13,6 @@ Empty.
 
 Candidates, not yet written up:
 
-- Correct the topography map's credit, or drop it as a duplicate of Blue Marble (LIB-108).
-- Phone layout: the eclipse panel and toolbar cover the map and the clock (LIB-108).
 - Smoother accelerated playback: about 27 ms of work a frame, 53 during a solar eclipse (LIB-106).
 - happy-dom 21, to clear the one remaining dev-toolchain audit advisory.
 - Tidy the scaffold-era Tauri assumptions in `vite.config.ts`.

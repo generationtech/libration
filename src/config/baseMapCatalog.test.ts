@@ -32,7 +32,7 @@ const minimalValid: BaseMapCatalogFile = {
 describe("parseAndValidateBaseMapCatalog", () => {
   it("validates the shipped bundled catalog", () => {
     const r = parseAndValidateBaseMapCatalog(baseMapCatalogJson as BaseMapCatalogFile);
-    expect(r.entries.length).toBe(11);
+    expect(r.entries.length).toBe(10);
     const bathymetry = r.definitions.find((d) => d.id === "equirect-world-bathymetry-etopo-v1");
     expect(bathymetry?.catalogEntry.capabilities?.bathymetryShaded).toBe(true);
     expect(bathymetry?.catalogEntry.capabilities?.reliefShaded).toBe(true);

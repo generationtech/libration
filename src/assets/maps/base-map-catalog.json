@@ -108,42 +108,6 @@
       ]
     },
     {
-      "id": "equirect-world-topography-ne-v1",
-      "label": "World topography (Natural Earth)",
-      "shortDescription": "Global shaded relief and land elevation emphasis for terrain reading.",
-      "category": "terrain",
-      "attribution": "Natural Earth (public domain)",
-      "licenseNote": "Natural Earth cartographic data are public domain.",
-      "sourceLinks": [
-        {
-          "label": "Natural Earth",
-          "href": "https://www.naturalearthdata.com/"
-        }
-      ],
-      "variantMode": "static",
-      "src": "/maps/world-equirectangular-topography.jpg",
-      "previewThumbnailSrc": "/maps/previews/world-equirectangular-topography-thumb.jpg",
-      "defaultPresentation": {
-        "opacity": 1,
-        "brightness": 1,
-        "contrast": 1,
-        "saturation": 1,
-        "gamma": 1
-      },
-      "capabilities": {
-        "temporal": false,
-        "overlayOptimized": false,
-        "emissiveCompatible": false,
-        "darkFriendly": false,
-        "seasonal": false,
-        "reliefShaded": true
-      },
-      "recommendedRoles": [
-        "terrain",
-        "science"
-      ]
-    },
-    {
       "id": "equirect-world-bathymetry-etopo-v1",
       "label": "World bathymetry (ETOPO 2022)",
       "shortDescription": "Global ocean-floor depth and land elevation hypsometry from NOAA ETOPO 2022 (15 arc-second source, static composite).",
@@ -374,7 +338,7 @@
     {
       "id": "equirect-world-blue-marble-t-v1",
       "label": "Blue Marble - T",
-      "shortDescription": "Blue Marble natural-color plus topography; twelve monthly rasters resolved from instrument UTC civil month. For static shaded relief only, use World topography (Natural Earth).",
+      "shortDescription": "Blue Marble natural-color plus topography; twelve monthly rasters resolved from instrument UTC civil month.",
       "category": "terrain",
       "attribution": "NASA Blue Marble Next Generation",
       "licenseNote": "NASA imagery is generally U.S. government work; see NASA media use policy.",

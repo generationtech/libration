@@ -34,6 +34,6 @@ Catalog entries own preview thumbnails, structured attribution, licence notes, s
 **Costs.**
 
 - Adding a family is a curation step, not a file drop. Tooling exists (`npm run maps:prep -- --update-catalog`), but there is a real workflow to follow, and manual additions of `licenseNote` and `sourceLinks` are still needed.
-- Legacy ids must be maintained as resolver aliases rather than deleted, because they may exist in persisted configurations. `equirect-world-topography-v1` and `equirect-world-topo-v1` are aliases for the Blue Marble topography family and, confusingly, *not* for the static Natural Earth topography family. Renaming a family is therefore expensive.
+- Legacy ids must be maintained as resolver aliases rather than deleted, because they may exist in persisted configurations. `equirect-world-topography-v1` and `equirect-world-topo-v1` are aliases for the Blue Marble topography family; `equirect-world-topography-ne-v1`, a removed duplicate, is an alias for Blue Marble topography with bathymetry. Renaming a family is therefore expensive.
 
 **Generalization.** The same principle applies beyond base maps: the emissive composition catalog and the dynamic-data source catalogs follow it. Persist the durable id; resolve the artefact.

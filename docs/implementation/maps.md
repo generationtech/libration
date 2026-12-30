@@ -8,12 +8,11 @@ Base-map inventory is declared in a bundled JSON catalog:
 src/assets/maps/base-map-catalog.json
 ```
 
-The application does **not** scan `public/maps` at runtime and does not fetch a remote catalog. Eleven families are bundled:
+The application does **not** scan `public/maps` at runtime and does not fetch a remote catalog. Ten families are bundled:
 
 | Family id | Kind |
 |-----------|------|
 | `equirect-world-legacy-v1` | Packaged shaded relief; the default until LIB-107 |
-| `equirect-world-topography-ne-v1` | Natural Earth topography |
 | `equirect-world-political-v1` | Natural Earth political |
 | `equirect-world-geology-v1` | USGS-lineage geology |
 | `equirect-world-bathymetry-etopo-v1` | NOAA NCEI ETOPO 2022 |
@@ -24,7 +23,7 @@ The application does **not** scan `public/maps` at runtime and does not fetch a 
 | `equirect-world-blue-marble-t-v1` | Blue Marble topography, month-aware |
 | `equirect-world-blue-marble-tb-v1` | Blue Marble topography+bathymetry, month-aware. **Default** |
 
-Persisted configuration stores the **family id**. Concrete rasters are resolved at runtime by `baseMapAssetResolve.ts` and, for month-aware families, `baseMapMonthResolve.ts` using the canonical product instant. A month raster path is never persisted. `equirect-world-topography-v1` and `equirect-world-topo-v1` are legacy resolver aliases for the Blue Marble **T** family; they are not aliases for the static Natural Earth topography family.
+Persisted configuration stores the **family id**. Concrete rasters are resolved at runtime by `baseMapAssetResolve.ts` and, for month-aware families, `baseMapMonthResolve.ts` using the canonical product instant. A month raster path is never persisted. `equirect-world-topography-v1` and `equirect-world-topo-v1` are legacy resolver aliases for the Blue Marble **T** family; `equirect-world-topography-ne-v1` is an alias for Blue Marble **TB**: that family was removed because its raster was a copy of the October TB image, credited to Natural Earth by mistake.
 
 Catalog entries carry `previewThumbnailSrc`, structured `attribution`, an optional `licenseNote`, up to two `sourceLinks`, and optional `capabilities` hints consumed by the overlay-readability substrate model ([illumination](illumination.md#overlay-readability)). Attribution is catalog-only and is never persisted into `SceneConfig`; `BaseMapStyleControl` renders it in a "Source & license" block.
 

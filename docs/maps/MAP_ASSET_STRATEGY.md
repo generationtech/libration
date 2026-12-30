@@ -56,7 +56,7 @@ The catalog owns:
 TypeScript owns:
 
 - validation.
-- alias handling (for example legacy **`equirect-world-topography-v1`** / **`equirect-world-topo-v1`** → Blue Marble **T**; distinct catalog family **`equirect-world-topography-ne-v1`** for the static Natural Earth–lineage topography raster—see `docs/maps/MAP_ASSET_SOURCES.md`).
+- alias handling (for example legacy **`equirect-world-topography-v1`** / **`equirect-world-topo-v1`** → Blue Marble **T**; removed **`equirect-world-topography-ne-v1`** → Blue Marble **TB**).
 - fallback semantics.
 - month-aware resolution.
 - presentation merging.
@@ -197,7 +197,6 @@ Examples:
 ```text
 equirect-world-legacy-v1
 equirect-world-political-v1
-equirect-world-topography-ne-v1
 equirect-world-geology-v1
 equirect-world-bathymetry-etopo-v1
 equirect-world-landcover-modis-v1
