@@ -11,6 +11,7 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
+import { assertRasterDetail, type RasterDetail } from "../core/rasterDetail";
 import type { MonthOfYearFamilyPaths } from "./baseMapMonthResolve";
 import type { BaseMapOption, BaseMapSourceLink, BaseMapVariantMode } from "./baseMapTypes";
 
@@ -105,6 +106,8 @@ export type BaseMapCatalogEntry = Readonly<{
     familyBaseSrc: string;
     monthAssetSrcs: readonly [string, string, string, string, string, string, string, string, string, string, string, string];
     onboardedMonths?: readonly number[];
+    /** Finer tiles of every onboarded month; its `srcPattern` also has `{month}`, as `01`…`12`. */
+    detail?: RasterDetail;
   }>;
   defaultPresentation?: BaseMapDefaultPresentation;
   capabilities?: BaseMapCapabilities;
@@ -265,6 +268,12 @@ export function parseAndValidateBaseMapCatalog(file: BaseMapCatalogFile): Readon
           if (!Number.isInteger(n) || n < 1 || n > 12) {
             throw new Error(`Base map catalog: ${e.id} onboardedMonths must use integers 1–12.`);
           }
+        }
+      }
+      if (m.detail) {
+        assertRasterDetail(m.detail, `Base map catalog: ${e.id}`);
+        if (!m.detail.srcPattern.includes("{month}")) {
+          throw new Error(`Base map catalog: ${e.id} detail.srcPattern must have {month}`);
         }
       }
     }

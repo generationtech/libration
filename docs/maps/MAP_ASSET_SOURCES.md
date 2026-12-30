@@ -438,6 +438,22 @@ Notes:
 - **`equirect-world-blue-marble-bm-v1`** / **`equirect-world-blue-marble-t-v1`:** bundled catalog sets **`capabilities.fineScaleTexture`** and **`capabilities.sunGlintDense`** for upstream overlay-readability lift—curator signals for fine-scale natural-color texture and dense open-ocean sun glint; no runtime raster sampling.
 - **`equirect-world-blue-marble-tb-v1`:** bundled catalog sets **`capabilities.bathymetryShaded`** (with **`reliefShaded`**) for upstream overlay-readability lift—curator signal for shaded bathymetry; no runtime raster sampling (see overlay-readability `capabilities` section above).
 
+## Detail tiles
+
+Finer copies of two assets, for zoomed views ([ADR 0043](../decisions/0043-zoomed-maps-are-sharpened-by-bundled-tiles.md)). Each is 10800×5400, cut into 8 × 4 tiles.
+
+| Tiles | Source |
+|-------|--------|
+| `public/maps/detail/equirect-world-blue-marble-tb-v1/<month>/` | NASA Blue Marble Next Generation, topography and bathymetry, `world.topo.bathy.2004MM.3x21600x10800.jpg`, from `assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/<month>/` |
+| `public/maps/detail/equirect-world-night-lights-viirs-v1/` | NASA Earth Observatory Black Marble 2016, `BlackMarble_2016_3km_gray.jpg` (13500×6750), from `imagerecords/144000/144897/` on the same server |
+
+Terms and credit are those of the assets they refine: NASA imagery, free to use with credit. Retrieved 2026-12-30. Each month was compared with all twelve images already shipped and is closest to its own.
+
+- `./dev npm run maps:detail -- <source> <output directory> --blue-marble-corner` for a month of the map. The option repairs the pale wedge at ±180° that the source has.
+- `./dev npm run maps:detail -- <source> <output directory> --gray` for the lights. Their pixels are data, so they are stored at higher quality and without margins.
+
+Tiles are WebP. The sources are not in the repository.
+
 ## Removed: equirect-world-topography-ne-v1
 
 Shipped until LIB-109 as "World topography (Natural Earth)". Its raster was not Natural Earth data: it was a copy of the October image of `equirect-world-blue-marble-tb-v1`. The family and its files were removed, and the id is a resolver alias for `equirect-world-blue-marble-tb-v1`.

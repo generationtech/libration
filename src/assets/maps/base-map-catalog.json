@@ -421,6 +421,13 @@
       "src": "/maps/variants/equirect-world-blue-marble-tb-v1/base.jpg",
       "previewThumbnailSrc": "/maps/previews/equirect-world-blue-marble-tb-v1-thumb.jpg",
       "monthOfYear": {
+        "detail": {
+          "srcPattern": "/maps/detail/equirect-world-blue-marble-tb-v1/{month}/{column}-{row}.webp",
+          "columns": 8,
+          "rows": 4,
+          "tilePx": 1350,
+          "marginPx": 2
+        },
         "familyBaseSrc": "/maps/variants/equirect-world-blue-marble-tb-v1/base.jpg",
         "monthAssetSrcs": [
           "/maps/variants/equirect-world-blue-marble-tb-v1/01.jpg",

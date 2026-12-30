@@ -12,6 +12,7 @@
  */
 
 import baseMapCatalogJson from "../assets/maps/base-map-catalog.json";
+import type { RasterDetail } from "../core/rasterDetail";
 import {
   parseAndValidateBaseMapCatalog,
   type BaseMapCatalogEntry,
@@ -129,6 +130,25 @@ const DEFINITION_BY_ID = new Map(
 const CATALOG_ENTRY_BY_ID = new Map(
   DEFINITIONS.map((d) => [d.id, d.catalogEntry] as const),
 );
+
+const DETAIL_BY_IMAGE_SRC: ReadonlyMap<string, RasterDetail> = new Map(
+  CATALOG.entries.flatMap(({ monthOfYear: family }) =>
+    family?.detail
+      ? family.monthAssetSrcs.map((src, i): [string, RasterDetail] => [
+          src,
+          {
+            ...family.detail!,
+            srcPattern: family.detail!.srcPattern.replace("{month}", String(i + 1).padStart(2, "0")),
+          },
+        ])
+      : [],
+  ),
+);
+
+/** Finer tiles of the same picture as a resolved base-map image, when the catalog has them. */
+export function baseMapDetailForImageSrc(src: string): RasterDetail | undefined {
+  return DETAIL_BY_IMAGE_SRC.get(src);
+}
 
 export const DEFAULT_EQUIRECT_BASE_MAP_ID: string = CATALOG.defaultEquirectBaseMapId;
 

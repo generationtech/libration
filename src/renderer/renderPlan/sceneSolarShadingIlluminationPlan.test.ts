@@ -658,10 +658,81 @@ describe("solar shading raster cache", () => {
   it("emits the same raster when only the camera moves, placed for the new camera", () => {
     const rasterCache = createSolarShadingRasterCache();
     const before = rasterOf({ ...base, rasterCache });
-    const camera = { centerU: 0.5, centerV: 0.5, scale: 2 };
+    const camera = { centerU: 0.5, centerV: 0.5, scale: 1.4 };
     const after = rasterOf({ ...base, rasterCache, camera });
     expect(after.rgba).toBe(before.rgba);
     expect(after.destWidth).toBeGreaterThan(before.destWidth);
+  });
+
+  describe("zoomed in", () => {
+    const wide: Options = {
+      ...base,
+      viewportWidthPx: 400,
+      viewportHeightPx: 200,
+      emissiveRaster: {
+        width: 40,
+        height: 20,
+        rgba: Uint8ClampedArray.from({ length: 3200 }, (_, i) => (i * 37) % 251),
+      },
+      camera: { centerU: 0.4, centerV: 0.5, scale: 4 },
+    };
+
+    it("covers the view with a raster finer than the unzoomed one, and little more", () => {
+      const item = rasterOf(wide);
+      expect(item.x).toBeLessThanOrEqual(0);
+      expect(item.y).toBeLessThanOrEqual(0);
+      expect(item.x + item.destWidth).toBeGreaterThanOrEqual(400);
+      expect(item.y + item.destHeight).toBeGreaterThanOrEqual(200);
+      expect(item.destWidth / item.widthPx).toBeCloseTo(2, 6);
+      expect(item.widthPx).toBeLessThanOrEqual(400 / 2 + 2 * 33);
+    });
+
+    it("draws one raster when the view crosses ±180°", () => {
+      const camera = { centerU: 0.98, centerV: 0.5, scale: 4 };
+      const { items } = buildSolarShadingIlluminationRenderPlan({ ...wide, camera });
+      expect(items).toHaveLength(1);
+    });
+
+    it("keeps its raster for a small pan, and carries it over exactly for a larger one", () => {
+      const rasterCache = createSolarShadingRasterCache();
+      const before = rasterOf({ ...wide, rasterCache });
+      const nudged = { ...wide, camera: { centerU: 0.4005, centerV: 0.5, scale: 4 } };
+      expect(rasterOf({ ...nudged, rasterCache }).rgba).toBe(before.rgba);
+      const panned = { ...wide, camera: { centerU: 0.46, centerV: 0.42, scale: 4 } };
+      const after = rasterOf({ ...panned, rasterCache });
+      expect(after.rgba).not.toBe(before.rgba);
+      expect(after.rgba).toEqual(rasterOf(panned).rgba);
+    });
+
+    it("zooms in on the raster it has, and sharpens it once the zoom rests", () => {
+      const rasterCache = createSolarShadingRasterCache();
+      const at = (scale: number) => ({ ...wide, camera: { centerU: 0.5, centerV: 0.5, scale } });
+      const texelSize = (scale: number) => {
+        const item = rasterOf({ ...at(scale), rasterCache });
+        expect(item.x).toBeLessThanOrEqual(0);
+        expect(item.x + item.destWidth).toBeGreaterThanOrEqual(400);
+        return item.destWidth / item.widthPx;
+      };
+      expect(texelSize(1)).toBeCloseTo(2, 6);
+      expect(texelSize(2.5)).toBeCloseTo(5, 6);
+      expect(texelSize(4)).toBeCloseTo(8, 6);
+      for (let frame = 0; frame < 10; frame++) {
+        texelSize(4);
+      }
+      expect(texelSize(4)).toBeCloseTo(2, 6);
+      expect(rasterOf({ ...at(4), rasterCache }).rgba).toEqual(rasterOf(at(4)).rgba);
+    });
+
+    it("does not carry over texels lit by an earlier Sun", () => {
+      const rasterCache = createSolarShadingRasterCache();
+      rasterOf({ ...wide, rasterCache });
+      const later = {
+        ...wide,
+        subsolarLonDeg: 80,
+        camera: { centerU: 0.46, centerV: 0.42, scale: 4 },
+      };
+      expect(rasterOf({ ...later, rasterCache }).rgba).toEqual(rasterOf(later).rgba);
+    });
   });
 
   it.each<[string, Partial<Options>]>([

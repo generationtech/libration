@@ -14,6 +14,7 @@
 import { describe, expect, it } from "vitest";
 import { normalizeBaseMapPresentation } from "../../config/baseMapPresentation";
 import { WORLD_EQUIRECTANGULAR_SRC } from "../../layers/baseMapLayer";
+import type { RasterDetail } from "../../core/rasterDetail";
 import { buildBaseRasterMapRenderPlan } from "./sceneBaseRasterMapPlan";
 
 describe("buildBaseRasterMapRenderPlan", () => {
@@ -187,5 +188,69 @@ describe("buildBaseRasterMapRenderPlan", () => {
     expect(item.y).toBeCloseTo(-200, 8);
     expect(item.width).toBeCloseTo(1600, 8);
     expect(item.height).toBeCloseTo(800, 8);
+  });
+});
+
+describe("base map detail tiles", () => {
+  const detail: RasterDetail = {
+    srcPattern: "/detail/{column}-{row}.webp",
+    columns: 8,
+    rows: 4,
+    tilePx: 100,
+    marginPx: 2,
+  };
+  const itemsAt = (scale: number, centerU: number, extra: { devicePixelRatio?: number } = {}) =>
+    buildBaseRasterMapRenderPlan({
+      src: "/map.jpg",
+      detail,
+      viewportWidthPx: 200,
+      viewportHeightPx: 100,
+      camera: { scale, centerU, centerV: 0.5 },
+      presentation: normalizeBaseMapPresentation({ gamma: 0.8, contrast: 1.1 }),
+      ...extra,
+    }).items.filter((item) => item.kind === "imageBlit");
+
+  it("waits until the map is drawn large enough for them to show", () => {
+    expect(itemsAt(2.4, 0.5).map((item) => item.src)).toEqual(["/map.jpg"]);
+    expect(itemsAt(2.6, 0.5).length).toBeGreaterThan(1);
+    expect(itemsAt(1.3, 0.5, { devicePixelRatio: 2 }).length).toBeGreaterThan(1);
+  });
+
+  it("draws only the tiles in view, over the whole map, in the map's own colours", () => {
+    const [map, ...tiles] = itemsAt(8, 0.44);
+    expect(map!.src).toBe("/map.jpg");
+    expect(tiles.map((tile) => tile.src)).toEqual([
+      "/detail/3-1.webp",
+      "/detail/4-1.webp",
+      "/detail/3-2.webp",
+      "/detail/4-2.webp",
+    ]);
+    for (const tile of tiles) {
+      expect([tile.gamma, tile.cssFilter]).toEqual([map!.gamma, map!.cssFilter]);
+    }
+  });
+
+  it("overlaps neighbours by their margins and stops at the poles", () => {
+    const tiles = itemsAt(4, 0.5).slice(1);
+    const tile = (src: string) => tiles.find((candidate) => candidate.src === `/detail/${src}.webp`)!;
+    // At zoom 4 a tile pixel is one screen pixel.
+    const [left, right] = [tile("3-1"), tile("4-1")];
+    expect(left.x + left.width - right.x).toBeCloseTo(4, 6);
+    const [upper, lower] = [tile("3-1"), tile("3-2")];
+    expect(upper.y + upper.height - lower.y).toBeCloseTo(4, 6);
+    const top = buildBaseRasterMapRenderPlan({
+      src: "/map.jpg",
+      detail,
+      viewportWidthPx: 200,
+      viewportHeightPx: 100,
+      camera: { scale: 4, centerU: 0.5, centerV: 0.1 },
+    }).items.find((item) => item.kind === "imageBlit" && item.src.endsWith("3-0.webp"));
+    expect(top).toMatchObject({ height: 102 });
+  });
+
+  it("draws both sides of a view that crosses ±180°", () => {
+    const sources = itemsAt(8, 1).map((item) => item.src);
+    expect(sources).toContain("/detail/7-1.webp");
+    expect(sources).toContain("/detail/0-1.webp");
   });
 });

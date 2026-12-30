@@ -123,6 +123,61 @@ describe("CanvasRenderBackend", () => {
     expect(imageCtorCount).toBe(1);
   });
 
+  it("reports a base map that fails to load, but not its detail tiles, and retries neither at once", async () => {
+    const requested: string[] = [];
+    class FailingImage {
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      complete = false;
+      naturalWidth = 0;
+      set src(url: string) {
+        requested.push(url);
+        queueMicrotask(() => this.onerror?.());
+      }
+    }
+    vi.stubGlobal("Image", FailingImage as unknown as typeof Image);
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const canvas = document.createElement("canvas");
+    const { ctx } = recording2dContext(canvas);
+    Object.assign(ctx, { getTransform: () => ({ a: 1, d: 1 }) });
+    vi.spyOn(canvas, "getContext").mockReturnValue(ctx as never);
+    const reported: string[] = [];
+    const backend = new CanvasRenderBackend(canvas, undefined, (src) => reported.push(src));
+    const viewport = { width: 200, height: 100, devicePixelRatio: 1 };
+    await backend.initialize(viewport);
+    const render = () =>
+      backend.render({
+        frame: { frameNumber: 1, now: 0, deltaMs: 0 },
+        viewport,
+        layers: [
+          {
+            id: "map",
+            name: "Map",
+            type: "raster",
+            zIndex: 0,
+            visible: true,
+            opacity: 1,
+            data: {
+              kind: "equirectangularRaster",
+              src: "/map.jpg",
+              detail: { srcPattern: "/{column}-{row}", columns: 2, rows: 1, tilePx: 100, marginPx: 0 },
+              emitLoadFailure: true,
+            },
+          },
+        ],
+        scene: {},
+        sceneLayerViewportPx: { x: 0, y: 0, width: 200, height: 100 },
+      });
+
+    render();
+    await Promise.resolve();
+    render();
+    await Promise.resolve();
+
+    expect(requested).toEqual(["/map.jpg", "/0-0", "/1-0"]);
+    expect(reported).toEqual(["/map.jpg"]);
+  });
+
   it("clips and translates using sceneLayerViewportPx without reading top chrome height", async () => {
     const canvas = document.createElement("canvas");
     const { ctx, log } = recording2dContext(canvas);

@@ -39,8 +39,19 @@ import type { CloudOpacitySampleBuffer } from "../../lifecycle/dynamicCloudOpaci
 import { sampleCloudOpacity01 } from "../../lifecycle/dynamicCloudOpacityMaterializer";
 import type { EmissiveRasterSampleBuffer } from "../emissiveIlluminationRaster";
 import { emissiveRadianceGrid01 } from "../emissiveIlluminationRaster";
+import {
+  emissiveRadianceWindow01,
+  type EmissiveDetailTiles,
+  type EmissiveRadianceWindow,
+} from "../emissiveRadianceWindow";
+import {
+  carryOverRasterWindow,
+  rasterWindowContains,
+  sameRasterWindow,
+  type RasterWindow,
+} from "../rasterWindow";
 import { createIlluminationTexelWriter } from "../illuminationShading";
-import type { RenderPlan } from "./renderPlanTypes";
+import type { RenderPlan, RenderRasterPatchItem } from "./renderPlanTypes";
 import { getActiveNightVeilTransferId } from "../../core/nightVeilFromSolarAltitude";
 
 function wrapLonDeg(lonDeg: number): number {
@@ -90,19 +101,141 @@ function sampleDaylightTransmission01(
 }
 
 /** Matches historical canvas pass: half-res sampling then smooth upscale to the viewport.
- * Sample centers are `(i + 0.5) / sw` on a full-world equirect grid — not a moving
- * bbox, and not dependent on lifecycle or the current sublunar point.
+ * Sample centers are `(i + 0.5) / worldWidth` on a full-world equirect grid, whatever part of it
+ * a zoomed view needs, and do not depend on lifecycle or the current sublunar point.
  */
 export const SOLAR_SHADING_PLAN_DOWNSAMPLE = 2;
+
+/**
+ * How much finer than the unzoomed raster a zoomed one is: the largest of these the zoom reaches.
+ * In steps, because every change of size means working out the whole raster again.
+ */
+const ZOOM_DETAIL_LEVELS = [8, 6, 4, 3, 2, 1.5];
+
+/**
+ * Frames the zoom has to hold still before a raster that already covers the view is replaced by a
+ * finer one. Working one out takes several frames' time, which would show as stutter in a zoom.
+ */
+const FRAMES_BEFORE_SHARPENING = 8;
+
+/** A zoomed raster moves with the view in blocks of this many texels, not at every pixel of a pan. */
+const WINDOW_BLOCK_TEXELS = 32;
 
 /** Holds the last raster, so a frame whose illumination has not changed can emit it again. */
 export type SolarShadingRasterCache = {
   inputs: readonly unknown[];
-  rgba: Uint8ClampedArray;
+  window: RasterWindow;
+  cells: Uint8ClampedArray;
+  radiance: EmissiveRadianceWindow | null;
+  level: number;
+  viewportWidthPx: number;
+  viewportHeightPx: number;
+  zoom: number;
+  framesAtZoom: number;
 };
 
 export function createSolarShadingRasterCache(): SolarShadingRasterCache {
-  return { inputs: [], rgba: new Uint8ClampedArray(0) };
+  return {
+    inputs: [],
+    window: { x: 0, y: 0, width: 0, height: 0 },
+    cells: new Uint8ClampedArray(0),
+    radiance: null,
+    level: 0,
+    viewportWidthPx: 0,
+    viewportHeightPx: 0,
+    zoom: 0,
+    framesAtZoom: 0,
+  };
+}
+
+type Rect = { x: number; y: number; width: number; height: number };
+
+/** The texels of a full-world raster to work out, and where each copy of them is drawn. */
+type RasterPlacement = {
+  worldWidthPx: number;
+  worldHeightPx: number;
+  /** From {@link ZOOM_DETAIL_LEVELS}, or 1 for the whole raster, drawn on each copy of the world. */
+  level: number;
+  window: RasterWindow;
+  dests: readonly Rect[];
+};
+
+function placeRasterAtLevel(
+  level: number,
+  viewportWidthPx: number,
+  viewportHeightPx: number,
+  worlds: readonly Rect[],
+): RasterPlacement {
+  const sw = Math.max(1, Math.ceil(viewportWidthPx / SOLAR_SHADING_PLAN_DOWNSAMPLE));
+  const sh = Math.max(1, Math.ceil(viewportHeightPx / SOLAR_SHADING_PLAN_DOWNSAMPLE));
+  const world = worlds[0]!;
+  if (level === 1) {
+    return {
+      worldWidthPx: sw,
+      worldHeightPx: sh,
+      level,
+      window: { x: 0, y: 0, width: sw, height: sh },
+      dests: worlds,
+    };
+  }
+  const worldWidthPx = Math.round(sw * level);
+  const worldHeightPx = Math.round(sh * level);
+  const texelWidth = world.width / worldWidthPx;
+  const texelHeight = world.height / worldHeightPx;
+  // One texel more than the view on each side, for the smoothing when the raster is enlarged.
+  const blockStart = (texel: number) =>
+    Math.floor((texel - 1) / WINDOW_BLOCK_TEXELS) * WINDOW_BLOCK_TEXELS;
+  const blockEnd = (texel: number) =>
+    Math.ceil((texel + 1) / WINDOW_BLOCK_TEXELS) * WINDOW_BLOCK_TEXELS;
+  const left = blockStart(-world.x / texelWidth);
+  const right = blockEnd((viewportWidthPx - world.x) / texelWidth);
+  const top = Math.max(0, blockStart(-world.y / texelHeight));
+  const bottom = Math.min(worldHeightPx, blockEnd((viewportHeightPx - world.y) / texelHeight));
+  const window = { x: left, y: top, width: right - left, height: Math.max(0, bottom - top) };
+  return {
+    worldWidthPx,
+    worldHeightPx,
+    level,
+    window,
+    dests: [
+      {
+        x: world.x + left * texelWidth,
+        y: world.y + top * texelHeight,
+        width: window.width * texelWidth,
+        height: window.height * texelHeight,
+      },
+    ],
+  };
+}
+
+function placeRaster(
+  viewportWidthPx: number,
+  viewportHeightPx: number,
+  worlds: readonly Rect[],
+  cache: SolarShadingRasterCache | undefined,
+): RasterPlacement {
+  const zoom = worlds[0]!.width / viewportWidthPx;
+  const level = ZOOM_DETAIL_LEVELS.find((candidate) => zoom >= candidate - 1e-6) ?? 1;
+  const place = (atLevel: number) =>
+    placeRasterAtLevel(atLevel, viewportWidthPx, viewportHeightPx, worlds);
+  if (!cache) {
+    return place(level);
+  }
+  cache.framesAtZoom = cache.zoom === zoom ? cache.framesAtZoom + 1 : 0;
+  cache.zoom = zoom;
+  if (
+    cache.level > 0 &&
+    cache.level < level &&
+    cache.framesAtZoom < FRAMES_BEFORE_SHARPENING &&
+    cache.viewportWidthPx === viewportWidthPx &&
+    cache.viewportHeightPx === viewportHeightPx
+  ) {
+    const coarser = place(cache.level);
+    if (rasterWindowContains(cache.window, coarser.window)) {
+      return coarser;
+    }
+  }
+  return place(level);
 }
 
 /**
@@ -131,6 +264,8 @@ export function buildSolarShadingIlluminationRenderPlan(options: {
   emissiveNightLightsMode?: EmissiveNightLightsPresentationMode;
   /** Decoded emissive equirect RGBA; when null/omitted, emissive radiance is treated as zero. */
   emissiveRaster?: EmissiveRasterSampleBuffer | null;
+  /** Finer tiles of the same lights, for views zoomed in past the raster's own texels. */
+  emissiveDetailTiles?: EmissiveDetailTiles | null;
   /** Scene `presentation.intensity`; omitted defaults per {@link DEFAULT_EMISSIVE_NIGHT_LIGHTS_PRESENTATION_INTENSITY}. */
   emissivePresentationIntensity?: number;
   /** Scene `presentation.driverExponent`; omitted defaults per {@link DEFAULT_EMISSIVE_NIGHT_LIGHTS_DRIVER_EXPONENT}. */
@@ -158,14 +293,17 @@ export function buildSolarShadingIlluminationRenderPlan(options: {
     return { items: [] };
   }
 
-  const sw = Math.max(1, Math.ceil(w / SOLAR_SHADING_PLAN_DOWNSAMPLE));
-  const sh = Math.max(1, Math.ceil(h / SOLAR_SHADING_PLAN_DOWNSAMPLE));
-  const dests = sceneDestRectsFromIdentityWorldWrapped(
+  const worlds = sceneDestRectsFromIdentityWorldWrapped(
     w,
     h,
     options.camera ?? IDENTITY_SCENE_CAMERA,
     options.frame ?? EARTH_FIXED_SCENE_REFERENCE_FRAME,
   );
+  const cache = options.rasterCache;
+  const { worldWidthPx, worldHeightPx, level, window, dests } = placeRaster(w, h, worlds, cache);
+  if (window.height === 0) {
+    return { items: [] };
+  }
 
   const emissiveMode =
     options.emissiveNightLightsMode ?? DEFAULT_SCENE_EMISSIVE_NIGHT_LIGHTS_PRESENTATION_MODE;
@@ -181,10 +319,25 @@ export function buildSolarShadingIlluminationRenderPlan(options: {
     options.cloudParticipationIntensity ?? DEFAULT_CLOUD_PARTICIPATION_PRESENTATION_INTENSITY;
   const daylightField = options.daylightTransmissionField;
 
-  // Everything the raster depends on. The camera and reference frame only place it.
+  const lights = emissiveMode !== "off" ? emissiveRaster : null;
+  const radiance =
+    lights && level > 1
+      ? emissiveRadianceWindow01({
+          raster: lights,
+          detailTiles: options.emissiveDetailTiles ?? null,
+          driverExponent: emissiveDriverExponent,
+          worldWidthPx,
+          worldHeightPx,
+          window,
+          previous: cache?.radiance ?? null,
+        })
+      : null;
+
+  // Everything a texel depends on. The camera and reference frame only choose which are needed.
   const inputs: readonly unknown[] = [
-    sw,
-    sh,
+    worldWidthPx,
+    worldHeightPx,
+    radiance?.epoch,
     options.subsolarLatDeg,
     options.subsolarLonDeg,
     options.sublunarLatDeg,
@@ -203,27 +356,33 @@ export function buildSolarShadingIlluminationRenderPlan(options: {
     daylightField,
     getActiveNightVeilTransferId(),
   ];
-  const cache = options.rasterCache;
   const reusable =
     cache !== undefined &&
     cache.inputs.length === inputs.length &&
-    inputs.every((value, i) => Object.is(value, cache.inputs[i]));
-  const rgba = reusable ? cache.rgba : new Uint8ClampedArray(sw * sh * 4);
-  const plan: RenderPlan = {
-    items: dests.map((dest) => ({
-      kind: "rasterPatch" as const,
-      x: dest.x,
-      y: dest.y,
-      destWidth: dest.width,
-      destHeight: dest.height,
-      widthPx: sw,
-      heightPx: sh,
-      rgba,
-    })),
-  };
-  if (reusable) {
-    return plan;
+    inputs.every((value, i) => Object.is(value, cache.inputs[i]))
+      ? cache
+      : null;
+  const planFor = (rgba: Uint8ClampedArray): RenderPlan => ({
+    items: dests.map(
+      (dest): RenderRasterPatchItem => ({
+        kind: "rasterPatch",
+        x: dest.x,
+        y: dest.y,
+        destWidth: dest.width,
+        destHeight: dest.height,
+        widthPx: window.width,
+        heightPx: window.height,
+        rgba,
+      }),
+    ),
+  });
+  if (reusable && sameRasterWindow(reusable.window, window)) {
+    return planFor(reusable.cells);
   }
+  const rgba = new Uint8ClampedArray(window.width * window.height * 4);
+  const rects = reusable
+    ? carryOverRasterWindow(reusable, { window, cells: rgba }, 4)
+    : [window];
 
   const latS = (options.subsolarLatDeg * Math.PI) / 180;
   const lonS = (options.subsolarLonDeg * Math.PI) / 180;
@@ -236,9 +395,10 @@ export function buildSolarShadingIlluminationRenderPlan(options: {
 
   const cloudField = cloudMode !== "off" ? cloudOpacityRaster : null;
   const radiance01 =
-    emissiveRaster && emissiveMode !== "off"
-      ? emissiveRadianceGrid01(emissiveRaster, emissiveDriverExponent, sw, sh)
-      : null;
+    radiance?.cells ??
+    (lights
+      ? emissiveRadianceGrid01(lights, emissiveDriverExponent, worldWidthPx, worldHeightPx)
+      : null);
   const writeTexel = createIlluminationTexelWriter({
     layerOpacity: options.layerOpacity,
     moon: {
@@ -252,41 +412,49 @@ export function buildSolarShadingIlluminationRenderPlan(options: {
     cloudPresentationIntensity: cloudParticipationIntensity,
   });
 
-  const lonDegByColumn = new Float64Array(sw);
-  const cosToSunByColumn = new Float64Array(sw);
-  const cosToMoonByColumn = new Float64Array(sw);
-  for (let i = 0; i < sw; i++) {
-    const lonDeg = longitudeDegFromMapX(i + 0.5, sw);
+  const lonDegByColumn = new Float64Array(window.width);
+  const cosToSunByColumn = new Float64Array(window.width);
+  const cosToMoonByColumn = new Float64Array(window.width);
+  for (let i = 0; i < window.width; i++) {
+    const column = (((window.x + i) % worldWidthPx) + worldWidthPx) % worldWidthPx;
+    const lonDeg = longitudeDegFromMapX(column + 0.5, worldWidthPx);
     const lam = (lonDeg * Math.PI) / 180;
     lonDegByColumn[i] = lonDeg;
     cosToSunByColumn[i] = Math.cos(lam - lonS);
     cosToMoonByColumn[i] = Math.cos(lam - lonM);
   }
 
-  let texel = 0;
-  for (let j = 0; j < sh; j++) {
-    const latDeg = 90 - ((j + 0.5) / sh) * 180;
-    const phi = (latDeg * Math.PI) / 180;
-    const cosPhi = Math.cos(phi);
-    const sinPhi = Math.sin(phi);
-    for (let i = 0; i < sw; i++) {
-      const lonDeg = lonDegByColumn[i]!;
-      writeTexel(
-        cosPhi * cosLatS * cosToSunByColumn[i]! + sinPhi * sinLatS,
-        cosPhi * cosLatM * cosToMoonByColumn[i]! + sinPhi * sinLatM,
-        radiance01 ? radiance01[texel]! : 0,
-        cloudField ? sampleCloudOpacity01(cloudField, lonDeg, latDeg) : 0,
-        daylightField ? sampleDaylightTransmission01(daylightField, lonDeg, latDeg) : 1,
-        rgba,
-        texel * 4,
-      );
-      texel++;
+  for (const rect of rects) {
+    for (let j = rect.y - window.y; j < rect.y - window.y + rect.height; j++) {
+      const latDeg = 90 - ((window.y + j + 0.5) / worldHeightPx) * 180;
+      const phi = (latDeg * Math.PI) / 180;
+      const cosPhi = Math.cos(phi);
+      const sinPhi = Math.sin(phi);
+      const firstColumn = rect.x - window.x;
+      for (let i = firstColumn; i < firstColumn + rect.width; i++) {
+        const lonDeg = lonDegByColumn[i]!;
+        const texel = j * window.width + i;
+        writeTexel(
+          cosPhi * cosLatS * cosToSunByColumn[i]! + sinPhi * sinLatS,
+          cosPhi * cosLatM * cosToMoonByColumn[i]! + sinPhi * sinLatM,
+          radiance01 ? radiance01[texel]! : 0,
+          cloudField ? sampleCloudOpacity01(cloudField, lonDeg, latDeg) : 0,
+          daylightField ? sampleDaylightTransmission01(daylightField, lonDeg, latDeg) : 1,
+          rgba,
+          texel * 4,
+        );
+      }
     }
   }
 
   if (cache) {
     cache.inputs = inputs;
-    cache.rgba = rgba;
+    cache.window = window;
+    cache.cells = rgba;
+    cache.radiance = radiance;
+    cache.level = level;
+    cache.viewportWidthPx = w;
+    cache.viewportHeightPx = h;
   }
-  return plan;
+  return planFor(rgba);
 }

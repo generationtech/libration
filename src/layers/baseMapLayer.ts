@@ -12,6 +12,7 @@
  */
 
 import {
+  baseMapDetailForImageSrc,
   resolveEquirectBaseMapImageSrc,
   resolveEquirectBaseMapImageSrcForFixedWorldSrc,
 } from "../config/baseMapAssetResolve";
@@ -70,9 +71,11 @@ export function createBaseMapLayer(options: CreateBaseMapLayerOptions = {}): Lay
         sceneBaseMapId !== undefined
           ? resolveEquirectBaseMapImageSrc(sceneBaseMapId, ctx)
           : resolveEquirectBaseMapImageSrcForFixedWorldSrc(staticSrc, ctx);
+      const detail = baseMapDetailForImageSrc(src);
       const data: EquirectangularRasterPayload = {
         kind: EQUIRECTANGULAR_RASTER_KIND,
         src,
+        ...(detail !== undefined ? { detail } : {}),
         ...(presentation !== undefined ? { presentation } : {}),
         emitLoadFailure: true,
       };

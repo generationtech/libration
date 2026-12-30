@@ -437,7 +437,7 @@ Several of these currently derive size from **viewport width** (`w * 0.0055` Sun
 |---------|----------------|
 | Marker size vs zoom | Constant CSS size (screen-space). Semantic zoom (hide pins, denser grid) is Phase E. |
 | Path stroke width | Constant CSS width. Paths still follow projected geometry. |
-| Illumination / base-map texel density | Existing full-world rasters upscale. Softness when zoomed in is accepted. No tiles in A1. |
+| Illumination / base-map texel density | Existing full-world rasters upscale. Softness when zoomed in is accepted. No tiles in A1. Since [ADR 0043](../../decisions/0043-zoomed-maps-are-sharpened-by-bundled-tiles.md) both are sharpened when zoomed. |
 | Grid step (30°) | Unchanged. Lines may look sparse when zoomed in. |
 | Locus trim-to-Moon-disc | Trim in **scene pixels** using the (constant) Moon radius so the seam still hides under the glyph. |
 | Eclipse wrap copies | Keep existing ±360° copies; camera clip will hide off-screen copies. |
@@ -667,7 +667,7 @@ Meaningful issues for implementers; not a backlog of extras.
 1. **Plan builders are numerous.** Camera must be a shared mapping, not a one-off in a single overlay. Missing a builder desynchronizes that layer.
 2. **Backend currently constructs plans.** Camera parameters must reach that call site via `SceneRenderInput` (or equivalent) without teaching the backend `SceneConfig`.
 3. **Viewport-derived glyph sizes** vs world scale — easy to get wrong if builders use scaled width as `w`.
-4. **Illumination and base-map softness** when zoomed in; accepted, not a tile project.
+4. **Illumination and base-map softness** when zoomed in; accepted for A1, resolved by [ADR 0043](../../decisions/0043-zoomed-maps-are-sharpened-by-bundled-tiles.md).
 5. **Chrome vs map registration** only at identity — will look “wrong” if someone expects meridians to follow zoom. Document in UI copy only if users need it; do not zoom chrome to hide it.
 6. **Wheel vs overlay stacking** and the verification environment.
 7. **Antimeridian at zoom + later pan** near ±180°: identity already has wrap copies; pan will expose more. A1 zoom about centre mostly hides the dateline; still verify dateline scenarios at identity and modest zoom.

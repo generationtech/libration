@@ -13,7 +13,28 @@
 
 import { applyBaseMapGammaToRgba8 } from "./applyBaseMapGammaToRgba8.ts";
 
+/** Least recently drawn first. */
 const cache = new Map<string, HTMLCanvasElement>();
+
+/**
+ * Room for a whole map and all its detail tiles, about 290 MB. A smaller limit could be less than
+ * one frame draws on a large screen, and then every frame would adjust its images again.
+ */
+const MAX_KEPT_PIXELS = 74_000_000;
+
+function dropLeastRecentlyDrawn(): void {
+  let pixels = 0;
+  for (const canvas of cache.values()) {
+    pixels += canvas.width * canvas.height;
+  }
+  for (const [key, canvas] of cache) {
+    if (pixels <= MAX_KEPT_PIXELS || cache.size === 1) {
+      return;
+    }
+    cache.delete(key);
+    pixels -= canvas.width * canvas.height;
+  }
+}
 
 /**
  * Key for the gamma offscreen cache: URL + **natural** pixel dimensions (device pixels of the
@@ -51,6 +72,8 @@ export function getGammaAdjustedCanvasForImage(
   const key = buildGammaRasterCacheKey(imageSrc, w, h, gamma);
   const hit = cache.get(key);
   if (hit) {
+    cache.delete(key);
+    cache.set(key, hit);
     return hit;
   }
 
@@ -75,9 +98,8 @@ export function getGammaAdjustedCanvasForImage(
   }
   applyBaseMapGammaToRgba8(imageData.data, gamma);
   sctx.putImageData(imageData, 0, 0);
-  // A full-size map is about 58 MB, so only the one in use is kept.
-  cache.clear();
   cache.set(key, canvas);
+  dropLeastRecentlyDrawn();
   return canvas;
 }
 

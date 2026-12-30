@@ -15,12 +15,15 @@ While a scenario is applied:
 - dynamic network feeds are disabled
 - product time is paused demo time at the documented UTC instant
 
+A scenario ignores the saved map view, but takes one from the address: `./dev shot <id> --param zoom=8 --param at=45,9`.
+
 Unknown ids fail visibly (HTML banner plus `console.error`) and **do not** substitute another scenario. Ordinary persisted startup is used instead, and persistence is not suppressed.
 
 | ID | UTC | What it establishes | Useful for |
 |----|-----|---------------------|------------|
 | `baseline` | `2030-06-15T12:00:00.000Z` | Factory-default scene, chrome, and overlays; demo clock paused at the product default instant | General layout, map composition, chrome, ordinary overlays, smoke |
 | `terminator` | `2026-03-20T12:00:00.000Z` | Near March equinox at 12:00 UTC (subsolar near 0°); solar shading on | Terminator geometry, twilight, seam/continuity, geographic illumination |
+| `zoomed` | `2026-12-21T06:00:00.000Z` | Europe at 6× (`zoom=6&at=45,9`) as the Sun rises over it; solar shading on | Detail tiles and the point where four of them meet (45° N, 0° E), city lights, terminator, and overlays when zoomed in |
 | `twilight-presentation` | `2026-09-09T03:53:00.000Z` (default `twilightCase=c`) | Full-world solar shading at a documented Knoxville product time. Optional DEV `twilightCase=a\|b\|c` (`2026-08-21T00:57Z` / `2026-08-24T04:34Z` / `2026-09-09T03:53Z`) and `nightVeilCurve=smootherstep\|linearSmooth\|twilightAnchored\|smoothstep` (factory is twilight-anchored) | Solar twilight / night-veil presentation; solar-only vs moonlight interaction |
 | `night` | `2026-12-21T06:00:00.000Z` | Near December solstice at 06:00 UTC (subsolar near 90°E; Americas in night); illustrative moonlight and emissive night lights | Dark-side composition, night lights, readability over dark substrate |
 | `readability` | `2026-06-21T12:00:00.000Z` | Köppen–Geiger climate substrate (`equirect-world-climate-koppen-beck-v1`) plus grid, city pins, subsolar/sublunar markers, solar shading, and analemma | Labels/overlays, contrast, clutter, chrome/scene interaction, clipping |

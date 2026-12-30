@@ -11,8 +11,42 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
-import { describe, expect, it } from "vitest";
-import { buildGammaRasterCacheKey } from "./canvasGammaRasterCache";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  __clearGammaRasterCacheForTests,
+  buildGammaRasterCacheKey,
+  getGammaAdjustedCanvasForImage,
+} from "./canvasGammaRasterCache";
+
+describe("getGammaAdjustedCanvasForImage", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    __clearGammaRasterCacheForTests();
+  });
+
+  it("keeps what is being drawn, and drops the least recently drawn when full", () => {
+    vi.stubGlobal("document", {
+      createElement: () => ({
+        width: 0,
+        height: 0,
+        getContext: () => ({
+          drawImage: () => undefined,
+          getImageData: () => ({ data: new Uint8ClampedArray(4) }),
+          putImageData: () => undefined,
+        }),
+      }),
+    });
+    // Three of these fit, a fourth does not.
+    const image = { naturalWidth: 6000, naturalHeight: 3500 } as HTMLImageElement;
+    const draw = (src: string) => getGammaAdjustedCanvasForImage(image, src, 1.2);
+    const [a, b, c] = [draw("a"), draw("b"), draw("c")];
+    expect(draw("a")).toBe(a);
+    draw("d");
+    expect(draw("a")).toBe(a);
+    expect(draw("c")).toBe(c);
+    expect(draw("b")).not.toBe(b);
+  });
+});
 
 describe("buildGammaRasterCacheKey", () => {
   it("changes when gamma changes (same src and dimensions)", () => {

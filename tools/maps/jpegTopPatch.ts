@@ -315,11 +315,14 @@ function transform(input: Float64Array, weight: (from: number, to: number) => nu
   return out;
 }
 
+/** The samples of one color component, row after row. */
+type Plane = { [index: number]: number };
+
 /**
  * Fills one gap that runs off the right edge and on from the left edge, since the two edges of a
  * full-world map are the same meridian. Returns the largest change.
  */
-function fillRow(plane: Float64Array, start: number, width: number, gap: EdgeGap): number {
+export function fillRow(plane: Plane, start: number, width: number, gap: EdgeGap): number {
   const length = gap.left + gap.right;
   const from = width - gap.right;
   const mean = (first: number): number => {

@@ -116,8 +116,8 @@ describe("LIB-080 camera plan mapping", () => {
     expect(moved).toBe(true);
   });
 
-  it("aligns illumination raster dest with the same camera dest as the base map", () => {
-    const camera = { scale: 2, centerU: 0.25, centerV: 0.5 } as const;
+  it.each([1.4, 2])("aligns illumination with the base map at zoom %d", (scale) => {
+    const camera = { scale, centerU: 0.25, centerV: 0.5 } as const;
     const base = buildBaseRasterMapRenderPlan({
       src: WORLD_EQUIRECTANGULAR_SRC,
       viewportWidthPx: W,
@@ -143,10 +143,22 @@ describe("LIB-080 camera plan mapping", () => {
     if (blit?.kind !== "imageBlit" || patch?.kind !== "rasterPatch") {
       return;
     }
-    expect(patch.x).toBeCloseTo(blit.x, 8);
-    expect(patch.y).toBeCloseTo(blit.y, 8);
-    expect(patch.destWidth).toBeCloseTo(blit.width, 8);
-    expect(patch.destHeight).toBeCloseTo(blit.height, 8);
+    // A zoomed patch holds part of the world: a whole number of texels in from the map's corner.
+    const texelsAcross = blit.width / (patch.destWidth / patch.widthPx);
+    const texelsDown = blit.height / (patch.destHeight / patch.heightPx);
+    const texelsIn = (patch.x - blit.x) / (patch.destWidth / patch.widthPx);
+    const texelsDownIn = (patch.y - blit.y) / (patch.destHeight / patch.heightPx);
+    for (const texels of [texelsAcross, texelsDown, texelsIn, texelsDownIn]) {
+      expect(texels).toBeCloseTo(Math.round(texels), 6);
+    }
+    if (scale < 1.5) {
+      expect([patch.x, patch.y, patch.destWidth, patch.destHeight]).toEqual([
+        blit.x,
+        blit.y,
+        blit.width,
+        blit.height,
+      ]);
+    }
   });
 
   it("emits matching wrapped raster dest copies when the camera crosses the antimeridian", () => {

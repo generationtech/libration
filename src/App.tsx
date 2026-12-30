@@ -25,7 +25,11 @@ import { followPresentationScale } from "./app/documentScale";
 import { NO_LIVE_DATA_STATUS } from "./app/liveDataStatus";
 import { keepMapView } from "./app/keepMapView";
 import { MapView } from "./app/mapView";
-import { DEFAULT_MAP_VIEW_STATE, resolveStartupMapView } from "./app/mapViewState";
+import {
+  DEFAULT_MAP_VIEW_STATE,
+  parseMapViewState,
+  resolveStartupMapView,
+} from "./app/mapViewState";
 import { useEventPlayback } from "./app/useEventPlayback";
 import { useIdle } from "./app/useIdle";
 import {
@@ -122,7 +126,9 @@ export default function App() {
 
   const [startView] = useState(() =>
     scenario
-      ? DEFAULT_MAP_VIEW_STATE
+      ? (parseMapViewState(window.location.search) ??
+        parseMapViewState(scenario.mapView ?? "") ??
+        DEFAULT_MAP_VIEW_STATE)
       : resolveStartupMapView(window.location.search, getLocalStorageIfAvailable()),
   );
   const [trackingSelection, setTrackingSelection] = useState(startView.selection);

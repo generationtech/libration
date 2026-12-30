@@ -32,6 +32,8 @@ export type VisualScenarioRuntime =
       readonly id: string;
       readonly startIsoUtc: string;
       readonly config: LibrationConfigV2;
+      /** Where the map starts, written as in the address. The whole Earth when absent. */
+      readonly mapView?: string;
     };
 
 export const INACTIVE_VISUAL_SCENARIO_RUNTIME: VisualScenarioRuntime = {

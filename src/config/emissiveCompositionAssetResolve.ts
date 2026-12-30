@@ -17,6 +17,7 @@
  * @see `src/assets/composition/emissive-composition-catalog.json`
  */
 
+import { assertRasterDetail, type RasterDetail } from "../core/rasterDetail";
 import emissiveCompositionCatalogJson from "../assets/composition/emissive-composition-catalog.json";
 
 export type EmissiveCompositionCatalogEntry = Readonly<{
@@ -24,6 +25,8 @@ export type EmissiveCompositionCatalogEntry = Readonly<{
   label: string;
   shortDescription?: string;
   src: string;
+  /** Finer tiles of the same lights, for zoomed views. */
+  detail?: RasterDetail;
   attribution?: string;
   transitionalPlaceholder?: true;
 }>;
@@ -38,6 +41,7 @@ export type EmissiveCompositionCatalogFile = Readonly<{
 export type EmissiveCompositionAsset = Readonly<{
   id: string;
   src: string;
+  detail?: RasterDetail;
   projectionId: "equirectangular";
   extent: Readonly<{ minLat: -90; maxLat: 90; minLon: -180; maxLon: 180 }>;
   orientation: "north-up";
@@ -106,10 +110,14 @@ export function parseAndValidateEmissiveCompositionCatalog(
     if (!src.startsWith("/")) {
       throw new Error(`Emissive composition catalog: ${e.id} src must be an app-root path starting with /`);
     }
+    if (e.detail) {
+      assertRasterDetail(e.detail, `Emissive composition catalog: ${e.id}`);
+    }
 
     const asset: EmissiveCompositionAsset = {
       id: e.id,
       src,
+      ...(e.detail ? { detail: e.detail } : {}),
       projectionId: "equirectangular",
       extent: FULL_WORLD_EXTENT,
       orientation: "north-up",

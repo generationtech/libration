@@ -34,7 +34,7 @@ If it is uncertain whether a change can affect rendering, verify. A work item th
 
 Facts worth knowing:
 
-- **Captures are repeatable.** Scenarios pause product time and disable live feeds, and the browser, fonts, and software renderer are pinned by the container. The same source produces byte-identical PNGs across runs; all 27 scenarios were confirmed identical between two independent captures when the harness was installed (LIB-094). Any pixel difference between two captures of a scenario is therefore caused by a source change.
+- **Captures are repeatable.** Scenarios pause product time and disable live feeds, and the browser, fonts, and software renderer are pinned by the container. The same source produces byte-identical PNGs across runs; the 27 scenarios of the time were confirmed identical between two independent captures when the harness was installed (LIB-094). Any pixel difference between two captures of a scenario is therefore caused by a source change.
 - **It runs with no network.** A capture cannot depend on a live feed. To verify live Clouds, earthquakes, or ISS, pass `--online` as the first argument (`./dev shot --online ...`).
 - **It is independent of `./dev up`.** The harness uses its own server on a private port; the LAN dev server on 1420 can be running or not.
 - **A full run takes about a minute** for all scenarios, about ten seconds for one. Each parallel job is its own browser, because pages in one browser wait on each other to paint.

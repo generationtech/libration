@@ -31,4 +31,16 @@ Presentation overrides (brightness, contrast, gamma, saturation) are per-family 
 
 Onboarding a new family uses `npm run maps:prep -- --update-catalog` against a curated source TIFF. Provenance, licensing, dateline-roll handling, and resampling procedure for every asset live in [`docs/maps/MAP_ASSET_SOURCES.md`](../maps/MAP_ASSET_SOURCES.md); the curation policy lives in [`docs/maps/MAP_ASSET_STRATEGY.md`](../maps/MAP_ASSET_STRATEGY.md). Do not duplicate provenance elsewhere.
 
+## Detail tiles
+
+A catalog entry can also name finer tiles of the same picture (`detail`, `src/core/rasterDetail.ts`, [ADR 0043](../decisions/0043-zoomed-maps-are-sharpened-by-bundled-tiles.md)). The default family has them for each month, and so do the night lights: 8 × 4 tiles of 1350 pixels, under `public/maps/detail/`.
+
+`buildBaseRasterMapRenderPlan` draws the whole image first and then, once the world is drawn at 1.25 times that image's width in device pixels, the tiles in view over it. Each picture tile carries two pixels of its neighbours, so no seam shows when it is enlarged. Tiles are left out when the layer is see-through, because both copies would show.
+
+The backend takes on one new tile a frame. A failed tile is asked for again after 30 seconds and is not reported as a failed map.
+
+`./dev npm run maps:detail` makes the tiles; sources are in [`MAP_ASSET_SOURCES.md`](../maps/MAP_ASSET_SOURCES.md).
+
+## Substrates
+
 Base maps are **substrates**. Spatial truth is the projection (`src/core/equirectangularProjection.ts`), never the image. The 2.0.0 view is the identity camera: full world fills the scene strip. Runtime zoom (LIB-080) maps that strip through `SceneCamera` at plan construction; see [`docs/specs/scene/camera-and-reference-frame.md`](../specs/scene/camera-and-reference-frame.md).

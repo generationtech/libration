@@ -78,6 +78,7 @@ export const VISUAL_SCENARIO_IDS = [
   "baseline",
   "terminator",
   "night",
+  "zoomed",
   "twilight-presentation",
   "readability",
   "lunar-track",
@@ -110,6 +111,7 @@ export const VISUAL_SCENARIO_UTC = {
   baseline: "2030-06-15T12:00:00.000Z",
   terminator: "2026-03-20T12:00:00.000Z",
   night: "2026-12-21T06:00:00.000Z",
+  zoomed: "2026-12-21T06:00:00.000Z",
   "twilight-presentation": "2026-09-09T03:53:00.000Z",
   readability: "2026-06-21T12:00:00.000Z",
   "lunar-track": "2026-01-16T22:00:00.000Z",
@@ -261,6 +263,8 @@ export type VisualScenarioDefinition = {
   readonly startIsoUtc: string;
   readonly purpose: string;
   readonly buildConfig: () => LibrationConfigV2;
+  /** Where the map starts, written as in the address. The whole Earth when absent. */
+  readonly mapView?: string;
 };
 
 export type ResolveVisualScenarioInput = {
@@ -341,6 +345,17 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
       withDemoAt(VISUAL_SCENARIO_UTC.night, (draft) => {
         draft.scene = applyLayerEnablementToScene(draft.scene, { solarShading: true });
       }),
+  },
+  zoomed: {
+    id: "zoomed",
+    startIsoUtc: VISUAL_SCENARIO_UTC.zoomed,
+    purpose:
+      "Europe at 6× as the Sun rises over it: terrain and city lights at full detail, the terminator, and a corner where four detail tiles meet at 45° N, 0° E.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC.zoomed, (draft) => {
+        draft.scene = applyLayerEnablementToScene(draft.scene, { solarShading: true });
+      }),
+    mapView: "zoom=6&at=45,9",
   },
   "twilight-presentation": {
     id: "twilight-presentation",
@@ -1098,6 +1113,7 @@ export function resolveVisualScenarioSession(
     id: definition.id,
     startIsoUtc: definition.startIsoUtc,
     config: definition.buildConfig(),
+    ...(definition.mapView ? { mapView: definition.mapView } : {}),
   };
 }
 

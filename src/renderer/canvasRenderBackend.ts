@@ -40,8 +40,10 @@ import { buildPlanetaryObjectsRenderPlan } from "./renderPlan/planetaryObjectsPl
 import { buildMilkyWayRenderPlan } from "./renderPlan/milkyWayPlan";
 import { buildEquirectRegionOverlayRenderPlan } from "./renderPlan/equirectRegionPlan";
 import { isResolvedRenderPlanPayload } from "./renderPlan/resolvedRenderPlanPayload";
+import { detailTileSrc, type RasterDetail } from "../core/rasterDetail";
 import type { EmissiveRasterSampleBuffer } from "./emissiveIlluminationRaster";
 import { rgbaBufferFromHtmlImage } from "./emissiveIlluminationRaster";
+import type { EmissiveDetailTiles } from "./emissiveRadianceWindow";
 import {
   buildSolarShadingIlluminationRenderPlan,
   createSolarShadingRasterCache,
@@ -72,6 +74,14 @@ function reportsLoadFailure(layer: RenderableLayerState): boolean {
   return isEquirectangularRasterPayload(layer.data) && layer.data.emitLoadFailure === true;
 }
 
+/** True for the tiles drawn over a map's whole image, false for the image itself. */
+function isDetailTile(layer: RenderableLayerState, src: string): boolean {
+  return isEquirectangularRasterPayload(layer.data) && layer.data.src !== src;
+}
+
+/** A failed image is asked for again after this long, not on every frame. */
+const RASTER_RETRY_MS = 30_000;
+
 /**
  * Minimal canvas 2D backend: clears to scene background and draws composited layers.
  * Layer-type dispatch stays inside the renderer; layer definitions remain data-only.
@@ -79,7 +89,15 @@ function reportsLoadFailure(layer: RenderableLayerState): boolean {
 export class CanvasRenderBackend implements RenderBackend {
   private readonly rasterImages = new Map<string, HTMLImageElement>();
   private readonly shadingRasterCache = createSolarShadingRasterCache();
-  private emissiveRasterCache: { assetId: string; buf: EmissiveRasterSampleBuffer } | null = null;
+  private readonly rasterFailedAtMs = new Map<string, number>();
+  private readonly shownDetailTiles = new Set<string>();
+  /** Decoding a tile takes several milliseconds, so a frame takes on one new tile at most. */
+  private mayDecodeTile = true;
+  private emissiveRasterCache: {
+    assetId: string;
+    buf: EmissiveRasterSampleBuffer;
+    detailTiles: EmissiveDetailTiles | null;
+  } | null = null;
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -113,6 +131,7 @@ export class CanvasRenderBackend implements RenderBackend {
       throw new Error("[libration:canvas] could not get 2d context");
     }
 
+    this.mayDecodeTile = true;
     const { viewport } = input;
     const dpr = viewport.devicePixelRatio > 0 ? viewport.devicePixelRatio : 1;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -161,7 +180,10 @@ export class CanvasRenderBackend implements RenderBackend {
         this.probe.measure(`draw ${layer.id}`, () =>
           executeRenderPlanOnCanvas(ctx, plan, {
             resolveRasterImage: (src) =>
-              this.ensureRasterImage(src, { reportLoadFailure: reportsLoadFailure(layer) }),
+              // A tile that fails is no reason to give up a map: the whole image is under it.
+              isDetailTile(layer, src)
+                ? this.detailTileImage(src)
+                : this.ensureRasterImage(src, { reportLoadFailure: reportsLoadFailure(layer) }),
           }),
         );
       }
@@ -175,6 +197,8 @@ export class CanvasRenderBackend implements RenderBackend {
 
   dispose(): void {
     this.rasterImages.clear();
+    this.rasterFailedAtMs.clear();
+    this.shownDetailTiles.clear();
     this.emissiveRasterCache = null;
   }
 
@@ -222,14 +246,20 @@ export class CanvasRenderBackend implements RenderBackend {
   ): HTMLImageElement | null {
     let img = this.rasterImages.get(src);
     if (!img) {
+      const failedAtMs = this.rasterFailedAtMs.get(src);
+      if (failedAtMs !== undefined && performance.now() - failedAtMs < RASTER_RETRY_MS) {
+        return null;
+      }
       img = new Image();
       const report = options?.reportLoadFailure === true;
       img.onload = () => {
+        this.rasterFailedAtMs.delete(src);
         this.onRasterReady?.();
       };
       img.onerror = () => {
         console.error(`[libration:canvas] failed to load raster image: ${src}`);
         this.rasterImages.delete(src);
+        this.rasterFailedAtMs.set(src, performance.now());
         if (report) {
           this.onRasterImageLoadFailed?.(src);
         }
@@ -250,6 +280,20 @@ export class CanvasRenderBackend implements RenderBackend {
     return img;
   }
 
+  /** A loaded tile, or null while it is loading, has failed, or has to wait for a later frame. */
+  private detailTileImage(src: string): HTMLImageElement | null {
+    const img = this.ensureRasterImage(src);
+    if (!img || this.shownDetailTiles.has(src)) {
+      return img;
+    }
+    if (!this.mayDecodeTile) {
+      return null;
+    }
+    this.mayDecodeTile = false;
+    this.shownDetailTiles.add(src);
+    return img;
+  }
+
   private rasterLayerPlan(
     layer: RenderableLayerState,
     viewport: Viewport,
@@ -262,6 +306,9 @@ export class CanvasRenderBackend implements RenderBackend {
     const { width: w, height: h } = viewport;
     return buildBaseRasterMapRenderPlan({
       src: layer.data.src,
+      // Tiles are drawn over the whole image, so on a see-through layer both would show.
+      detail: layer.opacity >= 1 ? layer.data.detail : undefined,
+      devicePixelRatio: viewport.devicePixelRatio,
       viewportWidthPx: w,
       viewportHeightPx: h,
       camera,
@@ -270,6 +317,45 @@ export class CanvasRenderBackend implements RenderBackend {
       readabilityNightVeil01: layer.data.readability?.nightVeil01,
       overlayReadabilityLiftScale01: layer.data.readability?.overlayReadabilityLiftScale01,
     });
+  }
+
+  /** Night-light tiles as gray bytes, each decoded once when a zoomed view first needs it. */
+  private emissiveDetailTiles(detail: RasterDetail): EmissiveDetailTiles {
+    const decoded = new Map<string, Uint8Array>();
+    const unusable = new Set<string>();
+    return {
+      detail,
+      tile: (column, row) => {
+        const src = detailTileSrc(detail, column, row);
+        const kept = decoded.get(src);
+        if (kept) {
+          return kept;
+        }
+        if (unusable.has(src)) {
+          return "failed";
+        }
+        const img = this.ensureRasterImage(src);
+        if (!img) {
+          return this.rasterFailedAtMs.has(src) ? "failed" : "loading";
+        }
+        if (!this.mayDecodeTile) {
+          return "loading";
+        }
+        this.mayDecodeTile = false;
+        const pixels = rgbaBufferFromHtmlImage(img);
+        if (pixels?.width !== detail.tilePx || pixels.height !== detail.tilePx) {
+          unusable.add(src);
+          return "failed";
+        }
+        const gray = new Uint8Array(pixels.width * pixels.height);
+        for (let i = 0; i < gray.length; i++) {
+          gray[i] = pixels.rgba[i * 4]!;
+        }
+        decoded.set(src, gray);
+        this.rasterImages.delete(src);
+        return gray;
+      },
+    };
   }
 
   /**
@@ -319,7 +405,11 @@ export class CanvasRenderBackend implements RenderBackend {
         const img = this.ensureRasterImage(asset.src, { reportLoadFailure: false });
         const buf = img ? rgbaBufferFromHtmlImage(img) : null;
         if (buf) {
-          this.emissiveRasterCache = { assetId: emissiveCompositionAssetId, buf };
+          this.emissiveRasterCache = {
+            assetId: emissiveCompositionAssetId,
+            buf,
+            detailTiles: asset.detail ? this.emissiveDetailTiles(asset.detail) : null,
+          };
         }
         emissiveRaster = buf;
       }
@@ -341,6 +431,7 @@ export class CanvasRenderBackend implements RenderBackend {
       moonlightPolicy,
       emissiveNightLightsMode,
       emissiveRaster,
+      emissiveDetailTiles: this.emissiveRasterCache?.detailTiles ?? null,
       emissivePresentationIntensity,
       emissiveDriverExponent,
       cloudParticipationMode,

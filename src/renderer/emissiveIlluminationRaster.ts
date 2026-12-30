@@ -37,6 +37,22 @@ function linearLumaFromSrgb888(r: number, g: number, b: number): number {
   );
 }
 
+const LINEAR_BY_BYTE = Float64Array.from({ length: 256 }, (_, u8) => srgbByteToLinear(u8));
+
+export function linearLumaFromGrayByte(u8: number): number {
+  return LINEAR_BY_BYTE[u8]!;
+}
+
+export function linearLumaAt(buf: EmissiveRasterSampleBuffer, x: number, y: number): number {
+  const q = (y * buf.width + x) * 4;
+  const { rgba } = buf;
+  return (
+    0.2126 * LINEAR_BY_BYTE[rgba[q]!]! +
+    0.7152 * LINEAR_BY_BYTE[rgba[q + 1]!]! +
+    0.0722 * LINEAR_BY_BYTE[rgba[q + 2]!]!
+  );
+}
+
 /**
  * Default display-encoded luma lift for Black Marble–class JPEGs when config omits `driverExponent`.
  * Lower reveals faint lights more strongly; higher preserves hotspot tails.
@@ -44,7 +60,7 @@ function linearLumaFromSrgb888(r: number, g: number, b: number): number {
 export const EMISSIVE_JPEG_LUMA_TO_COMPOSITION_DRIVER_EXPONENT =
   DEFAULT_EMISSIVE_NIGHT_LIGHTS_DRIVER_EXPONENT;
 
-function linearLumaToCompositionDriver01(linearLuma: number, driverExponent: number): number {
+export function linearLumaToCompositionDriver01(linearLuma: number, driverExponent: number): number {
   if (!Number.isFinite(linearLuma) || linearLuma <= 0) {
     return 0;
   }
@@ -78,10 +94,11 @@ export function rgbaBufferFromHtmlImage(img: HTMLImageElement): EmissiveRasterSa
   }
   const w = img.naturalWidth;
   const h = img.naturalHeight;
+  // Read once and dropped, so it is not worth keeping on the GPU.
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
-  const c2d = canvas.getContext("2d");
+  const c2d = canvas.getContext("2d", { willReadFrequently: true });
   if (!c2d) {
     return null;
   }
@@ -168,7 +185,7 @@ export function emissiveRadianceGrid01(
     return kept.radiance01;
   }
   const radiance01 = new Float64Array(widthPx * heightPx);
-  const { width: srcW, height: srcH, rgba } = buf;
+  const { width: srcW, height: srcH } = buf;
   let p = 0;
   for (let j = 0; j < heightPx; j++) {
     const y0 = Math.floor((j / heightPx) * srcH);
@@ -179,8 +196,7 @@ export function emissiveRadianceGrid01(
       let sum = 0;
       for (let y = y0; y < y1; y++) {
         for (let x = x0; x < x1; x++) {
-          const q = (y * srcW + x) * 4;
-          sum += linearLumaFromSrgb888(rgba[q]!, rgba[q + 1]!, rgba[q + 2]!);
+          sum += linearLumaAt(buf, x, y);
         }
       }
       radiance01[p++] = linearLumaToCompositionDriver01(

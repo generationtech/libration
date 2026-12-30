@@ -12,6 +12,8 @@
  */
 
 import { describe, expect, it } from "vitest";
+import { existsSync } from "node:fs";
+import { detailTileSrc } from "../core/rasterDetail";
 import {
   DEFAULT_EMISSIVE_COMPOSITION_ASSET_ID,
   getEmissiveCompositionCatalogEntry,
@@ -32,6 +34,15 @@ describe("emissive composition asset resolver", () => {
     expect(a.extent).toEqual({ minLat: -90, maxLat: 90, minLon: -180, maxLon: 180 });
     expect(a.src).toMatch(/^\/maps\/composition\//);
     expect(a.transitionalPlaceholder).toBeUndefined();
+  });
+
+  it("has every detail tile of the default lights in the bundle", () => {
+    const { detail } = resolveEmissiveCompositionAsset(DEFAULT_EMISSIVE_COMPOSITION_ASSET_ID);
+    for (let row = 0; row < detail!.rows; row++) {
+      for (let column = 0; column < detail!.columns; column++) {
+        expect(existsSync(`public${detailTileSrc(detail!, column, row)}`)).toBe(true);
+      }
+    }
   });
 
   it("falls back to the default id for unknown and blank ids", () => {

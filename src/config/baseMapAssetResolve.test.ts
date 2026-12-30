@@ -12,10 +12,40 @@
  */
 
 import { describe, expect, it } from "vitest";
+import { existsSync } from "node:fs";
+import { detailTileSrc } from "../core/rasterDetail";
 import {
+  baseMapDetailForImageSrc,
   resolveEquirectBaseMapAsset,
   resolveEquirectBaseMapImageSrc,
 } from "./baseMapAssetResolve";
+
+describe("baseMapDetailForImageSrc", () => {
+  it("finds every tile of every month of the default map, and they are in the bundle", () => {
+    const patterns = new Set<string>();
+    for (let month = 0; month < 12; month++) {
+      const src = resolveEquirectBaseMapImageSrc("equirect-world-blue-marble-tb-v1", {
+        productInstantMs: Date.UTC(2024, month, 15),
+      });
+      const detail = baseMapDetailForImageSrc(src)!;
+      expect(detail.srcPattern).toContain(`/${String(month + 1).padStart(2, "0")}/`);
+      patterns.add(detail.srcPattern);
+      for (let row = 0; row < detail.rows; row++) {
+        for (let column = 0; column < detail.columns; column++) {
+          expect(existsSync(`public${detailTileSrc(detail, column, row)}`)).toBe(true);
+        }
+      }
+    }
+    expect(patterns.size).toBe(12);
+  });
+
+  it("finds none for a map without them", () => {
+    expect(baseMapDetailForImageSrc("/maps/world-equirectangular-political.jpg")).toBeUndefined();
+    expect(
+      baseMapDetailForImageSrc("/maps/variants/equirect-world-blue-marble-tb-v1/base.jpg"),
+    ).toBeUndefined();
+  });
+});
 
 describe("baseMapAssetResolve month-aware integration", () => {
   it("static families resolve the same path regardless of product instant", () => {

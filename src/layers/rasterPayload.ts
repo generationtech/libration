@@ -14,6 +14,7 @@
 export const EQUIRECTANGULAR_RASTER_KIND = "equirectangularRaster" as const;
 
 import type { BaseMapPresentationConfig } from "../config/baseMapPresentation";
+import type { RasterDetail } from "../core/rasterDetail";
 import type { OverlayReadabilityHints } from "./overlayReadabilityHints";
 import { isOverlayReadabilityHints } from "./overlayReadabilityHints";
 
@@ -24,6 +25,8 @@ import { isOverlayReadabilityHints } from "./overlayReadabilityHints";
 export interface EquirectangularRasterPayload {
   kind: typeof EQUIRECTANGULAR_RASTER_KIND;
   src: string;
+  /** Finer tiles of the same picture, drawn over it once the view is zoomed in far enough. */
+  detail?: RasterDetail;
   /**
    * Normalized per-family display tuning (same for all month rasters in a month-aware family).
    * The canvas backend maps B/C/S to a CSS `filter` and applies γ in a pixel pass when γ ≠ 1;

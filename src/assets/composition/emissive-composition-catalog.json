@@ -7,6 +7,13 @@
       "label": "VIIRS-style night lights (composition)",
       "shortDescription": "Linear emissive radiance field for upstream planetary illumination composition (not a base-map family).",
       "src": "/maps/composition/equirect-world-night-lights-viirs-v1.jpg",
+      "detail": {
+        "srcPattern": "/maps/detail/equirect-world-night-lights-viirs-v1/{column}-{row}.webp",
+        "columns": 8,
+        "rows": 4,
+        "tilePx": 1350,
+        "marginPx": 0
+      },
       "transitionalPlaceholder": false,
       "attribution": "NASA Earth Observatory / Visible Earth: VIIRS Black Marble 2016 (1° grayscale JPEG, 3600×1800). NASA media use policy applies. See docs/maps/MAP_ASSET_SOURCES.md."
     }
