@@ -140,7 +140,7 @@ export function MilkyWaySection(props: {
           disabled={!mutable}
           tabIndex={mutable ? 0 : -1}
           aria-label="Show Milky Way"
-          title="Zenith projection of the Galactic plane and approximate band. Not naked-eye visibility."
+          title="Where the Milky Way is directly overhead."
           onChange={
             mutable
               ? (e) => {
@@ -180,7 +180,7 @@ export function MilkyWaySection(props: {
           disabled={!mutable || childOff}
           tabIndex={mutable && !childOff ? 0 : -1}
           aria-label="Show Milky Way band"
-          title="Approximate celestial envelope around the Galactic plane. Not a photometric model."
+          title="The approximate width of the Milky Way."
           onChange={
             mutable
               ? (e) => {
@@ -195,7 +195,7 @@ export function MilkyWaySection(props: {
           className="config-input"
           disabled={!mutable || childOff || !pres.bandEnabled}
           aria-label="Band width"
-          title="Conservative Galactic-latitude half-width of the approximate band."
+          title="How far the band reaches either side of the plane."
           value={pres.bandWidth}
           onChange={
             mutable
@@ -221,7 +221,7 @@ export function MilkyWaySection(props: {
           disabled={!mutable || childOff || !pres.bandEnabled}
           tabIndex={mutable && !childOff && pres.bandEnabled ? 0 : -1}
           aria-label="Show band ribs"
-          title="Sparse cross-connectors that communicate band width and orientation."
+          title="Short lines across the band that show its width and direction."
           onChange={
             mutable
               ? (e) => {
@@ -326,7 +326,7 @@ export function MilkyWaySection(props: {
           disabled={!mutable || childOff}
           tabIndex={mutable && !childOff ? 0 : -1}
           aria-label="Show Galactic center"
-          title="Terrestrial subpoint where the Galactic center (l = 0°, b = 0°) is at zenith."
+          title="Where the Galactic center is directly overhead."
           onChange={
             mutable
               ? (e) => {
@@ -345,7 +345,7 @@ export function MilkyWaySection(props: {
           disabled={!mutable || childOff || !pres.galacticCenterEnabled}
           tabIndex={mutable && !childOff && pres.galacticCenterEnabled ? 0 : -1}
           aria-label="Show Galactic center label"
-          title="Map label for the Galactic center zenith subpoint."
+          title="Label the Galactic center on the map."
           onChange={
             mutable
               ? (e) => {
@@ -364,7 +364,7 @@ export function MilkyWaySection(props: {
           disabled={!mutable || childOff}
           tabIndex={mutable && !childOff ? 0 : -1}
           aria-label="Show Galactic anticenter"
-          title="Optional quieter marker where the Galactic anticenter (l = 180°, b = 0°) is at zenith."
+          title="A quieter marker where the Galactic anticenter is directly overhead."
           onChange={
             mutable
               ? (e) => {
@@ -412,7 +412,7 @@ export function MilkyWaySection(props: {
           disabled={!mutable || childOff}
           tabIndex={mutable && !childOff ? 0 : -1}
           aria-label="Show Galactic-center altitude contours"
-          title="Small circles of constant Galactic-center altitude around the current zenith subpoint."
+          title="Circles along which the Galactic center is equally high in the sky."
           onChange={
             mutable
               ? (e) => {
@@ -567,7 +567,7 @@ export function MilkyWaySection(props: {
           disabled={!mutable || childOff || !pres.visibilityContoursEnabled}
           tabIndex={mutable && !childOff && pres.visibilityContoursEnabled ? 0 : -1}
           aria-label="De-emphasize moonlight"
-          title="Moonlit segments are quieter using the existing moonlight model. Geometry is not removed."
+          title="Draw the lines more quietly where the Moon is bright."
           onChange={
             mutable
               ? (e) => {
@@ -578,7 +578,7 @@ export function MilkyWaySection(props: {
         />
       </ConfigControlRow>
       <p className="config-section__hint">
-        Moonlit segments are de-emphasized using the existing moonlight model.
+        Lines are drawn more quietly where the Moon is bright.
       </p>
       <ConfigControlRow label="Visibility color">
         <input
@@ -653,7 +653,7 @@ export function MilkyWaySection(props: {
           disabled={!mutable || !pres.viewingEventsEnabled}
           tabIndex={mutable && pres.viewingEventsEnabled ? 0 : -1}
           aria-label="Show viewing-event labels"
-          title="Upcoming and active map labels near the Galactic-center subpoint. Independent of ribbon and contours."
+          title="Map labels for current and upcoming viewing windows."
           onChange={
             mutable
               ? (e) => {

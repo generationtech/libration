@@ -77,20 +77,20 @@ export function MoonAndLibrationTopic(props: {
     <>
       <ConfigSelectRow<SublunarMarkerSizeId>
         label="Moon size"
-        title="Overall Moon glyph size. Does not change the Sun glyph."
+        title="How large the Moon is drawn."
         value={moon.size}
         options={SIZE_OPTIONS}
         onChange={editMoon && ((size) => editMoon({ size }))}
       />
       <ConfigCheckboxRow
         label="Moon libration"
-        title="Show the optical-libration mark inside the Moon glyph. Off restores the phase-only disc."
+        title="Show the libration mark on the Moon."
         checked={moon.librationEnabled}
         onChange={editMoon && ((librationEnabled) => editMoon({ librationEnabled }))}
       />
       <ConfigSelectRow<LibrationIndicatorStyleId>
         label="Libration style"
-        title="Ring or crosshair presentation of the same libration displacement."
+        title="Draw the mark as a ring or a crosshair."
         value={moon.librationStyle}
         options={STYLE_OPTIONS}
         onChange={editMoon && ((librationStyle) => editMoon({ librationStyle }))}
@@ -99,8 +99,8 @@ export function MoonAndLibrationTopic(props: {
         label="Libration orientation"
         title={
           observerCityMissing
-            ? "No valid reference city is selected; the mark uses map-oriented presentation until one is available."
-            : "Map-oriented keeps east/north axes. Observer-oriented rotates the mark into the terrestrial observer frame."
+            ? "No reference city is set, so the mark is map-oriented for now."
+            : "Map-oriented keeps north up. Observer-oriented turns the mark as seen from the reference city."
         }
         value={moon.librationOrientation}
         options={ORIENTATION_OPTIONS}
@@ -108,7 +108,7 @@ export function MoonAndLibrationTopic(props: {
       />
       <ConfigCheckboxRow
         label="Use reference city"
-        title="When Observer-oriented, use the Chrome reference city's latitude and longitude. Off, or no valid city, falls back to map-oriented presentation."
+        title="When Observer-oriented, turn the mark as seen from the reference city. Otherwise it is map-oriented."
         checked={moon.librationUseReferenceCity}
         disabled={!observerOriented}
         onChange={editMoon && ((librationUseReferenceCity) => editMoon({ librationUseReferenceCity }))}
@@ -128,7 +128,7 @@ export function MoonAndLibrationTopic(props: {
       />
       <ConfigSelectRow<LibrationMotionScaleId>
         label="Libration motion scale"
-        title="Visual displacement only. Does not change reported libration degrees."
+        title="How far the mark moves. The reported degrees do not change."
         value={moon.librationMotionScale}
         options={MOTION_SCALE_OPTIONS}
         onChange={editMoon && ((librationMotionScale) => editMoon({ librationMotionScale }))}

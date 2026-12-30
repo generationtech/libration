@@ -75,7 +75,7 @@ describe("DataTab demo time UX", () => {
       </DataTabTestHarness>,
     );
 
-    fireEvent.change(screen.getByRole("combobox", { name: "Data pipeline mode" }), {
+    fireEvent.change(screen.getByRole("combobox", { name: "Data mode" }), {
       target: { value: "demo" },
     });
 
@@ -83,7 +83,7 @@ describe("DataTab demo time UX", () => {
     expect(lastConfig!.data.demoTime.startIsoUtc).toBe("2022-05-04T15:30:00.000Z");
 
     vi.setSystemTime(new Date("2099-01-01T00:00:00.000Z"));
-    fireEvent.click(screen.getByRole("checkbox", { name: "Show data annotations when available" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Show data annotations" }));
 
     expect(lastConfig!.data.demoTime.startIsoUtc).toBe("2022-05-04T15:30:00.000Z");
   });
@@ -103,7 +103,7 @@ describe("DataTab demo time UX", () => {
       </DataTabTestHarness>,
     );
 
-    const modeSelect = screen.getByRole("combobox", { name: "Data pipeline mode" });
+    const modeSelect = screen.getByRole("combobox", { name: "Data mode" });
 
     fireEvent.change(modeSelect, { target: { value: "demo" } });
     expect(lastConfig!.data.demoTime.startIsoUtc).toBe("2021-01-01T12:00:00.000Z");
@@ -127,7 +127,7 @@ describe("DataTab demo time UX", () => {
 
     render(<DataTabTestHarness initial={initial} />);
 
-    fireEvent.change(screen.getByRole("combobox", { name: "Data pipeline mode" }), {
+    fireEvent.change(screen.getByRole("combobox", { name: "Data mode" }), {
       target: { value: "demo" },
     });
 
@@ -162,7 +162,7 @@ describe("DataTab demo time UX", () => {
       </DataTabTestHarness>,
     );
 
-    await user.selectOptions(screen.getByRole("combobox", { name: "Data pipeline mode" }), "demo");
+    await user.selectOptions(screen.getByRole("combobox", { name: "Data mode" }), "demo");
 
     const speedInput = screen.getByRole("spinbutton", { name: "Playback speed" });
     expect(speedInput).toHaveAttribute("min", String(DEMO_TIME_SPEED_MIN));
@@ -175,14 +175,14 @@ describe("DataTab demo time UX", () => {
     expect(lastConfig!.data.demoTime.speedMultiplier).toBe(DEMO_TIME_SPEED_MAX);
   });
 
-  it("describes optional live feeds as Layers-owned, default-off, with honest fixture policy", () => {
+  it("describes optional live feeds as Layers-owned, default-off, and hidden when unreachable", () => {
     const initial = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
     render(<DataTabTestHarness initial={initial} />);
     expect(
-      screen.getByText(/Live cloud, earthquake, and ISS feeds are optional Layers overlays/i),
+      screen.getByText(/Live clouds, earthquakes, and the ISS are turned on under Layers/i),
     ).toBeTruthy();
     expect(screen.getByText(/off by default/i)).toBeTruthy();
-    expect(screen.getByText(/never present fixture data as live/i)).toBeTruthy();
+    expect(screen.getByText(/hidden when its source cannot be reached/i)).toBeTruthy();
     expect(screen.queryByText(/Clouds use a bundled fixture/i)).toBeNull();
     expect(screen.queryByText(/No live network feeds/i)).toBeNull();
   });

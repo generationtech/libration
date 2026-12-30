@@ -75,13 +75,13 @@ const NOON_MIDNIGHT_EXPRESSION_MODES = [
 function labelForNoonMidnightExpressionMode(mode: HourMarkersNoonMidnightExpressionMode): string {
   switch (mode) {
     case "textWords":
-      return "Words (NOON / MIDNIGHT)";
+      return "Words";
     case "boxedNumber":
       return "Boxed number";
     case "solarLunarPictogram":
-      return "Sun / moon pictogram";
+      return "Sun and moon";
     case "semanticGlyph":
-      return "Semantic diamond glyph";
+      return "Diamond";
     default: {
       const _exhaustive: never = mode;
       return _exhaustive;
@@ -197,13 +197,13 @@ function RealizationSection({
   const realizationSelectDisabled = authoringOff;
   return (
     <>
-      <ConfigControlRow label="Realization kind">
+      <ConfigControlRow label="Style">
         <select
           className="config-input"
           data-testid="chrome-hour-marker-realization-kind-select"
           value={authoredRealizationKind}
           disabled={realizationSelectDisabled}
-          aria-label="Top-band hour marker realization kind"
+          aria-label="Hour marker style"
           onChange={
             wired && entriesAreaEnabled && updateConfig
               ? (e) => {
@@ -222,7 +222,7 @@ function RealizationSection({
       </ConfigControlRow>
       {utcTapeTextOnly ? (
         <p className="config-section__hint" data-testid="chrome-hour-marker-utc-text-only-hint">
-          UTC mode uses text-only hour indicators.
+          In UTC, hours are always shown as numbers.
         </p>
       ) : null}
     </>
@@ -255,7 +255,7 @@ function AppearanceSection({
             className="config-input"
             value={fontId ?? ""}
             disabled={authoringOff}
-            aria-label="Font for top-band hour disk numerals"
+            aria-label="Hour marker font"
             onChange={
               wired && entriesAreaEnabled && updateConfig
                 ? (e) => {
@@ -288,7 +288,7 @@ function AppearanceSection({
                 : undefined
             }
           >
-            <option value="">Default (typography role)</option>
+            <option value="">Default</option>
             <option value={PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID}>
               {PRODUCT_TEXT_RENDERER_DEFAULT_SELECT_LABEL}
             </option>
@@ -299,15 +299,15 @@ function AppearanceSection({
             ))}
           </select>
         </ConfigControlRow>
-        <ConfigControlRow label="Hour marker color (optional)">
+        <ConfigControlRow label="Hour marker color">
           <input
             type="color"
             className="config-input"
-            aria-label="Top-band hour marker color"
+            aria-label="Hour marker color"
             title={
               textColor === undefined
-                ? "No color override — picker shows a neutral placeholder"
-                : "Custom color for top-band hour markers"
+                ? "Using the default color — pick to change it"
+                : "Color of the hour markers"
             }
             value={textColor ?? TOP_BAND_HOUR_MARKER_COLOR_INPUT_PLACEHOLDER}
             disabled={authoringOff}
@@ -335,7 +335,7 @@ function AppearanceSection({
           <button
             type="button"
             className="config-input"
-            aria-label="Clear hour marker color override"
+            aria-label="Use the default color for hour markers"
             disabled={authoringOff || textColor === undefined}
             onClick={
               wired && entriesAreaEnabled && updateConfig
@@ -359,7 +359,7 @@ function AppearanceSection({
                 : undefined
             }
           >
-            Use default colors
+            Default
           </button>
         </ConfigControlRow>
       </>
@@ -372,12 +372,12 @@ function AppearanceSection({
     const face = r.appearance.faceColor;
     return (
       <>
-        <ConfigControlRow label="Hand color (optional)">
+        <ConfigControlRow label="Hand color">
           <input
             type="color"
             className="config-input"
-            aria-label="Top-band analog hour marker hand color"
-            title={hand === undefined ? "No hand color override" : "Hand stroke color"}
+            aria-label="Clock marker hand color"
+            title={hand === undefined ? "Using the default color — pick to change it" : "Color of the clock hands"}
             value={hand ?? TOP_BAND_HOUR_MARKER_COLOR_INPUT_PLACEHOLDER}
             disabled={authoringOff}
             onChange={
@@ -405,7 +405,7 @@ function AppearanceSection({
           <button
             type="button"
             className="config-input"
-            aria-label="Clear analog hand color override"
+            aria-label="Use the default color for clock hands"
             disabled={authoringOff || hand === undefined}
             onClick={
               wired && entriesAreaEnabled && updateConfig
@@ -431,12 +431,12 @@ function AppearanceSection({
             Default
           </button>
         </ConfigControlRow>
-        <ConfigControlRow label="Face color (optional)">
+        <ConfigControlRow label="Face color">
           <input
             type="color"
             className="config-input"
-            aria-label="Top-band analog hour marker face color"
-            title={face === undefined ? "No face color override" : "Clock face fill color"}
+            aria-label="Clock marker face color"
+            title={face === undefined ? "Using the default color — pick to change it" : "Color of the clock face"}
             value={face ?? TOP_BAND_HOUR_MARKER_COLOR_INPUT_PLACEHOLDER}
             disabled={authoringOff}
             onChange={
@@ -464,7 +464,7 @@ function AppearanceSection({
           <button
             type="button"
             className="config-input"
-            aria-label="Clear analog face color override"
+            aria-label="Use the default color for the clock face"
             disabled={authoringOff || face === undefined}
             onClick={
               wired && entriesAreaEnabled && updateConfig
@@ -500,12 +500,12 @@ function AppearanceSection({
     const face = r.appearance.faceColor;
     return (
       <>
-        <ConfigControlRow label="Line color (optional)">
+        <ConfigControlRow label="Line color">
           <input
             type="color"
             className="config-input"
-            aria-label="Top-band radial line hour marker line color"
-            title={line === undefined ? "No line color override" : "Radial line stroke color"}
+            aria-label="Line marker line color"
+            title={line === undefined ? "Using the default color — pick to change it" : "Color of the line"}
             value={line ?? TOP_BAND_HOUR_MARKER_COLOR_INPUT_PLACEHOLDER}
             disabled={authoringOff}
             onChange={
@@ -533,7 +533,7 @@ function AppearanceSection({
           <button
             type="button"
             className="config-input"
-            aria-label="Clear radial line stroke color override"
+            aria-label="Use the default color for the line"
             disabled={authoringOff || line === undefined}
             onClick={
               wired && entriesAreaEnabled && updateConfig
@@ -559,12 +559,12 @@ function AppearanceSection({
             Default
           </button>
         </ConfigControlRow>
-        <ConfigControlRow label="Face color (optional)">
+        <ConfigControlRow label="Face color">
           <input
             type="color"
             className="config-input"
-            aria-label="Top-band radial line hour marker face color"
-            title={face === undefined ? "No face color override" : "Disk fill behind the radial line"}
+            aria-label="Line marker face color"
+            title={face === undefined ? "Using the default color — pick to change it" : "Color of the disk behind the line"}
             value={face ?? TOP_BAND_HOUR_MARKER_COLOR_INPUT_PLACEHOLDER}
             disabled={authoringOff}
             onChange={
@@ -592,7 +592,7 @@ function AppearanceSection({
           <button
             type="button"
             className="config-input"
-            aria-label="Clear radial line face color override"
+            aria-label="Use the default color for the disk behind the line"
             disabled={authoringOff || face === undefined}
             onClick={
               wired && entriesAreaEnabled && updateConfig
@@ -629,12 +629,12 @@ function AppearanceSection({
     const fill = r.appearance.fillColor;
     return (
       <>
-        <ConfigControlRow label="Edge color (optional)">
+        <ConfigControlRow label="Edge color">
           <input
             type="color"
             className="config-input"
-            aria-label="Top-band radial wedge hour marker edge color"
-            title={edge === undefined ? "No edge color override" : "Wedge outline / edge ink"}
+            aria-label="Wedge marker edge color"
+            title={edge === undefined ? "Using the default color — pick to change it" : "Color of the wedge outline"}
             value={edge ?? TOP_BAND_HOUR_MARKER_COLOR_INPUT_PLACEHOLDER}
             disabled={authoringOff}
             onChange={
@@ -662,7 +662,7 @@ function AppearanceSection({
           <button
             type="button"
             className="config-input"
-            aria-label="Clear radial wedge edge color override"
+            aria-label="Use the default color for the wedge outline"
             disabled={authoringOff || edge === undefined}
             onClick={
               wired && entriesAreaEnabled && updateConfig
@@ -688,12 +688,12 @@ function AppearanceSection({
             Default
           </button>
         </ConfigControlRow>
-        <ConfigControlRow label="Face color (optional)">
+        <ConfigControlRow label="Face color">
           <input
             type="color"
             className="config-input"
-            aria-label="Top-band radial wedge hour marker face color"
-            title={face === undefined ? "No face color override" : "Full disk behind the wedge annulus"}
+            aria-label="Wedge marker face color"
+            title={face === undefined ? "Using the default color — pick to change it" : "Color of the disk behind the wedge"}
             value={face ?? TOP_BAND_HOUR_MARKER_COLOR_INPUT_PLACEHOLDER}
             disabled={authoringOff}
             onChange={
@@ -721,7 +721,7 @@ function AppearanceSection({
           <button
             type="button"
             className="config-input"
-            aria-label="Clear radial wedge face color override"
+            aria-label="Use the default color for the disk behind the wedge"
             disabled={authoringOff || face === undefined}
             onClick={
               wired && entriesAreaEnabled && updateConfig
@@ -747,12 +747,12 @@ function AppearanceSection({
             Default
           </button>
         </ConfigControlRow>
-        <ConfigControlRow label="Wedge fill (optional)">
+        <ConfigControlRow label="Wedge color">
           <input
             type="color"
             className="config-input"
-            aria-label="Top-band radial wedge hour marker wedge fill color"
-            title={fill === undefined ? "No wedge fill override" : "Wedge annulus interior fill"}
+            aria-label="Wedge marker wedge color"
+            title={fill === undefined ? "Using the default color — pick to change it" : "Color inside the wedge"}
             value={fill ?? TOP_BAND_HOUR_MARKER_COLOR_INPUT_PLACEHOLDER}
             disabled={authoringOff}
             onChange={
@@ -780,7 +780,7 @@ function AppearanceSection({
           <button
             type="button"
             className="config-input"
-            aria-label="Clear radial wedge annulus fill color override"
+            aria-label="Use the default color inside the wedge"
             disabled={authoringOff || fill === undefined}
             onClick={
               wired && entriesAreaEnabled && updateConfig
@@ -842,7 +842,7 @@ function LayoutSection({ hourMarkers, wired, updateConfig, entriesAreaEnabled }:
           max={2}
           step={0.05}
           disabled={authoringOff}
-          aria-label="Hour marker size multiplier"
+          aria-label="Hour marker size"
           value={sm}
           onChange={
             wired && entriesAreaEnabled && updateConfig
@@ -863,7 +863,7 @@ function LayoutSection({ hourMarkers, wired, updateConfig, entriesAreaEnabled }:
           {sm.toFixed(2)}×
         </span>
       </ConfigControlRow>
-      <ConfigControlRow label="Content row padding (top)">
+      <ConfigControlRow label="Space above">
         <input
           type="number"
           className="config-input"
@@ -871,7 +871,7 @@ function LayoutSection({ hourMarkers, wired, updateConfig, entriesAreaEnabled }:
           max={HOUR_MARKER_CONTENT_ROW_PADDING_MAX_PX}
           step={0.5}
           disabled={authoringOff}
-          aria-label="Top padding of the hour-marker content row inside the disk strip, in pixels; leave empty for automatic"
+          aria-label="Space above the hour markers, in pixels; leave empty for automatic"
           placeholder="Auto"
           value={padTop ?? ""}
           onChange={
@@ -904,7 +904,7 @@ function LayoutSection({ hourMarkers, wired, updateConfig, entriesAreaEnabled }:
           px (empty = auto)
         </span>
       </ConfigControlRow>
-      <ConfigControlRow label="Content row padding (bottom)">
+      <ConfigControlRow label="Space below">
         <input
           type="number"
           className="config-input"
@@ -912,7 +912,7 @@ function LayoutSection({ hourMarkers, wired, updateConfig, entriesAreaEnabled }:
           max={HOUR_MARKER_CONTENT_ROW_PADDING_MAX_PX}
           step={0.5}
           disabled={authoringOff}
-          aria-label="Bottom padding of the hour-marker content row inside the disk strip, in pixels; leave empty for automatic"
+          aria-label="Space below the hour markers, in pixels; leave empty for automatic"
           placeholder="Auto"
           value={padBottom ?? ""}
           onChange={
@@ -969,12 +969,12 @@ function NoonMidnightSection({ hourMarkers, wired, updateConfig, entriesAreaEnab
 
   return (
     <>
-      <ConfigControlRow label="Customize noon / midnight">
+      <ConfigControlRow label="Mark noon and midnight">
         <input
           type="checkbox"
           className="config-input config-input--checkbox"
           disabled={authoringOff}
-          aria-label="Customize noon and midnight indicator entries"
+          aria-label="Mark noon and midnight"
           checked={enabled}
           onChange={
             wired && entriesAreaEnabled && updateConfig
@@ -1000,11 +1000,11 @@ function NoonMidnightSection({ hourMarkers, wired, updateConfig, entriesAreaEnab
         />
       </ConfigControlRow>
       {enabled ? (
-        <ConfigControlRow label="Noon / midnight expression">
+        <ConfigControlRow label="Noon and midnight style">
           <select
             className="config-input"
             disabled={authoringOff}
-            aria-label="Noon and midnight expression mode"
+            aria-label="Noon and midnight style"
             value={mode}
             onChange={
               wired && entriesAreaEnabled && updateConfig
@@ -1064,14 +1064,14 @@ export function HourMarkersEditor({ config, updateConfig }: HourMarkersEditorPro
   return (
     <>
       <fieldset className="config-fieldset config-fieldset--plain">
-        <legend className="config-fieldset__legend">Area visibility</legend>
-        <ConfigControlRow label="24-hour indicator entries">
+        <legend className="config-fieldset__legend">Visibility</legend>
+        <ConfigControlRow label="Show hour markers">
           <input
             type="checkbox"
             className="config-input config-input--checkbox"
             checked={entriesAreaEnabled}
             disabled={!wired}
-            aria-label="Show 24-hour indicator entries area above the tick tape"
+            aria-label="Show hour markers"
             onChange={
               wired && updateConfig
                 ? (e) => {
@@ -1087,16 +1087,16 @@ export function HourMarkersEditor({ config, updateConfig }: HourMarkersEditorPro
         </ConfigControlRow>
       </fieldset>
       <fieldset className="config-fieldset config-fieldset--plain">
-        <legend className="config-fieldset__legend">Indicator entries area</legend>
+        <legend className="config-fieldset__legend">Background</legend>
         <ConfigControlRow label="Background color">
           <input
             type="color"
             className="config-input"
-            aria-label="24-hour indicator entries area background color"
+            aria-label="Hour marker row background color"
             title={
               hourMarkers.indicatorEntriesAreaBackgroundColor === undefined
-                ? "Default instrument bed color — pick to override"
-                : "Background for the indicator entries row only"
+                ? "Using the default color — pick to change it"
+                : "Color behind the hour markers"
             }
             value={
               hourMarkers.indicatorEntriesAreaBackgroundColor ??
@@ -1117,7 +1117,7 @@ export function HourMarkersEditor({ config, updateConfig }: HourMarkersEditorPro
           <button
             type="button"
             className="config-input"
-            aria-label="Reset indicator entries area background to default"
+            aria-label="Use the default background for the hour marker row"
             disabled={
               !wired || !entriesAreaEnabled || hourMarkers.indicatorEntriesAreaBackgroundColor === undefined
             }
@@ -1139,7 +1139,7 @@ export function HourMarkersEditor({ config, updateConfig }: HourMarkersEditorPro
         </ConfigControlRow>
       </fieldset>
       <fieldset className="config-fieldset config-fieldset--plain">
-        <legend className="config-fieldset__legend">Realization</legend>
+        <legend className="config-fieldset__legend">Style</legend>
         <Fragment key={`hm-realization-${realizationUiKey}`}>
           <RealizationSection {...baseProps} />
           <NoonMidnightSection {...baseProps} />

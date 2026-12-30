@@ -39,7 +39,7 @@ const PER_LAYER_WORDING: Record<
   subsolarMarker: { name: "Subsolar marker", target: "the subsolar marker" },
   sublunarMarker: { name: "Sublunar marker", target: "the sublunar marker" },
   cityPins: { name: "City pins", target: "city pins" },
-  staticEquirectOverlay: { name: "Static equirect", target: "static equirect rasters" },
+  staticEquirectOverlay: { name: "Map image", target: "the map image overlay" },
 };
 
 type EditReadability = (patch: Partial<SceneOverlayReadabilityPresentationConfig>) => void;
@@ -84,7 +84,6 @@ function PerLayerRows(props: {
 }): ReactElement {
   const { layer, scene, edit } = props;
   const { name, target, accessibleName = name } = PER_LAYER_WORDING[layer];
-  const slug = (layer === "grid" ? "grid" : name.toLowerCase()).replace(/ /g, "-");
   const editLayer: EditReadability | undefined =
     edit && ((patch) => edit((s) => applyPerLayerOverlayReadabilityToScene(s, layer, patch)));
   const row = (label: string, ariaLabel: string, title: string) => ({
@@ -99,20 +98,20 @@ function PerLayerRows(props: {
         presentation={perLayerOverlayReadabilityFromScene(scene, layer)}
         edit={editLayer}
         veil={row(
-          `${name} overlay veil (pilot)`,
-          `${accessibleName} overlay readability veil scale`,
-          `Extra veil multiplier for ${target} only, applied after global overlay readability (1 = default).`,
+          `${name} night emphasis`,
+          `${accessibleName} night emphasis`,
+          `Applies to ${target} only, on top of the values above. 1 is the default.`,
         )}
         lift={row(
-          `${name} overlay lift (pilot)`,
-          `${accessibleName} overlay lift multiplier`,
-          `Extra lift multiplier for ${target} only, applied after global overlay readability (1 = default).`,
+          `${name} contrast`,
+          `${accessibleName} contrast`,
+          `Applies to ${target} only, on top of the values above. 1 is the default.`,
         )}
       />
       <ConfigButtonRow
-        label={`${name} overlay readability (pilot)`}
-        title={`Clear ${slug}-only veil/lift overrides (does not change global overlay readability).`}
-        text={`Reset ${name.toLowerCase()} overlay readability`}
+        label={`${name}`}
+        title={`Return the two values above to their defaults.`}
+        text={`Reset ${name.toLowerCase()}`}
         onClick={editLayer && (() => editLayer(DEFAULT_SCENE_OVERLAY_READABILITY_PRESENTATION))}
       />
     </>
@@ -127,27 +126,27 @@ export function AdvancedTopic(props: { scene: SceneConfig; edit?: EditScene }): 
         presentation={scene.overlayReadability.presentation}
         edit={edit && ((patch) => edit((s) => applyOverlayReadabilityToScene(s, patch)))}
         veil={{
-          label: "Overlay readability veil scale",
-          ariaLabel: "Overlay combined readability veil scale",
-          valueAriaLabel: "Overlay veil scale value",
+          label: "Night emphasis",
+          ariaLabel: "Overlay night emphasis",
+          valueAriaLabel: "Overlay night emphasis value",
           title:
-            "Scales subsolar + emissive-policy combined veil for grids, markers, pins, and static equirect overlays (0 = minimum; 1 = default; up to 1.5).",
+            "How much overlays strengthen on the night side. 1 is the default.",
         }}
         lift={{
-          label: "Overlay lift multiplier",
-          ariaLabel: "Overlay substrate lift multiplier",
-          valueAriaLabel: "Overlay lift multiplier value",
+          label: "Overlay contrast",
+          ariaLabel: "Overlay contrast",
+          valueAriaLabel: "Overlay contrast value",
           title:
-            "Multiplies substrate-derived overlay lift scale before clamp (1 = default; lower reduces stroke and cssFilter lift on bright bases).",
+            "How strongly overlays thicken and brighten to stand out from the map. 1 is the default.",
         }}
       />
       {SCENE_OVERLAY_READABILITY_PER_LAYER_PILOT_KEYS.map((layer) => (
         <PerLayerRows key={layer} layer={layer} scene={scene} edit={edit} />
       ))}
       <ConfigButtonRow
-        label="Overlay readability tuning"
-        title="Reset global veil/lift and clear all per-layer pilot overrides (all 1 / 1)."
-        text="Reset overlay readability"
+        label="All overlays"
+        title="Return every value on this page to its default."
+        text="Reset all overlays"
         onClick={
           edit &&
           (() =>

@@ -6,7 +6,7 @@ Feature checklist for [visual verification](../VISUAL_VERIFICATION.md). Scenario
 
 DEV `?scenario=` fixtures force Clouds, Earthquakes, ISS orbital track, and cloud participation **off**, except the named presentation scenarios that turn their own overlay on (`clouds`, `earthquake-presentation`, `iss-presentation`). That isolation is intentional and applies only when a scenario is applied.
 
-To verify those three overlays live, use **ordinary non-scenario** current-time mode with the network enabled (`./dev shot --online`, no scenario, enabling the overlay through `--do` steps or a `visual-run --online` script). Enable one Layer masters checkbox at a time, wait for acquisition, then confirm a visible map change without toggling unrelated controls. Classify each source as live-provider success, stale live, or unavailable. Production must never look live when the data is a fixture. Clouds status must use an observation-age range (for example `Clouds · observations 5–17 min old`), not “live · now”. Disable must remove the presentation; re-enable must show it again.
+To verify those three overlays live, use **ordinary non-scenario** current-time mode with the network enabled (`./dev shot --online`, no scenario, enabling the overlay through `--do` steps or a `visual-run --online` script). Enable one Show or hide checkbox at a time, wait for acquisition, then confirm a visible map change without toggling unrelated controls. Classify each source as live-provider success, stale live, or unavailable. Production must never look live when the data is a fixture. Clouds status must use an observation-age range (for example `Clouds · observations 5–17 min old`), not “live · now”. Disable must remove the presentation; re-enable must show it again.
 
 Do not treat a DEV scenario session as evidence that live layers work.
 
@@ -16,7 +16,7 @@ The current-observation IR overlay is the production Clouds path. India/Mumbai h
 
 Ordinary non-scenario current time (`http://localhost:1420/` with no `?scenario=`):
 
-1. Open Config → Layers → Layer masters. Check **Clouds**. Expect “Clouds loading…” then a best-current composition (for example `Clouds · observations 8–70 min old` or `Clouds · mixed freshness · 8m–3h old` if the ring backstop is visible). Adjacent sectors may have different observation times; a storm-edge mismatch at a source seam is not automatically a defect. Unavailable is allowed. A black world, rainbow CTT, unlabeled fixture, or a forced common mosaic timestamp is a failure.
+1. Open Config → Layers → Show or hide. Check **Clouds**. Expect “Clouds loading…” then a best-current composition (for example `Clouds · observations 8–70 min old` or `Clouds · mixed freshness · 8m–3h old` if the ring backstop is visible). Adjacent sectors may have different observation times; a storm-edge mismatch at a source seam is not automatically a defect. Unavailable is allowed. A black world, rainbow CTT, unlabeled fixture, or a forced common mosaic timestamp is a failure.
 2. Open Layers → Weather. Factory Cloud opacity **0.42**. Status is an observation-age **range** of visible components only. Optional “Observation times” lists GOES-East/West, Meteosat, Himawari (and the ring only when it owns composed pixels). Attribution mentions EUMETSAT and NASA GIBS. No source selector or sync-mode control.
 3. Confirm white/gray translucent cloud structures over Americas, Europe, Africa, Asia, Oceania, Atlantic, and Indian Ocean; polar holes stay transparent (base map visible, not black, not inferred clear sky). Clear ocean and warm land should not wear a broad pale veil; major frontal systems and deep convection should remain obvious. Some warm low cloud / thin cirrus may be weaker (intentional conservative default).
 4. Opacity low (~0.15) / factory / high (~0.80): derived cloud alpha still multiplies; geography remains readable at factory **0.42**. Do not lower opacity to hide wash.
@@ -34,7 +34,7 @@ Use `http://localhost:1420/?scenario=clouds` when live WMS is unavailable. Confi
 
 Ordinary non-scenario current time, **new process** (`http://localhost:1420/` with no `?scenario=`, ISS unchecked at factory defaults):
 
-1. Open Config → Layers → Layer masters.
+1. Open Config → Layers → Show or hide.
 2. Check ISS orbital track. Do not wait for a 2-hour tick, resize, or unrelated edit.
 3. Expect a concise “ISS orbital track is loading…” hint while there is no usable in-memory TLE.
 4. Within a few seconds of a responsive live TLE (or about one 8 s primary timeout plus secondary latency when CelesTrak hangs): ISS marker/track on the map, loading hint gone. Or, promptly, “ISS orbital track is unavailable.” with no fixture orbit.
@@ -47,7 +47,7 @@ Every harness run is a fresh process and a fresh page load, so React StrictMode 
 
 Ordinary non-scenario current time (`http://localhost:1420/` with no `?scenario=`):
 
-1. Open Config → Layers → Layer masters. Check Earthquakes. Expect “Earthquake data loading…” then either live (optionally with snapshot age) or unavailable. Four canned worldwide quakes must not appear as live.
+1. Open Config → Layers → Show or hide. Check Earthquakes. Expect “Earthquake data loading…” then either live (optionally with snapshot age) or unavailable. Four canned worldwide quakes must not appear as live.
 2. Open Layers → Earthquakes. Factory: Minimum magnitude 2.5+, Maximum age 24 hours, Earthquakes only on, Show earthquake labels on, Label minimum magnitude 4.0+, Show label on hover on. The map should read as a global earthquake map, not a wall of micro-event titles. M4+ events stay labeled; smaller visible markers are unlabeled until hovered.
 3. Change Minimum magnitude and Label minimum magnitude: markers/labels update on the next frame with no USGS refetch.
 4. Set Maximum age to 1 hour: only recent markers remain; no refetch. Hover only those remaining markers.
@@ -86,7 +86,7 @@ Ordinary non-scenario current time (`http://localhost:1420/`, no `?scenario=`):
 Historical Demo (for example 2017-08-21) with those three still checked:
 
 - Earthquakes, Clouds overlay, and ISS must disappear. Fixture must not substitute. Physical cloud illumination participation stays off either way.
-- Layer masters checkboxes stay checked. Hint: “Live-only data is hidden while viewing another product time.”
+- Show or hide checkboxes stay checked. Hint: “Live data is hidden while another time is shown.”
 - Return to current time (static mode or Demo reset to near-now) without re-toggling: the three sources restore.
 
 ## ISS live external comparison

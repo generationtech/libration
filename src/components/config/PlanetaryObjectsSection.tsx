@@ -107,7 +107,7 @@ export function PlanetaryObjectsSection(props: {
       })}
 
       <p className="config-section__hint">Current position</p>
-      <ConfigControlRow label="Show current planetary subpoints">
+      <ConfigControlRow label="Show current positions">
         <input
           type="checkbox"
           className="config-input config-input--checkbox"
@@ -115,8 +115,8 @@ export function PlanetaryObjectsSection(props: {
           readOnly={!mutable}
           disabled={!mutable}
           tabIndex={mutable ? 0 : -1}
-          aria-label="Show current planetary subpoints"
-          title="Current overhead glyphs and labels. Tracks and loci stay independent."
+          aria-label="Show current positions"
+          title="Mark where each planet is directly overhead now."
           onChange={
             mutable
               ? (e) => {
@@ -135,7 +135,7 @@ export function PlanetaryObjectsSection(props: {
           disabled={!mutable}
           tabIndex={mutable ? 0 : -1}
           aria-label="Show planet labels"
-          title="Name labels next to current planetary glyphs."
+          title="Name each planet on the map."
           onChange={
             mutable
               ? (e) => {
@@ -145,12 +145,12 @@ export function PlanetaryObjectsSection(props: {
           }
         />
       </ConfigControlRow>
-      <ConfigControlRow label="Glyph">
+      <ConfigControlRow label="Symbol">
         <select
           className="config-input"
           disabled={!mutable}
-          aria-label="Planet glyph"
-          title="Shared glyph for all enabled planets."
+          aria-label="Planet symbol"
+          title="The symbol used for every planet."
           value={pres.glyphType}
           onChange={
             mutable
@@ -167,12 +167,12 @@ export function PlanetaryObjectsSection(props: {
           ))}
         </select>
       </ConfigControlRow>
-      <ConfigControlRow label="Planet glyph size">
+      <ConfigControlRow label="Planet symbol size">
         <select
           className="config-input"
           disabled={!mutable}
-          aria-label="Planet glyph size"
-          title="Shared size for all planetary glyphs."
+          aria-label="Planet symbol size"
+          title="The size of every planet symbol."
           value={pres.glyphSize}
           onChange={
             mutable
@@ -219,7 +219,7 @@ export function PlanetaryObjectsSection(props: {
           disabled={!mutable || trackOff}
           tabIndex={mutable && !trackOff ? 0 : -1}
           aria-label="Planet track past"
-          title="Show the subplanet track before the current product time."
+          title="Show the track before the time shown."
           onChange={
             mutable
               ? (e) => {
@@ -234,7 +234,7 @@ export function PlanetaryObjectsSection(props: {
           className="config-input"
           disabled={!mutable || pastOff}
           aria-label="Planet past horizon"
-          title="How far before the current product time to draw the past track."
+          title="How far before the time shown to draw the past track."
           value={pres.groundTracks.pastHorizon}
           onChange={
             mutable
@@ -264,7 +264,7 @@ export function PlanetaryObjectsSection(props: {
           disabled={!mutable || trackOff}
           tabIndex={mutable && !trackOff ? 0 : -1}
           aria-label="Planet track future"
-          title="Show the subplanet track after the current product time."
+          title="Show the track after the time shown."
           onChange={
             mutable
               ? (e) => {
@@ -279,7 +279,7 @@ export function PlanetaryObjectsSection(props: {
           className="config-input"
           disabled={!mutable || futureOff}
           aria-label="Planet future horizon"
-          title="How far after the current product time to draw the future track."
+          title="How far after the time shown to draw the future track."
           value={pres.groundTracks.futureHorizon}
           onChange={
             mutable
@@ -345,7 +345,7 @@ export function PlanetaryObjectsSection(props: {
               disabled={!mutable || locusOff}
               tabIndex={mutable && !locusOff ? 0 : -1}
               aria-label={`${meta.displayName} locus`}
-              title={`Daily same-time subpoint trace for ${meta.displayName}. Hidden while the body is off.`}
+              title={`The daily overhead points of ${meta.displayName}. Hidden while the body is off.`}
               onChange={
                 mutable
                   ? (e) => {
@@ -440,7 +440,7 @@ export function PlanetaryObjectsSection(props: {
               className="config-input"
               disabled={!mutable || colorOff}
               aria-label={`${meta.displayName} color`}
-              title={`Color for ${meta.displayName} glyph, label, track, and locus.`}
+              title={`Color for ${meta.displayName} symbol, label, track, and locus.`}
               value={body.color}
               onChange={
                 mutable

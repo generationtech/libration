@@ -34,15 +34,15 @@ export const DEFAULT_CHROME_TOPIC: ChromeTopicId = "referenceAndClock";
 export function labelForChromeTopic(id: ChromeTopicId): string {
   switch (id) {
     case "referenceAndClock":
-      return "Reference & clock";
+      return "Reference time";
     case "bottomHud":
-      return "Bottom HUD";
+      return "Clock readout";
     case "hourIndicators":
-      return "Hour indicators";
+      return "Hour markers";
     case "tickTape":
-      return "Tick tape";
+      return "Tick marks";
     case "natoTimezone":
-      return "NATO time zones";
+      return "Zone letters";
     default: {
       const _exhaustive: never = id;
       return _exhaustive;
@@ -53,15 +53,15 @@ export function labelForChromeTopic(id: ChromeTopicId): string {
 export function descriptionForChromeTopic(id: ChromeTopicId): string {
   switch (id) {
     case "referenceAndClock":
-      return "One instant and one reference frame: civil date and time follow the IANA zone; the top strip read point follows the meridian policy. Hour label style is formatting only — it does not move tape geometry or change which instant is shown.";
+      return "The time zone the clocks follow, and the meridian the top band is read at.";
     case "bottomHud":
-      return "Lower-left instrument text (not map layers): civil date in the reference-city timezone; time row follows the global hour-label mode. Size and font apply to this readout.";
+      return "The date and time at the lower left. It follows the reference time zone and hour format.";
     case "hourIndicators":
       return "The numbers in the top band. The hour format changes only the labels, and UTC labels are always text.";
     case "tickTape":
       return "The tick marks under the hour numbers.";
     case "natoTimezone":
-      return "The row of zone letters below the ticks.";
+      return "The NATO time zone letters below the ticks.";
     default: {
       const _exhaustive: never = id;
       return _exhaustive;

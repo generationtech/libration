@@ -99,7 +99,7 @@ describe("HourMarkersEditor structured authoring", () => {
       </HourMarkersHarness>,
     );
 
-    fireEvent.change(screen.getByRole("combobox", { name: /Top-band hour marker realization kind/i }), {
+    fireEvent.change(screen.getByRole("combobox", { name: /Hour marker style/i }), {
       target: { value: "radialLine" },
     });
 
@@ -121,7 +121,7 @@ describe("HourMarkersEditor structured authoring", () => {
       </HourMarkersHarness>,
     );
 
-    fireEvent.change(screen.getByRole("combobox", { name: /Font for top-band hour disk numerals/i }), {
+    fireEvent.change(screen.getByRole("combobox", { name: /Hour marker font/i }), {
       target: { value: "computer" },
     });
 
@@ -146,7 +146,7 @@ describe("HourMarkersEditor structured authoring", () => {
       </HourMarkersHarness>,
     );
 
-    fireEvent.change(screen.getByRole("combobox", { name: /Top-band hour marker realization kind/i }), {
+    fireEvent.change(screen.getByRole("combobox", { name: /Hour marker style/i }), {
       target: { value: "radialWedge" },
     });
 
@@ -164,14 +164,14 @@ describe("HourMarkersEditor structured authoring", () => {
       </HourMarkersHarness>,
     );
 
-    fireEvent.change(screen.getByLabelText(/Top-band hour marker color/i), {
+    fireEvent.change(screen.getByLabelText(/Hour marker color/i), {
       target: { value: "#aabbcc" },
     });
     expect(last!.chrome.layout.hourMarkers.realization).toMatchObject({
       appearance: { color: "#aabbcc" },
     });
 
-    fireEvent.change(screen.getByRole("slider", { name: /Hour marker size multiplier/i }), {
+    fireEvent.change(screen.getByRole("slider", { name: /Hour marker size/i }), {
       target: { value: "1.5" },
     });
     expect(last!.chrome.layout.hourMarkers.layout.sizeMultiplier).toBe(1.5);
@@ -189,19 +189,19 @@ describe("HourMarkersEditor structured authoring", () => {
     );
 
     fireEvent.change(
-      screen.getByRole("spinbutton", { name: /Top padding of the hour-marker content row/i }),
+      screen.getByRole("spinbutton", { name: /Space above the hour markers/i }),
       { target: { value: "4" } },
     );
     expect(last!.chrome.layout.hourMarkers.layout.contentPaddingTopPx).toBe(4);
 
     fireEvent.change(
-      screen.getByRole("spinbutton", { name: /Bottom padding of the hour-marker content row/i }),
+      screen.getByRole("spinbutton", { name: /Space below the hour markers/i }),
       { target: { value: "-2" } },
     );
     expect(last!.chrome.layout.hourMarkers.layout.contentPaddingBottomPx).toBe(-2);
 
     fireEvent.change(
-      screen.getByRole("spinbutton", { name: /Top padding of the hour-marker content row/i }),
+      screen.getByRole("spinbutton", { name: /Space above the hour markers/i }),
       { target: { value: "" } },
     );
     expect(last!.chrome.layout.hourMarkers.layout.contentPaddingTopPx).toBeUndefined();
@@ -218,21 +218,21 @@ describe("HourMarkersEditor structured authoring", () => {
       </HourMarkersHarness>,
     );
     const areaCb = screen.getByRole("checkbox", {
-      name: /Show 24-hour indicator entries area above the tick tape/i,
+      name: /Show hour markers/i,
     });
     expect(areaCb).toBeChecked();
     expect(
-      screen.getByRole("combobox", { name: /Top-band hour marker realization kind/i }),
+      screen.getByRole("combobox", { name: /Hour marker style/i }),
     ).not.toBeDisabled();
 
     fireEvent.click(areaCb);
     expect(last!.chrome.layout.hourMarkers.indicatorEntriesAreaVisible).toBe(false);
-    expect(screen.getByRole("combobox", { name: /Top-band hour marker realization kind/i })).toBeDisabled();
+    expect(screen.getByRole("combobox", { name: /Hour marker style/i })).toBeDisabled();
 
     fireEvent.click(areaCb);
     expect(last!.chrome.layout.hourMarkers.indicatorEntriesAreaVisible).not.toBe(false);
     expect(
-      screen.getByRole("combobox", { name: /Top-band hour marker realization kind/i }),
+      screen.getByRole("combobox", { name: /Hour marker style/i }),
     ).not.toBeDisabled();
   });
 
@@ -247,7 +247,7 @@ describe("HourMarkersEditor structured authoring", () => {
       </HourMarkersHarness>,
     );
     const customize = screen.getByRole("checkbox", {
-      name: /Customize noon and midnight indicator entries/i,
+      name: /Mark noon and midnight/i,
     });
     expect(customize).toBeChecked();
     expect(last!.chrome.layout.hourMarkers.noonMidnightCustomization).toEqual({
@@ -261,7 +261,7 @@ describe("HourMarkersEditor structured authoring", () => {
       enabled: true,
       expressionMode: "boxedNumber",
     });
-    fireEvent.change(screen.getByRole("combobox", { name: /Noon and midnight expression mode/i }), {
+    fireEvent.change(screen.getByRole("combobox", { name: /Noon and midnight style/i }), {
       target: { value: "semanticGlyph" },
     });
     expect(last!.chrome.layout.hourMarkers.noonMidnightCustomization).toEqual({
@@ -275,9 +275,9 @@ describe("HourMarkersEditor structured authoring", () => {
   it("defaults noon/midnight to enabled and Boxed number when realization is text", () => {
     render(<HourMarkersHarness initial={baseCustomHourMarkers()} />);
     expect(
-      screen.getByRole("checkbox", { name: /Customize noon and midnight indicator entries/i }),
+      screen.getByRole("checkbox", { name: /Mark noon and midnight/i }),
     ).toBeChecked();
-    expect(screen.getByRole("combobox", { name: /Noon and midnight expression mode/i })).toHaveValue("boxedNumber");
+    expect(screen.getByRole("combobox", { name: /Noon and midnight style/i })).toHaveValue("boxedNumber");
   });
 
   it("noon/midnight controls are absent when realization is not text", () => {
@@ -288,19 +288,19 @@ describe("HourMarkersEditor structured authoring", () => {
         })}
       />,
     );
-    expect(screen.queryByRole("checkbox", { name: /Customize noon and midnight indicator entries/i })).toBeNull();
-    expect(screen.queryByRole("combobox", { name: /Noon and midnight expression mode/i })).toBeNull();
+    expect(screen.queryByRole("checkbox", { name: /Mark noon and midnight/i })).toBeNull();
+    expect(screen.queryByRole("combobox", { name: /Noon and midnight style/i })).toBeNull();
   });
 
   it("Realization fieldset order: kind, then noon/midnight for text", () => {
     const { container } = render(<HourMarkersHarness initial={baseCustomHourMarkers()} />);
-    const legend = Array.from(container.querySelectorAll("legend")).find((el) => el.textContent === "Realization");
+    const legend = Array.from(container.querySelectorAll("legend")).find((el) => el.textContent === "Style");
     const fieldset = legend?.closest("fieldset");
     expect(fieldset).toBeTruthy();
     const rows = fieldset!.querySelectorAll(".config-control-row");
     expect(rows.length).toBeGreaterThanOrEqual(2);
-    expect(rows[0]?.textContent).toContain("Realization kind");
-    expect(rows[1]?.textContent).toContain("Customize noon / midnight");
+    expect(rows[0]?.textContent).toContain("Style");
+    expect(rows[1]?.textContent).toContain("Mark noon and midnight");
   });
 
   it("switching realization away from text and back preserves authored noon/midnight customization", () => {
@@ -317,14 +317,14 @@ describe("HourMarkersEditor structured authoring", () => {
         }}
       </HourMarkersHarness>,
     );
-    fireEvent.change(screen.getByRole("combobox", { name: /Top-band hour marker realization kind/i }), {
+    fireEvent.change(screen.getByRole("combobox", { name: /Hour marker style/i }), {
       target: { value: "radialLine" },
     });
     expect(last!.chrome.layout.hourMarkers.noonMidnightCustomization).toEqual({
       enabled: true,
       expressionMode: "semanticGlyph",
     });
-    fireEvent.change(screen.getByRole("combobox", { name: /Top-band hour marker realization kind/i }), {
+    fireEvent.change(screen.getByRole("combobox", { name: /Hour marker style/i }), {
       target: { value: "text" },
     });
     expect(last!.chrome.layout.hourMarkers.noonMidnightCustomization).toEqual({
@@ -342,10 +342,10 @@ describe("HourMarkersEditor structured authoring", () => {
       />,
     );
     expect(
-      screen.getByLabelText(/Top-band radial line hour marker line color/i),
+      screen.getByLabelText(/Line marker line color/i),
     ).toBeInTheDocument();
     expect(
-      screen.getByLabelText(/Top-band radial line hour marker face color/i),
+      screen.getByLabelText(/Line marker face color/i),
     ).toBeInTheDocument();
   });
 
@@ -358,13 +358,13 @@ describe("HourMarkersEditor structured authoring", () => {
       />,
     );
     expect(
-      screen.getByLabelText(/Top-band radial wedge hour marker edge color/i),
+      screen.getByLabelText(/Wedge marker edge color/i),
     ).toBeInTheDocument();
     expect(
-      screen.getByLabelText(/Top-band radial wedge hour marker face color/i),
+      screen.getByLabelText(/Wedge marker face color/i),
     ).toBeInTheDocument();
     expect(
-      screen.getByLabelText(/Top-band radial wedge hour marker wedge fill color/i),
+      screen.getByLabelText(/Wedge marker wedge color/i),
     ).toBeInTheDocument();
   });
 
@@ -379,9 +379,9 @@ describe("HourMarkersEditor structured authoring", () => {
       </HourMarkersHarness>,
     );
     const customize = screen.getByRole("checkbox", {
-      name: /Customize noon and midnight indicator entries/i,
+      name: /Mark noon and midnight/i,
     });
-    fireEvent.change(screen.getByRole("combobox", { name: /Noon and midnight expression mode/i }), {
+    fireEvent.change(screen.getByRole("combobox", { name: /Noon and midnight style/i }), {
       target: { value: "semanticGlyph" },
     });
     expect(last!.chrome.layout.hourMarkers.noonMidnightCustomization).toEqual({
@@ -449,11 +449,11 @@ describe("HourMarkersEditor UTC vs authored realization", () => {
     expect(screen.queryByTestId("chrome-hour-marker-utc-procedural-preserved-hint")).toBeNull();
     fireEvent.click(screen.getByTestId("to-local12"));
     expect(screen.getByTestId("chrome-hour-marker-realization-kind-select").querySelectorAll("option")).toHaveLength(4);
-    expect(screen.getByRole("combobox", { name: /Top-band hour marker realization kind/i })).toHaveValue("text");
-    fireEvent.change(screen.getByRole("combobox", { name: /Top-band hour marker realization kind/i }), {
+    expect(screen.getByRole("combobox", { name: /Hour marker style/i })).toHaveValue("text");
+    fireEvent.change(screen.getByRole("combobox", { name: /Hour marker style/i }), {
       target: { value: "radialLine" },
     });
-    expect(screen.getByLabelText(/Top-band radial line hour marker line color/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Line marker line color/i)).toBeInTheDocument();
   });
 
   it("redundant same-kind realization select change does not wipe text appearance", () => {
@@ -470,7 +470,7 @@ describe("HourMarkersEditor UTC vs authored realization", () => {
         }}
       </HourMarkersHarness>,
     );
-    fireEvent.change(screen.getByRole("combobox", { name: /Top-band hour marker realization kind/i }), {
+    fireEvent.change(screen.getByRole("combobox", { name: /Hour marker style/i }), {
       target: { value: "text" },
     });
     expect(last!.chrome.layout.hourMarkers.realization).toEqual({
@@ -562,17 +562,17 @@ describe("HourMarkersEditor UTC vs authored realization", () => {
       {
         kind: "analogClock",
         appearance: { handColor: "#aabbcc" },
-        subLabel: /Top-band analog hour marker hand color/i,
+        subLabel: /Clock marker hand color/i,
       },
       {
         kind: "radialLine",
         appearance: { lineColor: "#ccddee" },
-        subLabel: /Top-band radial line hour marker line color/i,
+        subLabel: /Line marker line color/i,
       },
       {
         kind: "radialWedge",
         appearance: { edgeColor: "#eeff00" },
-        subLabel: /Top-band radial wedge hour marker edge color/i,
+        subLabel: /Wedge marker edge color/i,
       },
     ] as const,
   )(
@@ -602,8 +602,8 @@ describe("HourMarkersEditor UTC vs authored realization", () => {
       expect(screen.getByTestId("chrome-hour-marker-realization-kind-select")).not.toBeDisabled();
       fireEvent.click(screen.getByTestId("to-local24"));
       expect(last!.chrome.layout.hourMarkers.realization).toEqual({ kind: "text", appearance: {} });
-      expect(screen.getByRole("combobox", { name: /Top-band hour marker realization kind/i })).toHaveValue("text");
-      fireEvent.change(screen.getByRole("combobox", { name: /Top-band hour marker realization kind/i }), {
+      expect(screen.getByRole("combobox", { name: /Hour marker style/i })).toHaveValue("text");
+      fireEvent.change(screen.getByRole("combobox", { name: /Hour marker style/i }), {
         target: { value: kind },
       });
       expect(last!.chrome.layout.hourMarkers.realization).toEqual({ kind, appearance: {} });
@@ -655,7 +655,7 @@ describe("HourMarkersEditor UTC vs authored realization", () => {
         }}
       </HourMarkersHarness>,
     );
-    expect(screen.getByRole("combobox", { name: /Top-band hour marker realization kind/i })).toHaveValue(
+    expect(screen.getByRole("combobox", { name: /Hour marker style/i })).toHaveValue(
       "radialLine",
     );
     fireEvent.click(screen.getByTestId("set-utc"));
@@ -665,15 +665,15 @@ describe("HourMarkersEditor UTC vs authored realization", () => {
 
     fireEvent.click(screen.getByTestId("set-local24"));
     expect(last!.chrome.displayTime.topBandMode).toBe("local24");
-    expect(screen.getByRole("combobox", { name: /Top-band hour marker realization kind/i })).toHaveValue("text");
-    expect(screen.getByRole("combobox", { name: /Font for top-band hour disk numerals/i })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: /Hour marker style/i })).toHaveValue("text");
+    expect(screen.getByRole("combobox", { name: /Hour marker font/i })).toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId("set-utc"));
     expect(last!.chrome.layout.hourMarkers.realization.kind).toBe("text");
 
     fireEvent.click(screen.getByTestId("set-local12"));
     expect(last!.chrome.displayTime.topBandMode).toBe("local12");
-    expect(screen.getByRole("combobox", { name: /Top-band hour marker realization kind/i })).toHaveValue("text");
+    expect(screen.getByRole("combobox", { name: /Hour marker style/i })).toHaveValue("text");
     expect(last!.chrome.layout.hourMarkers.realization).toEqual({ kind: "text", appearance: {} });
   });
 
@@ -706,7 +706,7 @@ describe("HourMarkersEditor UTC vs authored realization", () => {
     );
     const sel = screen.getByTestId("chrome-hour-marker-realization-kind-select");
     expect(sel).not.toBeDisabled();
-    fireEvent.change(screen.getByRole("combobox", { name: /Font for top-band hour disk numerals/i }), {
+    fireEvent.change(screen.getByRole("combobox", { name: /Hour marker font/i }), {
       target: { value: "computer" },
     });
     expect(last!.chrome.layout.hourMarkers.realization).toMatchObject({
@@ -720,7 +720,7 @@ describe("HourMarkersEditor UTC vs authored realization", () => {
       fontAssetId: "computer",
       appearance: { color: "#c0ffee" },
     });
-    expect(screen.getByRole("combobox", { name: /Font for top-band hour disk numerals/i })).toHaveValue("computer");
+    expect(screen.getByRole("combobox", { name: /Hour marker font/i })).toHaveValue("computer");
   });
 
   it("in UTC, changing indicator entries area background does not change text realization shape", () => {
@@ -741,7 +741,7 @@ describe("HourMarkersEditor UTC vs authored realization", () => {
         }}
       </HourMarkersHarness>,
     );
-    fireEvent.change(screen.getByLabelText(/24-hour indicator entries area background color/i), {
+    fireEvent.change(screen.getByLabelText(/Hour marker row background color/i), {
       target: { value: "#222222" },
     });
     expect(last!.chrome.layout.hourMarkers.indicatorEntriesAreaBackgroundColor).toBe("#222222");

@@ -126,7 +126,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
     render(<ConfigShell workingV2Ref={ref} />);
 
     await user.click(screen.getByRole("tab", { name: "General" }));
-    expect(screen.getByRole("heading", { name: "Document" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "About this configuration" })).toBeVisible();
 
     await user.click(screen.getByRole("tab", { name: "Pins" }));
     const panels = screen.getAllByRole("tabpanel");
@@ -150,8 +150,8 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
     render(<ConfigShell workingV2Ref={ref} updateConfig={() => {}} />);
 
     await user.click(screen.getByRole("tab", { name: "Data" }));
-    await user.selectOptions(screen.getByRole("combobox", { name: "Data pipeline mode" }), "demo");
-    await user.click(screen.getByRole("checkbox", { name: "Show data annotations when available" }));
+    await user.selectOptions(screen.getByRole("combobox", { name: "Data mode" }), "demo");
+    await user.click(screen.getByRole("checkbox", { name: "Show data annotations" }));
 
     expect(ref.current).not.toBeNull();
     expect(ref.current).toEqual(snapshot);
@@ -182,10 +182,10 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
       );
 
       fireEvent.click(screen.getByRole("tab", { name: "Data" }));
-      fireEvent.change(screen.getByRole("combobox", { name: "Data pipeline mode" }), {
+      fireEvent.change(screen.getByRole("combobox", { name: "Data mode" }), {
         target: { value: "demo" },
       });
-      fireEvent.click(screen.getByRole("checkbox", { name: "Show data annotations when available" }));
+      fireEvent.click(screen.getByRole("checkbox", { name: "Show data annotations" }));
 
       expect(ref.current!.data.mode).toBe("demo");
       expect(ref.current!.data.showDataAnnotations).toBe(true);
@@ -232,7 +232,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
       );
 
       await user.click(screen.getByRole("tab", { name: "Data" }));
-      await user.selectOptions(screen.getByRole("combobox", { name: "Data pipeline mode" }), "demo");
+      await user.selectOptions(screen.getByRole("combobox", { name: "Data mode" }), "demo");
       await user.click(screen.getByRole("checkbox", { name: "Enable demo time" }));
       fireEvent.change(screen.getByLabelText("Demo start date"), {
         target: { value: "2045-07-20" },
@@ -262,7 +262,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
     render(<App />);
     await user.click(screen.getByRole("button", { name: "Open configuration panel" }));
     await user.click(screen.getByRole("tab", { name: "Data" }));
-    await user.selectOptions(screen.getByRole("combobox", { name: "Data pipeline mode" }), "demo");
+    await user.selectOptions(screen.getByRole("combobox", { name: "Data mode" }), "demo");
     await user.click(screen.getByRole("checkbox", { name: "Enable demo time" }));
     spy.mockClear();
     await user.click(screen.getByRole("button", { name: "Pause demo playback" }));
@@ -278,7 +278,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
     render(<App />);
     await user.click(screen.getByRole("button", { name: "Open configuration panel" }));
     await user.click(screen.getByRole("tab", { name: "Data" }));
-    await user.selectOptions(screen.getByRole("combobox", { name: "Data pipeline mode" }), "demo");
+    await user.selectOptions(screen.getByRole("combobox", { name: "Data mode" }), "demo");
     await user.click(screen.getByRole("checkbox", { name: "Enable demo time" }));
     const pauseBtn = await screen.findByRole("button", { name: "Pause demo playback" });
     await user.click(pauseBtn);
@@ -452,7 +452,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
       "Base map",
       "Solar shading",
       "Grid",
-      "Static equirect overlay",
+      "Map image overlay",
       "City pins",
       "Subsolar marker",
       "Sublunar marker",
@@ -475,7 +475,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
       "Base map",
       "Solar shading",
       "Grid",
-      "Static equirect overlay",
+      "Map image overlay",
       "City pins",
       "Subsolar marker",
       "Sublunar marker",
@@ -521,7 +521,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
     [
       ["Base map", "baseMap"],
       ["Grid", "grid"],
-      ["Static equirect overlay", "staticEquirectOverlay"],
+      ["Map image overlay", "staticEquirectOverlay"],
       ["Subsolar marker", "subsolarMarker"],
       ["Sublunar marker", "sublunarMarker"],
       ["Lunar ground track", "lunarGroundTrack"],
@@ -621,7 +621,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
 
     await user.click(screen.getByRole("tab", { name: "Geography" }));
 
-    expect(screen.getByRole("combobox", { name: "Geographic reference mode" })).toBeDisabled();
+    expect(screen.getByRole("combobox", { name: "Automatic meridian" })).toBeDisabled();
   });
 
   it("Geography tab: fixed coordinate edits update working v2 and derived AppConfig", async () => {
@@ -645,7 +645,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
     await user.click(screen.getByRole("tab", { name: "Geography" }));
 
     await user.selectOptions(
-      screen.getByRole("combobox", { name: "Geographic reference mode" }),
+      screen.getByRole("combobox", { name: "Automatic meridian" }),
       "fixedCoordinate",
     );
 
@@ -683,12 +683,12 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
     await user.click(screen.getByRole("tab", { name: "Geography" }));
 
     await user.selectOptions(
-      screen.getByRole("combobox", { name: "Geographic reference mode" }),
+      screen.getByRole("combobox", { name: "Automatic meridian" }),
       "fixedCoordinate",
     );
 
     const labelToggle = screen.getByRole("checkbox", {
-      name: "Show fixed coordinate label on the structural NATO tab for the read-point column when this meridian anchors the top band",
+      name: "Show label on zone letters",
     });
     expect(labelToggle).not.toBeChecked();
     await user.click(labelToggle);
@@ -705,25 +705,25 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
     const ref: { current: LibrationConfigV2 | null } = { current: working };
     render(<ConfigShell workingV2Ref={ref} updateConfig={() => {}} />);
 
-    await user.click(screen.getByRole("tab", { name: "Chrome" }));
+    await user.click(screen.getByRole("tab", { name: "Instrument" }));
 
-    expect(screen.getByRole("combobox", { name: "Hour label format for top band hour markers" })).not.toBeDisabled();
-    expect(screen.getByRole("combobox", { name: "Civil time zone source for reference frame" })).not.toBeDisabled();
+    expect(screen.getByRole("combobox", { name: "Hour format" })).not.toBeDisabled();
+    expect(screen.getByRole("combobox", { name: "Time zone source" })).not.toBeDisabled();
     expect(
-      screen.queryByRole("combobox", { name: "Fixed IANA time zone for civil time in reference frame" }),
+      screen.queryByRole("combobox", { name: "Chosen time zone" }),
     ).not.toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: "Read point meridian policy for top strip registration" })).not.toBeDisabled();
+    expect(screen.getByRole("combobox", { name: "Reference meridian" })).not.toBeDisabled();
     expect(
-      screen.getByRole("combobox", { name: "Reference city for read point meridian" }),
+      screen.getByRole("combobox", { name: "Meridian city" }),
     ).not.toBeDisabled();
-    expect(screen.getByRole("combobox", { name: "Chrome topic" })).not.toBeDisabled();
+    expect(screen.getByRole("combobox", { name: "Instrument topic" })).not.toBeDisabled();
     selectChromeTopic("bottomHud");
     expect(
-      screen.getByRole("checkbox", { name: "Show bottom HUD reference-city date and time" }),
+      screen.getByRole("checkbox", { name: "Show clock readout" }),
     ).not.toBeDisabled();
     await user.selectOptions(screen.getByTestId("chrome-topic-select"), "natoTimezone");
     expect(
-      screen.getByRole("checkbox", { name: "Show NATO timezone letter row on the top strip" }),
+      screen.getByRole("checkbox", { name: "Show zone letters" }),
     ).not.toBeDisabled();
   });
 
@@ -735,18 +735,18 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
     const ref: { current: LibrationConfigV2 | null } = { current: working };
     render(<ConfigShell workingV2Ref={ref} />);
 
-    await user.click(screen.getByRole("tab", { name: "Chrome" }));
+    await user.click(screen.getByRole("tab", { name: "Instrument" }));
 
-    expect(screen.getByRole("combobox", { name: "Hour label format for top band hour markers" })).toBeDisabled();
-    expect(screen.getByRole("combobox", { name: "Civil time zone source for reference frame" })).toBeDisabled();
-    expect(screen.getByRole("combobox", { name: "Chrome topic" })).not.toBeDisabled();
+    expect(screen.getByRole("combobox", { name: "Hour format" })).toBeDisabled();
+    expect(screen.getByRole("combobox", { name: "Time zone source" })).toBeDisabled();
+    expect(screen.getByRole("combobox", { name: "Instrument topic" })).not.toBeDisabled();
     selectChromeTopic("bottomHud");
     expect(
-      screen.getByRole("checkbox", { name: "Show bottom HUD reference-city date and time" }),
+      screen.getByRole("checkbox", { name: "Show clock readout" }),
     ).toBeDisabled();
     await user.selectOptions(screen.getByTestId("chrome-topic-select"), "natoTimezone");
     expect(
-      screen.getByRole("checkbox", { name: "Show NATO timezone letter row on the top strip" }),
+      screen.getByRole("checkbox", { name: "Show zone letters" }),
     ).toBeDisabled();
   });
 
@@ -766,16 +766,16 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
     };
 
     render(<ConfigShell workingV2Ref={ref} updateConfig={updateConfig} />);
-    await user.click(screen.getByRole("tab", { name: "Chrome" }));
+    await user.click(screen.getByRole("tab", { name: "Instrument" }));
 
     selectChromeTopic("bottomHud");
-    const bottomCb = screen.getByRole("checkbox", { name: "Show bottom HUD reference-city date and time" });
+    const bottomCb = screen.getByRole("checkbox", { name: "Show clock readout" });
     await user.click(bottomCb);
     expect(ref.current!.chrome.layout.bottomInformationBarVisible).toBe(false);
     expect(derivedAppConfigRef.current.displayChromeLayout.bottomInformationBarVisible).toBe(false);
 
     await user.selectOptions(screen.getByTestId("chrome-topic-select"), "natoTimezone");
-    const tzCb = screen.getByRole("checkbox", { name: "Show NATO timezone letter row on the top strip" });
+    const tzCb = screen.getByRole("checkbox", { name: "Show zone letters" });
     await user.click(tzCb);
     expect(ref.current!.chrome.layout.timezoneLetterRowVisible).toBe(false);
     expect(derivedAppConfigRef.current.displayChromeLayout.timezoneLetterRowVisible).toBe(false);
@@ -798,9 +798,9 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
     };
 
     render(<ConfigShell workingV2Ref={ref} updateConfig={updateConfig} />);
-    await user.click(screen.getByRole("tab", { name: "Chrome" }));
+    await user.click(screen.getByRole("tab", { name: "Instrument" }));
 
-    const modeSelect = screen.getByRole("combobox", { name: "Hour label format for top band hour markers" });
+    const modeSelect = screen.getByRole("combobox", { name: "Hour format" });
     await user.selectOptions(modeSelect, "utc24");
 
     expect(ref.current!.chrome.displayTime.topBandMode).toBe("utc24");
@@ -824,9 +824,9 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
     };
 
     render(<ConfigShell workingV2Ref={ref} updateConfig={updateConfig} />);
-    await user.click(screen.getByRole("tab", { name: "Chrome" }));
+    await user.click(screen.getByRole("tab", { name: "Instrument" }));
 
-    const sourceSelect = screen.getByRole("combobox", { name: "Civil time zone source for reference frame" });
+    const sourceSelect = screen.getByRole("combobox", { name: "Time zone source" });
     await user.selectOptions(sourceSelect, "fixed");
 
     expect(ref.current!.chrome.displayTime.referenceTimeZone).toEqual({
@@ -863,9 +863,9 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
     };
 
     render(<ConfigShell workingV2Ref={ref} updateConfig={updateConfig} />);
-    await user.click(screen.getByRole("tab", { name: "Chrome" }));
+    await user.click(screen.getByRole("tab", { name: "Instrument" }));
 
-    const zoneSelect = screen.getByRole("combobox", { name: "Fixed IANA time zone for civil time in reference frame" });
+    const zoneSelect = screen.getByRole("combobox", { name: "Chosen time zone" });
     await user.selectOptions(zoneSelect, "America/New_York");
 
     expect(derivedAppConfigRef.current.displayTime.referenceTimeZone).toEqual({
@@ -883,9 +883,9 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
 
     await user.click(screen.getByRole("tab", { name: "Data" }));
 
-    expect(screen.getByRole("combobox", { name: "Data pipeline mode" })).toBeDisabled();
+    expect(screen.getByRole("combobox", { name: "Data mode" })).toBeDisabled();
     expect(
-      screen.getByRole("checkbox", { name: "Show data annotations when available" }),
+      screen.getByRole("checkbox", { name: "Show data annotations" }),
     ).toBeDisabled();
     expect(screen.getByRole("checkbox", { name: "Enable demo time" })).toBeDisabled();
     expect(screen.getByLabelText("Demo start date")).toBeDisabled();
@@ -909,9 +909,9 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
     };
 
     render(<ConfigShell workingV2Ref={ref} updateConfig={updateConfig} />);
-    await user.click(screen.getByRole("tab", { name: "Chrome" }));
+    await user.click(screen.getByRole("tab", { name: "Instrument" }));
 
-    const anchorMode = screen.getByRole("combobox", { name: "Read point meridian policy for top strip registration" });
+    const anchorMode = screen.getByRole("combobox", { name: "Reference meridian" });
     expect(anchorMode).toBeVisible();
 
     await user.selectOptions(anchorMode, "auto");
@@ -940,11 +940,11 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
         registryRef={registryRef}
       />,
     );
-    await user.click(screen.getByRole("tab", { name: "Chrome" }));
+    await user.click(screen.getByRole("tab", { name: "Instrument" }));
 
-    await user.selectOptions(screen.getByRole("combobox", { name: "Read point meridian policy for top strip registration" }), "fixedCity");
+    await user.selectOptions(screen.getByRole("combobox", { name: "Reference meridian" }), "fixedCity");
     await user.selectOptions(
-      screen.getByRole("combobox", { name: "Reference city for read point meridian" }),
+      screen.getByRole("combobox", { name: "Meridian city" }),
       "city.tokyo",
     );
 
@@ -979,12 +979,12 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
         registryRef={registryRef}
       />,
     );
-    await user.click(screen.getByRole("tab", { name: "Chrome" }));
+    await user.click(screen.getByRole("tab", { name: "Instrument" }));
 
-    await user.selectOptions(screen.getByRole("combobox", { name: "Read point meridian policy for top strip registration" }), "fixedLongitude");
+    await user.selectOptions(screen.getByRole("combobox", { name: "Reference meridian" }), "fixedLongitude");
 
     const lonInput = screen.getByRole("textbox", {
-      name: "Anchor meridian longitude in degrees east",
+      name: "Meridian longitude in degrees east",
     });
     await user.clear(lonInput);
     await user.type(lonInput, "-33.5");
@@ -1020,10 +1020,10 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
         registryRef={registryRef}
       />,
     );
-    await user.click(screen.getByRole("tab", { name: "Chrome" }));
+    await user.click(screen.getByRole("tab", { name: "Instrument" }));
 
     const lonInput = screen.getByRole("textbox", {
-      name: "Anchor meridian longitude in degrees east",
+      name: "Meridian longitude in degrees east",
     });
     await user.clear(lonInput);
     await user.type(lonInput, "not-a-number");
@@ -1059,10 +1059,10 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
         registryRef={registryRef}
       />,
     );
-    await user.click(screen.getByRole("tab", { name: "Chrome" }));
+    await user.click(screen.getByRole("tab", { name: "Instrument" }));
 
     const lonInput = screen.getByRole("textbox", {
-      name: "Anchor meridian longitude in degrees east",
+      name: "Meridian longitude in degrees east",
     });
     await user.clear(lonInput);
     await user.type(lonInput, "500");
@@ -1097,10 +1097,10 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
         registryRef={registryRef}
       />,
     );
-    await user.click(screen.getByRole("tab", { name: "Chrome" }));
+    await user.click(screen.getByRole("tab", { name: "Instrument" }));
 
-    await user.selectOptions(screen.getByRole("combobox", { name: "Read point meridian policy for top strip registration" }), "auto");
-    await user.selectOptions(screen.getByRole("combobox", { name: "Read point meridian policy for top strip registration" }), "fixedCity");
+    await user.selectOptions(screen.getByRole("combobox", { name: "Reference meridian" }), "auto");
+    await user.selectOptions(screen.getByRole("combobox", { name: "Reference meridian" }), "fixedCity");
 
     expect(registryRef.current).toBe(registryBefore);
   });
@@ -1128,9 +1128,9 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
         registryRef={registryRef}
       />,
     );
-    await user.click(screen.getByRole("tab", { name: "Chrome" }));
+    await user.click(screen.getByRole("tab", { name: "Instrument" }));
     await user.selectOptions(
-      screen.getByRole("combobox", { name: "Read point meridian policy for top strip registration" }),
+      screen.getByRole("combobox", { name: "Reference meridian" }),
       "auto",
     );
 

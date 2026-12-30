@@ -73,7 +73,7 @@ export function EarthquakesSection(props: {
           className="config-input"
           disabled={!mutable}
           aria-label="Minimum magnitude"
-          title="Hide earthquakes smaller than this magnitude. Applied locally to the already-fetched USGS all-day feed."
+          title="Hide earthquakes smaller than this magnitude."
           value={pres.minMagnitude}
           onChange={
             mutable
@@ -97,7 +97,7 @@ export function EarthquakesSection(props: {
           className="config-input"
           disabled={!mutable}
           aria-label="Maximum age"
-          title="Hide earthquakes older than this relative to current product time. Applied locally; no refetch."
+          title="Hide earthquakes older than this."
           value={pres.maxAge}
           onChange={
             mutable
@@ -143,7 +143,7 @@ export function EarthquakesSection(props: {
           disabled={!mutable}
           tabIndex={mutable ? 0 : -1}
           aria-label="Show earthquake labels"
-          title="Draw text labels next to eligible earthquake markers. Markers stay visible when labels are off."
+          title="Label earthquakes on the map."
           onChange={
             mutable
               ? (e) => {
@@ -187,7 +187,7 @@ export function EarthquakesSection(props: {
           disabled={!mutable}
           tabIndex={mutable ? 0 : -1}
           aria-label="Show label on hover"
-          title="Show the compact magnitude · place label while the pointer is over a visible earthquake marker. Does not add persistent labels."
+          title="Show an earthquake's label while the pointer is over it."
           onChange={
             mutable
               ? (e) => {
@@ -204,11 +204,11 @@ export function EarthquakesSection(props: {
         </p>
       ) : isSceneLayerEnabled(config.scene, "earthquakes") && productTimeLiveEnough === false ? (
         <p className="config-section__hint" data-testid="earthquake-topic-status">
-          Live-only data is hidden while viewing another product time.
+          Live data is hidden while another time is shown.
         </p>
       ) : (
         <p className="config-section__hint" data-testid="earthquake-topic-status">
-          Enable Earthquakes under Layer masters to acquire live USGS data.
+          Turn on Earthquakes under Show or hide to load live USGS data.
         </p>
       )}
     </>

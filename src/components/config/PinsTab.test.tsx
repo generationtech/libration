@@ -50,7 +50,7 @@ describe("PinsTab pin labels", () => {
     cleanup();
   });
 
-  it("stores split city name and date/time font overrides and clears on Default (typography role)", () => {
+  it("stores split city name and date/time font overrides and clears on Default", () => {
     let last: LibrationConfigV2 | null = null;
     const initial = defaultLibrationConfigV2();
     render(

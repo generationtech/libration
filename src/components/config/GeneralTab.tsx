@@ -40,16 +40,16 @@ export function GeneralTab({ config, updateConfig, userPresetsUi }: GeneralTabPr
     <div className="config-tab-stack">
       <section className="config-section" aria-labelledby="config-meta-heading">
         <h2 id="config-meta-heading" className="config-section__title">
-          Document
+          About this configuration
         </h2>
-        <ConfigControlRow label="Schema version">
+        <ConfigControlRow label="Format version">
           <input
             type="text"
             className="config-input"
             readOnly
             disabled
             value={String(config.meta.schemaVersion)}
-            aria-label="Schema version"
+            aria-label="Format version"
           />
         </ConfigControlRow>
       </section>
@@ -59,14 +59,14 @@ export function GeneralTab({ config, updateConfig, userPresetsUi }: GeneralTabPr
         aria-labelledby="config-global-product-defaults-heading"
       >
         <h2 id="config-global-product-defaults-heading" className="config-section__title">
-          Global product defaults
+          Text
         </h2>
-        <ConfigControlRow label="Default font for product text">
+        <ConfigControlRow label="Main font">
           <select
             className="config-input"
             data-testid="general-global-text-font-select"
             disabled={!wired}
-            aria-label="Global default font for instrument text, map labels, and configuration panel"
+            aria-label="Main font for the instrument, map labels, and this panel"
             value={lay.defaultTextFontAssetId ?? PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID}
             onChange={
               wired && updateConfig
@@ -107,7 +107,7 @@ export function GeneralTab({ config, updateConfig, userPresetsUi }: GeneralTabPr
           Configuration panel
         </h2>
         <p className="config-section__hint">
-          For the text in this panel only. The default follows the product font above.
+          For the text in this panel only. The default is the main font above.
         </p>
         <ConfigControlRow label="Panel font">
           <select
@@ -131,7 +131,7 @@ export function GeneralTab({ config, updateConfig, userPresetsUi }: GeneralTabPr
                 : undefined
             }
           >
-            <option value="">Default (typography role)</option>
+            <option value="">Default</option>
             <option value={PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID}>
               {PRODUCT_TEXT_RENDERER_DEFAULT_SELECT_LABEL}
             </option>
@@ -157,7 +157,7 @@ export function GeneralTab({ config, updateConfig, userPresetsUi }: GeneralTabPr
           </h2>
           {userPresetsUi.activePresetId !== null && userPresetsUi.isDirtyFromPreset ? (
             <p className="config-section__hint" role="status">
-              The working configuration has been edited since the last loaded preset.
+              You have made changes since loading this configuration.
             </p>
           ) : null}
           <div className="config-user-presets-save">
@@ -172,7 +172,7 @@ export function GeneralTab({ config, updateConfig, userPresetsUi }: GeneralTabPr
                     setSaveError(null);
                   }}
                   placeholder="Name"
-                  aria-label="New preset name"
+                  aria-label="New configuration name"
                 />
                 <button
                   type="button"
@@ -185,7 +185,7 @@ export function GeneralTab({ config, updateConfig, userPresetsUi }: GeneralTabPr
                     } else if (r.reason === "empty-name") {
                       setSaveError("Enter a name to save.");
                     } else {
-                      setSaveError("No working configuration to save.");
+                      setSaveError("There is nothing to save yet.");
                     }
                   }}
                 >
@@ -227,12 +227,12 @@ export function GeneralTab({ config, updateConfig, userPresetsUi }: GeneralTabPr
                         type="button"
                         className="config-button"
                         onClick={() => {
-                          const next = window.prompt("Rename preset", p.name);
+                          const next = window.prompt("Rename configuration", p.name);
                           if (next === null) {
                             return;
                           }
                           if (!userPresetsUi.onRenamePreset(p.id, next)) {
-                            window.alert("Could not rename: use a non-empty name.");
+                            window.alert("Enter a name.");
                           }
                         }}
                       >

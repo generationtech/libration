@@ -38,13 +38,12 @@ export function NatoTimezoneEditor({ config, updateConfig }: NatoTimezoneEditorP
 
   return (
     <div data-testid="chrome-editor-nato-timezone">
-      <h3 className="config-section__title config-section__title--sub">NATO / structural zone row</h3>
+      <h3 className="config-section__title config-section__title--sub">Zone letters</h3>
       <p className="config-section__hint">{descriptionForChromeTopic("natoTimezone")}</p>
       <p className="config-section__hint">
-        A fixed 15° grid of zone letters, separate from the civil clock. The highlighted cell marks
-        the read point.
+        Each letter covers 15° of longitude. The highlighted one is at the reference meridian.
       </p>
-      <ConfigControlRow label="NATO timezone letter row">
+      <ConfigControlRow label="Show zone letters">
         <input
           type="checkbox"
           className="config-input config-input--checkbox"
@@ -52,7 +51,7 @@ export function NatoTimezoneEditor({ config, updateConfig }: NatoTimezoneEditorP
           readOnly={!wired}
           disabled={!wired}
           tabIndex={wired ? 0 : -1}
-          aria-label="Show NATO timezone letter row on the top strip"
+          aria-label="Show zone letters"
           onChange={
             wired && updateConfig
               ? (e) => {
@@ -66,13 +65,13 @@ export function NatoTimezoneEditor({ config, updateConfig }: NatoTimezoneEditorP
         />
       </ConfigControlRow>
       <fieldset className="config-fieldset config-fieldset--plain">
-        <legend className="config-fieldset__legend">NATO letter row appearance</legend>
+        <legend className="config-fieldset__legend">Appearance</legend>
         <ConfigControlRow label="Zone letter font">
           <select
             className="config-input"
             value={lay.timezoneLetterRowFontAssetId ?? ""}
             disabled={!wired}
-            aria-label="Font for NATO timezone letters"
+            aria-label="Zone letter font"
             data-testid="nato-timezone-letter-font-select"
             onChange={
               wired && updateConfig
@@ -90,7 +89,7 @@ export function NatoTimezoneEditor({ config, updateConfig }: NatoTimezoneEditorP
                 : undefined
             }
           >
-            <option value="">Default (typography role)</option>
+            <option value="">Default</option>
             <option value={PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID}>
               {PRODUCT_TEXT_RENDERER_DEFAULT_SELECT_LABEL}
             </option>
@@ -104,15 +103,15 @@ export function NatoTimezoneEditor({ config, updateConfig }: NatoTimezoneEditorP
             })}
           </select>
         </ConfigControlRow>
-        <ConfigControlRow label="Alternating cell background (even columns)">
+        <ConfigControlRow label="Background, even columns">
           <input
             type="color"
             className="config-input"
-            aria-label="NATO timezone strip even-column cell background color"
+            aria-label="Zone letter background, even columns"
             title={
               lay.timezoneLetterRowCellBackgroundColorEven === undefined
-                ? "Default even-column fill — pick to override"
-                : "Even-column cell background"
+                ? "Using the default color — pick to change it"
+                : "Background of every even column"
             }
             value={
               lay.timezoneLetterRowCellBackgroundColorEven ?? DEFAULT_TIMEZONE_LETTER_ROW_CELL_BACKGROUND_COLOR_EVEN
@@ -131,7 +130,7 @@ export function NatoTimezoneEditor({ config, updateConfig }: NatoTimezoneEditorP
           <button
             type="button"
             className="config-input"
-            aria-label="Reset even-column NATO cell background to default"
+            aria-label="Use the default background for even columns"
             disabled={!wired || lay.timezoneLetterRowCellBackgroundColorEven === undefined}
             onClick={
               wired && updateConfig
@@ -147,15 +146,15 @@ export function NatoTimezoneEditor({ config, updateConfig }: NatoTimezoneEditorP
             Default
           </button>
         </ConfigControlRow>
-        <ConfigControlRow label="Alternating cell background (odd columns)">
+        <ConfigControlRow label="Background, odd columns">
           <input
             type="color"
             className="config-input"
-            aria-label="NATO timezone strip odd-column cell background color"
+            aria-label="Zone letter background, odd columns"
             title={
               lay.timezoneLetterRowCellBackgroundColorOdd === undefined
-                ? "Default odd-column fill — pick to override"
-                : "Odd-column cell background"
+                ? "Using the default color — pick to change it"
+                : "Background of every odd column"
             }
             value={
               lay.timezoneLetterRowCellBackgroundColorOdd ?? DEFAULT_TIMEZONE_LETTER_ROW_CELL_BACKGROUND_COLOR_ODD
@@ -174,7 +173,7 @@ export function NatoTimezoneEditor({ config, updateConfig }: NatoTimezoneEditorP
           <button
             type="button"
             className="config-input"
-            aria-label="Reset odd-column NATO cell background to default"
+            aria-label="Use the default background for odd columns"
             disabled={!wired || lay.timezoneLetterRowCellBackgroundColorOdd === undefined}
             onClick={
               wired && updateConfig
@@ -190,15 +189,15 @@ export function NatoTimezoneEditor({ config, updateConfig }: NatoTimezoneEditorP
             Default
           </button>
         </ConfigControlRow>
-        <ConfigControlRow label="Read-point column highlight (structural)">
+        <ConfigControlRow label="Highlight color">
           <input
             type="color"
             className="config-input"
-            aria-label="Read-point column background color in the NATO structural row"
+            aria-label="Zone letter highlight color"
             title={
               lay.timezoneLetterRowActiveCellBackgroundColor === undefined
-                ? "Automatic read-point column fill — darker shade derived from the current even/odd NATO palette"
-                : "Read-point column background override (structural overlay)"
+                ? "Automatic, from the backgrounds above — pick to change it"
+                : "Background of the highlighted cell"
             }
             value={
               lay.timezoneLetterRowActiveCellBackgroundColor ??
@@ -218,7 +217,7 @@ export function NatoTimezoneEditor({ config, updateConfig }: NatoTimezoneEditorP
           <button
             type="button"
             className="config-input"
-            aria-label="Reset read-point NATO cell background to automatic (derived from even/odd palette)"
+            aria-label="Use the automatic highlight color"
             disabled={!wired || lay.timezoneLetterRowActiveCellBackgroundColor === undefined}
             onClick={
               wired && updateConfig
@@ -238,11 +237,11 @@ export function NatoTimezoneEditor({ config, updateConfig }: NatoTimezoneEditorP
           <input
             type="color"
             className="config-input"
-            aria-label="NATO zone letter foreground color"
+            aria-label="Zone letter color"
             title={
               lay.timezoneLetterRowLetterForegroundColor === undefined
-                ? "Automatic contrast vs cell backgrounds — pick to override"
-                : "Zone letter color override"
+                ? "Automatic, for contrast with the background — pick to change it"
+                : "Color of the zone letters"
             }
             value={
               lay.timezoneLetterRowLetterForegroundColor ?? DEFAULT_TIMEZONE_LETTER_ROW_LETTER_FOREGROUND_COLOR
@@ -261,7 +260,7 @@ export function NatoTimezoneEditor({ config, updateConfig }: NatoTimezoneEditorP
           <button
             type="button"
             className="config-input"
-            aria-label="Clear NATO zone letter color override (automatic contrast)"
+            aria-label="Use the automatic letter color"
             disabled={!wired || lay.timezoneLetterRowLetterForegroundColor === undefined}
             onClick={
               wired && updateConfig

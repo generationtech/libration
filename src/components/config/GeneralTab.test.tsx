@@ -51,13 +51,13 @@ describe("GeneralTab", () => {
     cleanup();
   });
 
-  it("places global default text font under Global product defaults after Document", () => {
+  it("places global default text font under Text after Document", () => {
     const initial = defaultLibrationConfigV2();
     render(<GeneralTabTestHarness initial={initial} />);
     const headings = screen.getAllByRole("heading", { level: 2 });
     const titles = headings.map((h) => h.textContent);
-    const docIdx = titles.indexOf("Document");
-    const globalIdx = titles.indexOf("Global product defaults");
+    const docIdx = titles.indexOf("About this configuration");
+    const globalIdx = titles.indexOf("Text");
     expect(docIdx).toBeGreaterThanOrEqual(0);
     expect(globalIdx).toBe(docIdx + 1);
   });

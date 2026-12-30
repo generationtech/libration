@@ -78,7 +78,7 @@ export function EclipseSystemSection(props: {
             disabled={!mutable}
             tabIndex={mutable ? 0 : -1}
             aria-label="Event information"
-            title="Lower-right map panel describing the current or upcoming eclipse. Does not filter the global map."
+            title="The panel at the lower right about the current or next eclipse."
             onChange={
               mutable && updateConfig
                 ? (e) => {
@@ -100,7 +100,7 @@ export function EclipseSystemSection(props: {
             disabled={!mutable}
             tabIndex={mutable ? 0 : -1}
             aria-label="Event labels"
-            title="Restrained map label for the nearest upcoming or active eclipse."
+            title="A map label for the nearest eclipse."
             onChange={
               mutable && updateConfig
                 ? (e) => {
@@ -126,7 +126,7 @@ export function EclipseSystemSection(props: {
             className="config-input"
             disabled={!mutable || !solarOn}
             aria-label="Solar forecast horizon"
-            title="How early upcoming solar eclipse geography appears on the map."
+            title="How early an upcoming solar eclipse appears on the map."
             value={String(solar.forecastHorizonDays)}
             onChange={
               mutable && updateConfig
@@ -183,12 +183,12 @@ export function EclipseSystemSection(props: {
         </ConfigControlRow>
         {(
           [
-            ["showForecastCorridor", "Forecast corridor", !solarOn || liveOnly, "Event-long path of totality or annularity. Distinct from the live central shadow."],
-            ["showForecastPartialRegion", "Forecast partial region", !solarOn || liveOnly, "Representative future partial-visibility geography at greatest eclipse. Informational teal. Hidden once the eclipse is active."],
-            ["showCentralLine", "Live central line", !solarOn, "Live path of totality or annularity. Not drawn for partial-only events."],
-            ["showCentralBand", "Live central band", !solarOn, "Live totality or annularity footprint. Not labeled totality for annular events."],
-            ["showPartialRegion", "Live partial region", !solarOn, "Fallback teal footprint used only when Active eclipse shading is off. Physical obscuration shading replaces this fill while an eclipse is active."],
-            ["showLiveGroundPosition", "Live eclipse position", !solarOn, "Instantaneous central eclipse shadow on Earth. Not the Moon glyph. Not drawn for partial-only events."],
+            ["showForecastCorridor", "Forecast corridor", !solarOn || liveOnly, "The whole path of totality or annularity."],
+            ["showForecastPartialRegion", "Forecast partial region", !solarOn || liveOnly, "Where an upcoming eclipse will be partial at its greatest. Hidden once the eclipse begins."],
+            ["showCentralLine", "Live central line", !solarOn, "The path of totality or annularity. Not drawn for partial eclipses."],
+            ["showCentralBand", "Live central band", !solarOn, "The area in totality or annularity now."],
+            ["showPartialRegion", "Live partial region", !solarOn, "Where the eclipse is partial now. Used only when Active eclipse shading is off."],
+            ["showLiveGroundPosition", "Live eclipse position", !solarOn, "Where the center of the shadow is now. Not drawn for partial eclipses."],
           ] as const
         ).map(([key, label, disabled, title]) => (
           <ConfigControlRow key={key} label={label}>
@@ -223,7 +223,7 @@ export function EclipseSystemSection(props: {
             disabled={!mutable || !solarShadingOn}
             tabIndex={mutable && solarShadingOn ? 0 : -1}
             aria-label="Active eclipse shading"
-            title="Dim daylight from local solar-disc obscuration during an active eclipse. Follows solar shading, not the overlay master. Not a photometric simulation."
+            title="Dim daylight where the Moon covers the Sun. Needs the Solar shading layer."
             onChange={
               mutable && updateConfig
                 ? (e) => {
@@ -241,7 +241,7 @@ export function EclipseSystemSection(props: {
             className="config-input"
             disabled={!mutable || !solarShadingOn || !solar.activeEclipseShadingEnabled}
             aria-label="Eclipse shading intensity"
-            title="How strongly local obscuration darkens daylight. Normal is the default; Dramatic is a showcase strength."
+            title="How strongly the eclipse darkens daylight. Normal is the default."
             value={solar.activeEclipseShadingIntensity}
             onChange={
               mutable && updateConfig
@@ -275,7 +275,7 @@ export function EclipseSystemSection(props: {
             className="config-input"
             disabled={!mutable || !lunarOn}
             aria-label="Lunar forecast horizon"
-            title="How early an upcoming lunar eclipse appears as Moon presentation, labels, and event information."
+            title="How early an upcoming lunar eclipse appears."
             value={String(lunar.forecastHorizonDays)}
             onChange={
               mutable && updateConfig
@@ -351,7 +351,7 @@ export function EclipseSystemSection(props: {
             }
           />
         </ConfigControlRow>
-        <ConfigControlRow label="Moon Earth-shadow treatment">
+        <ConfigControlRow label="Earth's shadow on the Moon">
           <input
             type="checkbox"
             className="config-input config-input--checkbox"
@@ -359,8 +359,8 @@ export function EclipseSystemSection(props: {
             readOnly={!mutable}
             disabled={!mutable || !lunarOn}
             tabIndex={mutable && lunarOn ? 0 : -1}
-            aria-label="Moon Earth-shadow treatment"
-            title="Earth-shadow overlay on the Moon glyph during an active lunar eclipse."
+            aria-label="Earth's shadow on the Moon"
+            title="Shade the Moon symbol during a lunar eclipse."
             onChange={
               mutable && updateConfig
                 ? (e) => {
@@ -386,7 +386,7 @@ export function EclipseSystemSection(props: {
             disabled={!mutable}
             tabIndex={mutable ? 0 : -1}
             aria-label="Eclipse alignment effects"
-            title="Master switch for the live Sun–Moon–Earth alignment field. Does not disable eclipse geography."
+            title="Show how the Sun, Moon, and Earth line up during an eclipse."
             onChange={
               mutable && updateConfig
                 ? (e) => {
@@ -408,7 +408,7 @@ export function EclipseSystemSection(props: {
             disabled={!mutable || alignmentChildrenOff || !solarOn}
             tabIndex={mutable && !alignmentChildrenOff && solarOn ? 0 : -1}
             aria-label="Solar alignment beam"
-            title="Solar alignment field during an active solar eclipse. Requires Solar eclipses."
+            title="A beam along the Sun–Moon line during a solar eclipse. Needs the Solar eclipses layer."
             onChange={
               mutable && updateConfig
                 ? (e) => {
@@ -430,7 +430,7 @@ export function EclipseSystemSection(props: {
             disabled={!mutable || alignmentChildrenOff || !lunarOn}
             tabIndex={mutable && !alignmentChildrenOff && lunarOn ? 0 : -1}
             aria-label="Lunar Earth-shadow cue"
-            title="Short Earth-shadow directional cue at the Moon during an active lunar eclipse. Requires Lunar eclipses."
+            title="A short mark at the Moon showing where Earth's shadow comes from. Needs the Lunar eclipses layer."
             onChange={
               mutable && updateConfig
                 ? (e) => {
@@ -448,7 +448,7 @@ export function EclipseSystemSection(props: {
             className="config-input"
             disabled={!mutable || alignmentChildrenOff}
             aria-label="Alignment intensity"
-            title="Width and opacity of the live alignment field."
+            title="How strongly the alignment is drawn."
             value={alignment.intensity}
             onChange={
               mutable && updateConfig
@@ -484,7 +484,7 @@ export function EclipseSystemSection(props: {
             disabled={!mutable}
             tabIndex={mutable ? 0 : -1}
             aria-label="Reference-city eclipse details"
-            title="Include local circumstances in the lower-right eclipse information panel."
+            title="Add what the reference city will see to the eclipse panel."
             onChange={
               mutable && updateConfig
                 ? (e) => {
@@ -506,7 +506,7 @@ export function EclipseSystemSection(props: {
             disabled={!mutable}
             tabIndex={mutable ? 0 : -1}
             aria-label="Persistent eclipse status"
-            title="Compact eclipse status on the reference-city chrome."
+            title="A short eclipse status beside the clock readout."
             onChange={
               mutable && updateConfig
                 ? (e) => {

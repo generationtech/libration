@@ -35,11 +35,11 @@ const ANCHOR_MODES: readonly TopBandAnchorConfig["mode"][] = ["auto", "fixedCity
 function labelForTopBandMode(mode: TopBandTimeMode): string {
   switch (mode) {
     case "local12":
-      return "12-hour labels (reference civil)";
+      return "12-hour";
     case "local24":
-      return "24-hour labels (reference civil)";
+      return "24-hour";
     case "utc24":
-      return "24-hour UTC-style labels (formatting)";
+      return "UTC, 24-hour";
     default: {
       const _e: never = mode;
       return _e;
@@ -50,11 +50,11 @@ function labelForTopBandMode(mode: TopBandTimeMode): string {
 function labelForAnchorMode(mode: TopBandAnchorConfig["mode"]): string {
   switch (mode) {
     case "auto":
-      return "Auto (from zone / geography)";
+      return "Automatic";
     case "fixedCity":
-      return "Fixed reference city meridian";
+      return "A city";
     case "fixedLongitude":
-      return "Fixed longitude";
+      return "A longitude";
     default: {
       const _e: never = mode;
       return _e;
@@ -116,18 +116,17 @@ export function ReferenceClockEditor({ config, updateConfig }: ReferenceClockEdi
   return (
     <div data-testid="chrome-editor-reference-and-clock">
       <h3 className="config-section__title config-section__title--sub">
-        Reference frame &amp; clock display
+        Reference time
       </h3>
       <p className="config-section__hint">
-        The time zone sets the civil date and time, and the meridian sets where the top strip reads.
-        Neither changes the instant shown.
+        The time zone sets the date and time shown. The meridian sets where the top band is read.
       </p>
-      <ConfigControlRow label="Hour label format (top band)">
+      <ConfigControlRow label="Hour format">
         <select
           className="config-input"
           value={dt.topBandMode}
           disabled={!wired}
-          aria-label="Hour label format for top band hour markers"
+          aria-label="Hour format"
           onChange={
             wired && updateConfig
               ? (e) => {
@@ -146,12 +145,12 @@ export function ReferenceClockEditor({ config, updateConfig }: ReferenceClockEdi
           ))}
         </select>
       </ConfigControlRow>
-      <ConfigControlRow label="Civil time zone source">
+      <ConfigControlRow label="Time zone">
         <select
           className="config-input"
           value={tz.source}
           disabled={!wired}
-          aria-label="Civil time zone source for reference frame"
+          aria-label="Time zone source"
           onChange={
             wired && updateConfig
               ? (e) => {
@@ -174,16 +173,16 @@ export function ReferenceClockEditor({ config, updateConfig }: ReferenceClockEdi
           }
         >
           <option value="system">System</option>
-          <option value="fixed">Fixed (IANA)</option>
+          <option value="fixed">Choose a zone</option>
         </select>
       </ConfigControlRow>
       {tz.source === "fixed" ? (
-        <ConfigControlRow label="Fixed IANA zone (civil clock)">
+        <ConfigControlRow label="Zone">
           <select
             className="config-input"
             value={tz.timeZone}
             disabled={!wired}
-            aria-label="Fixed IANA time zone for civil time in reference frame"
+            aria-label="Chosen time zone"
             onChange={
               wired && updateConfig
                 ? (e) => {
@@ -206,12 +205,12 @@ export function ReferenceClockEditor({ config, updateConfig }: ReferenceClockEdi
           </select>
         </ConfigControlRow>
       ) : null}
-      <ConfigControlRow label="Read point meridian">
+      <ConfigControlRow label="Reference meridian">
         <select
           className="config-input"
           value={anchor.mode}
           disabled={!wired}
-          aria-label="Read point meridian policy for top strip registration"
+          aria-label="Reference meridian"
           onChange={
             wired && updateConfig
               ? (e) => {
@@ -232,12 +231,12 @@ export function ReferenceClockEditor({ config, updateConfig }: ReferenceClockEdi
         </select>
       </ConfigControlRow>
       {anchor.mode === "fixedCity" ? (
-        <ConfigControlRow label="Reference city (meridian)">
+        <ConfigControlRow label="City">
           <select
             className="config-input"
             value={anchor.cityId}
             disabled={!wired}
-            aria-label="Reference city for read point meridian"
+            aria-label="Meridian city"
             onChange={
               wired && updateConfig
                 ? (e) => {
@@ -261,13 +260,13 @@ export function ReferenceClockEditor({ config, updateConfig }: ReferenceClockEdi
         </ConfigControlRow>
       ) : null}
       {anchor.mode === "fixedLongitude" ? (
-        <ConfigControlRow label="Anchor meridian longitude (° east)">
+        <ConfigControlRow label="Longitude (° east)">
           <input
             type="text"
             className="config-input"
             inputMode="decimal"
             disabled={!wired}
-            aria-label="Anchor meridian longitude in degrees east"
+            aria-label="Meridian longitude in degrees east"
             value={lonDraft !== null ? lonDraft : String(anchor.longitudeDeg)}
             onChange={(e) => {
               setLonDraft(e.currentTarget.value);

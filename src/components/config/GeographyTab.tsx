@@ -35,15 +35,15 @@ export function GeographyTab({ config, updateConfig }: GeographyTabProps) {
           Geography
         </h2>
         <p className="config-section__hint">
-          A fixed coordinate here anchors the top strip when the read-point meridian under Chrome is
-          Auto. It does not change the civil time zone.
+          Sets the reference meridian when it is Automatic under Instrument. The time zone does not
+          change.
         </p>
-        <ConfigControlRow label="Meridian anchor (when read point is Auto)">
+        <ConfigControlRow label="Automatic meridian">
           <select
             className="config-input"
             value={geo.referenceMode}
             disabled={!wired}
-            aria-label="Geographic reference mode"
+            aria-label="Automatic meridian"
             onChange={
               wired && updateConfig
                 ? (e) => {
@@ -129,7 +129,7 @@ export function GeographyTab({ config, updateConfig }: GeographyTabProps) {
                 }
               />
             </ConfigControlRow>
-            <ConfigControlRow label="Show label on timezone tab">
+            <ConfigControlRow label="Show label on zone letters">
               <input
                 type="checkbox"
                 className="config-input config-input--checkbox"
@@ -137,7 +137,7 @@ export function GeographyTab({ config, updateConfig }: GeographyTabProps) {
                 readOnly={!wired}
                 disabled={!wired}
                 tabIndex={wired ? 0 : -1}
-                aria-label="Show fixed coordinate label on the structural NATO tab for the read-point column when this meridian anchors the top band"
+                aria-label="Show label on zone letters"
                 onChange={
                   wired && updateConfig
                     ? (e) => {

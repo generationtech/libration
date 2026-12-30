@@ -31,7 +31,7 @@ function selectChromeTopic(topic: ChromeTopicId): void {
 
 function setHourLabelFormat(mode: string): void {
   selectChromeTopic("referenceAndClock");
-  fireEvent.change(screen.getByLabelText(/Hour label format for top band hour markers/i), {
+  fireEvent.change(screen.getByLabelText(/Hour format/i), {
     target: { value: mode },
   });
 }
@@ -85,19 +85,19 @@ describe("ChromeTab topics", () => {
     expect(select).toHaveValue("referenceAndClock");
     expect([...select.options].map((option) => option.value)).toEqual([...CHROME_TOPIC_IDS]);
     expect([...select.options].map((option) => option.textContent)).toEqual([
-      "Reference & clock",
-      "Bottom HUD",
-      "Hour indicators",
-      "Tick tape",
-      "NATO time zones",
+      "Reference time",
+      "Clock readout",
+      "Hour markers",
+      "Tick marks",
+      "Zone letters",
     ]);
-    expect(screen.getByRole("combobox", { name: "Chrome topic" })).toBe(select);
+    expect(screen.getByRole("combobox", { name: "Instrument topic" })).toBe(select);
     expect(screen.queryByTestId("chrome-major-area-select")).toBeNull();
     expect(screen.queryByRole("combobox", { name: /Chrome major area/i })).toBeNull();
     const nav = screen.getByTestId("chrome-topic-nav");
     expect(nav.classList.contains("config-topic-nav")).toBe(true);
     expect(nav.querySelector("#config-chrome-topic")).toBe(select);
-    expect(screen.getByRole("heading", { name: "Instrument chrome" }).closest(".config-topic-nav")).toBeNull();
+    expect(screen.getByRole("heading", { name: "Instrument" }).closest(".config-topic-nav")).toBeNull();
     expect(screen.getByTestId("chrome-editor-reference-and-clock")).toBeInTheDocument();
     expect(screen.queryByTestId("chrome-editor-bottom-hud")).toBeNull();
     expect(screen.queryByTestId("chrome-editor-hour-indicators")).toBeNull();
@@ -122,13 +122,13 @@ describe("ChromeTab topics", () => {
     selectChromeTopic("tickTape");
     expect(screen.getByTestId("chrome-editor-tick-tape")).toBeInTheDocument();
     expect(screen.queryByTestId("chrome-editor-hour-indicators")).toBeNull();
-    expect(screen.queryByRole("combobox", { name: /Top-band hour marker realization kind/i })).toBeNull();
+    expect(screen.queryByRole("combobox", { name: /Hour marker style/i })).toBeNull();
 
     selectChromeTopic("natoTimezone");
     expect(screen.getByTestId("chrome-editor-nato-timezone")).toBeInTheDocument();
     expect(screen.queryByTestId("chrome-editor-tick-tape")).toBeNull();
     expect(
-      screen.getByRole("checkbox", { name: /Show NATO timezone letter row on the top strip/i }),
+      screen.getByRole("checkbox", { name: /Show zone letters/i }),
     ).toBeInTheDocument();
   });
 
@@ -143,7 +143,7 @@ describe("ChromeTab topics", () => {
     expect(screen.queryByRole("checkbox", { name: /Show UTC time row/i })).toBeNull();
   });
 
-  it("bottom readout font stores override and clears on Default (typography role)", () => {
+  it("bottom readout font stores override and clears on Default", () => {
     let last: LibrationConfigV2 | null = null;
     const initial = defaultLibrationConfigV2();
     render(
@@ -214,10 +214,10 @@ describe("ChromeTab topics", () => {
         }}
       </ChromeTabTestHarness>,
     );
-    fireEvent.change(screen.getByLabelText(/Read point meridian policy for top strip registration/i), {
+    fireEvent.change(screen.getByLabelText(/Reference meridian/i), {
       target: { value: "fixedLongitude" },
     });
-    const input = screen.getByLabelText(/Anchor meridian longitude in degrees east/i);
+    const input = screen.getByLabelText(/Meridian longitude in degrees east/i);
     fireEvent.focus(input);
     fireEvent.change(input, { target: { value: "42" } });
     fireEvent.blur(input);
@@ -226,7 +226,7 @@ describe("ChromeTab topics", () => {
     selectChromeTopic("bottomHud");
     selectChromeTopic("referenceAndClock");
     expect(last!.chrome.displayTime.topBandAnchor).toEqual({ mode: "fixedLongitude", longitudeDeg: 42 });
-    expect(screen.getByLabelText(/Anchor meridian longitude in degrees east/i)).toHaveValue("42");
+    expect(screen.getByLabelText(/Meridian longitude in degrees east/i)).toHaveValue("42");
   });
 
   it("resets the tab-panel scroll on topic change but not on setting edits", () => {
@@ -250,7 +250,7 @@ describe("ChromeTab topics", () => {
     expect(screen.getByTestId("chrome-editor-hour-indicators")).toBeInTheDocument();
 
     scrollTopValue = 420;
-    const size = screen.getByRole("slider", { name: /Hour marker size multiplier/i }) as HTMLInputElement;
+    const size = screen.getByRole("slider", { name: /Hour marker size/i }) as HTMLInputElement;
     fireEvent.change(size, { target: { value: "1.2" } });
     expect(size.value).toBe("1.2");
     expect(scrollTopValue).toBe(420);
@@ -279,12 +279,12 @@ describe("ChromeTab tick tape area", () => {
       </ChromeTabTestHarness>,
     );
     selectChromeTopic("tickTape");
-    fireEvent.change(screen.getByLabelText(/24-hour tickmarks tape area background color/i), {
+    fireEvent.change(screen.getByLabelText(/Tick mark row background color/i), {
       target: { value: "#aabbcc" },
     });
     expect(last!.chrome.layout.tickTapeAreaBackgroundColor).toBe("#aabbcc");
 
-    fireEvent.click(screen.getByRole("button", { name: /Reset tickmarks tape area background to default/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Use the default background for the tick mark row/i }));
     expect(last!.chrome.layout.tickTapeAreaBackgroundColor).toBeUndefined();
   });
 });
@@ -330,10 +330,10 @@ describe("ChromeTab top-band hour markers", () => {
     render(<ChromeTabTestHarness initial={initial} />);
     selectChromeTopic("hourIndicators");
 
-    expect(screen.getByRole("combobox", { name: /Top-band hour marker realization kind/i })).toBeInTheDocument();
-    expect(screen.getByRole("combobox", { name: /Font for top-band hour disk numerals/i })).toBeEnabled();
-    expect(screen.getByLabelText(/Top-band hour marker color/i)).toBeEnabled();
-    expect(screen.getByRole("slider", { name: /Hour marker size multiplier/i })).toBeEnabled();
+    expect(screen.getByRole("combobox", { name: /Hour marker style/i })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: /Hour marker font/i })).toBeEnabled();
+    expect(screen.getByLabelText(/Hour marker color/i)).toBeEnabled();
+    expect(screen.getByRole("slider", { name: /Hour marker size/i })).toBeEnabled();
   });
 
   it("analog branch shows realization kind, analog colors, and size (no font selector)", () => {
@@ -346,10 +346,10 @@ describe("ChromeTab top-band hour markers", () => {
     );
     selectChromeTopic("hourIndicators");
 
-    expect(screen.getByRole("combobox", { name: /Top-band hour marker realization kind/i })).toBeInTheDocument();
-    expect(screen.queryByRole("combobox", { name: /Font for top-band hour disk numerals/i })).toBeNull();
-    expect(screen.getByLabelText(/Top-band analog hour marker hand color/i)).toBeInTheDocument();
-    expect(screen.getByRole("slider", { name: /Hour marker size multiplier/i })).toBeEnabled();
+    expect(screen.getByRole("combobox", { name: /Hour marker style/i })).toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: /Hour marker font/i })).toBeNull();
+    expect(screen.getByLabelText(/Clock marker hand color/i)).toBeInTheDocument();
+    expect(screen.getByRole("slider", { name: /Hour marker size/i })).toBeEnabled();
   });
 
   it("switching hour marker realization to analog clock updates structured realization", () => {
@@ -364,7 +364,7 @@ describe("ChromeTab top-band hour markers", () => {
     );
     selectChromeTopic("hourIndicators");
 
-    fireEvent.change(screen.getByRole("combobox", { name: /Top-band hour marker realization kind/i }), {
+    fireEvent.change(screen.getByRole("combobox", { name: /Hour marker style/i }), {
       target: { value: "analogClock" },
     });
 
@@ -387,7 +387,7 @@ describe("ChromeTab top-band hour markers", () => {
     );
     selectChromeTopic("hourIndicators");
 
-    fireEvent.change(screen.getByRole("combobox", { name: /Font for top-band hour disk numerals/i }), {
+    fireEvent.change(screen.getByRole("combobox", { name: /Hour marker font/i }), {
       target: { value: "computer" },
     });
 
@@ -409,13 +409,13 @@ describe("ChromeTab top-band hour markers", () => {
     );
     selectChromeTopic("hourIndicators");
 
-    const colorInput = screen.getByLabelText(/Top-band hour marker color/i);
+    const colorInput = screen.getByLabelText(/Hour marker color/i);
     fireEvent.change(colorInput, { target: { value: "#abcdef" } });
     expect(last!.chrome.layout.hourMarkers.realization).toMatchObject({
       appearance: { color: "#abcdef" },
     });
 
-    fireEvent.click(screen.getByRole("button", { name: /Clear hour marker color override/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Use the default color for hour markers/i }));
     expect(
       (last!.chrome.layout.hourMarkers.realization as { appearance?: { color?: string } }).appearance?.color,
     ).toBeUndefined();
@@ -583,7 +583,7 @@ describe("ChromeTab top-band hour markers", () => {
       </ChromeTabTestHarness>,
     );
     selectChromeTopic("hourIndicators");
-    expect(screen.getByRole("combobox", { name: /Top-band hour marker realization kind/i })).toHaveValue(
+    expect(screen.getByRole("combobox", { name: /Hour marker style/i })).toHaveValue(
       "radialLine",
     );
     setHourLabelFormat("utc24");
@@ -595,8 +595,8 @@ describe("ChromeTab top-band hour markers", () => {
 
     setHourLabelFormat("local24");
     selectChromeTopic("hourIndicators");
-    expect(screen.getByRole("combobox", { name: /Top-band hour marker realization kind/i })).toHaveValue("text");
-    expect(screen.getByRole("combobox", { name: /Font for top-band hour disk numerals/i })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: /Hour marker style/i })).toHaveValue("text");
+    expect(screen.getByRole("combobox", { name: /Hour marker font/i })).toBeInTheDocument();
 
     setHourLabelFormat("utc24");
     expect(last!.chrome.layout.hourMarkers.realization.kind).toBe("text");
@@ -604,7 +604,7 @@ describe("ChromeTab top-band hour markers", () => {
     setHourLabelFormat("local12");
     selectChromeTopic("hourIndicators");
     expect(last!.chrome.layout.hourMarkers.realization).toEqual({ kind: "text", appearance: {} });
-    expect(screen.getByRole("combobox", { name: /Top-band hour marker realization kind/i })).toHaveValue("text");
+    expect(screen.getByRole("combobox", { name: /Hour marker style/i })).toHaveValue("text");
   });
 
   it("structured hour markers: controls stay wired; font change updates realization", () => {
@@ -635,11 +635,11 @@ describe("ChromeTab top-band hour markers", () => {
     );
     selectChromeTopic("hourIndicators");
 
-    expect(screen.getByRole("combobox", { name: /Top-band hour marker realization kind/i })).toBeEnabled();
-    expect(screen.getByRole("combobox", { name: /Font for top-band hour disk numerals/i })).toBeEnabled();
-    expect(screen.getByRole("slider", { name: /Hour marker size multiplier/i })).toBeEnabled();
+    expect(screen.getByRole("combobox", { name: /Hour marker style/i })).toBeEnabled();
+    expect(screen.getByRole("combobox", { name: /Hour marker font/i })).toBeEnabled();
+    expect(screen.getByRole("slider", { name: /Hour marker size/i })).toBeEnabled();
 
-    fireEvent.change(screen.getByRole("combobox", { name: /Font for top-band hour disk numerals/i }), {
+    fireEvent.change(screen.getByRole("combobox", { name: /Hour marker font/i }), {
       target: { value: "computer" },
     });
     expect(last!.chrome.layout.hourMarkers.realization).toMatchObject({

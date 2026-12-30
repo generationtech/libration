@@ -27,9 +27,9 @@ export function TickTapeEditor({ config, updateConfig }: TickTapeEditorProps) {
 
   return (
     <div data-testid="chrome-editor-tick-tape">
-      <h3 className="config-section__title config-section__title--sub">24-hour tickmarks tape</h3>
+      <h3 className="config-section__title config-section__title--sub">Tick marks</h3>
       <p className="config-section__hint">{descriptionForChromeTopic("tickTape")}</p>
-      <ConfigControlRow label="Show center tickmark tape">
+      <ConfigControlRow label="Show tick marks">
         <input
           type="checkbox"
           className="config-input config-input--checkbox"
@@ -37,7 +37,7 @@ export function TickTapeEditor({ config, updateConfig }: TickTapeEditorProps) {
           readOnly={!wired}
           disabled={!wired}
           tabIndex={wired ? 0 : -1}
-          aria-label="Show center tickmark tape between hour indicators and NATO row"
+          aria-label="Show tick marks"
           onChange={
             wired && updateConfig
               ? (e) => {
@@ -51,16 +51,16 @@ export function TickTapeEditor({ config, updateConfig }: TickTapeEditorProps) {
         />
       </ConfigControlRow>
       <fieldset className="config-fieldset config-fieldset--plain">
-        <legend className="config-fieldset__legend">Tickmarks tape area</legend>
+        <legend className="config-fieldset__legend">Background</legend>
         <ConfigControlRow label="Background color">
           <input
             type="color"
             className="config-input"
-            aria-label="24-hour tickmarks tape area background color"
+            aria-label="Tick mark row background color"
             title={
               lay.tickTapeAreaBackgroundColor === undefined
-                ? "Default tick tape bed — pick to override"
-                : "Background for the tickmarks tape band only"
+                ? "Using the default color — pick to change it"
+                : "Color behind the tick marks"
             }
             value={lay.tickTapeAreaBackgroundColor ?? DEFAULT_TICK_TAPE_AREA_BACKGROUND_COLOR}
             disabled={!wired}
@@ -77,7 +77,7 @@ export function TickTapeEditor({ config, updateConfig }: TickTapeEditorProps) {
           <button
             type="button"
             className="config-input"
-            aria-label="Reset tickmarks tape area background to default"
+            aria-label="Use the default background for the tick mark row"
             disabled={!wired || lay.tickTapeAreaBackgroundColor === undefined}
             onClick={
               wired && updateConfig

@@ -28,10 +28,10 @@ import { ConfigButtonRow, ConfigRangeRow, ConfigSelectRow } from "../ConfigField
 import type { EditScene } from "../sceneEdit";
 
 const MOONLIGHT_OPTIONS: { value: MoonlightPresentationMode; label: string; title: string }[] = [
-  { value: "off", label: "Off", title: "No moonlight tint or extra night-side lift." },
-  { value: "natural", label: "Natural", title: "Subtle, physically restrained moonlight." },
-  { value: "enhanced", label: "Enhanced", title: "Readable moonlight while staying grounded." },
-  { value: "illustrative", label: "Illustrative", title: "Stronger, instrument-like moonlight visibility." },
+  { value: "off", label: "Off", title: "No moonlight." },
+  { value: "natural", label: "Natural", title: "Subtle, close to real moonlight." },
+  { value: "enhanced", label: "Enhanced", title: "Easier to see." },
+  { value: "illustrative", label: "Illustrative", title: "The strongest, for teaching and comparison." },
 ];
 
 const EMISSIVE_NIGHT_LIGHTS_OPTIONS: {
@@ -39,21 +39,21 @@ const EMISSIVE_NIGHT_LIGHTS_OPTIONS: {
   label: string;
   title: string;
 }[] = [
-  { value: "off", label: "Off", title: "No city / night-lights radiance in the solar shading illumination raster." },
+  { value: "off", label: "Off", title: "No city lights." },
   {
     value: "natural",
     label: "Natural",
-    title: "Restrained emissive read: subtle in twilight, legible deep night; moonlight can soften dominance slightly.",
+    title: "Faint in twilight, clear in deep night.",
   },
   {
     value: "enhanced",
     label: "Enhanced",
-    title: "Clearer instrument readability for urban cores without unbounded glow.",
+    title: "Brighter, so cities are easy to pick out.",
   },
   {
     value: "illustrative",
     label: "Illustrative",
-    title: "Stronger bounded emissive emphasis for teaching and comparison; still one illumination raster.",
+    title: "The strongest, for teaching and comparison.",
   },
 ];
 
@@ -92,11 +92,11 @@ export function IlluminationTopic(props: { scene: SceneConfig; edit?: EditScene 
   return (
     <>
       <p className="config-section__hint">
-        Clouds are informational and do not participate in physical illumination.
+        Clouds do not cast shadows or dim the light.
       </p>
       <ConfigSelectRow<MoonlightPresentationMode>
         label="Moonlight appearance"
-        title="How strongly moon phase affects the shaded night map (solar shading layer)."
+        title="How strongly the Moon's phase lights the night side."
         value={moonlight.mode}
         options={MOONLIGHT_OPTIONS}
         onChange={
@@ -106,18 +106,18 @@ export function IlluminationTopic(props: { scene: SceneConfig; edit?: EditScene 
         }
       />
       <ConfigSelectRow<EmissiveNightLightsPresentationMode>
-        label="Night lights (emissive)"
-        ariaLabel="Night lights appearance"
-        title="Human-made radiance sampled into the solar shading illumination raster (same planetary raster as twilight and moonlight)."
+        label="City lights"
+        ariaLabel="City lights"
+        title="How strongly city lights show on the night side."
         value={lights.mode}
         options={EMISSIVE_NIGHT_LIGHTS_OPTIONS}
         onChange={editLights && ((mode) => editLights({ mode }))}
       />
       <ConfigRangeRow
-        label="Night-light intensity"
-        title="Scales emissive contribution after mode policy and solar gates (0–4). Off mode ignores night lights regardless."
+        label="City light intensity"
+        title="How bright city lights are, from 0 to 4."
         valueLabel="Intensity value (0–4)"
-        valueAriaLabel="Night-light intensity value"
+        valueAriaLabel="City light intensity value"
         min={EMISSIVE_NIGHT_LIGHTS_PRESENTATION_INTENSITY_MIN}
         max={EMISSIVE_NIGHT_LIGHTS_PRESENTATION_INTENSITY_MAX}
         step={0.05}
@@ -128,8 +128,8 @@ export function IlluminationTopic(props: { scene: SceneConfig; edit?: EditScene 
       />
       <ConfigRangeRow
         label="Faint-light lift"
-        ariaLabel="Night-light faint-light lift (driver exponent)"
-        title="Lower values lift dim JPEG texels more strongly; higher values keep urban hotspots tighter."
+        ariaLabel="Faint-light lift"
+        title="Lower values bring out dimmer lights; higher values show only bright cities."
         valueLabel="Lift value (0.35–1)"
         valueAriaLabel="Faint-light lift value"
         min={EMISSIVE_NIGHT_LIGHTS_DRIVER_EXPONENT_MIN}
@@ -145,9 +145,9 @@ export function IlluminationTopic(props: { scene: SceneConfig; edit?: EditScene 
         </p>
       </ConfigRangeRow>
       <ConfigButtonRow
-        label="Night-light tuning"
-        title="Reset intensity and faint-light lift to defaults (does not change mode or asset id)."
-        text="Reset night-light tuning"
+        label="City light tuning"
+        title="Return intensity and faint-light lift to their defaults."
+        text="Reset city light tuning"
         onClick={editTuning && (() => editTuning(DEFAULT_EMISSIVE_NIGHT_LIGHTS_PRESENTATION))}
       />
     </>

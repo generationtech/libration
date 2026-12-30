@@ -45,7 +45,7 @@ export function AstronomyPathsTopic(props: { scene: SceneConfig; edit?: EditScen
       <ConfigSelectRow
         label="Lunar ground track past"
         ariaLabel="Lunar ground track past extent"
-        title="How far before the current product time to draw the track."
+        title="How far before the time shown to draw the track."
         value={String(extents.pastHours)}
         options={EXTENT_OPTIONS}
         onChange={
@@ -56,7 +56,7 @@ export function AstronomyPathsTopic(props: { scene: SceneConfig; edit?: EditScen
       <ConfigSelectRow
         label="Lunar ground track future"
         ariaLabel="Lunar ground track future extent"
-        title="How far after the current product time to draw the track."
+        title="How far after the time shown to draw the track."
         value={String(extents.futureHours)}
         options={EXTENT_OPTIONS}
         onChange={
@@ -66,7 +66,7 @@ export function AstronomyPathsTopic(props: { scene: SceneConfig; edit?: EditScen
       />
       <ConfigColorRow
         label="Lunar ground track past color"
-        title="Color of the track before the current product time."
+        title="Color of the track before the time shown."
         value={colors.pastColor}
         onChange={
           edit && ((color) => edit((s) => applyLunarGroundTrackColorToScene(s, "pastColor", color)))
@@ -74,7 +74,7 @@ export function AstronomyPathsTopic(props: { scene: SceneConfig; edit?: EditScen
       />
       <ConfigColorRow
         label="Lunar ground track future color"
-        title="Color of the track after the current product time."
+        title="Color of the track after the time shown."
         value={colors.futureColor}
         onChange={
           edit && ((color) => edit((s) => applyLunarGroundTrackColorToScene(s, "futureColor", color)))

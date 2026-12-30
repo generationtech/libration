@@ -413,7 +413,7 @@ export function PinsTab({ config, updateConfig }: PinsTabProps) {
                 : undefined
             }
           >
-            <option value="">Default (typography role)</option>
+            <option value="">Default</option>
             <option value={PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID}>
               {PRODUCT_TEXT_RENDERER_DEFAULT_SELECT_LABEL}
             </option>
@@ -450,7 +450,7 @@ export function PinsTab({ config, updateConfig }: PinsTabProps) {
                 : undefined
             }
           >
-            <option value="">Default (typography role)</option>
+            <option value="">Default</option>
             <option value={PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID}>
               {PRODUCT_TEXT_RENDERER_DEFAULT_SELECT_LABEL}
             </option>

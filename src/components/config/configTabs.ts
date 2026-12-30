@@ -28,7 +28,7 @@ export type ConfigTabDef = {
 export const CONFIG_TAB_DEFS: readonly ConfigTabDef[] = [
   { id: "layers", label: "Layers" },
   { id: "pins", label: "Pins" },
-  { id: "chrome", label: "Chrome" },
+  { id: "chrome", label: "Instrument" },
   { id: "geography", label: "Geography" },
   { id: "data", label: "Data" },
   { id: "general", label: "General" },

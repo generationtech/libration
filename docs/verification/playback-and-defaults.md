@@ -22,4 +22,4 @@ Factory/fresh config (missing `libration.workingConfigV2.v1`, or reset to defaul
 - City pins show city names without clocks.
 - Enabling pin content “City name and local time” uses the default `time` format (no seconds) until the user picks `timeWithSeconds`.
 
-Chrome → Bottom HUD still exposes “Show seconds on lower-left reference time.” Pins still expose label content and datetime format.
+Instrument → Clock readout still exposes **Show seconds**. Pins still expose label content and datetime format.

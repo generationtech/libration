@@ -199,7 +199,7 @@ describe("LayersTab base-map presentation persistence", () => {
     render(<LayersTabHarness initial={initial} />);
     selectLayersTopic("illumination");
 
-    const sel = screen.getByLabelText("Night lights appearance");
+    const sel = screen.getByLabelText("City lights");
     await user.selectOptions(sel, "enhanced");
 
     const ill = readIlluminationState();
@@ -216,7 +216,7 @@ describe("LayersTab base-map presentation persistence", () => {
     render(<LayersTabCommitHarness initial={initial} />);
     selectLayersTopic("illumination");
 
-    await user.selectOptions(screen.getByLabelText("Night lights appearance"), "illustrative");
+    await user.selectOptions(screen.getByLabelText("City lights"), "illustrative");
 
     const committed = JSON.parse(screen.getByTestId("committed-illumination").textContent ?? "null") as {
       emissiveNightLights?: { mode: string };
@@ -259,7 +259,7 @@ describe("LayersTab base-map presentation persistence", () => {
     selectLayersTopic("illumination");
     expect(screen.getByText("Intensity value (0–4)")).toBeTruthy();
     expect(screen.getByText("Lift value (0.35–1)")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Reset night-light tuning" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Reset city light tuning" })).toBeTruthy();
   });
 
   it("reset night-light tuning restores defaults without changing mode or asset id", async () => {
@@ -282,7 +282,7 @@ describe("LayersTab base-map presentation persistence", () => {
     render(<LayersTabHarness initial={initial} />);
     selectLayersTopic("illumination");
 
-    await user.click(screen.getByRole("button", { name: "Reset night-light tuning" }));
+    await user.click(screen.getByRole("button", { name: "Reset city light tuning" }));
 
     const ill = readIlluminationState();
     expect(ill?.emissiveNightLights?.mode).toBe("enhanced");
@@ -522,7 +522,7 @@ describe("LayersTab eclipse product polish", () => {
     expect((screen.getByLabelText("Forecast corridor") as HTMLInputElement).disabled).toBe(true);
     expect((screen.getByLabelText("Forecast partial region") as HTMLInputElement).disabled).toBe(true);
     expect((screen.getByLabelText("Forecast partial region") as HTMLInputElement).title).toMatch(
-      /Hidden once the eclipse is active/,
+      /Hidden once the eclipse begins/,
     );
     expect((screen.getByLabelText("Live central line") as HTMLInputElement).disabled).toBe(false);
     expect((screen.getByLabelText("Active eclipse shading") as HTMLInputElement).checked).toBe(true);
@@ -555,11 +555,11 @@ describe("LayersTab eclipse product polish", () => {
     expect(screen.getByLabelText("Lunar visibility footprint color").getAttribute("title")).toBe(
       "Color of the event-wide lunar eclipse visibility boundary.",
     );
-    expect((screen.getByLabelText("Moon Earth-shadow treatment") as HTMLInputElement).checked).toBe(
+    expect((screen.getByLabelText("Earth's shadow on the Moon") as HTMLInputElement).checked).toBe(
       true,
     );
     await user.selectOptions(horizon, "0");
-    expect((screen.getByLabelText("Moon Earth-shadow treatment") as HTMLInputElement).disabled).toBe(
+    expect((screen.getByLabelText("Earth's shadow on the Moon") as HTMLInputElement).disabled).toBe(
       false,
     );
     expect((screen.getByLabelText("Lunar eclipse visibility footprint") as HTMLInputElement).disabled).toBe(
@@ -637,7 +637,7 @@ describe("LayersTab topic navigation", () => {
     cleanup();
   });
 
-  it("defaults to Layer masters and unmounts other topics", () => {
+  it("defaults to Show or hide and unmounts other topics", () => {
     render(<LayersTabHarness initial={normalizeLibrationConfig(defaultLibrationConfigV2())} />);
     expect(screen.getByTestId("layers-topic-select")).toHaveValue("layerMasters");
     expect(screen.getByTestId("layers-topic-layer-masters")).toBeInTheDocument();
@@ -646,7 +646,7 @@ describe("LayersTab topic navigation", () => {
     expect(screen.queryByLabelText("Moonlight appearance")).toBeNull();
     expect(screen.queryByLabelText("Event information")).toBeNull();
     expect(screen.queryByLabelText("Libration color")).toBeNull();
-    expect(screen.queryByLabelText("Overlay combined readability veil scale")).toBeNull();
+    expect(screen.queryByLabelText("Overlay night emphasis")).toBeNull();
   });
 
   it("switching topics unmounts the previous topic and does not mutate config", async () => {
@@ -670,13 +670,13 @@ describe("LayersTab topic navigation", () => {
     render(<LayersTabHarness initial={normalizeLibrationConfig(defaultLibrationConfigV2())} />);
     selectLayersTopic("advanced");
     expect(screen.getByTestId("layers-topic-advanced")).toBeInTheDocument();
-    expect(screen.getByLabelText("Overlay combined readability veil scale")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Reset overlay readability" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Overlay night emphasis")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reset all overlays" })).toBeInTheDocument();
     expect(screen.queryByLabelText("Solar eclipses")).toBeNull();
     expect(screen.queryByLabelText("Moonlight appearance")).toBeNull();
   });
 
-  it("keeps Layer masters default, topic order, and sticky selector outside the heading", () => {
+  it("keeps Show or hide default, topic order, and sticky selector outside the heading", () => {
     render(<LayersTabHarness initial={normalizeLibrationConfig(defaultLibrationConfigV2())} />);
     const select = screen.getByTestId("layers-topic-select") as HTMLSelectElement;
     expect(select).toHaveValue("layerMasters");
@@ -708,7 +708,7 @@ describe("LayersTab topic navigation", () => {
     expect(screen.getByTestId("layers-topic-advanced")).toBeInTheDocument();
 
     scrollTopValue = 420;
-    const veil = screen.getByLabelText("Overlay combined readability veil scale") as HTMLInputElement;
+    const veil = screen.getByLabelText("Overlay night emphasis") as HTMLInputElement;
     fireEvent.change(veil, { target: { value: "0.4" } });
     expect(veil.value).toBe("0.4");
     expect(scrollTopValue).toBe(420);
@@ -747,7 +747,7 @@ describe("LayersTab topic navigation", () => {
     expect(screen.getByLabelText("Orbit track")).toBeInTheDocument();
     expect(screen.getByLabelText("Mercury", { exact: true })).toBeInTheDocument();
     expect(screen.getByLabelText("Mercury locus")).toBeInTheDocument();
-    expect(screen.getByLabelText("ISS glyph")).toBeInTheDocument();
+    expect(screen.getByLabelText("ISS symbol")).toBeInTheDocument();
     expect(screen.queryByLabelText("Solar eclipses")).toBeNull();
     expect(screen.getByTestId("illumination-state").textContent).toBe(illuminationBefore);
   });
@@ -770,7 +770,7 @@ describe("LayersTab topic navigation", () => {
     expect(screen.getByLabelText("Label minimum magnitude")).toHaveValue("4");
     expect(screen.getByLabelText("Show label on hover")).toBeChecked();
     expect(screen.getByTestId("earthquake-topic-status").textContent).toMatch(
-      /Enable Earthquakes under Layer masters/,
+      /Turn on Earthquakes under Show or hide/,
     );
     await user.selectOptions(screen.getByLabelText("Minimum magnitude"), "4");
     expect(screen.getByLabelText("Minimum magnitude")).toHaveValue("4");
@@ -789,7 +789,7 @@ describe("LayersTab topic navigation", () => {
     expect(screen.getByTestId("layers-topic-weather")).toBeInTheDocument();
     expect(screen.getByLabelText("Cloud opacity")).toBeInTheDocument();
     expect(screen.getByTestId("clouds-topic-status").textContent).toMatch(
-      /Enable Clouds under Layer masters/,
+      /Turn on Clouds under Show or hide/,
     );
     expect(screen.queryByText(/Radar/)).toBeNull();
     expect(screen.queryByLabelText("Cloud participation in illumination")).toBeNull();
@@ -856,7 +856,7 @@ describe("LayersTab topic navigation", () => {
     render(<LayersTab config={initial} productTimeLiveEnough={false} />);
     selectLayersTopic("earthquakes");
     expect(screen.getByTestId("earthquake-topic-status").textContent).toBe(
-      "Live-only data is hidden while viewing another product time.",
+      "Live data is hidden while another time is shown.",
     );
   });
 
@@ -880,25 +880,25 @@ describe("LayersTab topic navigation", () => {
     const track = screen.getByLabelText("Orbit track") as HTMLInputElement;
     const past = screen.getByLabelText("Track past") as HTMLInputElement;
     const pastDuration = screen.getByLabelText("Past horizon") as HTMLSelectElement;
-    const glyph = screen.getByLabelText("ISS glyph") as HTMLSelectElement;
+    const glyph = screen.getByLabelText("ISS symbol") as HTMLSelectElement;
     const label = screen.getByLabelText("Show ISS label") as HTMLInputElement;
     expect(track.checked).toBe(true);
     expect(past.checked).toBe(true);
     expect(pastDuration.value).toBe("60m");
     expect(glyph.value).toBe("dot");
     expect(screen.getByLabelText("ISS dot color")).toBeInTheDocument();
-    expect(screen.queryByLabelText("ISS glyph color")).toBeNull();
+    expect(screen.queryByLabelText("ISS symbol color")).toBeNull();
     expect(label.checked).toBe(true);
 
     await user.selectOptions(glyph, "silhouette");
     expect(glyph.value).toBe("silhouette");
     expect(screen.queryByLabelText("ISS dot color")).toBeNull();
-    expect(screen.getByLabelText("ISS glyph color")).toBeInTheDocument();
+    expect(screen.getByLabelText("ISS symbol color")).toBeInTheDocument();
 
     selectLayersTopic("advanced");
     expect(screen.getByTestId("layers-topic-advanced")).toBeInTheDocument();
     selectLayersTopic("spaceObjects");
-    expect((screen.getByLabelText("ISS glyph") as HTMLSelectElement).value).toBe("silhouette");
+    expect((screen.getByLabelText("ISS symbol") as HTMLSelectElement).value).toBe("silhouette");
 
     const trackAfterNav = screen.getByLabelText("Orbit track") as HTMLInputElement;
     const pastAfterNav = screen.getByLabelText("Track past") as HTMLInputElement;
@@ -908,7 +908,7 @@ describe("LayersTab topic navigation", () => {
     expect(pastAfterNav.disabled).toBe(true);
     expect(pastDurationAfterNav.disabled).toBe(true);
     expect((screen.getByLabelText("Orbit line thickness") as HTMLSelectElement).disabled).toBe(true);
-    expect((screen.getByLabelText("ISS glyph") as HTMLSelectElement).disabled).toBe(false);
+    expect((screen.getByLabelText("ISS symbol") as HTMLSelectElement).disabled).toBe(false);
   });
 
   it("Planets per-body locus toggles persist independently of body enable", async () => {
@@ -1049,7 +1049,7 @@ describe("LayersTab live overlay masters", () => {
       />,
     );
     expect(screen.getByTestId("live-only-suppressed-hint").textContent).toMatch(
-      /Live-only data is hidden/,
+      /Live data is hidden/,
     );
     const quakes = screen.getByLabelText("Earthquakes") as HTMLInputElement;
     expect(quakes.disabled).toBe(false);
@@ -1066,7 +1066,7 @@ describe("LayersTab live overlay masters", () => {
     expect(screen.queryByTestId("live-only-suppressed-hint")).toBeNull();
   });
 
-  it("shows ISS unavailable and degraded hints on Layer masters", () => {
+  it("shows ISS unavailable and degraded hints on Show or hide", () => {
     const { unmount } = render(
       <LayersTab
         config={normalizeLibrationConfig(defaultLibrationConfigV2())}

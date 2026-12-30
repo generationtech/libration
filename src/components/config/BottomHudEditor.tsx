@@ -35,11 +35,11 @@ export function BottomHudEditor({ config, updateConfig }: BottomHudEditorProps) 
 
   return (
     <div data-testid="chrome-editor-bottom-hud">
-      <h3 className="config-section__title config-section__title--sub">Bottom HUD</h3>
+      <h3 className="config-section__title config-section__title--sub">Clock readout</h3>
       <p className="config-section__hint">
-        Civil date and time at the lower left, in the reference city’s time zone.
+        The date and time at the lower left, in the reference city’s time zone.
       </p>
-      <ConfigControlRow label="Bottom HUD (reference city)">
+      <ConfigControlRow label="Show readout">
         <input
           type="checkbox"
           className="config-input config-input--checkbox"
@@ -47,7 +47,7 @@ export function BottomHudEditor({ config, updateConfig }: BottomHudEditorProps) 
           readOnly={!wired}
           disabled={!wired}
           tabIndex={wired ? 0 : -1}
-          aria-label="Show bottom HUD reference-city date and time"
+          aria-label="Show clock readout"
           onChange={
             wired && updateConfig
               ? (e) => {
@@ -69,7 +69,7 @@ export function BottomHudEditor({ config, updateConfig }: BottomHudEditorProps) 
           readOnly={!wired}
           disabled={!wired}
           tabIndex={wired ? 0 : -1}
-          aria-label="Show reference-city date on bottom HUD"
+          aria-label="Show date in clock readout"
           onChange={
             wired && updateConfig
               ? (e) => {
@@ -91,7 +91,7 @@ export function BottomHudEditor({ config, updateConfig }: BottomHudEditorProps) 
           readOnly={!wired}
           disabled={!wired}
           tabIndex={wired ? 0 : -1}
-          aria-label="Show reference-city time on bottom HUD"
+          aria-label="Show time in clock readout"
           onChange={
             wired && updateConfig
               ? (e) => {
@@ -113,7 +113,7 @@ export function BottomHudEditor({ config, updateConfig }: BottomHudEditorProps) 
           readOnly={!wired}
           disabled={!wired}
           tabIndex={wired ? 0 : -1}
-          aria-label="Show seconds on lower-left reference time"
+          aria-label="Show seconds in clock readout"
           onChange={
             wired && updateConfig
               ? (e) => {
@@ -126,7 +126,7 @@ export function BottomHudEditor({ config, updateConfig }: BottomHudEditorProps) 
           }
         />
       </ConfigControlRow>
-      <ConfigControlRow label="Bottom HUD text size">
+      <ConfigControlRow label="Text size">
         <input
           type="range"
           className="config-input"
@@ -136,7 +136,7 @@ export function BottomHudEditor({ config, updateConfig }: BottomHudEditorProps) 
           step={0.05}
           value={resolvedBottomTimeStackSizeMultiplier(lay)}
           disabled={!wired}
-          aria-label="Scale factor for bottom HUD date and time stack text"
+          aria-label="Clock readout text size"
           onChange={
             wired && updateConfig
               ? (e) => {
@@ -152,13 +152,13 @@ export function BottomHudEditor({ config, updateConfig }: BottomHudEditorProps) 
           }
         />
       </ConfigControlRow>
-      <ConfigControlRow label="Bottom readout font">
+      <ConfigControlRow label="Font">
         <select
           className="config-input"
           data-testid="chrome-bottom-readout-font-select"
           value={lay.bottomReadoutFontAssetId ?? ""}
           disabled={!wired}
-          aria-label="Font for lower-left bottom HUD time stack"
+          aria-label="Clock readout font"
           onChange={
             wired && updateConfig
               ? (e) => {
@@ -175,7 +175,7 @@ export function BottomHudEditor({ config, updateConfig }: BottomHudEditorProps) 
               : undefined
           }
         >
-          <option value="">Default (typography role)</option>
+          <option value="">Default</option>
           <option value={PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID}>
             {PRODUCT_TEXT_RENDERER_DEFAULT_SELECT_LABEL}
           </option>

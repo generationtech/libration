@@ -26,9 +26,9 @@ export type ChromeTopicSelectorProps = {
 export function ChromeTopicSelector({ value, onChange }: ChromeTopicSelectorProps) {
   return (
     <ConfigTopicSelector
-      label="Chrome topic"
+      label="Instrument topic"
       selectId="config-chrome-topic"
-      ariaLabel="Chrome topic"
+      ariaLabel="Instrument topic"
       testId="chrome-topic-select"
       value={value}
       optionIds={CHROME_TOPIC_IDS}

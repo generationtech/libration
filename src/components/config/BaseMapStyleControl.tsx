@@ -327,7 +327,7 @@ export function BaseMapStyleControl({
           <p className="config-base-map-style__caption">
             {selected.label}
             {selected.transitionalPlaceholder ? (
-              <span className="config-base-map-style__badge" title="Provisional preview raster">
+              <span className="config-base-map-style__badge" title="This map is a preview">
                 {" "}
                 (placeholder)
               </span>

@@ -71,7 +71,7 @@ export function IssPresentationSection(props: {
           disabled={!mutable}
           tabIndex={mutable ? 0 : -1}
           aria-label="Orbit track"
-          title="Draw the ISS ground-track trajectory. The current ISS glyph stays visible when this is off."
+          title="Draw the path over the ground. The station itself stays visible."
           onChange={
             mutable
               ? (e) => {
@@ -90,7 +90,7 @@ export function IssPresentationSection(props: {
           disabled={!mutable || trackOff}
           tabIndex={mutable && !trackOff ? 0 : -1}
           aria-label="Track past"
-          title="Show the ground track before the current product time."
+          title="Show the ground track before the time shown."
           onChange={
             mutable
               ? (e) => {
@@ -105,7 +105,7 @@ export function IssPresentationSection(props: {
           className="config-input"
           disabled={!mutable || pastOff}
           aria-label="Past horizon"
-          title="How far before the current product time to draw the past track."
+          title="How far before the time shown to draw the past track."
           value={pres.pastHorizon}
           onChange={
             mutable
@@ -128,7 +128,7 @@ export function IssPresentationSection(props: {
           className="config-input"
           disabled={!mutable || pastOff}
           aria-label="Past color"
-          title="Color of the track before the current product time."
+          title="Color of the track before the time shown."
           value={pres.pastColor}
           onChange={
             mutable
@@ -148,7 +148,7 @@ export function IssPresentationSection(props: {
           disabled={!mutable || trackOff}
           tabIndex={mutable && !trackOff ? 0 : -1}
           aria-label="Track future"
-          title="Show the ground track after the current product time."
+          title="Show the ground track after the time shown."
           onChange={
             mutable
               ? (e) => {
@@ -163,7 +163,7 @@ export function IssPresentationSection(props: {
           className="config-input"
           disabled={!mutable || futureOff}
           aria-label="Future horizon"
-          title="How far after the current product time to draw the future track."
+          title="How far after the time shown to draw the future track."
           value={pres.futureHorizon}
           onChange={
             mutable
@@ -188,7 +188,7 @@ export function IssPresentationSection(props: {
           className="config-input"
           disabled={!mutable || futureOff}
           aria-label="Future color"
-          title="Color of the track after the current product time."
+          title="Color of the track after the time shown."
           value={pres.futureColor}
           onChange={
             mutable
@@ -229,7 +229,7 @@ export function IssPresentationSection(props: {
           className="config-input"
           disabled={!mutable}
           aria-label="Orbit base color"
-          title="Canonical ISS color for the on-map label. The past track follows when it still matches this color."
+          title="Color of the ISS label, and of the past track unless you change that."
           value={pres.baseColor}
           onChange={
             mutable
@@ -241,11 +241,11 @@ export function IssPresentationSection(props: {
         />
       </ConfigControlRow>
       <p className="config-section__hint">Current position</p>
-      <ConfigControlRow label="ISS glyph">
+      <ConfigControlRow label="ISS symbol">
         <select
           className="config-input"
           disabled={!mutable}
-          aria-label="ISS glyph"
+          aria-label="ISS symbol"
           title="Current-position marker: a disc or a tiny ISS silhouette."
           value={pres.glyphType}
           onChange={
@@ -263,11 +263,11 @@ export function IssPresentationSection(props: {
           ))}
         </select>
       </ConfigControlRow>
-      <ConfigControlRow label="ISS glyph size">
+      <ConfigControlRow label="ISS symbol size">
         <select
           className="config-input"
           disabled={!mutable}
-          aria-label="ISS glyph size"
+          aria-label="ISS symbol size"
           title="Size of the current ISS marker (dot and silhouette)."
           value={pres.glyphSize}
           onChange={
@@ -304,12 +304,12 @@ export function IssPresentationSection(props: {
           />
         </ConfigControlRow>
       ) : (
-        <ConfigControlRow label="ISS glyph color">
+        <ConfigControlRow label="ISS symbol color">
           <input
             type="color"
             className="config-input"
             disabled={!mutable}
-            aria-label="ISS glyph color"
+            aria-label="ISS symbol color"
             title="Fill and stroke color of the ISS silhouette."
             value={pres.glyphColor}
             onChange={
@@ -331,7 +331,7 @@ export function IssPresentationSection(props: {
           disabled={!mutable}
           tabIndex={mutable ? 0 : -1}
           aria-label="Show ISS label"
-          title="Show the ISS text label next to the current-position glyph."
+          title="Show the ISS text label next to the station."
           onChange={
             mutable
               ? (e) => {

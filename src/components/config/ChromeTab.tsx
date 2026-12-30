@@ -35,7 +35,7 @@ export function ChromeTab({ config, updateConfig }: ChromeTabProps) {
     <div className="config-tab-stack">
       <section className="config-section" aria-labelledby="config-chrome-heading">
         <h2 id="config-chrome-heading" className="config-section__title">
-          Instrument chrome
+          Instrument
         </h2>
         <p className="config-section__hint">
           The time reference, and how the top band and the lower-left readout look.

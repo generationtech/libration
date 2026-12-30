@@ -61,8 +61,8 @@ export function DataTab({ config, updateConfig, demoTransport, eventPlaybackSess
           Data
         </h2>
         <p className="config-section__hint">
-          Live cloud, earthquake, and ISS feeds are optional Layers overlays, off by default. They
-          hide when their source is unavailable and never present fixture data as live.
+          Live clouds, earthquakes, and the ISS are turned on under Layers and are off by default. Each
+          is hidden when its source cannot be reached.
         </p>
         <ConfigStickyTopicNav topic={dataTopic} testId="data-topic-nav">
           <DataTopicSelector value={dataTopic} onChange={setDataTopic} />
@@ -75,7 +75,7 @@ export function DataTab({ config, updateConfig, demoTransport, eventPlaybackSess
             className="config-input"
             value={data.mode}
             disabled={!wired}
-            aria-label="Data pipeline mode"
+            aria-label="Data mode"
             onChange={
               wired && updateConfig
                 ? (e) => {
@@ -91,7 +91,7 @@ export function DataTab({ config, updateConfig, demoTransport, eventPlaybackSess
                 : undefined
             }
           >
-            <option value="static">Static (built-in / offline)</option>
+            <option value="static">Normal</option>
             <option value="demo">Demo</option>
           </select>
         </ConfigControlRow>
@@ -103,7 +103,7 @@ export function DataTab({ config, updateConfig, demoTransport, eventPlaybackSess
             readOnly={!wired}
             disabled={!wired}
             tabIndex={wired ? 0 : -1}
-            aria-label="Show data annotations when available"
+            aria-label="Show data annotations"
             onChange={
               wired && updateConfig
                 ? (e) => {

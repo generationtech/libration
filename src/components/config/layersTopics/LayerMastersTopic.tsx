@@ -66,7 +66,7 @@ const LAYER_LABELS: Record<SceneContentId, string> = {
   baseMap: "Base map",
   solarShading: "Solar shading",
   grid: "Grid",
-  staticEquirectOverlay: "Static equirect overlay",
+  staticEquirectOverlay: "Map image overlay",
   globalCloudsIr: "Clouds",
   earthquakes: "Earthquakes",
   orbitalTracks: "ISS orbital track",
@@ -84,19 +84,19 @@ const LAYER_LABELS: Record<SceneContentId, string> = {
 
 const LAYER_TITLES: Partial<Record<SceneContentId, string>> = {
   lunarGroundTrack:
-    "Shows the geographic path of the point on Earth directly beneath the Moon around the current product time.",
+    "Shows the geographic path of the point on Earth directly beneath the Moon around the time shown.",
   lunarLocus:
-    "Shows the Moon's compact sublunar figure traced over one mean-lunar-day sampling cycle.",
+    "The small loop traced by the point beneath the Moon when it is marked once each lunar day.",
   solarEclipse:
-    "Shows NASA-derived solar eclipse geography: the live footprint when an eclipse is active, and forecast path/region for upcoming events inside the forecast horizon. Default on; nothing is drawn when no event is relevant.",
+    "The path and reach of a solar eclipse. Nothing is drawn unless an eclipse is near.",
   planetaryObjects:
-    "Mercury through Neptune plus Pluto as terrestrial sub-object points, optional ground tracks, and planetary loci. Presentation lives under Space objects.",
+    "Where each planet is directly overhead. Its look is set under Space objects.",
   milkyWay:
-    "Galactic plane and approximate Milky Way band as terrestrial zenith projections. Presentation lives under Space objects. Not naked-eye visibility.",
+    "Where the Milky Way is directly overhead. Its look is set under Space objects.",
   lunarEclipse:
-    "Shows NASA-derived lunar eclipse geography: Earth-shadow treatment on the Moon glyph and the terrestrial region where the Moon is above the geometric horizon. Default on; nothing is drawn when no event is relevant.",
+    "Earth's shadow on the Moon, and where the eclipse can be seen. Nothing is drawn unless an eclipse is near.",
   globalCloudsIr:
-    "Recent satellite-derived cloud depiction from the freshest valid geostationary observations (GOES, Meteosat, Himawari) with the EUMETSAT global ring as coverage backstop. Adjacent sectors may have different observation times. Polar holes stay transparent. Not a cloud mask or optical thickness. Presentation lives under Weather.",
+    "Recent clouds from weather satellites. Neighboring areas can be from different times, and the poles are not covered. Its look is set under Weather.",
 };
 
 export type LayerMastersTopicProps = {
@@ -132,7 +132,7 @@ export function LayerMastersTopic({
               label={LAYER_LABELS[key]}
               title={
                 liveHidden && LIVE_LAYER_KEYS.has(key)
-                  ? "Live-only — hidden at historical product time"
+                  ? "Live only — hidden while another time is shown"
                   : LAYER_TITLES[key]
               }
               checked={isSceneLayerEnabled(scene, key)}
@@ -146,7 +146,7 @@ export function LayerMastersTopic({
       ))}
       {liveHidden ? (
         <p className="config-section__hint" data-testid="live-only-suppressed-hint">
-          Live-only data is hidden while viewing another product time.
+          Live data is hidden while another time is shown.
         </p>
       ) : null}
       {issConfigStatusHint === "unavailable" ||

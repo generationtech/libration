@@ -23,7 +23,7 @@ export type HourIndicatorsEditorProps = {
 export function HourIndicatorsEditor({ config, updateConfig }: HourIndicatorsEditorProps) {
   return (
     <div data-testid="chrome-editor-hour-indicators">
-      <h3 className="config-section__title config-section__title--sub">24-hour indicator entries</h3>
+      <h3 className="config-section__title config-section__title--sub">Hour markers</h3>
       <p className="config-section__hint">{descriptionForChromeTopic("hourIndicators")}</p>
       <HourMarkersEditor config={config} updateConfig={updateConfig} />
     </div>

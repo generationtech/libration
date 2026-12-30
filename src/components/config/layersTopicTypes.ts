@@ -44,7 +44,7 @@ export const DEFAULT_LAYERS_TOPIC: LayersTopicId = "layerMasters";
 export function labelForLayersTopic(id: LayersTopicId): string {
   switch (id) {
     case "layerMasters":
-      return "Layer masters";
+      return "Show or hide";
     case "map":
       return "Map";
     case "illumination":

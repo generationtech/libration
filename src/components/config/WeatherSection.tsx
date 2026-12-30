@@ -67,7 +67,7 @@ export function WeatherSection(props: {
               step={0.05}
               disabled={!mutable}
               aria-label="Cloud opacity"
-              title="User opacity multiplies the satellite-derived cloud depiction. Does not persist observation time."
+              title="How solid the clouds look."
               value={opacity}
               onChange={
                 mutable
@@ -87,7 +87,7 @@ export function WeatherSection(props: {
             type="button"
             className="config-input"
             disabled={!mutable}
-            title="Reset Cloud opacity to the factory value."
+            title="Return cloud opacity to its default."
             onClick={
               mutable
                 ? () => {
@@ -109,13 +109,12 @@ export function WeatherSection(props: {
         </p>
       ) : isSceneLayerEnabled(config.scene, "globalCloudsIr") && productTimeLiveEnough === false ? (
         <p className="config-section__hint" data-testid="clouds-topic-status">
-          Live-only data is hidden while viewing another product time.
+          Live data is hidden while another time is shown.
         </p>
       ) : (
         <p className="config-section__hint" data-testid="clouds-topic-status">
-          Enable Clouds under Layer masters to acquire a best-current satellite
-          mosaic. Polar gaps stay transparent. Observation times may differ by
-          sector.
+          Turn on Clouds under Show or hide to load the latest satellite images. The poles are not
+          covered, and neighboring areas can be from different times.
         </p>
       )}
       {componentLines.length > 1 ? (
