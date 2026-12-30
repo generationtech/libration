@@ -12,7 +12,6 @@
  */
 
 import {
-  ALL_REFERENCE_CITY_IDS,
   PIN_DATE_TIME_DISPLAY_MODES,
   PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID,
   PRODUCT_TEXT_RENDERER_DEFAULT_SELECT_LABEL,
@@ -26,6 +25,7 @@ import type { LibrationConfigV2 } from "../../config/v2/librationConfig";
 import { REFERENCE_CITIES } from "../../data/referenceCities";
 import type { FontAssetId } from "../../typography/fontAssetTypes";
 import { defaultFontAssetRegistry } from "../../typography/fontAssetRegistry";
+import { addCustomPin, showReferenceCity } from "../../config/v2/pins";
 import { ConfigControlRow } from "./ConfigControlRow";
 
 const PIN_LABEL_MODES: readonly PinLabelMode[] = ["city", "cityAndTime"];
@@ -57,33 +57,6 @@ export type PinsTabProps = {
   /** When set, reference-city checkboxes call into App’s guarded update path. */
   updateConfig?: (updater: (draft: LibrationConfigV2) => void) => void;
 };
-
-function newCustomPinId(): string {
-  try {
-    if (typeof globalThis.crypto !== "undefined" && globalThis.crypto.randomUUID) {
-      return `custom.${globalThis.crypto.randomUUID()}`;
-    }
-  } catch {
-    /* ignore */
-  }
-  return `custom.${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-}
-
-function setVisibleReferenceCityIds(
-  draft: LibrationConfigV2,
-  cityId: string,
-  visible: boolean,
-): void {
-  const selected = new Set(draft.pins.reference.visibleCityIds);
-  if (visible) {
-    selected.add(cityId);
-  } else {
-    selected.delete(cityId);
-  }
-  draft.pins.reference.visibleCityIds = ALL_REFERENCE_CITY_IDS.filter((id) =>
-    selected.has(id),
-  );
-}
 
 function updateCustomPin(
   draft: LibrationConfigV2,
@@ -127,7 +100,7 @@ export function PinsTab({ config, updateConfig }: PinsTabProps) {
                       ? (e) => {
                           const checked = e.currentTarget.checked;
                           updateConfig((draft) => {
-                            setVisibleReferenceCityIds(draft, city.id, checked);
+                            showReferenceCity(draft, city.id, checked);
                           });
                         }
                       : undefined
@@ -147,7 +120,7 @@ export function PinsTab({ config, updateConfig }: PinsTabProps) {
           Custom pins
         </h2>
         <p className="config-section__hint">
-          Your own markers, by latitude and longitude.
+          Your own markers. Click a place on the map to add one there, or enter its position here.
         </p>
         <div className="config-custom-pins">
           {config.pins.custom.map((pin) => (
@@ -275,23 +248,9 @@ export function PinsTab({ config, updateConfig }: PinsTabProps) {
             disabled={!wired}
             aria-label="Add custom pin"
             onClick={
-              wired && updateConfig
-                ? () => {
-                    const id = newCustomPinId();
-                    updateConfig((draft) => {
-                      draft.pins.custom = [
-                        ...draft.pins.custom,
-                        {
-                          id,
-                          label: "",
-                          latitude: 0,
-                          longitude: 0,
-                          enabled: true,
-                        },
-                      ];
-                    });
-                  }
-                : undefined
+              updateConfig &&
+              (() =>
+                updateConfig((draft) => addCustomPin(draft, { label: "", latitude: 0, longitude: 0 })))
             }
           >
             Add custom pin

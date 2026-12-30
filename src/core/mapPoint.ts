@@ -21,7 +21,9 @@ import {
   type SceneCamera,
 } from "./sceneCamera";
 import { seaOffsetHours } from "./dateLine";
+import type { MapPlace } from "./earthMap";
 import { canonicalLongitudeDeg, wrappedLongitudeDeltaDeg } from "./longitudeContinuity";
+import { describeNearPlace, nearestPlace } from "./nearestPlace";
 import type { SceneReferenceFrame } from "./sceneReferenceFrame";
 import { subsolarPoint } from "./subsolarPoint";
 import { formatWallClockInTimeZone } from "./timeFormat";
@@ -33,6 +35,8 @@ export type MapPoint = {
   readonly latDeg: number;
   /** As many decimals as the map's scale could tell apart when the place was clicked. */
   readonly decimals: number;
+  /** How far off the click may be, from the scale of the map. */
+  readonly withinDeg: number;
 };
 
 export type MapPointView = {
@@ -42,15 +46,28 @@ export type MapPointView = {
   readonly frame: SceneReferenceFrame;
 };
 
+/** What a pin put at the place would be. */
+export type MapPointPin = {
+  readonly label: string;
+  readonly lonDeg: number;
+  readonly latDeg: number;
+};
+
 /** A clock there: its weekday and time, and whose time that is. */
 export type MapPointClock = { readonly time: string; readonly zone: string };
 
 export type MapPointText = {
   readonly position: string;
+  /** The city there, or how far the nearest is and where from it; null while not known. */
+  readonly city: string | null;
+  readonly pin: MapPointPin;
   readonly solarTime: string;
   /** Usually one. Two where two zones claim the place and disagree; none while it is not known. */
   readonly clocks: readonly MapPointClock[];
 };
+
+/** A click means what is this near to it. */
+const CLICK_WITHIN_PX = 3;
 
 /** The place under a point of the scene, or null beyond a pole. */
 export function mapPointAtScenePoint(
@@ -68,6 +85,7 @@ export function mapPointAtScenePoint(
     lonDeg: canonicalLongitudeDeg(lonDeg),
     latDeg,
     decimals: degreesPerPixel < 0.05 ? 2 : 1,
+    withinDeg: degreesPerPixel * CLICK_WITHIN_PX,
   };
 }
 
@@ -88,13 +106,19 @@ export function describeMapPoint(
   utcMs: number,
   hour12: boolean,
   timeZones: TimeZoneGrid | null,
+  places: readonly MapPlace[] = [],
 ): MapPointText {
   const angle = (deg: number, positive: string, negative: string): string => {
     const size = Math.abs(deg).toFixed(point.decimals);
     return Number(size) % 180 === 0 ? `${size}°` : `${size}° ${deg > 0 ? positive : negative}`;
   };
+  const position = `${angle(point.latDeg, "N", "S")}, ${angle(point.lonDeg, "E", "W")}`;
+  const near = nearestPlace(places, point, point.withinDeg);
+  const { lonDeg, latDeg } = near?.isThere ? near.place : point;
   return {
-    position: `${angle(point.latDeg, "N", "S")}, ${angle(point.lonDeg, "E", "W")}`,
+    position,
+    city: near && describeNearPlace(near, point),
+    pin: { label: near?.isThere ? near.place.name : position, lonDeg, latDeg },
     solarTime: formatWallClockInTimeZone(solarClockMs(point.lonDeg, utcMs), "UTC", hour12, {
       includeSeconds: false,
     }),

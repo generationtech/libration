@@ -53,7 +53,7 @@ import {
   attachVisualScenarioPreparedTracks,
   getVisualScenarioExtraOverlayLayer,
 } from "../dev/visualScenarioRuntime";
-import type { EarthMaps } from "../core/earthMap";
+import type { EarthMaps, MapPlace } from "../core/earthMap";
 import type { TimeZoneMap } from "../core/timeZoneMap";
 import type { LayerRegistry } from "../layers/LayerRegistry";
 import { runtimeIdForDynamicPointFeaturesSceneLayer } from "../layers/dynamicPointFeaturesOverlayLayer";
@@ -236,7 +236,13 @@ export function renderAppFrame(
     canvasCssHeight: viewport.height,
     scene: sceneRect,
   };
-  reportClickedPlace(view, listener, time.now, config.displayTime.topBandMode === "local12");
+  reportClickedPlace(
+    view,
+    listener,
+    time.now,
+    config.displayTime.topBandMode === "local12",
+    session.earthMaps.cityLabels?.places,
+  );
   const layersForRender = withEarthquakeHover(layers, scene, view, sceneRect);
   view.hitTargets = profiler.measure("hit targets", () =>
     collectTrackableMapObjectHitTargets({
@@ -403,6 +409,7 @@ function reportClickedPlace(
   listener: AppFrameListener,
   nowMs: number,
   hour12: boolean,
+  places: readonly MapPlace[] | undefined,
 ): void {
   if (clickedPlace === null || layout === null) {
     listener.onClickedPlace(null, null);
@@ -416,7 +423,7 @@ function reportClickedPlace(
     frame,
   });
   listener.onClickedPlace(
-    describeMapPoint(clickedPlace, nowMs, hour12, timeZones),
+    describeMapPoint(clickedPlace, nowMs, hour12, timeZones, places),
     at && { x: (scene.x + at.x) / canvasCssWidth, y: (scene.y + at.y) / canvasCssHeight },
   );
 }

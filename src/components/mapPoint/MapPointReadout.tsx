@@ -12,7 +12,7 @@
  */
 
 import type { ReactElement, RefObject } from "react";
-import type { MapPointText } from "../../core/mapPoint";
+import type { MapPointPin, MapPointText } from "../../core/mapPoint";
 import "./MapPointReadout.css";
 
 /** Where a place is on the canvas, as fractions of its width and height. */
@@ -32,6 +32,7 @@ export function placeMapPointReadout(element: HTMLElement, place: CanvasPlace | 
 /** Marks a clicked place and says where it is, and its time by the clock and by the Sun. */
 export function MapPointReadout(props: {
   text: MapPointText;
+  onAddPin: (pin: MapPointPin) => void;
   onClose: () => void;
   elementRef: RefObject<HTMLDivElement | null>;
 }): ReactElement {
@@ -40,6 +41,7 @@ export function MapPointReadout(props: {
       <span className="map-point__mark" aria-hidden />
       <section className="map-point__card" aria-label="Clicked place">
         <div>
+          {props.text.city ? <p className="map-point__city">{props.text.city}</p> : null}
           <p className="map-point__position">{props.text.position}</p>
           {props.text.clocks.map(({ time, zone }) => (
             <p key={zone} className="map-point__time">
@@ -61,6 +63,13 @@ export function MapPointReadout(props: {
               Time zones © OpenStreetMap
             </a>
           ) : null}
+          <button
+            type="button"
+            className="map-point__action"
+            onClick={() => props.onAddPin(props.text.pin)}
+          >
+            Add pin
+          </button>
         </div>
         <button
           type="button"

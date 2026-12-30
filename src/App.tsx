@@ -11,7 +11,7 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 import { clockSpeed, endNavigation, isClockPaused, seekClock } from "./app/timeNavigation";
-import { EARTH_MAP_LOADERS } from "./app/earthMapData";
+import { loadEarthMap } from "./app/earthMapData";
 import { loadTimeZoneGrid, loadTimeZoneMap } from "./app/timeZoneData";
 import {
   useCallback,
@@ -58,6 +58,7 @@ import { Timeline } from "./components/timeline/Timeline";
 import { calendarMonthUtc1To12FromUnixMs } from "./config/baseMapMonthResolve";
 import { deviceHabits, suitDevice } from "./config/startingPlace";
 import { factoryAppConfig, appConfigToV2, type LibrationConfigV2 } from "./config/v2/librationConfig";
+import { addPinAt } from "./config/v2/pins";
 import { isSceneLayerEnabled } from "./config/v2/sceneConfig";
 import { showSkyEventOnMap } from "./config/v2/skyEventLayers";
 import {
@@ -212,6 +213,9 @@ export default function App() {
   const clickedPlaceRef = useRef<HTMLDivElement | null>(null);
   const isPlaceClicked = clickedPlace !== null;
   useEffect(() => {
+    if (isPlaceClicked) {
+      loadEarthMap(session, "cityLabels");
+    }
     if (isPlaceClicked && view.timeZones === null) {
       loadTimeZoneGrid().then(
         (timeZones) => {
@@ -220,7 +224,7 @@ export default function App() {
         (error: unknown) => console.warn("No clock time for clicked places:", error),
       );
     }
-  }, [isPlaceClicked, view]);
+  }, [isPlaceClicked, session, view]);
   const controlsRef = useRef<HTMLDivElement | null>(null);
   const [controlsHeightPx, setControlsHeightPx] = useState(0);
 
@@ -263,13 +267,8 @@ export default function App() {
       );
     }
     for (const id of EARTH_MAP_IDS) {
-      if (!session.earthMaps[id] && isSceneLayerEnabled(scene, id)) {
-        EARTH_MAP_LOADERS[id]().then(
-          (map) => {
-            session.earthMaps = { ...session.earthMaps, [id]: map };
-          },
-          (error: unknown) => console.warn(`No ${id} on the map:`, error),
-        );
+      if (isSceneLayerEnabled(scene, id)) {
+        loadEarthMap(session, id);
       }
     }
   }, [clock, derivedAppConfigRef, lifecycleHostRef, scenario, session, workingV2Ref]);
@@ -527,6 +526,10 @@ export default function App() {
           <MapPointReadout
             text={clickedPlace}
             elementRef={clickedPlaceRef}
+            onAddPin={(pin) => {
+              view.clickedPlace = null;
+              updateConfig((draft) => addPinAt(draft, pin));
+            }}
             onClose={() => {
               view.clickedPlace = null;
             }}

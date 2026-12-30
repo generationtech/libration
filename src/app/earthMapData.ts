@@ -17,12 +17,25 @@ import cityLabelsUrl from "../assets/earth/cities.bin?url";
 import countryBordersUrl from "../assets/earth/country-borders.bin?url";
 import oceanCurrentsUrl from "../assets/earth/ocean-currents.bin?url";
 import tectonicPlatesUrl from "../assets/earth/tectonic-plates.bin?url";
-import { type EarthMap, type EarthMapId, decodeEarthMap } from "../core/earthMap";
+import { type EarthMap, type EarthMapId, type EarthMaps, decodeEarthMap } from "../core/earthMap";
 import { onceLoaded } from "./bundledFile";
 
-export const EARTH_MAP_LOADERS: Readonly<Record<EarthMapId, () => Promise<EarthMap>>> = {
+const EARTH_MAP_LOADERS: Readonly<Record<EarthMapId, () => Promise<EarthMap>>> = {
   oceanCurrents: onceLoaded(oceanCurrentsUrl, decodeEarthMap),
   tectonicPlates: onceLoaded(tectonicPlatesUrl, decodeEarthMap),
   countryBorders: onceLoaded(countryBordersUrl, decodeEarthMap),
   cityLabels: onceLoaded(cityLabelsUrl, decodeEarthMap),
 };
+
+/** Puts a map in the session's maps, if it is not there yet. */
+export function loadEarthMap(session: { earthMaps: EarthMaps }, id: EarthMapId): void {
+  if (session.earthMaps[id]) {
+    return;
+  }
+  EARTH_MAP_LOADERS[id]().then(
+    (map) => {
+      session.earthMaps = { ...session.earthMaps, [id]: map };
+    },
+    (error: unknown) => console.warn(`No ${id} on the map:`, error),
+  );
+}

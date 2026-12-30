@@ -13,16 +13,18 @@
 
 // @vitest-environment happy-dom
 
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { MapPointReadout, placeMapPointReadout } from "./MapPointReadout";
 
 afterEach(cleanup);
 
-const show = (clocks: { time: string; zone: string }[]) =>
+const pin = { label: "Limoges", lonDeg: 1.25, latDeg: 45.83 };
+const show = (clocks: { time: string; zone: string }[], city: string | null = null, onAddPin = vi.fn()) =>
   render(
     <MapPointReadout
-      text={{ position: "46.0° N, 2.5° E", solarTime: "12:09 PM", clocks }}
+      text={{ position: "46.0° N, 2.5° E", solarTime: "12:09 PM", clocks, city, pin }}
+      onAddPin={onAddPin}
       onClose={() => {}}
       elementRef={{ current: null }}
     />,
@@ -50,5 +52,13 @@ describe("MapPointReadout", () => {
     placeMapPointReadout(element, { x: 0.75, y: 0.1 });
     expect(element.style.visibility).toBe("visible");
     expect(element.classList.contains("map-point--card-left")).toBe(true);
+  });
+
+  it("says which city is near, and gives its pin to add", () => {
+    const onAddPin = vi.fn();
+    show([], "60 km east of Limoges", onAddPin);
+    expect(screen.getByText("60 km east of Limoges")).toBeTruthy();
+    fireEvent.click(screen.getByText("Add pin"));
+    expect(onAddPin).toHaveBeenCalledWith(pin);
   });
 });

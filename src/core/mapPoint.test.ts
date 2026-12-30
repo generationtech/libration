@@ -59,16 +59,16 @@ describe("mapPointAtScenePoint", () => {
 describe("scenePointOfMapPoint", () => {
   it("is null while the place is out of view", () => {
     const view = { ...whole, camera: { scale: 4, centerU: 0.5, centerV: 0.5 } };
-    expect(scenePointOfMapPoint({ lonDeg: 0, latDeg: 0, decimals: 1 }, view)).not.toBeNull();
-    expect(scenePointOfMapPoint({ lonDeg: 90, latDeg: 0, decimals: 1 }, view)).toBeNull();
-    expect(scenePointOfMapPoint({ lonDeg: 0, latDeg: 60, decimals: 1 }, view)).toBeNull();
+    expect(scenePointOfMapPoint({ lonDeg: 0, latDeg: 0, decimals: 1, withinDeg: 0.5 }, view)).not.toBeNull();
+    expect(scenePointOfMapPoint({ lonDeg: 90, latDeg: 0, decimals: 1, withinDeg: 0.5 }, view)).toBeNull();
+    expect(scenePointOfMapPoint({ lonDeg: 0, latDeg: 60, decimals: 1, withinDeg: 0.5 }, view)).toBeNull();
   });
 });
 
 describe("describeMapPoint", () => {
   const at = Date.parse("2030-06-15T12:00:00Z");
   const position = (lonDeg: number, latDeg: number) =>
-    describeMapPoint({ lonDeg, latDeg, decimals: 1 }, at, false, null).position;
+    describeMapPoint({ lonDeg, latDeg, decimals: 1, withinDeg: 0.5 }, at, false, null).position;
 
   it("names hemispheres, except on their borders", () => {
     expect(position(-118.24, 34.05)).toBe("34.0° N, 118.2° W");
@@ -80,7 +80,7 @@ describe("describeMapPoint", () => {
   it("has noon under the Sun and midnight opposite it", () => {
     const sunLon = subsolarPoint(at).lonDeg + 0.01;
     const time = (lonDeg: number, hour12: boolean) =>
-      describeMapPoint({ lonDeg, latDeg: 0, decimals: 1 }, at, hour12, null).solarTime;
+      describeMapPoint({ lonDeg, latDeg: 0, decimals: 1, withinDeg: 0.5 }, at, hour12, null).solarTime;
     expect(time(sunLon, false)).toBe("12:00");
     expect(time(sunLon + 45, false)).toBe("15:00");
     expect(time(sunLon + 45, true)).toMatch(/^3:00\sPM$/);
@@ -105,7 +105,7 @@ describe("the clock at a place", () => {
     ["Asia/Hebron", "Asia/Jerusalem"],
   ]);
   const clocks = (lonDeg: number, utcMs: number, latDeg = 10) =>
-    describeMapPoint({ lonDeg, latDeg, decimals: 1 }, utcMs, false, grid).clocks;
+    describeMapPoint({ lonDeg, latDeg, decimals: 1, withinDeg: 0.5 }, utcMs, false, grid).clocks;
   const winter = Date.UTC(2026, 0, 15, 22, 30);
 
   it("is named after its zone, on the weekday it is there", () => {
@@ -137,7 +137,38 @@ describe("the clock at a place", () => {
   });
 
   it("is not given before the zones are known", () => {
-    const point = { lonDeg: 0, latDeg: 0, decimals: 1 };
+    const point = { lonDeg: 0, latDeg: 0, decimals: 1, withinDeg: 0.5 };
     expect(describeMapPoint(point, winter, false, null).clocks).toEqual([]);
+  });
+});
+
+describe("the city of a clicked place", () => {
+  const places = [
+    { name: "Paris", lonDeg: 2.35, latDeg: 48.86, isCapital: true, minZoom: 2 },
+    { name: "Lyon", lonDeg: 4.83, latDeg: 45.77, isCapital: false, minZoom: 4 },
+    { name: "Versailles", lonDeg: 2.13, latDeg: 48.8, isCapital: false, minZoom: 7 },
+  ];
+  const at = (lonDeg: number, latDeg: number, withinDeg: number) =>
+    describeMapPoint({ lonDeg, latDeg, decimals: 1, withinDeg }, 0, false, null, places);
+
+  it("is the greatest within reach of the click, and gives the pin its name and place", () => {
+    const { city, pin } = at(2.15, 48.8, 0.5);
+    expect(city).toBe("Paris");
+    expect(pin).toEqual({ label: "Paris", lonDeg: 2.35, latDeg: 48.86 });
+    expect(at(2.15, 48.8, 0.02).city).toBe("Versailles");
+  });
+
+  it("is the nearest, with how far and which way, when none is within reach", () => {
+    const { city, pin } = at(4.3, 45.77, 0.02);
+    expect(city).toBe("41 km west of Lyon");
+    expect(pin).toEqual({ label: "45.8° N, 4.3° E", lonDeg: 4.3, latDeg: 45.77 });
+    expect(at(4.83, 47, 0.02).city).toBe("140 km north of Lyon");
+  });
+
+  it("is not given far from any, or while the cities are not loaded", () => {
+    expect(at(-30, 45, 0.5).city).toBeNull();
+    expect(
+      describeMapPoint({ lonDeg: 2, latDeg: 48, decimals: 1, withinDeg: 1 }, 0, false, null).city,
+    ).toBeNull();
   });
 });
