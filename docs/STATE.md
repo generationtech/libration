@@ -5,14 +5,13 @@ Status: ACTIVE
 
 ## Active work item
 
-LIB-101 — Split `sceneConfig.ts` into modules. Third item of phase 2, structural debt in the hot files.
+LIB-102 — Split `LayersTab.tsx` by topic. Fourth item of phase 2, structural debt in the hot files.
 
 ## Queue
 
 Phase 2 continues, in this order:
 
-1. LIB-102 — Split `LayersTab.tsx` by topic.
-2. LIB-103 — Split the frame loop and pointer input out of `App.tsx`.
+1. LIB-103 — Split the frame loop and pointer input out of `App.tsx`.
 
 Candidates, not yet written up:
 
@@ -22,9 +21,9 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-100](work/LIB-100-retire-legacy-layer-flags.md) — The scene is the only record of which layers are on; older saved documents migrate on load.
+[LIB-101](work/LIB-101-split-scene-config.md) — `sceneConfig.ts` split into modules under `src/config/v2/scene/`.
 
-Previous: [LIB-099](work/LIB-099-automatic-layer-registry-rebuilds.md) — Automatic layer registry rebuilds.
+Previous: [LIB-100](work/LIB-100-retire-legacy-layer-flags.md) — The scene is the only record of which layers are on; older saved documents migrate on load.
 
 The LIB-093 commit (`bee96ba`) is where `main` and `cursor-era` sit.
 

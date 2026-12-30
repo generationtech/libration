@@ -21,7 +21,7 @@ The registry is **rebuilt, not mutated**, when composition-relevant configuratio
 
 ## The default scene stack
 
-`SCENE_STACK_LAYER_IDS` in `src/config/v2/sceneConfig.ts` defines the sixteen known overlay ids, in canonical order:
+`SCENE_STACK_LAYER_IDS` in `src/config/v2/scene/sceneTypes.ts` defines the sixteen known overlay ids, in canonical order:
 
 ```
 solarShading, grid, staticEquirectOverlay, globalCloudsIr, milkyWay, solarEclipse, lunarEclipse,

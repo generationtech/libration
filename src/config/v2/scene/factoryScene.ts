@@ -1,0 +1,418 @@
+/*
+ * Libration
+ * Copyright (C) 2026 Ken McDonald
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published
+ * by the Free Software Foundation, version 3.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
+
+/**
+ * The factory scene: every stack row with its default source, opacity, and on/off state.
+ */
+
+import {
+  DEFAULT_ASTRONOMY_PATH_THICKNESS,
+  DEFAULT_SOLAR_ANALEMMA_STROKE_RGB,
+} from "../../../core/astronomyOverlayStrokeAppearance";
+import { DEFAULT_EARTHQUAKE_PRESENTATION } from "../../../core/earthquakePresentation";
+import {
+  DEFAULT_ECLIPSE_ALIGNMENT_ENABLED,
+  DEFAULT_ECLIPSE_ALIGNMENT_INTENSITY,
+  DEFAULT_ECLIPSE_ALIGNMENT_LUNAR_ENABLED,
+  DEFAULT_ECLIPSE_ALIGNMENT_SOLAR_ENABLED,
+  normalizeEclipseAlignmentPresentation,
+} from "../../../core/eclipse/eclipseAlignmentAppearance";
+import {
+  DEFAULT_ECLIPSE_EVENT_INFORMATION_ENABLED,
+  DEFAULT_ECLIPSE_LABELS_ENABLED,
+  normalizeEclipseInfoPresentation,
+} from "../../../core/eclipse/eclipseInfoAppearance";
+import {
+  DEFAULT_LUNAR_ECLIPSE_FORECAST_HORIZON_DAYS,
+  DEFAULT_LUNAR_ECLIPSE_SHOW_MOON_SHADOW,
+  DEFAULT_LUNAR_ECLIPSE_SHOW_VISIBILITY_FOOTPRINT,
+  DEFAULT_LUNAR_VISIBILITY_FOOTPRINT_COLOR,
+  DEFAULT_LUNAR_VISIBILITY_FOOTPRINT_THICKNESS,
+} from "../../../core/eclipse/lunarEclipseAppearance";
+import {
+  DEFAULT_REFERENCE_CITY_ECLIPSE_CHROME_ENABLED,
+  DEFAULT_REFERENCE_CITY_ECLIPSE_DETAILS_ENABLED,
+} from "../../../core/eclipse/referenceCityEclipseAppearance";
+import {
+  DEFAULT_SOLAR_ECLIPSE_ACTIVE_SHADING_ENABLED,
+  DEFAULT_SOLAR_ECLIPSE_ACTIVE_SHADING_INTENSITY,
+  DEFAULT_SOLAR_ECLIPSE_FORECAST_HORIZON_DAYS,
+  DEFAULT_SOLAR_ECLIPSE_SHOW_CENTRAL_BAND,
+  DEFAULT_SOLAR_ECLIPSE_SHOW_CENTRAL_LINE,
+  DEFAULT_SOLAR_ECLIPSE_SHOW_FORECAST_CORRIDOR,
+  DEFAULT_SOLAR_ECLIPSE_SHOW_FORECAST_PARTIAL_REGION,
+  DEFAULT_SOLAR_ECLIPSE_SHOW_LIVE_GROUND_POSITION,
+  DEFAULT_SOLAR_ECLIPSE_SHOW_PARTIAL_REGION,
+} from "../../../core/eclipse/solarEclipseAppearance";
+import { DEFAULT_ISS_ORBITAL_PRESENTATION } from "../../../core/issOrbitalPresentation";
+import {
+  DEFAULT_LUNAR_GROUND_TRACK_FUTURE_HOURS,
+  DEFAULT_LUNAR_GROUND_TRACK_PAST_HOURS,
+} from "../../../core/lunarGroundTrack";
+import {
+  DEFAULT_LUNAR_GROUND_TRACK_FUTURE_COLOR,
+  DEFAULT_LUNAR_GROUND_TRACK_PAST_COLOR,
+} from "../../../core/lunarGroundTrackAppearance";
+import { DEFAULT_LUNAR_LOCUS_STROKE_RGB } from "../../../core/lunarLocus";
+import {
+  DEFAULT_MILKY_WAY_PRESENTATION,
+  milkyWayPresentationToParameters,
+} from "../../../core/milkyWayPresentation";
+import {
+  DEFAULT_PLANETARY_OBJECTS_PRESENTATION,
+  planetaryObjectsPresentationToParameters,
+} from "../../../core/planetaryObjectsPresentation";
+import {
+  DEFAULT_SCENE_CLOUD_PARTICIPATION_PRESENTATION_MODE,
+  DEFAULT_SCENE_EMISSIVE_NIGHT_LIGHTS_PRESENTATION_MODE,
+  DEFAULT_SCENE_MOONLIGHT_PRESENTATION_MODE,
+} from "../../../core/sceneIlluminationPresentationDefaults";
+import { DEFAULT_SUBLUNAR_MARKER_APPEARANCE } from "../../../core/sublunarMarkerAppearance";
+import { DEFAULT_BASE_MAP_PRESENTATION } from "../../baseMapPresentation";
+import { DEFAULT_EMISSIVE_COMPOSITION_ASSET_ID } from "../../emissiveCompositionAssetResolve";
+import {
+  DEFAULT_CLOUD_PARTICIPATION_PRESENTATION,
+  DEFAULT_CLOUD_PARTICIPATION_SOURCE_ID,
+  DEFAULT_EMISSIVE_NIGHT_LIGHTS_PRESENTATION,
+} from "./illumination";
+import { DEFAULT_SCENE_OVERLAY_READABILITY_PRESENTATION } from "./overlayReadability";
+import {
+  DEFAULT_EQUIRECT_BASE_MAP_ID,
+  DEFAULT_SCENE_ORDERING_MODE,
+  DEFAULT_SCENE_PROJECTION_ID,
+  DEFAULT_SCENE_VIEW_MODE,
+  type SceneConfig,
+  type SceneLayerInstance,
+} from "./sceneTypes";
+
+const SOLAR: SceneLayerInstance = {
+  id: "solarShading",
+  family: "astronomy",
+  type: "astronomyVector",
+  enabled: true,
+  order: 0,
+  source: { kind: "derived", product: "solarDayNightShading" },
+};
+
+const GRID: SceneLayerInstance = {
+  id: "grid",
+  family: "reference",
+  type: "referenceGrid",
+  enabled: true,
+  order: 1,
+  source: { kind: "derived", product: "latLonGrid" },
+};
+
+/** Phase 3: data-driven static raster; default off so legacy views are unchanged. */
+const STATIC_EQUIRECT: SceneLayerInstance = {
+  id: "staticEquirectOverlay",
+  family: "environment",
+  type: "staticRaster",
+  enabled: false,
+  order: 2,
+  opacity: 0.4,
+  source: {
+    kind: "staticRaster",
+    // Placeholder: same shipped equirect as base map; enable + opacity in scene for visible blend tests.
+    src: "/maps/world-equirectangular.jpg",
+  },
+};
+
+/**
+ * Clouds v1: Model B global equirect IR-derived overlay — lifecycle sourceId, default off.
+ * Acquisition is outside rAF; layer reads sync-prepared views only.
+ */
+export const DEFAULT_CLOUDS_LAYER_OPACITY = 0.42;
+
+const GLOBAL_CLOUDS_IR: SceneLayerInstance = {
+  id: "globalCloudsIr",
+  family: "environment",
+  type: "environmentRaster",
+  enabled: false,
+  order: 2.5,
+  opacity: DEFAULT_CLOUDS_LAYER_OPACITY,
+  source: {
+    kind: "dynamicEquirectRaster",
+    sourceId: "global-clouds-ir-v1",
+  },
+};
+
+/**
+ * Offline Milky Way zenith ribbon (LIB-049). Extended celestial structure, not a point object.
+ * Presentation lives on derived source.parameters.
+ */
+const MILKY_WAY: SceneLayerInstance = {
+  id: "milkyWay",
+  family: "astronomy",
+  type: "astronomyVector",
+  enabled: false,
+  order: 2.6,
+  opacity: 0.95,
+  source: {
+    kind: "derived",
+    product: "milkyWay",
+    parameters: milkyWayPresentationToParameters(DEFAULT_MILKY_WAY_PRESENTATION),
+  },
+};
+
+/** NASA-derived solar eclipse overlay: live footprint plus optional forecast corridor. Default on. */
+const SOLAR_ECLIPSE_ROW: SceneLayerInstance = {
+  id: "solarEclipse",
+  family: "astronomy",
+  type: "astronomyVector",
+  enabled: true,
+  order: 2.7,
+  source: {
+    kind: "derived",
+    product: "solarEclipseLiveFootprint",
+    parameters: {
+      showCentralLine: DEFAULT_SOLAR_ECLIPSE_SHOW_CENTRAL_LINE,
+      showCentralBand: DEFAULT_SOLAR_ECLIPSE_SHOW_CENTRAL_BAND,
+      showPartialRegion: DEFAULT_SOLAR_ECLIPSE_SHOW_PARTIAL_REGION,
+      showForecastCorridor: DEFAULT_SOLAR_ECLIPSE_SHOW_FORECAST_CORRIDOR,
+      showForecastPartialRegion: DEFAULT_SOLAR_ECLIPSE_SHOW_FORECAST_PARTIAL_REGION,
+      forecastHorizonDays: DEFAULT_SOLAR_ECLIPSE_FORECAST_HORIZON_DAYS,
+      showLiveGroundPosition: DEFAULT_SOLAR_ECLIPSE_SHOW_LIVE_GROUND_POSITION,
+      activeEclipseShadingEnabled: DEFAULT_SOLAR_ECLIPSE_ACTIVE_SHADING_ENABLED,
+      activeEclipseShadingIntensity: DEFAULT_SOLAR_ECLIPSE_ACTIVE_SHADING_INTENSITY,
+    },
+  },
+};
+
+/** NASA-derived lunar eclipse overlay: Moon Earth-shadow, labels, and forecast window. Default on. */
+const LUNAR_ECLIPSE_ROW: SceneLayerInstance = {
+  id: "lunarEclipse",
+  family: "astronomy",
+  type: "astronomyVector",
+  enabled: true,
+  order: 2.75,
+  source: {
+    kind: "derived",
+    product: "lunarEclipseVisibility",
+    parameters: {
+      showMoonEclipseShadow: DEFAULT_LUNAR_ECLIPSE_SHOW_MOON_SHADOW,
+      showVisibilityFootprint: DEFAULT_LUNAR_ECLIPSE_SHOW_VISIBILITY_FOOTPRINT,
+      forecastHorizonDays: DEFAULT_LUNAR_ECLIPSE_FORECAST_HORIZON_DAYS,
+      visibilityFootprintColor: DEFAULT_LUNAR_VISIBILITY_FOOTPRINT_COLOR,
+      visibilityFootprintThickness: DEFAULT_LUNAR_VISIBILITY_FOOTPRINT_THICKNESS,
+    },
+  },
+};
+
+/**
+ * DLC-2: Model B earthquake point features — lifecycle sourceId, default off.
+ * Acquisition is outside rAF; layer reads sync-prepared views only.
+ */
+const EARTHQUAKES: SceneLayerInstance = {
+  id: "earthquakes",
+  family: "annotation",
+  type: "annotationPoints",
+  enabled: false,
+  order: 3.5,
+  opacity: 0.95,
+  source: {
+    kind: "dynamicPointFeatures",
+    sourceId: "usgs-earthquakes-v1",
+    parameters: { ...DEFAULT_EARTHQUAKE_PRESENTATION },
+  },
+};
+
+/**
+ * DLC-3: Model B ISS orbital tracks — lifecycle sourceId, default off.
+ * Acquisition is outside rAF; layer reads sync-prepared views only.
+ */
+const ORBITAL_TRACKS: SceneLayerInstance = {
+  id: "orbitalTracks",
+  family: "mobility",
+  type: "astronomyVector",
+  enabled: false,
+  order: 3.6,
+  opacity: 0.95,
+  source: {
+    kind: "dynamicTracks",
+    sourceId: "iss-orbital-track-v1",
+    parameters: { ...DEFAULT_ISS_ORBITAL_PRESENTATION },
+  },
+};
+
+/**
+ * Offline planetary subpoints, ground tracks, and loci (LIB-048).
+ * Presentation lives on derived source.parameters.
+ */
+const PLANETARY_OBJECTS: SceneLayerInstance = {
+  id: "planetaryObjects",
+  family: "astronomy",
+  type: "astronomyVector",
+  enabled: false,
+  order: 3.65,
+  opacity: 0.95,
+  source: {
+    kind: "derived",
+    product: "planetaryObjects",
+    parameters: planetaryObjectsPresentationToParameters(DEFAULT_PLANETARY_OBJECTS_PRESENTATION),
+  },
+};
+
+const CITY: SceneLayerInstance = {
+  id: "cityPins",
+  family: "annotation",
+  type: "annotationPoints",
+  enabled: true,
+  order: 3,
+  source: { kind: "derived", product: "referenceAndCustomCityPins" },
+};
+
+const SUBSOLAR: SceneLayerInstance = {
+  id: "subsolarMarker",
+  family: "astronomy",
+  type: "astronomyVector",
+  enabled: true,
+  order: 4,
+  source: { kind: "derived", product: "subsolarPoint" },
+};
+
+const LUNAR_GROUND_TRACK_ROW: SceneLayerInstance = {
+  id: "lunarGroundTrack",
+  family: "astronomy",
+  type: "astronomyVector",
+  enabled: false,
+  order: 4.5,
+  source: {
+    kind: "derived",
+    product: "sublunarGroundTrack",
+    parameters: {
+      pastHours: DEFAULT_LUNAR_GROUND_TRACK_PAST_HOURS,
+      futureHours: DEFAULT_LUNAR_GROUND_TRACK_FUTURE_HOURS,
+      pastColor: DEFAULT_LUNAR_GROUND_TRACK_PAST_COLOR,
+      futureColor: DEFAULT_LUNAR_GROUND_TRACK_FUTURE_COLOR,
+    },
+  },
+};
+
+const LUNAR_LOCUS_ROW: SceneLayerInstance = {
+  id: "lunarLocus",
+  family: "astronomy",
+  type: "astronomyVector",
+  enabled: false,
+  order: 4.75,
+  source: {
+    kind: "derived",
+    product: "sublunarLocus",
+    parameters: {
+      strokeColor: DEFAULT_LUNAR_LOCUS_STROKE_RGB,
+      strokeThickness: DEFAULT_ASTRONOMY_PATH_THICKNESS,
+    },
+  },
+};
+
+const SUBLUNAR: SceneLayerInstance = {
+  id: "sublunarMarker",
+  family: "astronomy",
+  type: "astronomyVector",
+  enabled: true,
+  order: 5,
+  source: {
+    kind: "derived",
+    product: "sublunarPoint",
+    parameters: { ...DEFAULT_SUBLUNAR_MARKER_APPEARANCE },
+  },
+};
+
+/** Phase 4: equation-of-time ground track; default off so the legacy stack is visually unchanged. */
+const SOLAR_ANALEMMA_ROW: SceneLayerInstance = {
+  id: "solarAnalemma",
+  family: "astronomy",
+  type: "astronomyVector",
+  enabled: false,
+  order: 6,
+  source: {
+    kind: "derived",
+    product: "solarAnalemmaGroundTrack",
+    parameters: {
+      strokeColor: DEFAULT_SOLAR_ANALEMMA_STROKE_RGB,
+      strokeThickness: DEFAULT_ASTRONOMY_PATH_THICKNESS,
+    },
+  },
+};
+
+const DEFAULT_STACK: readonly SceneLayerInstance[] = [
+  SOLAR,
+  GRID,
+  STATIC_EQUIRECT,
+  GLOBAL_CLOUDS_IR,
+  MILKY_WAY,
+  SOLAR_ECLIPSE_ROW,
+  LUNAR_ECLIPSE_ROW,
+  CITY,
+  EARTHQUAKES,
+  ORBITAL_TRACKS,
+  PLANETARY_OBJECTS,
+  SUBSOLAR,
+  LUNAR_GROUND_TRACK_ROW,
+  LUNAR_LOCUS_ROW,
+  SUBLUNAR,
+  SOLAR_ANALEMMA_ROW,
+];
+
+/** The factory row for a known stack id. */
+export function defaultRowForLayerId(id: string): SceneLayerInstance | undefined {
+  const row = DEFAULT_STACK.find((d) => d.id === id);
+  return row && { ...row, opacity: id === "globalCloudsIr" ? row.opacity : 1 };
+}
+
+/** A fresh copy of the scene a new installation starts from. */
+export function factoryScene(): SceneConfig {
+  return {
+    version: 1,
+    projectionId: DEFAULT_SCENE_PROJECTION_ID,
+    viewMode: DEFAULT_SCENE_VIEW_MODE,
+    orderingMode: DEFAULT_SCENE_ORDERING_MODE,
+    baseMap: {
+      id: DEFAULT_EQUIRECT_BASE_MAP_ID,
+      visible: true,
+      opacity: 1,
+      presentation: { ...DEFAULT_BASE_MAP_PRESENTATION },
+    },
+    layers: DEFAULT_STACK.map((row) => defaultRowForLayerId(row.id)!),
+    illumination: {
+      moonlight: { mode: DEFAULT_SCENE_MOONLIGHT_PRESENTATION_MODE },
+      emissiveNightLights: {
+        mode: DEFAULT_SCENE_EMISSIVE_NIGHT_LIGHTS_PRESENTATION_MODE,
+        assetId: DEFAULT_EMISSIVE_COMPOSITION_ASSET_ID,
+        presentation: { ...DEFAULT_EMISSIVE_NIGHT_LIGHTS_PRESENTATION },
+      },
+      cloudParticipation: {
+        mode: DEFAULT_SCENE_CLOUD_PARTICIPATION_PRESENTATION_MODE,
+        sourceId: DEFAULT_CLOUD_PARTICIPATION_SOURCE_ID,
+        presentation: { ...DEFAULT_CLOUD_PARTICIPATION_PRESENTATION },
+      },
+    },
+    overlayReadability: {
+      presentation: { ...DEFAULT_SCENE_OVERLAY_READABILITY_PRESENTATION },
+    },
+    eclipseCircumstances: {
+      detailsEnabled: DEFAULT_REFERENCE_CITY_ECLIPSE_DETAILS_ENABLED,
+      chromeStatusEnabled: DEFAULT_REFERENCE_CITY_ECLIPSE_CHROME_ENABLED,
+    },
+    eclipseAlignment: normalizeEclipseAlignmentPresentation({
+      enabled: DEFAULT_ECLIPSE_ALIGNMENT_ENABLED,
+      solarEnabled: DEFAULT_ECLIPSE_ALIGNMENT_SOLAR_ENABLED,
+      lunarEnabled: DEFAULT_ECLIPSE_ALIGNMENT_LUNAR_ENABLED,
+      intensity: DEFAULT_ECLIPSE_ALIGNMENT_INTENSITY,
+    }),
+    eclipseInfo: normalizeEclipseInfoPresentation({
+      labelsEnabled: DEFAULT_ECLIPSE_LABELS_ENABLED,
+      eventInformationEnabled: DEFAULT_ECLIPSE_EVENT_INFORMATION_ENABLED,
+    }),
+  };
+}

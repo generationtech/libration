@@ -8,6 +8,20 @@ Part of the [implementation reference](../IMPLEMENTATION.md).
 
 `LibrationConfigV2` (`src/config/v2/librationConfig.ts`) is the authoritative persisted application configuration. `SceneConfig` (`src/config/v2/sceneConfig.ts`) is the scene portion of it and is authoritative for scene content: `projectionId`, `viewMode`, `orderingMode`, `baseMap`, ordered `layers[]`, `illumination`, and `overlayReadability`.
 
+`sceneConfig.ts` is the entry point; import from it. The code lives in `src/config/v2/scene/`:
+
+| Module | Holds |
+|--------|-------|
+| `sceneTypes.ts` | The document types and `SCENE_STACK_LAYER_IDS` |
+| `factoryScene.ts` | Every default row, and the scene a new installation starts from |
+| `enablement.ts` | Reading and writing what is switched on |
+| `layerParameters.ts` | Range-checking each layer's source parameters, and the shared row update |
+| `layerPresentation.ts` | The per-layer reads and edits the Config panel uses |
+| `illumination.ts`, `overlayReadability.ts` | Their types, bounds, and normalization |
+| `normalizeScene.ts` | `normalizeSceneConfig` and `cloneSceneConfig` |
+
+A new layer with its own settings needs a row in `factoryScene.ts`, a normalizer in `layerParameters.ts`, and a read/edit pair in `layerPresentation.ts`.
+
 `AppConfig` (`src/config/appConfig.ts`) is a **derived runtime view**, produced by `v2ToAppConfig`. It is not persisted and is not a second source of truth.
 
 ### Storage keys

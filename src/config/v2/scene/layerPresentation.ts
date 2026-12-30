@@ -1,0 +1,317 @@
+/*
+ * Libration
+ * Copyright (C) 2026 Ken McDonald
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published
+ * by the Free Software Foundation, version 3.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
+
+/**
+ * Reads and edits what the Config panel exposes for each layer. Every edit returns a new scene.
+ */
+
+import { DEFAULT_SOLAR_ANALEMMA_STROKE_RGB } from "../../../core/astronomyOverlayStrokeAppearance";
+import {
+  type EarthquakePresentation,
+  normalizeEarthquakePresentation,
+} from "../../../core/earthquakePresentation";
+import {
+  type EclipseAlignmentPresentation,
+  normalizeEclipseAlignmentPresentation,
+} from "../../../core/eclipse/eclipseAlignmentAppearance";
+import {
+  type EclipseInfoPresentation,
+  normalizeEclipseInfoPresentation,
+} from "../../../core/eclipse/eclipseInfoAppearance";
+import { normalizeLunarEclipsePresentation } from "../../../core/eclipse/lunarEclipseAppearance";
+import {
+  type ReferenceCityEclipsePresentation,
+  normalizeReferenceCityEclipsePresentation,
+} from "../../../core/eclipse/referenceCityEclipseAppearance";
+import { normalizeSolarEclipsePresentation } from "../../../core/eclipse/solarEclipseAppearance";
+import {
+  type IssOrbitalPresentation,
+  normalizeIssOrbitalPresentation,
+} from "../../../core/issOrbitalPresentation";
+import { normalizeLunarGroundTrackExtentHours } from "../../../core/lunarGroundTrack";
+import { normalizeLunarGroundTrackStrokeCss } from "../../../core/lunarGroundTrackAppearance";
+import { DEFAULT_LUNAR_LOCUS_STROKE_RGB } from "../../../core/lunarLocus";
+import {
+  type MilkyWayPresentation,
+  type MilkyWayPresentationPatch,
+  mergeMilkyWayPresentation,
+  milkyWayPresentationToParameters,
+  normalizeMilkyWayPresentation,
+} from "../../../core/milkyWayPresentation";
+import {
+  type PlanetaryObjectsPresentation,
+  type PlanetaryObjectsPresentationPatch,
+  mergePlanetaryObjectsPresentation,
+  normalizePlanetaryObjectsPresentation,
+  planetaryObjectsPresentationToParameters,
+} from "../../../core/planetaryObjectsPresentation";
+import {
+  type SublunarMarkerAppearance,
+  normalizeSublunarMarkerAppearance,
+} from "../../../core/sublunarMarkerAppearance";
+import { DEFAULT_CLOUDS_LAYER_OPACITY } from "./factoryScene";
+import {
+  type AstronomyPathStroke,
+  layerParameters,
+  mergeLayerParameters,
+  normalizePathStroke,
+} from "./layerParameters";
+import type { SceneConfig } from "./sceneTypes";
+
+export function lunarGroundTrackExtentsFromScene(scene: SceneConfig): {
+  pastHours: number;
+  futureHours: number;
+} {
+  const params = layerParameters(scene, "lunarGroundTrack", "derived");
+  return {
+    pastHours: normalizeLunarGroundTrackExtentHours(params?.pastHours),
+    futureHours: normalizeLunarGroundTrackExtentHours(params?.futureHours),
+  };
+}
+
+export function lunarGroundTrackColorsFromScene(scene: SceneConfig): {
+  pastColor: string;
+  futureColor: string;
+} {
+  const params = layerParameters(scene, "lunarGroundTrack", "derived");
+  return {
+    pastColor: normalizeLunarGroundTrackStrokeCss(params?.pastColor),
+    futureColor: normalizeLunarGroundTrackStrokeCss(params?.futureColor),
+  };
+}
+
+export function applyLunarGroundTrackExtentToScene(
+  scene: SceneConfig,
+  which: "pastHours" | "futureHours",
+  hours: unknown,
+): SceneConfig {
+  return mergeLayerParameters(scene, "lunarGroundTrack", "derived", { [which]: hours });
+}
+
+export function applyLunarGroundTrackColorToScene(
+  scene: SceneConfig,
+  which: "pastColor" | "futureColor",
+  color: unknown,
+): SceneConfig {
+  return mergeLayerParameters(scene, "lunarGroundTrack", "derived", { [which]: color });
+}
+
+export function earthquakePresentationFromScene(scene: SceneConfig): EarthquakePresentation {
+  return normalizeEarthquakePresentation(layerParameters(scene, "earthquakes", "dynamicPointFeatures"));
+}
+
+export function applyEarthquakePresentationToScene(
+  scene: SceneConfig,
+  patch: Partial<EarthquakePresentation>,
+): SceneConfig {
+  const next = normalizeEarthquakePresentation({ ...earthquakePresentationFromScene(scene), ...patch });
+  return mergeLayerParameters(scene, "earthquakes", "dynamicPointFeatures", next);
+}
+
+export function cloudsLayerOpacityFromScene(scene: SceneConfig): number {
+  const row = scene.layers.find((l) => l.id === "globalCloudsIr");
+  const opacity = row?.opacity;
+  return typeof opacity === "number" && Number.isFinite(opacity)
+    ? Math.min(1, Math.max(0, opacity))
+    : DEFAULT_CLOUDS_LAYER_OPACITY;
+}
+
+export function applyCloudsLayerOpacityToScene(
+  scene: SceneConfig,
+  opacity: number,
+): SceneConfig {
+  const next =
+    typeof opacity === "number" && Number.isFinite(opacity)
+      ? Math.min(1, Math.max(0, opacity))
+      : DEFAULT_CLOUDS_LAYER_OPACITY;
+  return {
+    ...scene,
+    layers: scene.layers.map((row) =>
+      row.id === "globalCloudsIr" ? { ...row, opacity: next } : row,
+    ),
+  };
+}
+
+export function issOrbitalPresentationFromScene(scene: SceneConfig): IssOrbitalPresentation {
+  return normalizeIssOrbitalPresentation(layerParameters(scene, "orbitalTracks", "dynamicTracks"));
+}
+
+export function applyIssOrbitalPresentationToScene(
+  scene: SceneConfig,
+  patch: Partial<IssOrbitalPresentation>,
+): SceneConfig {
+  const current = issOrbitalPresentationFromScene(scene);
+  const nextRaw: Record<string, unknown> = { ...current, ...patch };
+  // Orbit base color is the label family. When past color is still linked to
+  // the previous base (factory default), it follows so the control is not dead.
+  if (
+    patch.baseColor !== undefined &&
+    patch.pastColor === undefined &&
+    current.pastColor === current.baseColor
+  ) {
+    delete nextRaw.pastColor;
+  }
+  return mergeLayerParameters(
+    scene,
+    "orbitalTracks",
+    "dynamicTracks",
+    normalizeIssOrbitalPresentation(nextRaw),
+  );
+}
+
+export function planetaryObjectsPresentationFromScene(scene: SceneConfig): PlanetaryObjectsPresentation {
+  return normalizePlanetaryObjectsPresentation(layerParameters(scene, "planetaryObjects", "derived"));
+}
+
+export function applyPlanetaryObjectsPresentationToScene(
+  scene: SceneConfig,
+  patch: PlanetaryObjectsPresentationPatch,
+): SceneConfig {
+  const next = mergePlanetaryObjectsPresentation(planetaryObjectsPresentationFromScene(scene), patch);
+  return mergeLayerParameters(scene, "planetaryObjects", "derived", planetaryObjectsPresentationToParameters(next));
+}
+
+export function milkyWayPresentationFromScene(scene: SceneConfig): MilkyWayPresentation {
+  return normalizeMilkyWayPresentation(layerParameters(scene, "milkyWay", "derived"));
+}
+
+export function applyMilkyWayPresentationToScene(
+  scene: SceneConfig,
+  patch: MilkyWayPresentationPatch,
+): SceneConfig {
+  const next = mergeMilkyWayPresentation(milkyWayPresentationFromScene(scene), patch);
+  return mergeLayerParameters(scene, "milkyWay", "derived", milkyWayPresentationToParameters(next));
+}
+
+export function sublunarMarkerAppearanceFromScene(scene: SceneConfig): SublunarMarkerAppearance {
+  return normalizeSublunarMarkerAppearance(layerParameters(scene, "sublunarMarker", "derived"));
+}
+
+export function applySublunarMarkerAppearanceToScene(
+  scene: SceneConfig,
+  patch: Partial<SublunarMarkerAppearance>,
+): SceneConfig {
+  const next = normalizeSublunarMarkerAppearance({ ...sublunarMarkerAppearanceFromScene(scene), ...patch });
+  return mergeLayerParameters(scene, "sublunarMarker", "derived", next);
+}
+
+type SolarEclipsePresentation = ReturnType<typeof normalizeSolarEclipsePresentation>;
+type LunarEclipsePresentation = ReturnType<typeof normalizeLunarEclipsePresentation>;
+
+/** Callers may pass any forecast horizon; normalization snaps it to a supported one. */
+type EclipsePresentationPatch<T> = Partial<Omit<T, "forecastHorizonDays">> & {
+  forecastHorizonDays?: number;
+};
+
+export function solarEclipsePresentationFromScene(scene: SceneConfig): SolarEclipsePresentation {
+  return normalizeSolarEclipsePresentation(layerParameters(scene, "solarEclipse", "derived"));
+}
+
+export function applySolarEclipsePresentationToScene(
+  scene: SceneConfig,
+  patch: EclipsePresentationPatch<SolarEclipsePresentation>,
+): SceneConfig {
+  const next = normalizeSolarEclipsePresentation({ ...solarEclipsePresentationFromScene(scene), ...patch });
+  return mergeLayerParameters(scene, "solarEclipse", "derived", next);
+}
+
+export function lunarEclipsePresentationFromScene(scene: SceneConfig): LunarEclipsePresentation {
+  return normalizeLunarEclipsePresentation(layerParameters(scene, "lunarEclipse", "derived"));
+}
+
+export function applyLunarEclipsePresentationToScene(
+  scene: SceneConfig,
+  patch: EclipsePresentationPatch<LunarEclipsePresentation>,
+): SceneConfig {
+  const next = normalizeLunarEclipsePresentation({ ...lunarEclipsePresentationFromScene(scene), ...patch });
+  return mergeLayerParameters(scene, "lunarEclipse", "derived", next);
+}
+
+export function referenceCityEclipsePresentationFromScene(
+  scene: SceneConfig,
+): ReferenceCityEclipsePresentation {
+  return normalizeReferenceCityEclipsePresentation(scene.eclipseCircumstances);
+}
+
+export function applyReferenceCityEclipsePresentationToScene(
+  scene: SceneConfig,
+  patch: Partial<ReferenceCityEclipsePresentation>,
+): SceneConfig {
+  const current = referenceCityEclipsePresentationFromScene(scene);
+  return {
+    ...scene,
+    eclipseCircumstances: normalizeReferenceCityEclipsePresentation({ ...current, ...patch }),
+  };
+}
+
+export function eclipseAlignmentPresentationFromScene(
+  scene: SceneConfig,
+): EclipseAlignmentPresentation {
+  return normalizeEclipseAlignmentPresentation(scene.eclipseAlignment);
+}
+
+export function applyEclipseAlignmentPresentationToScene(
+  scene: SceneConfig,
+  patch: Partial<EclipseAlignmentPresentation>,
+): SceneConfig {
+  const current = eclipseAlignmentPresentationFromScene(scene);
+  return {
+    ...scene,
+    eclipseAlignment: normalizeEclipseAlignmentPresentation({ ...current, ...patch }),
+  };
+}
+
+export function eclipseInfoPresentationFromScene(scene: SceneConfig): EclipseInfoPresentation {
+  return normalizeEclipseInfoPresentation(scene.eclipseInfo);
+}
+
+export function applyEclipseInfoPresentationToScene(
+  scene: SceneConfig,
+  patch: Partial<EclipseInfoPresentation>,
+): SceneConfig {
+  const current = eclipseInfoPresentationFromScene(scene);
+  return {
+    ...scene,
+    eclipseInfo: normalizeEclipseInfoPresentation({ ...current, ...patch }),
+  };
+}
+
+export function lunarLocusStrokeFromScene(scene: SceneConfig): AstronomyPathStroke {
+  return normalizePathStroke(layerParameters(scene, "lunarLocus", "derived"), DEFAULT_LUNAR_LOCUS_STROKE_RGB);
+}
+
+export function applyLunarLocusStrokeToScene(
+  scene: SceneConfig,
+  patch: { strokeColor?: unknown; strokeThickness?: unknown },
+): SceneConfig {
+  const current = lunarLocusStrokeFromScene(scene);
+  return mergeLayerParameters(scene, "lunarLocus", "derived", {
+    strokeColor: patch.strokeColor !== undefined ? patch.strokeColor : current.strokeColor,
+    strokeThickness: patch.strokeThickness !== undefined ? patch.strokeThickness : current.strokeThickness,
+  });
+}
+
+export function solarAnalemmaStrokeFromScene(scene: SceneConfig): AstronomyPathStroke {
+  return normalizePathStroke(layerParameters(scene, "solarAnalemma", "derived"), DEFAULT_SOLAR_ANALEMMA_STROKE_RGB);
+}
+
+export function applySolarAnalemmaStrokeToScene(
+  scene: SceneConfig,
+  patch: { strokeColor?: unknown; strokeThickness?: unknown },
+): SceneConfig {
+  const current = solarAnalemmaStrokeFromScene(scene);
+  return mergeLayerParameters(scene, "solarAnalemma", "derived", {
+    strokeColor: patch.strokeColor !== undefined ? patch.strokeColor : current.strokeColor,
+    strokeThickness: patch.strokeThickness !== undefined ? patch.strokeThickness : current.strokeThickness,
+  });
+}
