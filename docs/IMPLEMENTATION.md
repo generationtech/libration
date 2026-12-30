@@ -64,7 +64,7 @@ Not a defect list. These are places where the code is doing something subtle for
 | `src/components/config/` | Configuration panel shell, tab strip, and the six tab implementations |
 | `src/assets/` | Bundled catalogs (base maps, emissive composition, solar and lunar eclipse authority) and the generated font manifest |
 | `src/data/` | Static reference data (cities) |
-| `tools/` | `maps:prep`, `fonts:prep`, and `eclipse:prep` asset preparation; `tools/dev/` (container image); `tools/visual/` (headless capture harness and pixel diff) |
+| `tools/` | `maps:prep`, `maps:repair-corner`, `fonts:prep`, and `eclipse:prep` asset preparation; `tools/dev/` (container image); `tools/visual/` (headless capture harness and pixel diff) |
 | `dev` | Development entry point: runs every toolchain command in the container |
 | `src-tauri/` | Tauri desktop shell (present, not load-bearing) |
 

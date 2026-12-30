@@ -435,6 +435,7 @@ Notes:
 - **Layers map selector (shipped):** when a month-aware family is selected, `BaseMapStyleControl` shows catalog `shortDescription` plus an active month line (`Displaying: <month> (UTC civil month N)`) driven by render-clock `productInstantMs` while the config panel is open—display-only; does not change resolution policy.
 - Keep attribution and source processing notes explicit.
 - Ensure all monthly rasters are dimensionally and spatially identical.
+- **Repaired corner.** The source images have a pale wedge over the Arctic Ocean at ±180°, in the first 96 rows. `./dev npm run maps:repair-corner` (`tools/maps/repairBlueMarbleCorner.ts`) fills it from the ocean on both sides in all three families, their thumbnails, and `world-equirectangular-topography.jpg`. It rewrites only the affected JPEG blocks; everything below row 96 is unchanged. Run it again after `maps:prep` on any of these families; clean files are skipped.
 - **`equirect-world-blue-marble-bm-v1`** / **`equirect-world-blue-marble-t-v1`:** bundled catalog sets **`capabilities.fineScaleTexture`** and **`capabilities.sunGlintDense`** for upstream overlay-readability lift—curator signals for fine-scale natural-color texture and dense open-ocean sun glint; no runtime raster sampling.
 - **`equirect-world-blue-marble-tb-v1`:** bundled catalog sets **`capabilities.bathymetryShaded`** (with **`reliefShaded`**) for upstream overlay-readability lift—curator signal for shaded bathymetry; no runtime raster sampling (see overlay-readability `capabilities` section above).
 
