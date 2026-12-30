@@ -103,12 +103,15 @@ const markersOfHalfWidth = (half: number): HourMarkerSpan[] =>
 describe("slim top band", () => {
   it("is the default, without the full band's tick and letter rows, and sized by its hour markers", () => {
     const height = (layout: Partial<DisplayChromeLayoutConfig>) => chromeState(layout).topBand.height;
-    expect(height({ topBandStyle: "full" }) - height({})).toBeGreaterThan(40);
+    const letters = { timezoneLetterRowVisible: true };
+    expect(height({ ...letters, topBandStyle: "full" }) - height(letters)).toBeGreaterThan(40);
     expect(height(withHourMarkerSize(1.8))).toBeGreaterThan(height({}));
-    // The ticks share the hours' row and the letters lie over the map, so hiding them changes nothing.
+    // The ticks share the hours' row and the letters lie over the map, so neither costs any height.
     expect(height({ tickTapeVisible: false })).toBe(height({}));
-    expect(height({ timezoneLetterRowVisible: false })).toBe(height({}));
-    expect(chromeState({ timezoneLetterRowVisible: false }).slimTopBand?.letterDepthPx).toBe(0);
+    expect(height(letters)).toBe(height({}));
+    expect(chromeState(letters).slimTopBand?.letterDepthPx).toBeGreaterThan(0);
+    // They are off unless turned on.
+    expect(chromeState({}).slimTopBand?.letterDepthPx).toBe(0);
   });
 
   it("keeps a row for the ticks when the hours are hidden", () => {
@@ -174,7 +177,7 @@ describe("slim top band", () => {
 
   it("draws the hours and the present-time tick, and no others, with the ticks hidden", () => {
     const lines = (layout: Partial<DisplayChromeLayoutConfig>) =>
-      drawn({ timezoneLetterRowVisible: false, ...layout })
+      drawn(layout)
         .filter((call) => call.kind === "line")
         // Borders at the sides of the band and the map.
         .filter((line) => line.x > 2 && line.x < 1918);

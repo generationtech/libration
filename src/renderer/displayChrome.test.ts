@@ -1229,7 +1229,7 @@ describe("buildDisplayChromeState", () => {
       resolveEffectiveTimezoneLetterRowArea(chrome.displayChromeLayout),
     );
     // No canvas here, so the hour row is sized from typography; measured ink makes it shorter in the app.
-    expect(chrome.topBand).toEqual({ x: 0, y: 0, width: 1920, height: 137 });
+    expect(chrome.topBand).toEqual({ x: 0, y: 0, width: 1920, height: 59 });
     expect(chrome.bottomBand.x).toBe(0);
     expect(chrome.bottomBand.width).toBe(1920);
     expect(chrome.bottomBand.y + chrome.bottomBand.height).toBe(1080 - margin);

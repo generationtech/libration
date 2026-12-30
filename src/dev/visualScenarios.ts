@@ -427,6 +427,7 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
     buildConfig: () =>
       withDemoAt(VISUAL_SCENARIO_UTC["full-top-band"], (draft) => {
         draft.chrome.layout.topBandStyle = "full";
+        draft.chrome.layout.timezoneLetterRowVisible = true;
       }),
   },
   "lunar-horizon": {

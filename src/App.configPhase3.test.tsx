@@ -818,8 +818,8 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
     await user.selectOptions(screen.getByTestId("chrome-topic-select"), "natoTimezone");
     const tzCb = screen.getByRole("checkbox", { name: "Show zone letters" });
     await user.click(tzCb);
-    expect(ref.current!.chrome.layout.timezoneLetterRowVisible).toBe(false);
-    expect(derivedAppConfigRef.current.displayChromeLayout.timezoneLetterRowVisible).toBe(false);
+    expect(ref.current!.chrome.layout.timezoneLetterRowVisible).toBe(true);
+    expect(derivedAppConfigRef.current.displayChromeLayout.timezoneLetterRowVisible).toBe(true);
     expect(v2ToAppConfig(ref.current!)).toEqual(derivedAppConfigRef.current);
   });
 

@@ -96,7 +96,7 @@ describe("librationConfig v2 (Phase 1)", () => {
     expect(
       normalizeDisplayChromeLayout({
         bottomInformationBarVisible: true,
-        timezoneLetterRowVisible: true,
+        timezoneLetterRowVisible: "yes",
         topChromePalette: "neon",
       }),
     ).toEqual(DEFAULT_DISPLAY_CHROME_LAYOUT_CONFIG);
@@ -110,6 +110,7 @@ describe("librationConfig v2 (Phase 1)", () => {
     ).toEqual({
       ...DEFAULT_DISPLAY_CHROME_LAYOUT_CONFIG,
       tickTapeVisible: false,
+      timezoneLetterRowVisible: true,
     });
   });
 
@@ -366,7 +367,7 @@ describe("librationConfig v2 (Phase 1)", () => {
     expect(effectiveTopBandHourMarkerSelection(DEFAULT_DISPLAY_CHROME_LAYOUT_CONFIG)).toEqual({
       kind: "text",
       fontAssetId: PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID,
-      sizeMultiplier: 1.6,
+      sizeMultiplier: 1.2,
     });
     expect(
       effectiveTopBandHourMarkerSelection(

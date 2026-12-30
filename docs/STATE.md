@@ -21,11 +21,13 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-126](work/LIB-126-ticks-in-hour-row.md) — the top band is the hour tape with the ticks set between its markers.
+[LIB-127](work/LIB-127-quieter-band-defaults.md) — smaller hours and no zone letters by default.
 
-Previous: [LIB-125](work/LIB-125-slim-top-band.md) — a slim top band by default, with the full one as a setting. Its ruler design was turned down and replaced by LIB-126.
+Previous: [LIB-126](work/LIB-126-ticks-in-hour-row.md) — the top band is the hour tape with the ticks set between its markers.
 
-Before that: [LIB-124](work/LIB-124-clock-time.md) — clicked places give their clock time as well as solar time.
+Before that: [LIB-125](work/LIB-125-slim-top-band.md) — a slim top band by default, with the full one as a setting. Its ruler design was turned down and replaced by LIB-126.
+
+Then: [LIB-124](work/LIB-124-clock-time.md) — clicked places give their clock time as well as solar time.
 
 Then: [LIB-123](work/LIB-123-moon-orbit.md) — the Moon's distance, perigee, apogee, and nodes, with the nodes marked on the lunar locus.
 

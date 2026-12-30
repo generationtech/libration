@@ -191,9 +191,9 @@ export const DEFAULT_HOUR_MARKERS_CONFIG: HourMarkersConfig = {
     appearance: {},
   },
   layout: {
-    sizeMultiplier: 1.6,
-    contentPaddingTopPx: 15,
-    contentPaddingBottomPx: 9,
+    sizeMultiplier: 1.2,
+    contentPaddingTopPx: 10,
+    contentPaddingBottomPx: 5,
   },
   noonMidnightCustomization: { enabled: true, expressionMode: "boxedNumber" },
 };
@@ -425,7 +425,7 @@ export const DEFAULT_DISPLAY_CHROME_LAYOUT_CONFIG: DisplayChromeLayoutConfig = {
   bottomTimeStackSizeMultiplier: 1,
   skyPanelVisible: false,
   tickTapeVisible: true,
-  timezoneLetterRowVisible: true,
+  timezoneLetterRowVisible: false,
   hourMarkers: cloneHourMarkersConfig(DEFAULT_HOUR_MARKERS_CONFIG),
 };
 

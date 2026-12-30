@@ -23,7 +23,7 @@ import { ConfigControlRow } from "./ConfigControlRow";
 const STYLE_LABELS: Record<TopBandStyle, string> = { slim: "Slim", full: "Full" };
 
 const STYLE_HINTS: Record<TopBandStyle, string> = {
-  slim: "One row: the hour markers, with the ticks standing in the gaps between them. Zone letters lie over the map.",
+  slim: "One row: the hour markers, with the ticks standing in the gaps between them. Zone letters, when shown, lie over the map.",
   full: "Hour markers, tick marks and zone letters in rows of their own, each with its own styling.",
 };
 

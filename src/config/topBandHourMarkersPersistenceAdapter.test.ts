@@ -18,9 +18,9 @@ import { normalizeHourMarkersInput } from "./topBandHourMarkersPersistenceAdapte
 describe("normalizeHourMarkersInput", () => {
   it("structured defaults: size, padding, no local font override, indicator entries background", () => {
     const d = cloneHourMarkersConfig(DEFAULT_HOUR_MARKERS_CONFIG);
-    expect(d.layout.sizeMultiplier).toBe(1.6);
-    expect(d.layout.contentPaddingTopPx).toBe(15);
-    expect(d.layout.contentPaddingBottomPx).toBe(9);
+    expect(d.layout.sizeMultiplier).toBe(1.2);
+    expect(d.layout.contentPaddingTopPx).toBe(10);
+    expect(d.layout.contentPaddingBottomPx).toBe(5);
     expect(d.realization.kind === "text" ? d.realization.fontAssetId : null).toBeUndefined();
     expect(d.indicatorEntriesAreaBackgroundColor).toBeDefined();
     expect(d.noonMidnightCustomization).toEqual({ enabled: true, expressionMode: "boxedNumber" });

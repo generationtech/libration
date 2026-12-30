@@ -410,7 +410,7 @@ describe("resolveEffectiveTopBandHourMarkers", () => {
           },
         }),
       ).layout.sizeMultiplier,
-    ).toBe(1.6);
+    ).toBe(1.2);
 
     expect(
       resolveEffectiveTopBandHourMarkers(
