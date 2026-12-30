@@ -50,11 +50,11 @@ An observatory instrument: a quiet dark surround, one good photograph of the Ear
 
 **Verification** — `./dev tsc`, 2956 tests, the production build, 27/27 baselines, and the frame budget. New tests cover the root scale and the idle timer.
 
-**Visual** — all 27 baselines looked at after each step. Every configuration tab and topic at 1920 wide, though the longest topics were not scrolled to the end; an eclipse at 3840×2160; the idle state; and a 390-pixel phone.
+**Visual** — all 27 baselines looked at after each step. Every configuration tab and topic at 1920 wide, though the longest topics were not scrolled to the end; an eclipse at 3840×2160; and a 390-pixel phone. The idle state was only confirmed by its class name here; it was looked at in [LIB-108](LIB-108-visual-refinement-follow-up.md).
 
 **Not verified** — a real wall display, viewing distance, any browser other than Chromium, and a touch screen.
 
-**Discovered**
+**Discovered** — the first, second, third, and fifth were fixed in [LIB-108](LIB-108-visual-refinement-follow-up.md).
 
 - NASA's Blue Marble source images have a pale fleck at the top-right corner. Removing it means re-encoding the set.
 - On a phone-width screen the hour numbers overlap. They already did before this work.

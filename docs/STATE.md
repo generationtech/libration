@@ -1,13 +1,11 @@
 # Development state
 
-Updated: 2026-12-29
-Status: ACTIVE
+Updated: 2026-12-30
+Status: IDLE
 
 ## Active work item
 
-[LIB-108](work/LIB-108-visual-refinement-follow-up.md) — the four faults LIB-107 left, on `claude-era-visual-refinement`. Next: hour numbers on narrow screens, then labels, the factory look, and the map fleck.
-
-After it: Phase 4, finishing the scene view (saved camera and tracking, view in the URL, pinch zoom).
+None. Next is Phase 4, finishing the scene view (saved camera and tracking, view in the URL, pinch zoom).
 
 ## Queue
 
@@ -15,15 +13,19 @@ Empty.
 
 Candidates, not yet written up:
 
+- Correct the topography map's credit, or drop it as a duplicate of Blue Marble (LIB-108).
+- Phone layout: the eclipse panel and toolbar cover the map and the clock (LIB-108).
 - Smoother accelerated playback: about 27 ms of work a frame, 53 during a solar eclipse (LIB-106).
 - happy-dom 21, to clear the one remaining dev-toolchain audit advisory.
 - Tidy the scaffold-era Tauri assumptions in `vite.config.ts`.
 
 ## Last completed
 
-[LIB-107](work/LIB-107-visual-refinement.md) — a new look for the map, the instrument, and the controls, on its own branch, `claude-era-visual-refinement`. `claude-era` keeps the old look until the owner decides.
+[LIB-108](work/LIB-108-visual-refinement-follow-up.md) — hour numbers on narrow screens, plain Config labels, a way back to the factory look, and the map fleck, on `claude-era-visual-refinement`.
 
-Previous: [LIB-106](work/LIB-106-frame-budget.md) — a frame budget, enforced by `./dev check`.
+Previous: [LIB-107](work/LIB-107-visual-refinement.md) — a new look for the map, the instrument, and the controls, on its own branch, `claude-era-visual-refinement`. `claude-era` keeps the old look until the owner decides.
+
+Before that: [LIB-106](work/LIB-106-frame-budget.md) — a frame budget, enforced by `./dev check`.
 
 The LIB-093 commit (`bee96ba`) is where `main` and `cursor-era` sit.
 
