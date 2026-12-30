@@ -78,7 +78,7 @@ Add an earthquake presentation option **Show label on hover** so a visible marke
 
 ## Documentation impact
 
-- This work item, [`docs/STATE.md`](../STATE.md), [`docs/DEVELOPMENT_LOG.md`](../DEVELOPMENT_LOG.md), [`docs/IMPLEMENTATION.md`](../IMPLEMENTATION.md)
+- This work item, [`docs/STATE.md`](../STATE.md), [`docs/DEVELOPMENT_LOG.md`](../history/DEVELOPMENT_LOG-2026-08.md), [`docs/IMPLEMENTATION.md`](../IMPLEMENTATION.md)
 - [`docs/VISUAL_VERIFICATION.md`](../VISUAL_VERIFICATION.md)
 - [`docs/FUTURE_FEATURES.md`](../FUTURE_FEATURES.md) — hover labels become production; selection/detail remains future
 - ADR: none expected unless a reusable Canvas hit-test boundary becomes durable

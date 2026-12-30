@@ -65,7 +65,7 @@ Replace duplicated Moon-anchored and Sun-anchored production frame representatio
 - New ADR for consolidation; ADR 0029 representation note
 - [`docs/VISUAL_VERIFICATION.md`](../VISUAL_VERIFICATION.md)
 - [`docs/FUTURE_FEATURES.md`](../FUTURE_FEATURES.md)
-- [`docs/DEVELOPMENT_LOG.md`](../DEVELOPMENT_LOG.md)
+- [`docs/DEVELOPMENT_LOG.md`](../history/DEVELOPMENT_LOG-2026-08.md)
 - [`ARCHITECTURE.md`](../../ARCHITECTURE.md) / Cursor scene-system rule / [`AGENTS.md`](../../AGENTS.md)
 - This work item
 

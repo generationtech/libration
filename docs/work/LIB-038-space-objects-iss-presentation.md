@@ -77,7 +77,7 @@ Add a durable Layers topic **Space objects** as the configuration home for futur
 
 - This work item
 - [`docs/STATE.md`](../STATE.md)
-- [`docs/DEVELOPMENT_LOG.md`](../DEVELOPMENT_LOG.md)
+- [`docs/DEVELOPMENT_LOG.md`](../history/DEVELOPMENT_LOG-2026-08.md)
 - [`docs/IMPLEMENTATION.md`](../IMPLEMENTATION.md) — Space objects topic, ISS presentation, temporal segmentation, glyph choices
 - [`docs/FUTURE_FEATURES.md`](../FUTURE_FEATURES.md) — Space objects as configuration home; do not mark other satellites/planets implemented
 - ADR: none expected

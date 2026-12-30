@@ -59,7 +59,7 @@ Reorganize the Layers configuration tab into Chrome-style topic subpanels so unr
 - [`docs/IMPLEMENTATION.md`](../IMPLEMENTATION.md) §11
 - [`docs/FUTURE_FEATURES.md`](../FUTURE_FEATURES.md) — only “improved settings organization”
 - [`docs/STATE.md`](../STATE.md)
-- [`docs/DEVELOPMENT_LOG.md`](../DEVELOPMENT_LOG.md)
+- [`docs/DEVELOPMENT_LOG.md`](../history/DEVELOPMENT_LOG-2026-08.md)
 
 ## Completion record
 

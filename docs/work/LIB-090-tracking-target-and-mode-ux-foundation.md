@@ -71,7 +71,7 @@ Replace the transitional seven-choice Scene frame selector with two orthogonal u
 - ADR if orthogonal UI state warrants one
 - [`docs/VISUAL_VERIFICATION.md`](../VISUAL_VERIFICATION.md)
 - [`docs/FUTURE_FEATURES.md`](../FUTURE_FEATURES.md)
-- [`docs/DEVELOPMENT_LOG.md`](../DEVELOPMENT_LOG.md)
+- [`docs/DEVELOPMENT_LOG.md`](../history/DEVELOPMENT_LOG-2026-08.md)
 - [`ARCHITECTURE.md`](../../ARCHITECTURE.md) / Cursor scene-system rule / [`AGENTS.md`](../../AGENTS.md)
 - This work item
 

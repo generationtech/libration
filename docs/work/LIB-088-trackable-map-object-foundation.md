@@ -73,7 +73,7 @@ Generalize the existing Moon/Sun anchored scene-frame pipeline around a **tracka
 - New ADR for the target-resolution boundary
 - [`docs/VISUAL_VERIFICATION.md`](../VISUAL_VERIFICATION.md)
 - [`docs/FUTURE_FEATURES.md`](../FUTURE_FEATURES.md)
-- [`docs/DEVELOPMENT_LOG.md`](../DEVELOPMENT_LOG.md)
+- [`docs/DEVELOPMENT_LOG.md`](../history/DEVELOPMENT_LOG-2026-08.md)
 - [`ARCHITECTURE.md`](../../ARCHITECTURE.md) / Cursor scene-system rule / [`AGENTS.md`](../../AGENTS.md)
 - This work item
 

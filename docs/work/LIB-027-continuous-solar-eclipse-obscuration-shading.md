@@ -72,7 +72,7 @@ Replace the active solar eclipse’s flat live-partial fill with a continuous, p
 - [`docs/VISUAL_VERIFICATION.md`](../VISUAL_VERIFICATION.md)
 - [`docs/FUTURE_FEATURES.md`](../FUTURE_FEATURES.md) — remove fulfilled ambient solar-shading bullet
 - [`docs/STATE.md`](../STATE.md)
-- [`docs/DEVELOPMENT_LOG.md`](../DEVELOPMENT_LOG.md)
+- [`docs/DEVELOPMENT_LOG.md`](../history/DEVELOPMENT_LOG-2026-08.md)
 - ADR: evaluate; expected if illumination independence is adopted.
 
 ## Completion record

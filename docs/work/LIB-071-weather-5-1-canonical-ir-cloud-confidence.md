@@ -73,7 +73,7 @@ Replace Rec.601-of-provider-RGB plus a shared luma smoothstep with a fixed per-p
 
 - This work item
 - [`docs/STATE.md`](../STATE.md)
-- [`docs/DEVELOPMENT_LOG.md`](../DEVELOPMENT_LOG.md)
+- [`docs/DEVELOPMENT_LOG.md`](../history/DEVELOPMENT_LOG-2026-08.md)
 - [`docs/IMPLEMENTATION.md`](../IMPLEMENTATION.md)
 - [`docs/VISUAL_VERIFICATION.md`](../VISUAL_VERIFICATION.md)
 - [`docs/FUTURE_FEATURES.md`](../FUTURE_FEATURES.md)

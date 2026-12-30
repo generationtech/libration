@@ -67,7 +67,7 @@ Inventory existing eclipse-relevant capability in Libration, map the recorded Ec
 - [`docs/STATE.md`](../STATE.md)
 - [`docs/ROADMAP.md`](../ROADMAP.md) — preferred-next pointer after architecture exists.
 - [`docs/FUTURE_FEATURES.md`](../FUTURE_FEATURES.md) — architecture pointer only; product intent remains here.
-- [`docs/DEVELOPMENT_LOG.md`](../DEVELOPMENT_LOG.md)
+- [`docs/DEVELOPMENT_LOG.md`](../history/DEVELOPMENT_LOG-2026-08.md)
 - [`docs/IMPLEMENTATION.md`](../IMPLEMENTATION.md) — read-next pointer only if needed; this item does not change current implementation truth.
 
 ## Completion record

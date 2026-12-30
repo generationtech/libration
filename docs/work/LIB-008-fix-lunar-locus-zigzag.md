@@ -58,7 +58,7 @@ Eliminate the localized zigzag/kink on the lunar locus that travels around the f
 - This work item (root cause, fix, evidence).
 - [`docs/IMPLEMENTATION.md`](../IMPLEMENTATION.md) if interpolation/closure description changes.
 - [`docs/VISUAL_VERIFICATION.md`](../VISUAL_VERIFICATION.md) only if a reusable lunar-locus check is worth keeping.
-- [`docs/STATE.md`](../STATE.md), [`docs/DEVELOPMENT_LOG.md`](../DEVELOPMENT_LOG.md).
+- [`docs/STATE.md`](../STATE.md), [`docs/DEVELOPMENT_LOG.md`](../history/DEVELOPMENT_LOG-2026-08.md).
 
 ## Completion record
 

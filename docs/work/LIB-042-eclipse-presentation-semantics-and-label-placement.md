@@ -37,7 +37,7 @@ Make HUD, eclipse placard, and map event label read as one coherent eclipse stor
 ## Architectural boundaries
 
 - [`ARCHITECTURE.md`](../../ARCHITECTURE.md) — product semantics resolve upstream of `RenderPlan`.
-- [ADR 0010](../decisions/0010-reference-city-eclipse-circumstances-are-derived-and-must-not-filter-global-eclipse-truth.md)
+- [ADR 0010](../decisions/0010-eclipse-events-global-circumstances-derived.md)
 - Presentation only. No astronomy in Canvas. No ADR expected unless a new cross-cutting rule appears.
 
 ## Design notes
@@ -68,7 +68,7 @@ Make HUD, eclipse placard, and map event label read as one coherent eclipse stor
 
 - This work item
 - [`docs/STATE.md`](../STATE.md)
-- [`docs/DEVELOPMENT_LOG.md`](../DEVELOPMENT_LOG.md)
+- [`docs/DEVELOPMENT_LOG.md`](../history/DEVELOPMENT_LOG-2026-08.md)
 - [`docs/IMPLEMENTATION.md`](../IMPLEMENTATION.md)
 - [`docs/specs/scene/eclipse-system.md`](../specs/scene/eclipse-system.md)
 - [`docs/VISUAL_VERIFICATION.md`](../VISUAL_VERIFICATION.md)

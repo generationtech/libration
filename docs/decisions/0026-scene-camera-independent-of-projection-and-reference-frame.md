@@ -9,7 +9,7 @@ Libration 2.0.0 presents a full-world equirectangular map in an Earth-fixed fram
 
 The product is evolving toward interactive viewing (zoom, then pan) and, later, scene reference frames in which a selected entity can be fixed while geography moves. Those capabilities are easy to implement in the wrong layer: by mutating entity coordinates, by changing the projection contract, by scaling the Canvas context (and therefore strokes and type), or by continuously copying an entity position into the camera (a follow-hack that fights pan).
 
-Architecture already distinguished scene view from projection ([ARCHITECTURE.md](../../../ARCHITECTURE.md) §6.2) but did not define a camera, a scene reference frame, or their independence from physical state.
+Architecture already distinguished scene view from projection ([ARCHITECTURE.md](../../ARCHITECTURE.md) §6.2) but did not define a camera, a scene reference frame, or their independence from physical state.
 
 Civil time already has a “reference frame” (display mode, IANA zone, reference city). This decision is about the **scene/map** frame, not civil time.
 

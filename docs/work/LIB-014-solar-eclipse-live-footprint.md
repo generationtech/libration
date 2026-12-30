@@ -77,7 +77,7 @@ At an arbitrary authoritative Libration product UTC during a known solar eclipse
 - [`docs/ROADMAP.md`](../ROADMAP.md) — E1 no longer pending.
 - [`docs/FUTURE_FEATURES.md`](../FUTURE_FEATURES.md) — implementation pointer only if product intent is unchanged.
 - [`docs/STATE.md`](../STATE.md)
-- [`docs/DEVELOPMENT_LOG.md`](../DEVELOPMENT_LOG.md)
+- [`docs/DEVELOPMENT_LOG.md`](../history/DEVELOPMENT_LOG-2026-08.md)
 - ADR: evaluate whether the implemented authority boundary merits a record.
 
 ## Completion record

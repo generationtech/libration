@@ -59,7 +59,7 @@ Capture a curated six-image PNG screenshot set of the 2017-08-21 total solar ecl
 
 - This work item.
 - [`docs/STATE.md`](../STATE.md)
-- [`docs/DEVELOPMENT_LOG.md`](../DEVELOPMENT_LOG.md)
+- [`docs/DEVELOPMENT_LOG.md`](../history/DEVELOPMENT_LOG-2026-08.md)
 
 ## Completion record
 

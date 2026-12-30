@@ -70,7 +70,7 @@ Implement a Moon-anchored longitude-locked scene reference frame so the Moon occ
 - [ADR 0026](../decisions/0026-scene-camera-independent-of-projection-and-reference-frame.md) and a new ADR for Moon longitude-lock production semantics
 - [`docs/VISUAL_VERIFICATION.md`](../VISUAL_VERIFICATION.md)
 - [`docs/FUTURE_FEATURES.md`](../FUTURE_FEATURES.md)
-- [`docs/DEVELOPMENT_LOG.md`](../DEVELOPMENT_LOG.md)
+- [`docs/DEVELOPMENT_LOG.md`](../history/DEVELOPMENT_LOG-2026-08.md)
 - This work item
 - Cursor/agent scene-system rule if durable architecture changed
 

@@ -105,7 +105,7 @@ Null magnitude: hide when threshold is not All; show at minimum marker size when
 
 ## Documentation impact
 
-- This work item, [`docs/STATE.md`](../STATE.md), [`docs/DEVELOPMENT_LOG.md`](../DEVELOPMENT_LOG.md), [`docs/IMPLEMENTATION.md`](../IMPLEMENTATION.md)
+- This work item, [`docs/STATE.md`](../STATE.md), [`docs/DEVELOPMENT_LOG.md`](../history/DEVELOPMENT_LOG-2026-08.md), [`docs/IMPLEMENTATION.md`](../IMPLEMENTATION.md)
 - [`docs/VISUAL_VERIFICATION.md`](../VISUAL_VERIFICATION.md) — Earthquakes topic / `earthquake-presentation` if added
 - [`docs/FUTURE_FEATURES.md`](../FUTURE_FEATURES.md) — earthquake fixture/filter portion only
 - [`docs/specs/scene/dynamic-data-lifecycle.md`](../specs/scene/dynamic-data-lifecycle.md) — earthquake fixture policy

@@ -75,7 +75,7 @@ At arbitrary authoritative Libration product UTC, resolve global lunar eclipse t
 - [`docs/ROADMAP.md`](../ROADMAP.md) — E3 no longer pending.
 - [`docs/FUTURE_FEATURES.md`](../FUTURE_FEATURES.md) — implementation pointer only if product intent is unchanged.
 - [`docs/STATE.md`](../STATE.md)
-- [`docs/DEVELOPMENT_LOG.md`](../DEVELOPMENT_LOG.md)
+- [`docs/DEVELOPMENT_LOG.md`](../history/DEVELOPMENT_LOG-2026-08.md)
 - ADR: evaluate whether lunar Earth-shadow + visibility-hemisphere (not a solar-style path) merits a record.
 
 ## Completion record

@@ -62,7 +62,7 @@ Select the source/model that will authoritatively provide eclipse existence, typ
 - [`docs/STATE.md`](../STATE.md)
 - [`docs/ROADMAP.md`](../ROADMAP.md) and [`docs/FUTURE_FEATURES.md`](../FUTURE_FEATURES.md) — authority is selected; implementation still unapproved.
 - [`docs/IMPLEMENTATION.md`](../IMPLEMENTATION.md) — read-next pointer only.
-- [`docs/DEVELOPMENT_LOG.md`](../DEVELOPMENT_LOG.md)
+- [`docs/DEVELOPMENT_LOG.md`](../history/DEVELOPMENT_LOG-2026-08.md)
 - No ADR: this repo’s ADRs record durable choices evidenced in source. Authority is owned by the Eclipse System spec until E1 lands; `EclipseEventService` ADR remains deferred to implementation.
 
 ## Research provenance

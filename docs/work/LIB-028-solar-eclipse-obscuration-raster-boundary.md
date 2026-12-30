@@ -68,7 +68,7 @@ Remove the rectangular west/east hard edges visible in the active solar-eclipse 
 - [`docs/specs/scene/eclipse-system.md`](../specs/scene/eclipse-system.md) — only if architecture changed
 - [`docs/VISUAL_VERIFICATION.md`](../VISUAL_VERIFICATION.md)
 - [`docs/STATE.md`](../STATE.md)
-- [`docs/DEVELOPMENT_LOG.md`](../DEVELOPMENT_LOG.md)
+- [`docs/DEVELOPMENT_LOG.md`](../history/DEVELOPMENT_LOG-2026-08.md)
 - ADR: only if a broader durable rule is established (expected: none)
 
 ## Completion record

@@ -75,7 +75,7 @@ Let Space objects ISS past/future tracks show multiple orbital revolutions, with
 
 - This work item
 - [`docs/STATE.md`](../STATE.md)
-- [`docs/DEVELOPMENT_LOG.md`](../DEVELOPMENT_LOG.md)
+- [`docs/DEVELOPMENT_LOG.md`](../history/DEVELOPMENT_LOG-2026-08.md)
 - [`docs/IMPLEMENTATION.md`](../IMPLEMENTATION.md) — orbit-derived horizons, local propagation window, temporal fading, silhouette color
 - [`docs/VISUAL_VERIFICATION.md`](../VISUAL_VERIFICATION.md) — 1/3/6 orbit cases and silhouette color regression
 - [`docs/FUTURE_FEATURES.md`](../FUTURE_FEATURES.md) — do not mark other satellites implemented

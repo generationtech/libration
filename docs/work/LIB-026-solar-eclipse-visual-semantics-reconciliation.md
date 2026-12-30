@@ -74,7 +74,7 @@ At every point through a solar eclipse, each visible element should have one sta
 - [`docs/specs/scene/eclipse-system.md`](../specs/scene/eclipse-system.md)
 - [`docs/VISUAL_VERIFICATION.md`](../VISUAL_VERIFICATION.md)
 - [`docs/STATE.md`](../STATE.md)
-- [`docs/DEVELOPMENT_LOG.md`](../DEVELOPMENT_LOG.md)
+- [`docs/DEVELOPMENT_LOG.md`](../history/DEVELOPMENT_LOG-2026-08.md)
 - ADR: only if a new durable architecture boundary is introduced (expected: none).
 
 ## Completion record

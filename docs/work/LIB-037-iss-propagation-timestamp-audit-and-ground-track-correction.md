@@ -114,7 +114,7 @@ Origin, freshness, and paint eligibility stay upstream of `RenderPlan`. This ite
 
 ## Documentation impact
 
-- This work item, [`docs/STATE.md`](../STATE.md), [`docs/DEVELOPMENT_LOG.md`](../DEVELOPMENT_LOG.md)
+- This work item, [`docs/STATE.md`](../STATE.md), [`docs/DEVELOPMENT_LOG.md`](../history/DEVELOPMENT_LOG-2026-08.md)
 - [`docs/IMPLEMENTATION.md`](../IMPLEMENTATION.md) only if the ISS time path’s durable description changes
 - ADR only if an architecture boundary changes
 

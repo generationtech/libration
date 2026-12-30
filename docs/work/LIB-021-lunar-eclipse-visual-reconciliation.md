@@ -64,7 +64,7 @@ Move dynamic eclipse event information out of Configuration into a compact lower
 - [`docs/VISUAL_VERIFICATION.md`](../VISUAL_VERIFICATION.md)
 - [`docs/FUTURE_FEATURES.md`](../FUTURE_FEATURES.md)
 - [`docs/STATE.md`](../STATE.md)
-- [`docs/DEVELOPMENT_LOG.md`](../DEVELOPMENT_LOG.md)
+- [`docs/DEVELOPMENT_LOG.md`](../history/DEVELOPMENT_LOG-2026-08.md)
 - ADR: [0011](../decisions/0011-lunar-eclipse-moonlight-attenuation-is-physical-illumination.md) — lunar-eclipse moonlight attenuation is physical illumination, independent of informational overlays.
 
 ## Completion record

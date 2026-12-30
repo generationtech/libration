@@ -64,7 +64,7 @@ Diagnose why LIB-022’s 1920×1080 PNGs contain horizontally repeated Libration
 
 - This work item.
 - [`docs/STATE.md`](../STATE.md)
-- [`docs/DEVELOPMENT_LOG.md`](../DEVELOPMENT_LOG.md)
+- [`docs/DEVELOPMENT_LOG.md`](../history/DEVELOPMENT_LOG-2026-08.md)
 - [`docs/VISUAL_VERIFICATION.md`](../VISUAL_VERIFICATION.md) — small capture-viewport note if that document owns the procedure.
 
 ## Capture procedure (reproducible)

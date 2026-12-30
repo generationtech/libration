@@ -61,7 +61,7 @@ Keep the compact Layers topic selector visible while scrolling a topic’s setti
 - This work item
 - [`docs/IMPLEMENTATION.md`](../IMPLEMENTATION.md) §11 — only the Layers topic navigation sentence
 - [`docs/STATE.md`](../STATE.md)
-- [`docs/DEVELOPMENT_LOG.md`](../DEVELOPMENT_LOG.md)
+- [`docs/DEVELOPMENT_LOG.md`](../history/DEVELOPMENT_LOG-2026-08.md)
 - [`docs/FUTURE_FEATURES.md`](../FUTURE_FEATURES.md) — do not touch
 
 ## Completion record

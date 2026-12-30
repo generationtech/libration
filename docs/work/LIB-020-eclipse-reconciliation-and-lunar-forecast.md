@@ -67,7 +67,7 @@ Repair three production-surface defects from hands-on use of the completed E1–
 - [`docs/ROADMAP.md`](../ROADMAP.md)
 - [`docs/FUTURE_FEATURES.md`](../FUTURE_FEATURES.md)
 - [`docs/STATE.md`](../STATE.md)
-- [`docs/DEVELOPMENT_LOG.md`](../DEVELOPMENT_LOG.md)
+- [`docs/DEVELOPMENT_LOG.md`](../history/DEVELOPMENT_LOG-2026-08.md)
 - ADR: only if a new durable architectural boundary appears (expected: none).
 
 ## Completion record

@@ -68,7 +68,7 @@ If a provider is genuinely browser-blocked, internal wiring may still complete, 
 
 - This work item
 - [`docs/STATE.md`](../STATE.md)
-- [`docs/DEVELOPMENT_LOG.md`](../DEVELOPMENT_LOG.md)
+- [`docs/DEVELOPMENT_LOG.md`](../history/DEVELOPMENT_LOG-2026-08.md)
 - [`docs/IMPLEMENTATION.md`](../IMPLEMENTATION.md) — only if current docs incorrectly claim visibility/activation semantics that the repair changes
 - [`docs/VISUAL_VERIFICATION.md`](../VISUAL_VERIFICATION.md) — small ordinary-mode live dynamic-layer smoke procedure if useful
 

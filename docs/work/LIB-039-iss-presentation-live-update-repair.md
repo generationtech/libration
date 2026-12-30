@@ -74,7 +74,7 @@ This is the same class of defect as LIB-020 (a config field changed but the equa
 
 - This work item
 - [`docs/STATE.md`](../STATE.md)
-- [`docs/DEVELOPMENT_LOG.md`](../DEVELOPMENT_LOG.md)
+- [`docs/DEVELOPMENT_LOG.md`](../history/DEVELOPMENT_LOG-2026-08.md)
 - [`docs/IMPLEMENTATION.md`](../IMPLEMENTATION.md) — live presentation invalidation for `dynamicTracks` parameters
 - [`docs/VISUAL_VERIFICATION.md`](../VISUAL_VERIFICATION.md) — `iss-presentation` scenario and control regression
 - ADR: none expected

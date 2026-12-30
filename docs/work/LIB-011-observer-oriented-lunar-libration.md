@@ -57,7 +57,7 @@ See the authorizing prompt §41. Summary: two-pass contrast; observer-oriented d
 - [`docs/IMPLEMENTATION.md`](../IMPLEMENTATION.md)
 - [`docs/VISUAL_VERIFICATION.md`](../VISUAL_VERIFICATION.md)
 - [`docs/FUTURE_FEATURES.md`](../FUTURE_FEATURES.md) — refine richer lunar-orientation backlog only.
-- [`docs/STATE.md`](../STATE.md), [`docs/DEVELOPMENT_LOG.md`](../DEVELOPMENT_LOG.md).
+- [`docs/STATE.md`](../STATE.md), [`docs/DEVELOPMENT_LOG.md`](../history/DEVELOPMENT_LOG-2026-08.md).
 
 ## Completion record
 

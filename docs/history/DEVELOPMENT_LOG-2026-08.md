@@ -1,12 +1,12 @@
 # Development log
 
-Append-only. One short entry per completed work item. Current state lives in [`docs/STATE.md`](STATE.md); do not duplicate it here.
+Append-only. One short entry per completed work item. Current state lives in [`docs/STATE.md`](../STATE.md); do not duplicate it here.
 
-Do not copy a work item’s full completion record. Do not import pre-modernization history from [`docs/history/`](history/).
+Do not copy a work item’s full completion record. Do not import pre-modernization history from [`docs/history/`](./).
 
 ## 2026-08-14 — Ratchet initialized
 
-Installed the development ratchet after modernization M0–M2: `docs/STATE.md`, this log, `docs/WORKFLOW.md`, `docs/work/`, and a rewritten `docs/ROADMAP.md`. First work item is approved [`LIB-001`](work/LIB-001-cursor-native-visual-verification.md) (visual verification / M4). M0–M2 were not given LIB identifiers.
+Installed the development ratchet after modernization M0–M2: `docs/STATE.md`, this log, `docs/WORKFLOW.md`, `docs/work/`, and a rewritten `docs/ROADMAP.md`. First work item is approved [`LIB-001`](../work/LIB-001-cursor-native-visual-verification.md) (visual verification / M4). M0–M2 were not given LIB identifiers.
 
 Verified: documentation/process checks plus `npx tsc --noEmit` (clean) and `npm test` (pre-existing 1 failed / 1478 passed; see `docs/STATE.md`).
 
@@ -24,7 +24,7 @@ Verified: focused boundary+DataTab tests 12 passed; `npx tsc --noEmit` clean; `n
 
 ## 2026-08-14 — Repository modernization closed (terminal audit)
 
-Independent audit of the modernization programme found no blockers, and the programme is closed. It has no successor stage and no LIB identifier. Documentation ownership, the LIB-### ratchet, Cursor-native visual verification, and the green verification baseline are the durable outcomes; ordinary work now proceeds through [`docs/WORKFLOW.md`](WORKFLOW.md).
+Independent audit of the modernization programme found no blockers, and the programme is closed. It has no successor stage and no LIB identifier. Documentation ownership, the LIB-### ratchet, Cursor-native visual verification, and the green verification baseline are the durable outcomes; ordinary work now proceeds through [`docs/WORKFLOW.md`](../WORKFLOW.md).
 
 Verified independently: `npx tsc --noEmit` clean; `npm test` 163 files / 1499 passed / 0 failed; `npm run build` succeeded. The renderer v2-import guard was mutation-tested — a real `config/v2` import added to `src/renderer/sceneViewportLayout.ts` failed the guard, and the mutation was reverted. Cursor Browser: `?scenario=baseline`, `?scenario=night` (meaningfully different night-side composition), and ordinary mode with no scenario leakage.
 
@@ -168,7 +168,7 @@ Verified: `npx tsc --noEmit` clean; `npm test` 203 files / 1911 passed / 0 faile
 
 ## 2026-08-16 — LIB-027 complete
 
-Replaced the active solar eclipse’s flat teal live-partial fill with continuous local-obscuration daylight attenuation in the illumination raster. Obscuration reuses E4 Besselian observer-plane area overlap; a 288×145 grid is bilinearly sampled and mapped with `maxDarken × obscuration^γ` (default Normal). Upcoming forecast teal stays informational. Physical dimming follows solar shading independently of overlay geography ([ADR 0012](decisions/0012-active-solar-eclipse-obscuration-is-physical-illumination.md)). No README recapture.
+Replaced the active solar eclipse’s flat teal live-partial fill with continuous local-obscuration daylight attenuation in the illumination raster. Obscuration reuses E4 Besselian observer-plane area overlap; a 288×145 grid is bilinearly sampled and mapped with `maxDarken × obscuration^γ` (default Normal). Upcoming forecast teal stays informational. Physical dimming follows solar shading independently of overlay geography ([ADR 0012](../decisions/0012-active-solar-eclipse-obscuration-is-physical-illumination.md)). No README recapture.
 
 Verified: `npx tsc --noEmit` clean; `npm test` 205 files / 1938 passed / 0 failed; `npm run build` with no scenario registry in `dist/`. Cursor Browser: 2017 A–F / post-central / after / GE Normal and Dramatic / overlay-off, annular, partial-only, dateline, ordinary startup.
 
@@ -432,7 +432,7 @@ Verified: `npx tsc --noEmit` clean; `npm test` 271 files / 2618 passed / 0 faile
 
 ## 2026-08-22 — Libration 2.0.0 release candidate prepared
 
-Release preparation only. Application/package version metadata reconciled from `0.1.0` to `2.0.0` (`package.json`, `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock`). Public release notes: [`docs/releases/2.0.0.md`](releases/2.0.0.md). No product behaviour change. Tag `v2.0.0`, push, and GitHub Release were not created.
+Release preparation only. Application/package version metadata reconciled from `0.1.0` to `2.0.0` (`package.json`, `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `src-tauri/Cargo.lock`). Public release notes: [`docs/releases/2.0.0.md`](../releases/2.0.0.md). No product behaviour change. Tag `v2.0.0`, push, and GitHub Release were not created.
 
 Verified: `npx tsc --noEmit` clean; `npm test` 271 files / 2618 passed / 0 failed; `npm run build` succeeded (`libration@2.0.0`; `dist/assets/index-Dk5E2hC_.js`); production retains `wx55-ring-identity-v1`; DEV strings `cloudsRingCalibration` / `cloudsSectorDebug` / `visualScenarios` / `cloudsGibsGray` / `cloudsTransfer` / `wx55-ring-bp56` absent from `dist/`. Tag `v2.0.0` not created.
 

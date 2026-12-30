@@ -54,7 +54,7 @@ Remove the remaining localized hook/cusp on the lunar locus that still travels a
 - This work item.
 - [`docs/IMPLEMENTATION.md`](../IMPLEMENTATION.md) if curve construction changes.
 - [`docs/VISUAL_VERIFICATION.md`](../VISUAL_VERIFICATION.md) if a full-cycle seam check is worth keeping.
-- [`docs/STATE.md`](../STATE.md), [`docs/DEVELOPMENT_LOG.md`](../DEVELOPMENT_LOG.md).
+- [`docs/STATE.md`](../STATE.md), [`docs/DEVELOPMENT_LOG.md`](../history/DEVELOPMENT_LOG-2026-08.md).
 
 ## Completion record
 

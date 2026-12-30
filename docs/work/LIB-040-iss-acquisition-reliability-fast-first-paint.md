@@ -79,7 +79,7 @@ Inspected before implementation:
 
 - This work item
 - [`docs/STATE.md`](../STATE.md)
-- [`docs/DEVELOPMENT_LOG.md`](../DEVELOPMENT_LOG.md)
+- [`docs/DEVELOPMENT_LOG.md`](../history/DEVELOPMENT_LOG-2026-08.md)
 - [`docs/IMPLEMENTATION.md`](../IMPLEMENTATION.md) — immediate-on-enable, TLE cadence, provider/failover, loading/unavailable
 - [`docs/VISUAL_VERIFICATION.md`](../VISUAL_VERIFICATION.md) — fresh-process ISS first-paint smoke
 - [`docs/FUTURE_FEATURES.md`](../FUTURE_FEATURES.md) — persistent cache / broad stale UX remain future unless implemented

@@ -69,7 +69,7 @@ During an active eclipse, visually emphasize the actual Sun–Moon–Earth align
 - [`docs/ROADMAP.md`](../ROADMAP.md)
 - [`docs/FUTURE_FEATURES.md`](../FUTURE_FEATURES.md)
 - [`docs/STATE.md`](../STATE.md)
-- [`docs/DEVELOPMENT_LOG.md`](../DEVELOPMENT_LOG.md)
+- [`docs/DEVELOPMENT_LOG.md`](../history/DEVELOPMENT_LOG-2026-08.md)
 - ADR: evaluate whether “alignment is presentation, not truth” needs a record beyond the spec.
 
 ## Completion record

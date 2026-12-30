@@ -70,7 +70,7 @@ For any globally resolved solar or lunar eclipse, calculate and present what the
 - [`docs/ROADMAP.md`](../ROADMAP.md)
 - [`docs/FUTURE_FEATURES.md`](../FUTURE_FEATURES.md)
 - [`docs/STATE.md`](../STATE.md)
-- [`docs/DEVELOPMENT_LOG.md`](../DEVELOPMENT_LOG.md)
+- [`docs/DEVELOPMENT_LOG.md`](../history/DEVELOPMENT_LOG-2026-08.md)
 - ADR: [0010](../decisions/0010-eclipse-events-global-circumstances-derived.md) — eclipse events are global; circumstances are derived.
 
 ## Completion record

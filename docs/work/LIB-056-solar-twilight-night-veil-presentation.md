@@ -70,7 +70,7 @@ Keep solar altitude as the physical authority and experiment with the **visualiz
 
 - This work item
 - [`docs/STATE.md`](../STATE.md)
-- [`docs/DEVELOPMENT_LOG.md`](../DEVELOPMENT_LOG.md)
+- [`docs/DEVELOPMENT_LOG.md`](../history/DEVELOPMENT_LOG-2026-08.md)
 - [`docs/IMPLEMENTATION.md`](../IMPLEMENTATION.md) — if production transfer changes, or to record that it did not
 - [`docs/VISUAL_VERIFICATION.md`](../VISUAL_VERIFICATION.md) — if a DEV scenario is added
 - [`docs/FUTURE_FEATURES.md`](../FUTURE_FEATURES.md) — only if comparison shows legitimate multi-presentation user value
