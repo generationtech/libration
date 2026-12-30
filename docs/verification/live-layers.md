@@ -49,7 +49,7 @@ Ordinary non-scenario current time (`http://localhost:1420/` with no `?scenario=
 
 1. Open Config → Layers → Show or hide. Check Earthquakes. Expect “Earthquake data loading…” then either live (optionally with snapshot age) or unavailable. Four canned worldwide quakes must not appear as live.
 2. Open Layers → Earthquakes. Factory: Minimum magnitude 2.5+, Maximum age 24 hours, Earthquakes only on, Show earthquake labels on, Label minimum magnitude 4.0+, Show label on hover on. The map should read as a global earthquake map, not a wall of micro-event titles. M4+ events stay labeled; smaller visible markers are unlabeled until hovered.
-3. Change Minimum magnitude and Label minimum magnitude: markers/labels update on the next frame with no USGS refetch.
+3. Change Minimum magnitude and Label minimum magnitude: markers/labels update on the next frame with no USGS refetch. Zoom in: events below the label minimum gain labels, M3.5 at 2×, M3 at 4×, M2.5 at 8× with the factory minimum.
 4. Set Maximum age to 1 hour: only recent markers remain; no refetch. Hover only those remaining markers.
 5. Show earthquake labels OFF, hover ON: marker-only map; hovering one visible marker shows one compact `M#.# · place` label; leaving the marker clears it. Hover OFF: pointer produces nothing.
 6. Historical Demo (for example 2017-08-21) with Earthquakes still checked: live-only suppression copy; no markers; no hover; no fixture. Return to current: acquisition/reuse without re-checking the box.

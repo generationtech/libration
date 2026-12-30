@@ -29,6 +29,8 @@ export interface DynamicPointFeatureMarker {
    * earthquake markers even when {@link label} is omitted.
    */
   compactLabel?: string;
+  /** Map zoom from which {@link compactLabel} is a persistent label, for one with no {@link label}. */
+  labelFromZoom?: number;
   /** Transient hover label; never persisted. Mutually exclusive with {@link label}. */
   hoverLabel?: string;
   /** Optional magnitude for radius scaling (earthquakes). */
@@ -82,6 +84,12 @@ export function isDynamicPointFeaturesPayload(
       return false;
     }
     if (row.hoverLabel !== undefined && typeof row.hoverLabel !== "string") {
+      return false;
+    }
+    if (
+      row.labelFromZoom !== undefined &&
+      !(typeof row.labelFromZoom === "number" && Number.isFinite(row.labelFromZoom))
+    ) {
       return false;
     }
     if (row.magnitude !== undefined) {

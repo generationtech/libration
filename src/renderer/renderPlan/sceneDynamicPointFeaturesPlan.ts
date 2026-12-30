@@ -24,6 +24,7 @@ import {
 } from "../../core/sceneReferenceFrame";
 import {
   earthquakeMarkerRadiusPx,
+  persistentEarthquakeLabel,
   placeEarthquakeHoverLabel,
 } from "../../core/earthquakeMarkerHover";
 import type { DynamicPointFeaturesPayload } from "../../layers/dynamicPointFeaturesPayload";
@@ -101,10 +102,7 @@ export function buildDynamicPointFeaturesRenderPlan(
       fill: `rgba(${SEISMIC_RGB}, ${a(1)})`,
     });
 
-    const persistentLabel =
-      feature.label !== undefined && feature.label.trim() !== ""
-        ? feature.label
-        : undefined;
+    const persistentLabel = persistentEarthquakeLabel(feature, camera.scale);
     if (persistentLabel !== undefined) {
       const text: RenderTextItem = {
         kind: "text",

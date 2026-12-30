@@ -40,11 +40,21 @@ import {
 } from "../../core/equirectangularGridSampling";
 import type { RenderLineItem, RenderPlan } from "./renderPlanTypes";
 
+/**
+ * How many parts a step of the grid is split into, from each zoom up. For 30° steps that is 10°
+ * and then 5°. Every line of one grid is also in the next, so zooming adds lines and moves none.
+ */
+const GRID_SPLITS: readonly { fromZoom: number; parts: number }[] = [
+  { fromZoom: 6, parts: 6 },
+  { fromZoom: 3, parts: 3 },
+];
+
 export interface EquirectangularGridOverlayPlanOptions {
   viewportWidthPx: number;
   viewportHeightPx: number;
   camera?: SceneCamera;
   frame?: SceneReferenceFrame;
+  /** Step of the unzoomed grid. */
   meridianStepDeg: number;
   parallelStepDeg: number;
   /** Same factor baked into RGBA alphas as legacy grid draw (layer opacity). */
@@ -77,15 +87,20 @@ export function buildEquirectangularGridOverlayRenderPlan(
 
   const lineMinor = `rgba(220, 230, 255, ${minorA})`;
   const lineMajor = `rgba(235, 242, 255, ${majorA})`;
+  const parts = GRID_SPLITS.find(({ fromZoom }) => camera.scale >= fromZoom)?.parts ?? 1;
+  // Among finer lines, those of the unzoomed grid stand out a little.
+  const lineUnzoomed =
+    parts > 1 ? `rgba(228, 236, 255, ${(minorA + majorA) / 2})` : lineMinor;
+  const strokeAt = (deg: number, stepDeg: number) =>
+    deg === 0 ? lineMajor : deg % stepDeg === 0 ? lineUnzoomed : lineMinor;
 
   const items: RenderLineItem[] = [];
   const copies = sceneCameraHorizontalWorldCopyOffsets(camera, w);
   const yNorth = sceneYFromLatitudeDeg(90, h, camera, frame);
   const ySouth = sceneYFromLatitudeDeg(-90, h, camera, frame);
 
-  for (const lon of meridianLongitudesDegForEquirectGrid(options.meridianStepDeg)) {
+  for (const lon of meridianLongitudesDegForEquirectGrid(options.meridianStepDeg / parts)) {
     const baseX = sceneXFromLongitudeDeg(lon, w, camera, frame);
-    const major = lon === 0;
     for (const k of copies) {
       const x = baseX + sceneXShiftForWorldCopy(w, camera, k);
       items.push({
@@ -94,15 +109,14 @@ export function buildEquirectangularGridOverlayRenderPlan(
         y1: yNorth,
         x2: x,
         y2: ySouth,
-        stroke: major ? lineMajor : lineMinor,
+        stroke: strokeAt(lon, options.meridianStepDeg),
         strokeWidthPx: 1,
       });
     }
   }
 
-  for (const lat of parallelLatitudesDegForEquirectGrid(options.parallelStepDeg)) {
+  for (const lat of parallelLatitudesDegForEquirectGrid(options.parallelStepDeg / parts)) {
     const y = sceneYFromLatitudeDeg(lat, h, camera, frame);
-    const major = lat === 0;
     for (const k of copies) {
       items.push({
         kind: "line",
@@ -110,7 +124,7 @@ export function buildEquirectangularGridOverlayRenderPlan(
         y1: y,
         x2: sceneXFromIdentityX((k + 1) * w, w, camera),
         y2: y,
-        stroke: major ? lineMajor : lineMinor,
+        stroke: strokeAt(lat, options.parallelStepDeg),
         strokeWidthPx: 1,
       });
     }

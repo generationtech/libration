@@ -23,7 +23,7 @@ Several sections describe extensions to subsystems that already exist. Those sub
 
 This family is the retained product intent from the post-[LIB-011](work/LIB-011-observer-oriented-lunar-libration.md) architecture discussion. Moon visual development through LIB-011 is complete. The Eclipse System through E6 is production ([LIB-012](work/LIB-012-eclipse-system-architecture.md) through [LIB-019](work/LIB-019-eclipse-product-polish.md)). Ranking below is future-work preference only: it is not permission to start implementation, and it is not an E7.
 
-Strategic pointer: [`docs/ROADMAP.md`](ROADMAP.md) (preferred next is scene camera / map reference frame, not this family). Current development state: [`docs/STATE.md`](STATE.md). What already exists: [`docs/IMPLEMENTATION.md`](IMPLEMENTATION.md).
+Strategic pointer: [`docs/ROADMAP.md`](ROADMAP.md) (phase 7 of the plan). Current development state: [`docs/STATE.md`](STATE.md). What already exists: [`docs/IMPLEMENTATION.md`](IMPLEMENTATION.md).
 
 ### Ranking
 
@@ -374,11 +374,10 @@ Candidates not absorbed by the camera / Moon-frame sequence:
 - inverse projection for a general pointer inspector (earthquake hover already inverts the scene mapping).
 - click-to-inspect lat/lon/time. A richer Moon inspection surface is a separate idea; see [Reference-city Moon altitude and azimuth](#reference-city-moon-altitude-and-azimuth).
 - viewport clipping beyond the existing scene-strip clip.
-- tile preparation.
-- high-resolution map assets.
+- finer tiles for map families other than the default one, and a second level of tiles ([ADR 0043](decisions/0043-zoomed-maps-are-sharpened-by-bundled-tiles.md)).
 - layers, base map, or time in a shared link, which today carries the view only ([ADR 0042](decisions/0042-the-map-view-is-saved-and-linkable.md)).
 - map rotation; heading / orientation lock.
-- semantic zoom (layer density by scale).
+- more semantic zoom: place names that appear when zoomed in (needs a dataset, for example Natural Earth), and degree labels on the grid. The grid and earthquake labels already adapt ([LIB-113](work/LIB-113-density-by-zoom.md)).
 - entity-relative path/trail presentation.
 - one-click reset/recenter polish beyond the zoom/pan reset requirement.
 

@@ -158,7 +158,7 @@ export function EarthquakesSection(props: {
           className="config-input"
           disabled={!mutable || !pres.showLabels}
           aria-label="Label minimum magnitude"
-          title="Only label earthquakes at or above this magnitude. Does not hide markers."
+          title="Label earthquakes at or above this magnitude. Zooming in labels smaller ones too. Does not hide markers."
           value={pres.labelMinMagnitude}
           onChange={
             mutable

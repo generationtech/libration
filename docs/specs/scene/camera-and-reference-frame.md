@@ -438,7 +438,7 @@ Several of these currently derive size from **viewport width** (`w * 0.0055` Sun
 | Marker size vs zoom | Constant CSS size (screen-space). Semantic zoom (hide pins, denser grid) is Phase E. |
 | Path stroke width | Constant CSS width. Paths still follow projected geometry. |
 | Illumination / base-map texel density | Existing full-world rasters upscale. Softness when zoomed in is accepted. No tiles in A1. Since [ADR 0043](../../decisions/0043-zoomed-maps-are-sharpened-by-bundled-tiles.md) both are sharpened when zoomed. |
-| Grid step (30°) | Unchanged. Lines may look sparse when zoomed in. |
+| Grid step (30°) | Unchanged in A1. Since [LIB-113](../../work/LIB-113-density-by-zoom.md) finer lines appear when zoomed in. |
 | Locus trim-to-Moon-disc | Trim in **scene pixels** using the (constant) Moon radius so the seam still hides under the glyph. |
 | Eclipse wrap copies | Keep existing ±360° copies; camera clip will hide off-screen copies. |
 | Overlay readability veil | Unchanged (derived from solar geometry, not zoom). |

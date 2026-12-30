@@ -16,8 +16,11 @@
  * Pure: no network, no config mutation.
  */
 
-import { resolveEarthquakeHoverId } from "../core/earthquakeMarkerHover";
-import type { SceneCamera } from "../core/sceneCamera";
+import {
+  persistentEarthquakeLabel,
+  resolveEarthquakeHoverId,
+} from "../core/earthquakeMarkerHover";
+import { IDENTITY_SCENE_CAMERA, type SceneCamera } from "../core/sceneCamera";
 import type { SceneReferenceFrame } from "../core/sceneReferenceFrame";
 import type {
   DynamicPointFeatureMarker,
@@ -45,10 +48,10 @@ export function applyEarthquakePointerHoverToPayload(
     sceneReferenceFrame: options.sceneReferenceFrame,
   });
 
+  const zoom = (options.camera ?? IDENTITY_SCENE_CAMERA).scale;
   let changed = false;
   const features: DynamicPointFeatureMarker[] = payload.features.map((feature) => {
-    const persistent =
-      feature.label !== undefined && feature.label.trim() !== "";
+    const persistent = persistentEarthquakeLabel(feature, zoom) !== undefined;
     const nextHover =
       hoveredId !== null &&
       feature.id === hoveredId &&

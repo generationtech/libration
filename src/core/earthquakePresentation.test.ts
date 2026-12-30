@@ -15,6 +15,7 @@ import { describe, expect, it } from "vitest";
 import {
   DEFAULT_EARTHQUAKE_PRESENTATION,
   earthquakeLabelEligible,
+  earthquakeLabelFromZoom,
   earthquakeMarkerEligible,
   earthquakePassesAgeFilter,
   earthquakePassesMagnitudeFilter,
@@ -153,6 +154,24 @@ describe("LIB-059 labels vs markers", () => {
     expect(earthquakeLabelEligible({ magnitude: 6, presentation: pres })).toBe(
       false,
     );
+  });
+
+  it("labels smaller earthquakes as the map is zoomed in", () => {
+    const pres = presentation({ minMagnitude: "2.5", labelMinMagnitude: "4" });
+    const fromZoom = (magnitude: number | undefined) =>
+      earthquakeLabelFromZoom({ magnitude, presentation: pres });
+    expect(fromZoom(5.2)).toBe(1);
+    expect(fromZoom(4)).toBe(1);
+    expect(fromZoom(3.5)).toBe(2);
+    expect(fromZoom(3)).toBe(4);
+    expect(fromZoom(2.5)).toBe(8);
+    expect(fromZoom(undefined)).toBeNull();
+    expect(
+      earthquakeLabelFromZoom({
+        magnitude: 3.5,
+        presentation: presentation({ showLabels: false }),
+      }),
+    ).toBeNull();
   });
 
   it("does not let Show label on hover change persistent-label eligibility", () => {

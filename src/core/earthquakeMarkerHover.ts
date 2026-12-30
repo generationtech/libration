@@ -51,7 +51,18 @@ export type EarthquakeHoverFeature = {
   readonly eventTimeMs?: number;
   readonly label?: string;
   readonly compactLabel?: string;
+  readonly labelFromZoom?: number;
 };
+
+/** The label an earthquake keeps at this map zoom without being pointed at, if any. */
+export function persistentEarthquakeLabel(
+  feature: Pick<EarthquakeHoverFeature, "label" | "compactLabel" | "labelFromZoom">,
+  zoom: number,
+): string | undefined {
+  const zoomedIn = feature.labelFromZoom !== undefined && zoom >= feature.labelFromZoom;
+  const label = feature.label ?? (zoomedIn ? feature.compactLabel : undefined);
+  return label !== undefined && label.trim() !== "" ? label : undefined;
+}
 
 export type EarthquakeHoverHit = {
   readonly id: string;
@@ -118,8 +129,7 @@ export function projectEarthquakeHoverHits(
   const copies = sceneCameraHorizontalWorldCopyOffsets(camera, w);
   for (const feature of features) {
     const radiusPx = earthquakeMarkerRadiusPx(feature.magnitude, w);
-    const persistent =
-      feature.label !== undefined && feature.label.trim() !== "";
+    const persistent = persistentEarthquakeLabel(feature, camera.scale) !== undefined;
     const y = sceneYFromLatitudeDeg(feature.latDeg, h, camera, frame);
     const baseX = sceneXFromLongitudeDeg(feature.lonDeg, w, camera, frame);
     for (const k of copies) {

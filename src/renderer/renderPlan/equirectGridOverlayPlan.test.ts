@@ -18,6 +18,7 @@ import {
   parallelYFromLatitudeDeg,
 } from "../../core/equirectangularGridSampling";
 import { mapXFromLongitudeDeg } from "../../core/equirectangularProjection";
+import { IDENTITY_SCENE_CAMERA } from "../../core/sceneCamera";
 import { executeRenderPlanOnCanvas } from "./canvasRenderPlanExecutor";
 import { buildEquirectangularGridOverlayRenderPlan } from "./equirectGridOverlayPlan";
 
@@ -181,6 +182,35 @@ describe("buildEquirectangularGridOverlayRenderPlan", () => {
 });
 
 describe("executeRenderPlanOnCanvas equirect grid overlay lines", () => {
+  it("adds finer lines as the map is zoomed in, without moving or losing any", () => {
+    const gridAt = (scale: number) => {
+      const plan = buildEquirectangularGridOverlayRenderPlan({
+        viewportWidthPx: 360,
+        viewportHeightPx: 180,
+        camera: { ...IDENTITY_SCENE_CAMERA, scale },
+        meridianStepDeg: 30,
+        parallelStepDeg: 30,
+        layerOpacity: 1,
+      });
+      const latitudes = new Map<number, string>();
+      for (const item of plan.items) {
+        if (item.kind === "line" && item.y1 === item.y2) {
+          latitudes.set(Math.round((90 - item.y1) / scale), item.stroke);
+        }
+      }
+      return latitudes;
+    };
+    const [whole, closer, closest] = [gridAt(2.9), gridAt(3), gridAt(6)];
+    expect([...whole.keys()]).toEqual([-90, -60, -30, 0, 30, 60, 90]);
+    expect(closer.size).toBe(19);
+    expect(closest.size).toBe(37);
+    expect([...whole.keys()].every((lat) => closer.has(lat))).toBe(true);
+    expect([...closer.keys()].every((lat) => closest.has(lat))).toBe(true);
+    expect(strokeAlpha(closest.get(35)!)).toBe(strokeAlpha(whole.get(30)!));
+    expect(strokeAlpha(closest.get(30)!)).toBeGreaterThan(strokeAlpha(closest.get(35)!));
+    expect(strokeAlpha(closest.get(0)!)).toBeGreaterThan(strokeAlpha(closest.get(30)!));
+  });
+
   it("issues one stroke per line item", () => {
     const ctx = {
       save: vi.fn(),

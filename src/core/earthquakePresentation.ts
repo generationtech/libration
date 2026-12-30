@@ -342,6 +342,25 @@ export function earthquakeMarkerEligible(options: {
   );
 }
 
+/** Each doubling of the zoom labels earthquakes this much smaller than the chosen minimum. */
+const LABEL_MAGNITUDE_PER_ZOOM_DOUBLING = 0.5;
+
+/**
+ * The map zoom from which an earthquake is labelled: 1 at or above the label minimum, more below
+ * it, or null for never. Smaller earthquakes are far more common, so a view that takes in less of
+ * the world has room to name them.
+ */
+export function earthquakeLabelFromZoom(options: {
+  magnitude: number | undefined;
+  presentation: EarthquakePresentation;
+}): number | null {
+  if (earthquakeLabelEligible(options)) return 1;
+  const { magnitude, presentation } = options;
+  const threshold = earthquakeLabelMinMagnitudeThreshold(presentation);
+  if (!presentation.showLabels || magnitude === undefined || threshold === null) return null;
+  return 2 ** ((threshold - magnitude) / LABEL_MAGNITUDE_PER_ZOOM_DOUBLING);
+}
+
 export function earthquakeLabelEligible(options: {
   magnitude: number | undefined;
   presentation: EarthquakePresentation;

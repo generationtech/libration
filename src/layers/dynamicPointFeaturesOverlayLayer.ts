@@ -20,7 +20,7 @@
 import { SCENE_LAYER_Z_INDEX_WHEN_UNSCOPED } from "../config/sceneLayerOrder";
 import {
   DEFAULT_EARTHQUAKE_PRESENTATION,
-  earthquakeLabelEligible,
+  earthquakeLabelFromZoom,
   earthquakeMarkerEligible,
   eventTimeMsFromEarthquakeFeature,
   formatEarthquakeMarkerLabel,
@@ -163,11 +163,10 @@ export function createDynamicPointFeaturesOverlayLayer(
               placeFromEarthquakeProperties(f.properties),
             )
           : labelFromLegacyProperties(f.properties, magnitude);
-        const persistentLabel = isEarthquakesLayer
-          ? earthquakeLabelEligible({ magnitude, presentation })
-            ? compactLabel
-            : undefined
-          : compactLabel;
+        const labelFromZoom = isEarthquakesLayer
+          ? earthquakeLabelFromZoom({ magnitude, presentation })
+          : 1;
+        const persistentLabel = labelFromZoom === 1 ? compactLabel : undefined;
         features.push({
           id: f.id,
           lonDeg: f.lonDeg,
@@ -176,6 +175,7 @@ export function createDynamicPointFeaturesOverlayLayer(
           ...(isEarthquakesLayer && compactLabel !== undefined
             ? { compactLabel }
             : {}),
+          ...(labelFromZoom !== null && labelFromZoom > 1 ? { labelFromZoom } : {}),
           ...(magnitude !== undefined ? { magnitude } : {}),
           ...(isEarthquakesLayer && eventTimeMs !== undefined
             ? { eventTimeMs }

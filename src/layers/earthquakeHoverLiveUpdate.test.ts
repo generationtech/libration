@@ -36,9 +36,13 @@ import {
   DEFAULT_EARTHQUAKE_PRESENTATION,
   type EarthquakePresentation,
 } from "../core/earthquakePresentation";
+import { clampSceneCamera, type SceneCamera } from "../core/sceneCamera";
 import { createTimeContext } from "../core/time";
 import { runtimeIdForDynamicPointFeaturesSceneLayer } from "./dynamicPointFeaturesOverlayLayer";
-import { isDynamicPointFeaturesPayload } from "./dynamicPointFeaturesPayload";
+import {
+  isDynamicPointFeaturesPayload,
+  type DynamicPointFeaturesPayload,
+} from "./dynamicPointFeaturesPayload";
 import { applyEarthquakePointerHoverToPayload } from "./earthquakeHoverAnnotation";
 import { buildDynamicPointFeaturesRenderPlan } from "../renderer/renderPlan/sceneDynamicPointFeaturesPlan";
 import {
@@ -85,6 +89,7 @@ function hoverAt(
   lonDeg: number,
   latDeg: number,
   showLabelOnHover: boolean,
+  camera?: SceneCamera,
 ) {
   return applyEarthquakePointerHoverToPayload(payload, {
     pointerSceneCss: {
@@ -94,15 +99,20 @@ function hoverAt(
     viewportWidthPx: VW,
     viewportHeightPx: VH,
     showLabelOnHover,
+    camera,
   });
 }
 
-function textItems(payload: ReturnType<typeof applyEarthquakePointerHoverToPayload>) {
+function textItems(
+  payload: ReturnType<typeof applyEarthquakePointerHoverToPayload>,
+  camera?: SceneCamera,
+) {
   const plan = buildDynamicPointFeaturesRenderPlan({
     viewportWidthPx: VW,
     viewportHeightPx: VH,
     layerOpacity: 1,
     payload,
+    camera,
   });
   return plan.items.filter((i) => i.kind === "text");
 }
@@ -203,6 +213,23 @@ describe("LIB-060 earthquake hover over one prepared view", () => {
     );
     expect(belowText.some((t) => t.kind === "text" && t.text === "M5.2 · Japan")).toBe(
       true,
+    );
+
+    // 3.1 is 0.9 below the label minimum: named from 2 ** 1.8, about 3.5 times.
+    const over = (scale: number) =>
+      clampSceneCamera({ scale, centerU: (180 - 120) / 360, centerV: (90 - 35) / 180 });
+    const california = (scale: number) =>
+      textItems(factory.state.data as DynamicPointFeaturesPayload, over(scale)).filter(
+        (t) => t.kind === "text" && t.text === "M3.1 · California",
+      );
+    expect(california(3.4)).toHaveLength(0);
+    expect(california(3.6)).toHaveLength(1);
+    // Already named, so pointing at it (it is at the centre of the view) adds nothing.
+    const centred = hoverAt(factory.state.data, 0, 0, true, over(3.6));
+    expect(centred.features.every((f) => f.hoverLabel === undefined)).toBe(true);
+    const centredBefore = hoverAt(factory.state.data, 0, 0, true, over(3.4));
+    expect(centredBefore.features.find((f) => f.id === "m31")?.hoverLabel).toBe(
+      "M3.1 · California",
     );
 
     const dup = hoverAt(factory.state.data, 140, 36, true);
