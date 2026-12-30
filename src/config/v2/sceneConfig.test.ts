@@ -13,7 +13,7 @@
 
 import { describe, expect, it } from "vitest";
 import { createLayerRegistryFromConfig } from "../../app/bootstrap";
-import { DEFAULT_APP_CONFIG, type AppConfig, type LayerEnableFlags } from "../appConfig";
+import { DEFAULT_APP_CONFIG, type AppConfig } from "../appConfig";
 import type { LibrationConfigV2 } from "./librationConfig";
 import {
   appConfigToV2,
@@ -28,9 +28,7 @@ import {
   DEFAULT_SCENE_EMISSIVE_NIGHT_LIGHTS_PRESENTATION_MODE,
   DEFAULT_SCENE_MOONLIGHT_PRESENTATION_MODE,
   EQUIRECT_BASE_MAP_OPTIONS,
-  buildDefaultSceneConfigFromLayerFlags,
-  deriveLayerEnableFlagsFromScene,
-  applyLayerEnableFlagsToScene,
+  buildDefaultSceneConfig,
   applyCloudsLayerOpacityToScene,
   cloudsLayerOpacityFromScene,
   DEFAULT_CLOUDS_LAYER_OPACITY,
@@ -55,11 +53,15 @@ import {
   resolveEquirectBaseMapImageSrc,
   sortSceneLayersForRender,
   SUPPORTED_EQUIRECT_BASE_MAP_IDS,
+  applyLayerEnablementToScene,
+  isSceneLayerEnabled,
+  SCENE_STACK_LAYER_IDS,
+  type LayerEnablement,
 } from "./sceneConfig";
 import { normalizeSolarEclipsePresentation } from "../../core/eclipse/solarEclipseAppearance";
 import { DEFAULT_ISS_ORBITAL_PRESENTATION } from "../../core/issOrbitalPresentation";
 
-const DEFAULT_LAYERS: LayerEnableFlags = {
+const DEFAULT_LAYERS: LayerEnablement = {
   baseMap: true,
   solarShading: true,
   grid: true,
@@ -79,15 +81,15 @@ const DEFAULT_LAYERS: LayerEnableFlags = {
   solarAnalemma: true,
 };
 
-function appConfigWithLayerMask(layers: LayerEnableFlags): AppConfig {
-  return { ...DEFAULT_APP_CONFIG, layers, scene: buildDefaultSceneConfigFromLayerFlags(layers) };
+function appConfigWithLayerMask(layers: LayerEnablement): AppConfig {
+  return { ...DEFAULT_APP_CONFIG, scene: buildDefaultSceneConfig(layers) };
 }
 
 describe("SceneConfig (Phase 1)", () => {
   it("cold start with no scene in a partial v2 object injects defaults and projection/view", () => {
     const full = defaultLibrationConfigV2();
     const { scene: _drop, ...rest } = full;
-    const v2 = normalizeLibrationConfig({ ...rest, scene: undefined } as LibrationConfigV2);
+    const v2 = normalizeLibrationConfig({ ...rest, scene: undefined } as unknown as LibrationConfigV2);
     expect(v2.scene).toBeDefined();
     expect(v2.scene?.projectionId).toBe("equirectangular");
     expect(v2.scene?.viewMode).toBe("fullWorldFixed");
@@ -141,7 +143,7 @@ describe("SceneConfig (Phase 1)", () => {
   });
 
   it("greenfield scene defaults moonlight and emissive night lights to illustrative", () => {
-    const s = buildDefaultSceneConfigFromLayerFlags(DEFAULT_LAYERS);
+    const s = buildDefaultSceneConfig(DEFAULT_LAYERS);
     expect(s.illumination.moonlight.mode).toBe(DEFAULT_SCENE_MOONLIGHT_PRESENTATION_MODE);
     expect(s.illumination.emissiveNightLights.mode).toBe(
       DEFAULT_SCENE_EMISSIVE_NIGHT_LIGHTS_PRESENTATION_MODE,
@@ -167,7 +169,6 @@ describe("SceneConfig (Phase 1)", () => {
         layers: [],
         illumination: { moonlight: { mode: "natural" } },
       },
-      DEFAULT_LAYERS,
     );
     expect(ok.illumination.moonlight.mode).toBe("natural");
     expect(ok.illumination.emissiveNightLights.mode).toBe(
@@ -184,7 +185,6 @@ describe("SceneConfig (Phase 1)", () => {
         layers: [],
         illumination: { moonlight: { mode: "bogus" } },
       } as unknown as Parameters<typeof normalizeSceneConfig>[0],
-      DEFAULT_LAYERS,
     );
     expect(bad.illumination.moonlight.mode).toBe("illustrative");
     expect(bad.illumination.emissiveNightLights.mode).toBe(
@@ -193,7 +193,7 @@ describe("SceneConfig (Phase 1)", () => {
   });
 
   it("normalizes cloudParticipation Model A subtree (defaults off; clamps; rejects URLs)", () => {
-    const green = buildDefaultSceneConfigFromLayerFlags(DEFAULT_LAYERS);
+    const green = buildDefaultSceneConfig(DEFAULT_LAYERS);
     expect(green.illumination.cloudParticipation.mode).toBe("off");
     expect(green.illumination.cloudParticipation.sourceId).toBe("global-clouds-ir-v1");
     expect(green.illumination.cloudParticipation.presentation.intensity).toBe(1);
@@ -215,7 +215,6 @@ describe("SceneConfig (Phase 1)", () => {
           },
         },
       },
-      DEFAULT_LAYERS,
     );
     expect(ok.illumination.cloudParticipation.mode).toBe("enhanced");
     expect(ok.illumination.cloudParticipation.presentation.intensity).toBe(1.5);
@@ -236,7 +235,6 @@ describe("SceneConfig (Phase 1)", () => {
           },
         },
       } as unknown as Parameters<typeof normalizeSceneConfig>[0],
-      DEFAULT_LAYERS,
     );
     expect(clamped.illumination.cloudParticipation.sourceId).toBe("global-clouds-ir-v1");
     expect(clamped.illumination.cloudParticipation.presentation.intensity).toBe(2);
@@ -251,7 +249,6 @@ describe("SceneConfig (Phase 1)", () => {
         layers: [],
         illumination: { moonlight: { mode: "natural" } },
       },
-      DEFAULT_LAYERS,
     );
     expect(missing.illumination.cloudParticipation.mode).toBe("off");
   });
@@ -280,7 +277,6 @@ describe("SceneConfig (Phase 1)", () => {
           presentation: { readabilityVeilScale01: 99, overlayLiftMultiplier01: -1 },
         },
       },
-      DEFAULT_LAYERS,
     );
     expect(scene.overlayReadability.presentation.readabilityVeilScale01).toBe(1.5);
     expect(scene.overlayReadability.presentation.overlayLiftMultiplier01).toBe(0.65);
@@ -302,7 +298,6 @@ describe("SceneConfig (Phase 1)", () => {
           },
         },
       },
-      DEFAULT_LAYERS,
     );
     expect(scene.overlayReadability.perLayer?.grid?.readabilityVeilScale01).toBe(1.5);
     expect(scene.overlayReadability.perLayer?.grid?.overlayLiftMultiplier01).toBe(0.65);
@@ -322,7 +317,6 @@ describe("SceneConfig (Phase 1)", () => {
           perLayer: { grid: { readabilityVeilScale01: 1, overlayLiftMultiplier01: 1 } },
         },
       },
-      DEFAULT_LAYERS,
     );
     expect(scene.overlayReadability.perLayer).toBeUndefined();
   });
@@ -343,7 +337,6 @@ describe("SceneConfig (Phase 1)", () => {
           },
         },
       },
-      DEFAULT_LAYERS,
     );
     expect(scene.overlayReadability.perLayer?.solarAnalemma?.readabilityVeilScale01).toBe(1.5);
     expect(scene.overlayReadability.perLayer?.solarAnalemma?.overlayLiftMultiplier01).toBe(0.65);
@@ -366,7 +359,6 @@ describe("SceneConfig (Phase 1)", () => {
           },
         },
       },
-      DEFAULT_LAYERS,
     );
     expect(scene.overlayReadability.perLayer?.grid?.readabilityVeilScale01).toBe(0.5);
     expect(scene.overlayReadability.perLayer?.solarAnalemma).toBeUndefined();
@@ -389,7 +381,6 @@ describe("SceneConfig (Phase 1)", () => {
           },
         },
       },
-      DEFAULT_LAYERS,
     );
     expect(scene.overlayReadability.perLayer?.grid?.readabilityVeilScale01).toBe(0.5);
     expect(scene.overlayReadability.perLayer?.subsolarMarker).toBeUndefined();
@@ -411,7 +402,6 @@ describe("SceneConfig (Phase 1)", () => {
           },
         },
       },
-      DEFAULT_LAYERS,
     );
     expect(scene.overlayReadability.perLayer?.cityPins?.readabilityVeilScale01).toBe(0);
     expect(scene.overlayReadability.perLayer?.cityPins?.overlayLiftMultiplier01).toBe(1.35);
@@ -431,7 +421,6 @@ describe("SceneConfig (Phase 1)", () => {
           emissiveNightLights: { mode: "natural", assetId: "equirect-world-night-lights-viirs-v1" },
         },
       },
-      DEFAULT_LAYERS,
     );
     expect(ok.illumination.emissiveNightLights.mode).toBe("natural");
     expect(ok.illumination.emissiveNightLights.assetId).toBe("equirect-world-night-lights-viirs-v1");
@@ -451,7 +440,6 @@ describe("SceneConfig (Phase 1)", () => {
           emissiveNightLights: { mode: "bogus", assetId: "  " },
         },
       } as unknown as Parameters<typeof normalizeSceneConfig>[0],
-      DEFAULT_LAYERS,
     );
     expect(bad.illumination.emissiveNightLights.mode).toBe(
       DEFAULT_SCENE_EMISSIVE_NIGHT_LIGHTS_PRESENTATION_MODE,
@@ -474,7 +462,6 @@ describe("SceneConfig (Phase 1)", () => {
             emissiveNightLights: { mode, assetId: "equirect-world-night-lights-viirs-v1" },
           },
         },
-        DEFAULT_LAYERS,
       );
       expect(s.illumination.emissiveNightLights.mode).toBe(mode);
     }
@@ -494,7 +481,6 @@ describe("SceneConfig (Phase 1)", () => {
           emissiveNightLights: { mode: "natural", assetId: "unknown-emissive-family" },
         },
       },
-      DEFAULT_LAYERS,
     );
     expect(s.illumination.emissiveNightLights.assetId).toBe(DEFAULT_EMISSIVE_NIGHT_LIGHTS_ASSET_ID);
   });
@@ -517,7 +503,6 @@ describe("SceneConfig (Phase 1)", () => {
           },
         },
       },
-      DEFAULT_LAYERS,
     );
     expect(clamped.illumination.emissiveNightLights.presentation.intensity).toBe(4);
     expect(clamped.illumination.emissiveNightLights.presentation.driverExponent).toBe(0.35);
@@ -539,7 +524,6 @@ describe("SceneConfig (Phase 1)", () => {
           },
         },
       },
-      DEFAULT_LAYERS,
     );
     expect(missingFields.illumination.emissiveNightLights.presentation.intensity).toBe(2);
     expect(missingFields.illumination.emissiveNightLights.presentation.driverExponent).toBe(
@@ -723,13 +707,13 @@ describe("SceneConfig (Phase 1)", () => {
   });
 
   it("disabling a scene layer drops it from the layer registry", () => {
-    const layers: LayerEnableFlags = { ...DEFAULT_LAYERS, grid: false };
+    const layers: LayerEnablement = { ...DEFAULT_LAYERS, grid: false };
     const r = createLayerRegistryFromConfig(appConfigWithLayerMask(layers));
     expect(r.getLayers().some((l) => l.id === "layer.grid.latLon")).toBe(false);
   });
 
   it("equal `order` keeps SceneConfig.layers array order (stable, not id order)", () => {
-    const scene = buildDefaultSceneConfigFromLayerFlags(DEFAULT_LAYERS);
+    const scene = buildDefaultSceneConfig(DEFAULT_LAYERS);
     const g = scene.layers.find((l) => l.id === "grid")!;
     const s = scene.layers.find((l) => l.id === "solarShading")!;
     const forward = [
@@ -747,9 +731,24 @@ describe("SceneConfig (Phase 1)", () => {
     ]);
   });
 
-  it("v2 round-trip: layers are derived from scene, not a separate source of truth", () => {
-    const app = v2ToAppConfig(appConfigToV2(DEFAULT_APP_CONFIG));
-    expect(app.layers).toEqual(deriveLayerEnableFlagsFromScene(app.scene));
+  it("the scene is the only record of layer enablement in both config shapes", () => {
+    const v2 = appConfigToV2(DEFAULT_APP_CONFIG);
+    expect(v2).not.toHaveProperty("layers");
+    expect(v2ToAppConfig(v2)).not.toHaveProperty("layers");
+  });
+
+  it("the factory scene switches on exactly the factory content", () => {
+    const ids = ["baseMap", ...SCENE_STACK_LAYER_IDS] as const;
+    expect(ids.filter((id) => isSceneLayerEnabled(buildDefaultSceneConfig(), id))).toEqual([
+      "baseMap",
+      "solarShading",
+      "grid",
+      "solarEclipse",
+      "lunarEclipse",
+      "cityPins",
+      "subsolarMarker",
+      "sublunarMarker",
+    ]);
   });
 
   it("normalization preserves additional non-default scene rows", () => {
@@ -772,7 +771,6 @@ describe("SceneConfig (Phase 1)", () => {
           },
         ],
       },
-      DEFAULT_LAYERS,
     );
     expect(scene.layers.some((l) => l.id === "customStaticOverlay")).toBe(true);
     expect(scene.layers.length).toBeGreaterThan(7);
@@ -791,7 +789,6 @@ describe("SceneConfig (Phase 1)", () => {
         },
         layers: [],
       },
-      DEFAULT_LAYERS,
     );
     expect(scene.baseMap.presentation?.brightness).toBe(0.5);
     expect(scene.baseMap.presentation?.contrast).toBe(2);
@@ -818,7 +815,6 @@ describe("SceneConfig (Phase 1)", () => {
         },
         layers: [],
       },
-      DEFAULT_LAYERS,
     );
     expect(scene.baseMap.presentationByMapId?.["equirect-world-blue-marble-t-v1"]).toEqual({
       brightness: 1.3,
@@ -854,7 +850,7 @@ describe("SceneConfig (Phase 1)", () => {
   });
 
   it("defaults only: normalized scene matches buildDefault with respect to base map display", () => {
-    const def = buildDefaultSceneConfigFromLayerFlags(DEFAULT_LAYERS);
+    const def = buildDefaultSceneConfig(DEFAULT_LAYERS);
     const norm = normalizeSceneConfig(
       {
         version: 1,
@@ -863,7 +859,6 @@ describe("SceneConfig (Phase 1)", () => {
         baseMap: { id: def.baseMap.id, visible: def.baseMap.visible, opacity: 1 },
         layers: def.layers,
       },
-      DEFAULT_LAYERS,
     );
     expect(norm.baseMap.presentation).toEqual(def.baseMap.presentation);
   });
@@ -871,7 +866,6 @@ describe("SceneConfig (Phase 1)", () => {
   it("inserts lunarGroundTrack off with 24 h extents when the stack row is missing", () => {
     const v2 = normalizeLibrationConfig({
       ...defaultLibrationConfigV2(),
-      layers: { ...DEFAULT_APP_CONFIG.layers },
       scene: {
         version: 1,
         projectionId: "equirectangular",
@@ -888,13 +882,12 @@ describe("SceneConfig (Phase 1)", () => {
     expect(row?.source.kind === "derived" ? row.source.parameters?.futureHours : undefined).toBe(24);
     expect(row?.source.kind === "derived" ? row.source.parameters?.pastColor : undefined).toBe("#aacdf0");
     expect(row?.source.kind === "derived" ? row.source.parameters?.futureColor : undefined).toBe("#aacdf0");
-    expect(v2.layers.lunarGroundTrack).toBe(false);
+    expect(isSceneLayerEnabled(v2.scene, "lunarGroundTrack")).toBe(false);
   });
 
   it("inserts lunarLocus off when the stack row is missing", () => {
     const v2 = normalizeLibrationConfig({
       ...defaultLibrationConfigV2(),
-      layers: { ...DEFAULT_APP_CONFIG.layers },
       scene: {
         version: 1,
         projectionId: "equirectangular",
@@ -907,22 +900,21 @@ describe("SceneConfig (Phase 1)", () => {
     expect(row).toBeDefined();
     expect(row?.enabled).toBe(false);
     expect(row?.source.kind === "derived" && row.source.product).toBe("sublunarLocus");
-    expect(v2.layers.lunarLocus).toBe(false);
+    expect(isSceneLayerEnabled(v2.scene, "lunarLocus")).toBe(false);
   });
 
-  it("normalizes a missing lunarLocus layer flag to off", () => {
-    expect(DEFAULT_APP_CONFIG.layers.lunarLocus).toBe(false);
-    const { lunarLocus: _drop, ...legacyLayers } = DEFAULT_APP_CONFIG.layers;
+  it("normalizes a missing lunarLocus row to off", () => {
+    expect(isSceneLayerEnabled(DEFAULT_APP_CONFIG.scene, "lunarLocus")).toBe(false);
+    const base = defaultLibrationConfigV2();
     const v2 = normalizeLibrationConfig({
-      ...defaultLibrationConfigV2(),
-      layers: legacyLayers,
-    } as LibrationConfigV2);
-    expect(v2.layers.lunarLocus).toBe(false);
+      ...base,
+      scene: { ...base.scene, layers: base.scene.layers.filter((row) => row.id !== "lunarLocus") },
+    });
+    expect(isSceneLayerEnabled(v2.scene, "lunarLocus")).toBe(false);
   });
 
   it("keeps lunarLocus independent of the Moon marker and lunar ground track", () => {
     const enabled = {
-      ...DEFAULT_APP_CONFIG.layers,
       sublunarMarker: false,
       lunarGroundTrack: true,
       lunarLocus: true,
@@ -932,30 +924,27 @@ describe("SceneConfig (Phase 1)", () => {
     };
     const v2 = normalizeLibrationConfig({
       ...defaultLibrationConfigV2(),
-      layers: enabled,
-      scene: buildDefaultSceneConfigFromLayerFlags(enabled),
+      scene: buildDefaultSceneConfig(enabled),
     });
-    expect(v2.layers.sublunarMarker).toBe(false);
-    expect(v2.layers.lunarGroundTrack).toBe(true);
-    expect(v2.layers.lunarLocus).toBe(true);
-    expect(v2.layers.solarAnalemma).toBe(false);
+    expect(isSceneLayerEnabled(v2.scene, "sublunarMarker")).toBe(false);
+    expect(isSceneLayerEnabled(v2.scene, "lunarGroundTrack")).toBe(true);
+    expect(isSceneLayerEnabled(v2.scene, "lunarLocus")).toBe(true);
+    expect(isSceneLayerEnabled(v2.scene, "solarAnalemma")).toBe(false);
     const round = normalizeLibrationConfig(v2);
-    expect(round.layers.lunarLocus).toBe(true);
-    expect(round.layers.sublunarMarker).toBe(false);
-    expect(round.layers.lunarGroundTrack).toBe(true);
+    expect(isSceneLayerEnabled(round.scene, "lunarLocus")).toBe(true);
+    expect(isSceneLayerEnabled(round.scene, "sublunarMarker")).toBe(false);
+    expect(isSceneLayerEnabled(round.scene, "lunarGroundTrack")).toBe(true);
   });
 
   it("clamps invalid lunar ground track extents and round-trips valid ones", () => {
     const enabled = {
-      ...DEFAULT_APP_CONFIG.layers,
       lunarGroundTrack: true,
     };
     const v2 = normalizeLibrationConfig({
       ...defaultLibrationConfigV2(),
-      layers: enabled,
       scene: {
-        ...buildDefaultSceneConfigFromLayerFlags(enabled),
-        layers: buildDefaultSceneConfigFromLayerFlags(enabled).layers.map((row) =>
+        ...buildDefaultSceneConfig(enabled),
+        layers: buildDefaultSceneConfig(enabled).layers.map((row) =>
           row.id === "lunarGroundTrack" && row.source.kind === "derived"
             ? {
                 ...row,
@@ -973,7 +962,7 @@ describe("SceneConfig (Phase 1)", () => {
     expect(row?.enabled).toBe(true);
     expect(row?.source.kind === "derived" ? row.source.parameters?.pastHours : undefined).toBe(24);
     expect(row?.source.kind === "derived" ? row.source.parameters?.futureHours : undefined).toBe(48);
-    expect(v2.layers.lunarGroundTrack).toBe(true);
+    expect(isSceneLayerEnabled(v2.scene, "lunarGroundTrack")).toBe(true);
     const round = normalizeLibrationConfig(v2);
     const row2 = round.scene?.layers.find((l) => l.id === "lunarGroundTrack");
     expect(row2?.source.kind === "derived" ? row2.source.parameters?.futureHours : undefined).toBe(48);
@@ -981,15 +970,13 @@ describe("SceneConfig (Phase 1)", () => {
 
   it("canonicalizes lunar ground track stroke colors and round-trips them", () => {
     const enabled = {
-      ...DEFAULT_APP_CONFIG.layers,
       lunarGroundTrack: true,
     };
     const v2 = normalizeLibrationConfig({
       ...defaultLibrationConfigV2(),
-      layers: enabled,
       scene: {
-        ...buildDefaultSceneConfigFromLayerFlags(enabled),
-        layers: buildDefaultSceneConfigFromLayerFlags(enabled).layers.map((row) =>
+        ...buildDefaultSceneConfig(enabled),
+        layers: buildDefaultSceneConfig(enabled).layers.map((row) =>
           row.id === "lunarGroundTrack" && row.source.kind === "derived"
             ? {
                 ...row,
@@ -1028,8 +1015,8 @@ describe("SceneConfig (Phase 1)", () => {
     const v2 = normalizeLibrationConfig({
       ...defaultLibrationConfigV2(),
       scene: {
-        ...buildDefaultSceneConfigFromLayerFlags(DEFAULT_APP_CONFIG.layers),
-        layers: buildDefaultSceneConfigFromLayerFlags(DEFAULT_APP_CONFIG.layers).layers.map((row) =>
+        ...buildDefaultSceneConfig(),
+        layers: buildDefaultSceneConfig().layers.map((row) =>
           row.id === "sublunarMarker" && row.source.kind === "derived"
             ? { ...row, source: { kind: "derived", product: "sublunarPoint" } }
             : row,
@@ -1115,8 +1102,8 @@ describe("SceneConfig (Phase 1)", () => {
     const v2 = normalizeLibrationConfig({
       ...defaultLibrationConfigV2(),
       scene: {
-        ...buildDefaultSceneConfigFromLayerFlags(DEFAULT_APP_CONFIG.layers),
-        layers: buildDefaultSceneConfigFromLayerFlags(DEFAULT_APP_CONFIG.layers).layers.map((row) => {
+        ...buildDefaultSceneConfig(),
+        layers: buildDefaultSceneConfig().layers.map((row) => {
           if (row.id === "lunarLocus" && row.source.kind === "derived") {
             return { ...row, source: { kind: "derived", product: "sublunarLocus" } };
           }
@@ -1147,7 +1134,7 @@ describe("SceneConfig (Phase 1)", () => {
 describe("solar eclipse scene presentation", () => {
   it("defaults the layer on with live and forecast presentation on and a 7-day horizon", () => {
     const v2 = defaultLibrationConfigV2();
-    expect(v2.layers.solarEclipse).toBe(true);
+    expect(isSceneLayerEnabled(v2.scene, "solarEclipse")).toBe(true);
     const row = v2.scene?.layers.find((l) => l.id === "solarEclipse");
     expect(row?.enabled).toBe(true);
     expect(row?.source.kind === "derived" ? row.source.product : undefined).toBe(
@@ -1186,14 +1173,13 @@ describe("solar eclipse scene presentation", () => {
     const base = normalizeLibrationConfig(defaultLibrationConfigV2());
     const painted = {
       ...base,
-      layers: { ...base.layers, solarEclipse: true },
       scene: applySolarEclipsePresentationToScene(
-        applyLayerEnableFlagsToScene(base.scene!, { ...base.layers, solarEclipse: true }),
+        applyLayerEnablementToScene(base.scene!, { solarEclipse: true }),
         { showCentralLine: false, showCentralBand: true, showPartialRegion: false, forecastHorizonDays: 30, showForecastCorridor: false },
       ),
     };
     const round = normalizeLibrationConfig(painted);
-    expect(round.layers.solarEclipse).toBe(true);
+    expect(isSceneLayerEnabled(round.scene, "solarEclipse")).toBe(true);
     const row = round.scene?.layers.find((l) => l.id === "solarEclipse");
     expect(row?.enabled).toBe(true);
     expect(row?.source.kind === "derived" ? row.source.parameters?.showCentralLine : undefined).toBe(
@@ -1213,22 +1199,18 @@ describe("solar eclipse scene presentation", () => {
     );
   });
 
-  it("normalizes a missing solarEclipse layer flag to on and preserves explicit off", () => {
-    const { solarEclipse: _drop, ...legacyLayers } = DEFAULT_APP_CONFIG.layers;
+  it("normalizes a missing solarEclipse row to on and preserves explicit off", () => {
+    const base = defaultLibrationConfigV2();
     const missing = normalizeLibrationConfig({
-      ...defaultLibrationConfigV2(),
-      layers: legacyLayers,
-    } as LibrationConfigV2);
-    expect(missing.layers.solarEclipse).toBe(true);
+      ...base,
+      scene: { ...base.scene, layers: base.scene.layers.filter((row) => row.id !== "solarEclipse") },
+    });
+    expect(isSceneLayerEnabled(missing.scene, "solarEclipse")).toBe(true);
     const explicitOff = normalizeLibrationConfig({
       ...defaultLibrationConfigV2(),
-      layers: { ...DEFAULT_APP_CONFIG.layers, solarEclipse: false },
-      scene: applyLayerEnableFlagsToScene(defaultLibrationConfigV2().scene!, {
-        ...DEFAULT_APP_CONFIG.layers,
-        solarEclipse: false,
-      }),
+      scene: applyLayerEnablementToScene(defaultLibrationConfigV2().scene!, { solarEclipse: false }),
     });
-    expect(explicitOff.layers.solarEclipse).toBe(false);
+    expect(isSceneLayerEnabled(explicitOff.scene, "solarEclipse")).toBe(false);
   });
 
   it("normalizes a missing forecast horizon to 7 days and snaps unknown values", () => {
@@ -1384,7 +1366,7 @@ describe("solar eclipse scene presentation", () => {
 describe("lunar eclipse scene presentation", () => {
   it("defaults the layer on with child presentation on and omits deleted Moon-visible keys", () => {
     const v2 = defaultLibrationConfigV2();
-    expect(v2.layers.lunarEclipse).toBe(true);
+    expect(isSceneLayerEnabled(v2.scene, "lunarEclipse")).toBe(true);
     const row = v2.scene?.layers.find((l) => l.id === "lunarEclipse");
     expect(row?.enabled).toBe(true);
     expect(row?.source.kind === "derived" ? row.source.product : undefined).toBe(
@@ -1426,14 +1408,13 @@ describe("lunar eclipse scene presentation", () => {
     const base = normalizeLibrationConfig(defaultLibrationConfigV2());
     const painted = {
       ...base,
-      layers: { ...base.layers, lunarEclipse: true },
       scene: applyLunarEclipsePresentationToScene(
-        applyLayerEnableFlagsToScene(base.scene!, { ...base.layers, lunarEclipse: true }),
+        applyLayerEnablementToScene(base.scene!, { lunarEclipse: true }),
         { showMoonEclipseShadow: false, showVisibilityFootprint: false },
       ),
     };
     const round = normalizeLibrationConfig(painted);
-    expect(round.layers.lunarEclipse).toBe(true);
+    expect(isSceneLayerEnabled(round.scene, "lunarEclipse")).toBe(true);
     const row = round.scene?.layers.find((l) => l.id === "lunarEclipse");
     expect(row?.enabled).toBe(true);
     expect(row?.source.kind === "derived" ? row.source.parameters?.showMoonEclipseShadow : undefined).toBe(
@@ -1447,22 +1428,18 @@ describe("lunar eclipse scene presentation", () => {
     ).not.toHaveProperty("showVisibilityRegion");
   });
 
-  it("normalizes a missing lunarEclipse layer flag to on and preserves explicit off", () => {
-    const { lunarEclipse: _drop, ...legacyLayers } = DEFAULT_APP_CONFIG.layers;
+  it("normalizes a missing lunarEclipse row to on and preserves explicit off", () => {
+    const base = defaultLibrationConfigV2();
     const missing = normalizeLibrationConfig({
-      ...defaultLibrationConfigV2(),
-      layers: legacyLayers,
-    } as LibrationConfigV2);
-    expect(missing.layers.lunarEclipse).toBe(true);
+      ...base,
+      scene: { ...base.scene, layers: base.scene.layers.filter((row) => row.id !== "lunarEclipse") },
+    });
+    expect(isSceneLayerEnabled(missing.scene, "lunarEclipse")).toBe(true);
     const explicitOff = normalizeLibrationConfig({
       ...defaultLibrationConfigV2(),
-      layers: { ...DEFAULT_APP_CONFIG.layers, lunarEclipse: false },
-      scene: applyLayerEnableFlagsToScene(defaultLibrationConfigV2().scene!, {
-        ...DEFAULT_APP_CONFIG.layers,
-        lunarEclipse: false,
-      }),
+      scene: applyLayerEnablementToScene(defaultLibrationConfigV2().scene!, { lunarEclipse: false }),
     });
-    expect(explicitOff.layers.lunarEclipse).toBe(false);
+    expect(isSceneLayerEnabled(explicitOff.scene, "lunarEclipse")).toBe(false);
   });
 
   it("normalizes missing lunar forecast keys to the 7-day default and preserves explicit live-only", () => {
@@ -1652,14 +1629,13 @@ describe("reference-city eclipse circumstances presentation", () => {
     const base = normalizeLibrationConfig(defaultLibrationConfigV2());
     const painted = {
       ...base,
-      layers: { ...base.layers, solarEclipse: true },
       scene: applyReferenceCityEclipsePresentationToScene(
-        applyLayerEnableFlagsToScene(base.scene!, { ...base.layers, solarEclipse: true }),
+        applyLayerEnablementToScene(base.scene!, { solarEclipse: true }),
         { detailsEnabled: false, chromeStatusEnabled: false },
       ),
     };
     const round = normalizeLibrationConfig(painted);
-    expect(round.layers.solarEclipse).toBe(true);
+    expect(isSceneLayerEnabled(round.scene, "solarEclipse")).toBe(true);
     expect(round.scene?.eclipseCircumstances.detailsEnabled).toBe(false);
     expect(round.scene?.eclipseCircumstances.chromeStatusEnabled).toBe(false);
     expect(round.scene?.layers.find((l) => l.id === "solarEclipse")?.enabled).toBe(true);
@@ -1692,19 +1668,16 @@ describe("eclipse alignment scene presentation", () => {
     const base = normalizeLibrationConfig(defaultLibrationConfigV2());
     const painted = {
       ...base,
-      layers: { ...base.layers, solarEclipse: true, lunarEclipse: true },
       scene: applyEclipseAlignmentPresentationToScene(
-        applyLayerEnableFlagsToScene(base.scene!, {
-          ...base.layers,
-          solarEclipse: true,
+        applyLayerEnablementToScene(base.scene!, { solarEclipse: true,
           lunarEclipse: true,
         }),
         { enabled: false, solarEnabled: false, intensity: "dramatic" },
       ),
     };
     const round = normalizeLibrationConfig(painted);
-    expect(round.layers.solarEclipse).toBe(true);
-    expect(round.layers.lunarEclipse).toBe(true);
+    expect(isSceneLayerEnabled(round.scene, "solarEclipse")).toBe(true);
+    expect(isSceneLayerEnabled(round.scene, "lunarEclipse")).toBe(true);
     expect(round.scene?.eclipseAlignment.enabled).toBe(false);
     expect(round.scene?.eclipseAlignment.solarEnabled).toBe(false);
     expect(round.scene?.eclipseAlignment.lunarEnabled).toBe(true);
@@ -1804,8 +1777,8 @@ describe("eclipse product polish presentation", () => {
     const missing = normalizeLibrationConfig({
       ...defaultLibrationConfigV2(),
       scene: {
-        ...buildDefaultSceneConfigFromLayerFlags(DEFAULT_APP_CONFIG.layers),
-        layers: buildDefaultSceneConfigFromLayerFlags(DEFAULT_APP_CONFIG.layers).layers.map((row) => {
+        ...buildDefaultSceneConfig(),
+        layers: buildDefaultSceneConfig().layers.map((row) => {
           if (row.id === "orbitalTracks" && row.source.kind === "dynamicTracks") {
             return {
               ...row,
@@ -1924,8 +1897,8 @@ describe("eclipse product polish presentation", () => {
     const migrated = normalizeLibrationConfig({
       ...defaultLibrationConfigV2(),
       scene: {
-        ...buildDefaultSceneConfigFromLayerFlags(DEFAULT_APP_CONFIG.layers),
-        layers: buildDefaultSceneConfigFromLayerFlags(DEFAULT_APP_CONFIG.layers).layers.map((row) => {
+        ...buildDefaultSceneConfig(),
+        layers: buildDefaultSceneConfig().layers.map((row) => {
           if (row.id === "orbitalTracks" && row.source.kind === "dynamicTracks") {
             return {
               ...row,

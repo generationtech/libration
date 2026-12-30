@@ -15,9 +15,15 @@
  * Local persistence for the working LibrationConfigV2 document (Phase 4).
  * Render-engine agnostic: only the durable v2 JSON shape is stored.
  */
-import { DEFAULT_APP_CONFIG, type DisplayTimeConfig, type LayerEnableFlags } from "../appConfig";
+import type { DisplayTimeConfig } from "../appConfig";
 import type { LibrationConfigV2 } from "./librationConfig";
-import type { SceneConfig } from "./sceneConfig";
+import {
+  applyLayerEnablementToScene,
+  SCENE_STACK_LAYER_IDS,
+  type LayerEnablement,
+  type SceneConfig,
+  type SceneContentId,
+} from "./sceneConfig";
 import {
   normalizeData,
   normalizeDisplayChromeLayout,
@@ -29,34 +35,33 @@ import {
 /** Storage key for the working v2 document; `v1` is the on-disk envelope revision. */
 export const WORKING_V2_LOCAL_STORAGE_KEY = "libration.workingConfigV2.v1";
 
-const LAYER_KEYS: (keyof LayerEnableFlags)[] = [
-  "baseMap",
-  "solarShading",
-  "grid",
-  "staticEquirectOverlay",
-  "cityPins",
-  "subsolarMarker",
-  "sublunarMarker",
-  "lunarGroundTrack",
-  "lunarLocus",
-  "solarEclipse",
-  "lunarEclipse",
-  "solarAnalemma",
-  "planetaryObjects",
-  "milkyWay",
-];
-
 function isPlainObject(x: unknown): x is Record<string, unknown> {
   return typeof x === "object" && x !== null && !Array.isArray(x);
 }
 
-function isValidLayerEnableFlags(x: unknown): x is LayerEnableFlags {
-  if (!isPlainObject(x)) {
-    return false;
+const SCENE_CONTENT_IDS: readonly SceneContentId[] = ["baseMap", ...SCENE_STACK_LAYER_IDS];
+
+/**
+ * Documents saved before ADR 0039 also carry a flat `layers` record of on/off flags, which won
+ * over the scene. Reads those flags so they can be applied once; null when the record is malformed.
+ */
+function readLegacyLayerFlags(raw: unknown): LayerEnablement | null {
+  if (raw === undefined) {
+    return {};
   }
-  return LAYER_KEYS.every(
-    (k) => x[k] === undefined || typeof x[k] === "boolean",
-  );
+  if (!isPlainObject(raw)) {
+    return null;
+  }
+  const out: Partial<Record<SceneContentId, boolean>> = {};
+  for (const id of SCENE_CONTENT_IDS) {
+    const value = raw[id];
+    if (typeof value === "boolean") {
+      out[id] = value;
+    } else if (value !== undefined) {
+      return null;
+    }
+  }
+  return out;
 }
 
 function validateDisplayTime(dt: unknown): DisplayTimeConfig | null {
@@ -120,7 +125,11 @@ export function reviveLibrationConfigV2FromUnknown(parsed: unknown): LibrationCo
   if (!isPlainObject(meta) || meta.schemaVersion !== 2) {
     return null;
   }
-  if (!isValidLayerEnableFlags(parsed.layers)) {
+  const legacyLayerFlags = readLegacyLayerFlags(parsed.layers);
+  if (legacyLayerFlags === null) {
+    return null;
+  }
+  if (parsed.layers === undefined && !isPlainObject(parsed.scene)) {
     return null;
   }
   const pins = parsed.pins;
@@ -153,15 +162,10 @@ export function reviveLibrationConfigV2FromUnknown(parsed: unknown): LibrationCo
   }
 
   try {
-    const rawScene: SceneConfig | undefined = isPlainObject(
-      (parsed as { scene?: unknown }).scene,
-    )
-      ? ((parsed as { scene: unknown }).scene as SceneConfig)
-      : undefined;
     const candidate: LibrationConfigV2 = {
       meta: { ...meta, schemaVersion: 2 },
-      layers: { ...DEFAULT_APP_CONFIG.layers, ...parsed.layers },
-      scene: rawScene,
+      // Raw on purpose: normalization also reads fields that have since moved out of the scene.
+      scene: parsed.scene as SceneConfig,
       pins: {
         reference: {
           visibleCityIds: [...ref.visibleCityIds],
@@ -180,7 +184,8 @@ export function reviveLibrationConfigV2FromUnknown(parsed: unknown): LibrationCo
       geography: normalizeGeography(parsed.geography),
       data: normalizeData(parsed.data),
     };
-    return normalizeLibrationConfig(candidate);
+    const revived = normalizeLibrationConfig(candidate);
+    return { ...revived, scene: applyLayerEnablementToScene(revived.scene, legacyLayerFlags) };
   } catch {
     return null;
   }

@@ -14,9 +14,9 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_APP_CONFIG, type AppConfig } from "../config/appConfig";
 import {
-  buildDefaultSceneConfigFromLayerFlags,
-  deriveLayerEnableFlagsFromScene,
+  buildDefaultSceneConfig,
   normalizeSceneConfig,
+  isSceneLayerEnabled,
 } from "../config/v2/sceneConfig";
 import { planSceneStackComposition } from "../config/sceneStackComposition";
 import { createLayerRegistryFromConfig } from "../app/bootstrap";
@@ -33,6 +33,7 @@ describe("DLC-3 SceneConfig + composition + registry + RenderPlan", () => {
   it("normalizes orbitalTracks with durable dynamicTracks sourceId", () => {
     const scene = normalizeSceneConfig(
       {
+        version: 1,
         layers: [
           {
             id: "orbitalTracks",
@@ -44,7 +45,6 @@ describe("DLC-3 SceneConfig + composition + registry + RenderPlan", () => {
           },
         ],
       },
-      { ...DEFAULT_APP_CONFIG.layers, orbitalTracks: true },
     );
     const row = scene.layers.find((l) => l.id === "orbitalTracks");
     expect(row).toBeDefined();
@@ -54,11 +54,11 @@ describe("DLC-3 SceneConfig + composition + registry + RenderPlan", () => {
       sourceId: ISS_ORBITAL_TRACK_SOURCE_ID,
       parameters: DEFAULT_ISS_ORBITAL_PRESENTATION,
     });
-    expect(deriveLayerEnableFlagsFromScene(scene).orbitalTracks).toBe(true);
+    expect(isSceneLayerEnabled(scene, "orbitalTracks")).toBe(true);
   });
 
   it("default stack includes orbitalTracks disabled with catalog sourceId", () => {
-    const scene = buildDefaultSceneConfigFromLayerFlags(DEFAULT_APP_CONFIG.layers);
+    const scene = buildDefaultSceneConfig();
     const row = scene.layers.find((l) => l.id === "orbitalTracks");
     expect(row).toBeDefined();
     expect(row!.enabled).toBe(false);
@@ -70,8 +70,7 @@ describe("DLC-3 SceneConfig + composition + registry + RenderPlan", () => {
   });
 
   it("composition includes orbitalTracks when enabled", () => {
-    const scene = buildDefaultSceneConfigFromLayerFlags({
-      ...DEFAULT_APP_CONFIG.layers,
+    const scene = buildDefaultSceneConfig({
       orbitalTracks: true,
     });
     const plan = planSceneStackComposition(scene);
@@ -79,11 +78,10 @@ describe("DLC-3 SceneConfig + composition + registry + RenderPlan", () => {
   });
 
   it("registry registers dynamic tracks runtime id when enabled", () => {
-    const layers = { ...DEFAULT_APP_CONFIG.layers, orbitalTracks: true };
+    const layers = { orbitalTracks: true };
     const config: AppConfig = {
       ...DEFAULT_APP_CONFIG,
-      layers,
-      scene: buildDefaultSceneConfigFromLayerFlags(layers),
+      scene: buildDefaultSceneConfig(layers),
     };
     const registry = createLayerRegistryFromConfig(config);
     const id = runtimeIdForDynamicTracksSceneLayer("orbitalTracks");

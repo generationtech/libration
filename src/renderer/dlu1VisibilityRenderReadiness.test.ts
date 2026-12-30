@@ -20,7 +20,7 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_APP_CONFIG, type AppConfig } from "../config/appConfig";
-import { buildDefaultSceneConfigFromLayerFlags } from "../config/v2/sceneConfig";
+import { buildDefaultSceneConfig } from "../config/v2/sceneConfig";
 import { createLayerRegistryFromConfig } from "../app/bootstrap";
 import {
   createDynamicTracksOverlayLayer,
@@ -348,11 +348,10 @@ describe("DLU-1 visibility & render readiness", () => {
   });
 
   it("registry exposes orbitalTracks runtime layer when Layers flag is on", () => {
-    const layers = { ...DEFAULT_APP_CONFIG.layers, orbitalTracks: true };
+    const layers = { orbitalTracks: true };
     const config: AppConfig = {
       ...DEFAULT_APP_CONFIG,
-      layers,
-      scene: buildDefaultSceneConfigFromLayerFlags(layers),
+      scene: buildDefaultSceneConfig(layers),
     };
     const registry = createLayerRegistryFromConfig(config);
     const id = runtimeIdForDynamicTracksSceneLayer("orbitalTracks");

@@ -13,7 +13,7 @@
 
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_APP_CONFIG, type LayerEnableFlags } from "../config/appConfig";
+import { DEFAULT_APP_CONFIG } from "../config/appConfig";
 import { getActiveAppConfig } from "../config/displayPresets";
 import { appConfigToV2, normalizeLibrationConfig } from "../config/v2/librationConfig";
 import {
@@ -23,10 +23,10 @@ import {
   applyMilkyWayPresentationToScene,
   applyPlanetaryObjectsPresentationToScene,
   applySolarEclipsePresentationToScene,
-  buildDefaultSceneConfigFromLayerFlags,
-  deriveLayerEnableFlagsFromScene,
+  buildDefaultSceneConfig,
   type SceneConfig,
   type SceneLayerInstance,
+  type SceneContentId,
 } from "../config/v2/sceneConfig";
 import { DEFAULT_EARTHQUAKE_PRESENTATION } from "../core/earthquakePresentation";
 import { applyEventPlayback } from "../core/eventPlayback/eventPlaybackConfig";
@@ -417,13 +417,13 @@ function earthquakeParams(scene: { layers: readonly { id: string; source: { kind
 
 function samePlan(a: SceneConfig, b: SceneConfig): boolean {
   const planFor = (scene: SceneConfig) =>
-    planSceneLayers({ ...DEFAULT_APP_CONFIG, scene, layers: deriveLayerEnableFlagsFromScene(scene) });
+    planSceneLayers({ ...DEFAULT_APP_CONFIG, scene });
   return sceneLayerPlansEqual(planFor(a), planFor(b));
 }
 
 describe("layer plan", () => {
   it("changes when only emissive night-lights mode changes", () => {
-    const base = buildDefaultSceneConfigFromLayerFlags(PLAN_TEST_LAYER_FLAGS);
+    const base = buildDefaultSceneConfig(PLAN_TEST_LAYER_FLAGS);
     const a: typeof base = {
       ...base,
       illumination: {
@@ -443,7 +443,7 @@ describe("layer plan", () => {
   });
 
   it("changes when only emissive presentation intensity changes", () => {
-    const a = buildDefaultSceneConfigFromLayerFlags(PLAN_TEST_LAYER_FLAGS);
+    const a = buildDefaultSceneConfig(PLAN_TEST_LAYER_FLAGS);
     const b: typeof a = {
       ...a,
       illumination: {
@@ -461,7 +461,7 @@ describe("layer plan", () => {
   });
 
   it("is unchanged when only the global overlay readability scale changes, which is applied per frame", () => {
-    const base = buildDefaultSceneConfigFromLayerFlags(PLAN_TEST_LAYER_FLAGS);
+    const base = buildDefaultSceneConfig(PLAN_TEST_LAYER_FLAGS);
     const b: typeof base = {
       ...base,
       overlayReadability: {
@@ -475,7 +475,7 @@ describe("layer plan", () => {
   });
 
   it("changes when only overlay readability grid pilot veil changes", () => {
-    const base = buildDefaultSceneConfigFromLayerFlags({ ...PLAN_TEST_LAYER_FLAGS, grid: true });
+    const base = buildDefaultSceneConfig({ ...PLAN_TEST_LAYER_FLAGS, grid: true });
     const b: typeof base = {
       ...base,
       overlayReadability: {
@@ -490,7 +490,7 @@ describe("layer plan", () => {
   });
 
   it("changes when only overlay readability solarAnalemma pilot veil changes", () => {
-    const base = buildDefaultSceneConfigFromLayerFlags({ ...PLAN_TEST_LAYER_FLAGS, grid: true, solarAnalemma: true });
+    const base = buildDefaultSceneConfig({ ...PLAN_TEST_LAYER_FLAGS, grid: true, solarAnalemma: true });
     const b: typeof base = {
       ...base,
       overlayReadability: {
@@ -505,7 +505,7 @@ describe("layer plan", () => {
   });
 
   it("changes when only overlay readability subsolarMarker pilot veil changes", () => {
-    const base = buildDefaultSceneConfigFromLayerFlags({ ...PLAN_TEST_LAYER_FLAGS, subsolarMarker: true });
+    const base = buildDefaultSceneConfig({ ...PLAN_TEST_LAYER_FLAGS, subsolarMarker: true });
     const b: typeof base = {
       ...base,
       overlayReadability: {
@@ -520,7 +520,7 @@ describe("layer plan", () => {
   });
 
   it("changes when only overlay readability staticEquirectOverlay pilot lift changes", () => {
-    const base = buildDefaultSceneConfigFromLayerFlags({ ...PLAN_TEST_LAYER_FLAGS, staticEquirectOverlay: true });
+    const base = buildDefaultSceneConfig({ ...PLAN_TEST_LAYER_FLAGS, staticEquirectOverlay: true });
     const b: typeof base = {
       ...base,
       overlayReadability: {
@@ -535,7 +535,7 @@ describe("layer plan", () => {
   });
 
   it("changes when only active eclipse shading intensity changes", () => {
-    const base = buildDefaultSceneConfigFromLayerFlags({ ...PLAN_TEST_LAYER_FLAGS, solarEclipse: true });
+    const base = buildDefaultSceneConfig({ ...PLAN_TEST_LAYER_FLAGS, solarEclipse: true });
     const a = applySolarEclipsePresentationToScene(base, { activeEclipseShadingIntensity: "normal" });
     const b = applySolarEclipsePresentationToScene(base, { activeEclipseShadingIntensity: "dramatic" });
     const off = applySolarEclipsePresentationToScene(base, { activeEclipseShadingEnabled: false });
@@ -545,7 +545,7 @@ describe("layer plan", () => {
   });
 
   it("changes when only remaining lunar eclipse controls change", () => {
-    const base = buildDefaultSceneConfigFromLayerFlags({ ...PLAN_TEST_LAYER_FLAGS, lunarEclipse: true });
+    const base = buildDefaultSceneConfig({ ...PLAN_TEST_LAYER_FLAGS, lunarEclipse: true });
     const shadowOff = applyLunarEclipsePresentationToScene(base, { showMoonEclipseShadow: false });
     const typesOff = applyLunarEclipsePresentationToScene(base, { showTypeTotal: false });
     const colorOnly = applyLunarEclipsePresentationToScene(base, { visibilityFootprintColor: "#ff00ff" });
@@ -568,7 +568,7 @@ describe("layer plan", () => {
   });
 
   it("changes when only ISS orbital presentation parameters change", () => {
-    const a = buildDefaultSceneConfigFromLayerFlags({ ...PLAN_TEST_LAYER_FLAGS, orbitalTracks: true });
+    const a = buildDefaultSceneConfig({ ...PLAN_TEST_LAYER_FLAGS, orbitalTracks: true });
     const b = applyIssOrbitalPresentationToScene(a, { pastColor: "#ff0000" });
     expect(samePlan(a, a)).toBe(true);
     expect(samePlan(a, b)).toBe(false);
@@ -577,7 +577,7 @@ describe("layer plan", () => {
   });
 
   it("changes when only earthquake presentation parameters change", () => {
-    const a = buildDefaultSceneConfigFromLayerFlags({ ...PLAN_TEST_LAYER_FLAGS, earthquakes: true });
+    const a = buildDefaultSceneConfig({ ...PLAN_TEST_LAYER_FLAGS, earthquakes: true });
     const b = applyEarthquakePresentationToScene(a, { minMagnitude: "5" });
     expect(samePlan(a, a)).toBe(true);
     expect(samePlan(a, b)).toBe(false);
@@ -587,7 +587,7 @@ describe("layer plan", () => {
   });
 
   it("changes when only planetary presentation parameters change", () => {
-    const a = buildDefaultSceneConfigFromLayerFlags({ ...PLAN_TEST_LAYER_FLAGS, planetaryObjects: true });
+    const a = buildDefaultSceneConfig({ ...PLAN_TEST_LAYER_FLAGS, planetaryObjects: true });
     const b = applyPlanetaryObjectsPresentationToScene(a, {
       bodies: { mars: { enabled: true, color: "#ff00ff" } },
     });
@@ -596,7 +596,7 @@ describe("layer plan", () => {
   });
 
   it("changes when only Milky Way presentation parameters change", () => {
-    const a = buildDefaultSceneConfigFromLayerFlags({ ...PLAN_TEST_LAYER_FLAGS, milkyWay: true });
+    const a = buildDefaultSceneConfig({ ...PLAN_TEST_LAYER_FLAGS, milkyWay: true });
     const b = applyMilkyWayPresentationToScene(a, { visibilityContoursEnabled: true });
     expect(samePlan(a, a)).toBe(true);
     expect(samePlan(a, b)).toBe(false);
@@ -605,7 +605,7 @@ describe("layer plan", () => {
   });
 
   it("is unchanged when only a disabled layer's readability changes", () => {
-    const base = buildDefaultSceneConfigFromLayerFlags(PLAN_TEST_LAYER_FLAGS);
+    const base = buildDefaultSceneConfig(PLAN_TEST_LAYER_FLAGS);
     const b: typeof base = {
       ...base,
       overlayReadability: {
@@ -617,7 +617,7 @@ describe("layer plan", () => {
   });
 
   it("lists the layers a configuration composites, base map first", () => {
-    const scene = buildDefaultSceneConfigFromLayerFlags({ ...PLAN_TEST_LAYER_FLAGS, grid: true });
+    const scene = buildDefaultSceneConfig({ ...PLAN_TEST_LAYER_FLAGS, grid: true });
     const plan = planSceneLayers({ ...DEFAULT_APP_CONFIG, scene });
     expect(plan.map((spec) => spec.kind)).toEqual(["baseMap", "solarShading", "latLonGrid"]);
   });
@@ -625,9 +625,9 @@ describe("layer plan", () => {
   it("is plain data, so comparing it cannot miss an input", () => {
     const everythingOn = Object.fromEntries(
       Object.keys(PLAN_TEST_LAYER_FLAGS).map((key) => [key, true]),
-    ) as unknown as LayerEnableFlags;
-    const scene = buildDefaultSceneConfigFromLayerFlags(everythingOn);
-    const plan = planSceneLayers({ ...DEFAULT_APP_CONFIG, scene, layers: everythingOn });
+    ) as Record<SceneContentId, boolean>;
+    const scene = buildDefaultSceneConfig(everythingOn);
+    const plan = planSceneLayers({ ...DEFAULT_APP_CONFIG, scene });
     expect(plan).toHaveLength(Object.keys(everythingOn).length);
     expect(structuredClone(plan)).toEqual(plan);
   });

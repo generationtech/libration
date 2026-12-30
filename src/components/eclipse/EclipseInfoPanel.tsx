@@ -13,11 +13,11 @@
 
 import { useEffect, useMemo, useState, type ReactElement } from "react";
 import {
-  buildDefaultSceneConfigFromLayerFlags,
   eclipseInfoPresentationFromScene,
   lunarEclipsePresentationFromScene,
   referenceCityEclipsePresentationFromScene,
   solarEclipsePresentationFromScene,
+  isSceneLayerEnabled,
 } from "../../config/v2/sceneConfig";
 import type { LibrationConfigV2 } from "../../config/v2/librationConfig";
 import { displayTimeModeFromTopBandTimeMode } from "../../core/displayTimeMode";
@@ -52,13 +52,13 @@ export function buildEclipseInfoPanelModel(
   config: LibrationConfigV2,
   productInstantMs: number,
 ): EclipseInfoPanelModel {
-  const scene = config.scene ?? buildDefaultSceneConfigFromLayerFlags(config.layers);
+  const scene = config.scene;
   const solar = solarEclipsePresentationFromScene(scene);
   const lunar = lunarEclipsePresentationFromScene(scene);
   const info = eclipseInfoPresentationFromScene(scene);
   const circumstancesPres = referenceCityEclipsePresentationFromScene(scene);
-  const solarOn = config.layers.solarEclipse;
-  const lunarOn = config.layers.lunarEclipse;
+  const solarOn = isSceneLayerEnabled(config.scene, "solarEclipse");
+  const lunarOn = isSceneLayerEnabled(config.scene, "lunarEclipse");
   const horizonMs = solarOn ? forecastHorizonMsFromDays(solar.forecastHorizonDays) : 0;
   const lunarHorizonMs = lunarOn ? forecastHorizonMsFromDays(lunar.forecastHorizonDays) : 0;
   const frame = resolveEclipseFrame(productInstantMs, { horizonMs, lunarHorizonMs });

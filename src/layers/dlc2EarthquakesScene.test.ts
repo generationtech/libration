@@ -14,9 +14,9 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_APP_CONFIG, type AppConfig } from "../config/appConfig";
 import {
-  buildDefaultSceneConfigFromLayerFlags,
-  deriveLayerEnableFlagsFromScene,
+  buildDefaultSceneConfig,
   normalizeSceneConfig,
+  isSceneLayerEnabled,
 } from "../config/v2/sceneConfig";
 import { planSceneStackComposition } from "../config/sceneStackComposition";
 import { createLayerRegistryFromConfig } from "../app/bootstrap";
@@ -32,6 +32,7 @@ describe("DLC-2 SceneConfig + composition + registry + RenderPlan", () => {
   it("normalizes earthquakes with durable dynamicPointFeatures sourceId", () => {
     const scene = normalizeSceneConfig(
       {
+        version: 1,
         layers: [
           {
             id: "earthquakes",
@@ -43,7 +44,6 @@ describe("DLC-2 SceneConfig + composition + registry + RenderPlan", () => {
           },
         ],
       },
-      { ...DEFAULT_APP_CONFIG.layers, earthquakes: true },
     );
     const row = scene.layers.find((l) => l.id === "earthquakes");
     expect(row).toBeDefined();
@@ -60,11 +60,11 @@ describe("DLC-2 SceneConfig + composition + registry + RenderPlan", () => {
         showLabelOnHover: true,
       },
     });
-    expect(deriveLayerEnableFlagsFromScene(scene).earthquakes).toBe(true);
+    expect(isSceneLayerEnabled(scene, "earthquakes")).toBe(true);
   });
 
   it("default stack includes earthquakes disabled with catalog sourceId", () => {
-    const scene = buildDefaultSceneConfigFromLayerFlags(DEFAULT_APP_CONFIG.layers);
+    const scene = buildDefaultSceneConfig();
     const row = scene.layers.find((l) => l.id === "earthquakes");
     expect(row).toBeDefined();
     expect(row!.enabled).toBe(false);
@@ -83,8 +83,7 @@ describe("DLC-2 SceneConfig + composition + registry + RenderPlan", () => {
   });
 
   it("composition includes earthquakes when enabled", () => {
-    const scene = buildDefaultSceneConfigFromLayerFlags({
-      ...DEFAULT_APP_CONFIG.layers,
+    const scene = buildDefaultSceneConfig({
       earthquakes: true,
     });
     const plan = planSceneStackComposition(scene);
@@ -92,11 +91,10 @@ describe("DLC-2 SceneConfig + composition + registry + RenderPlan", () => {
   });
 
   it("registry registers dynamic point-features runtime id when enabled", () => {
-    const layers = { ...DEFAULT_APP_CONFIG.layers, earthquakes: true };
+    const layers = { earthquakes: true };
     const config: AppConfig = {
       ...DEFAULT_APP_CONFIG,
-      layers,
-      scene: buildDefaultSceneConfigFromLayerFlags(layers),
+      scene: buildDefaultSceneConfig(layers),
     };
     const registry = createLayerRegistryFromConfig(config);
     const id = runtimeIdForDynamicPointFeaturesSceneLayer("earthquakes");

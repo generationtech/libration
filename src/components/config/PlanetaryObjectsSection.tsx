@@ -15,8 +15,6 @@ import type { ReactElement } from "react";
 import type { LibrationConfigV2 } from "../../config/v2/librationConfig";
 import {
   applyPlanetaryObjectsPresentationToScene,
-  buildDefaultSceneConfigFromLayerFlags,
-  deriveLayerEnableFlagsFromScene,
   planetaryObjectsPresentationFromScene,
 } from "../../config/v2/sceneConfig";
 import { ASTRONOMY_PATH_THICKNESS_IDS } from "../../core/astronomyOverlayStrokeAppearance";
@@ -55,9 +53,8 @@ function patchScene(
     return;
   }
   updateConfig((draft) => {
-    const baseScene = draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
+    const baseScene = draft.scene;
     draft.scene = mutate(baseScene);
-    draft.layers = deriveLayerEnableFlagsFromScene(draft.scene);
   });
 }
 
@@ -72,7 +69,7 @@ export function PlanetaryObjectsSection(props: {
 }): ReactElement {
   const { config, updateConfig, productInstantMs } = props;
   const mutable = Boolean(updateConfig);
-  const scene = config.scene ?? buildDefaultSceneConfigFromLayerFlags(config.layers);
+  const scene = config.scene;
   const pres = planetaryObjectsPresentationFromScene(scene);
   const trackOff = !pres.groundTracks.enabled;
   const pastOff = trackOff || !pres.groundTracks.pastEnabled;

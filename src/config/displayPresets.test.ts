@@ -25,6 +25,7 @@ import {
   isAppConfigCityIdsResolvable,
   type DisplayPresetId,
 } from "./displayPresets";
+import { isSceneLayerEnabled } from "./v2/sceneConfig";
 
 /** Sorted registered layer ids expected for each preset (must match `createLayerRegistryFromConfig`). */
 const PRESET_EXPECTED_REGISTERED_LAYER_IDS: Record<
@@ -107,16 +108,16 @@ describe("displayPresets", () => {
   it("each preset resolves to a valid config with resolvable city ids", () => {
     for (const id of ALL_DISPLAY_PRESET_IDS) {
       const config = getAppConfigForPreset(id);
-      expect(typeof config.layers.baseMap).toBe("boolean");
+      expect(typeof isSceneLayerEnabled(config.scene, "baseMap")).toBe("boolean");
       expect(Array.isArray(config.visibleCityIds)).toBe(true);
       expect(isAppConfigCityIdsResolvable(config)).toBe(true);
     }
   });
 
-  it("each preset exposes the exact layer enable flags and city list defined in DISPLAY_PRESETS", () => {
+  it("each preset exposes the exact scene and city list defined in DISPLAY_PRESETS", () => {
     for (const id of ALL_DISPLAY_PRESET_IDS) {
       const config = getAppConfigForPreset(id);
-      expect(config.layers).toEqual(DISPLAY_PRESETS[id].layers);
+      expect(config.scene).toEqual(DISPLAY_PRESETS[id].scene);
       expect([...config.visibleCityIds].sort()).toEqual(
         sortIds(DISPLAY_PRESETS[id].visibleCityIds),
       );
@@ -124,18 +125,18 @@ describe("displayPresets", () => {
   });
 
   it("factory/full enables Solar and Lunar eclipses; named presets keep them explicitly off", () => {
-    expect(DEFAULT_APP_CONFIG.layers.solarEclipse).toBe(true);
-    expect(DEFAULT_APP_CONFIG.layers.lunarEclipse).toBe(true);
-    expect(getAppConfigForPreset("full").layers.solarEclipse).toBe(true);
-    expect(getAppConfigForPreset("full").layers.lunarEclipse).toBe(true);
+    expect(isSceneLayerEnabled(DEFAULT_APP_CONFIG.scene, "solarEclipse")).toBe(true);
+    expect(isSceneLayerEnabled(DEFAULT_APP_CONFIG.scene, "lunarEclipse")).toBe(true);
+    expect(isSceneLayerEnabled(getAppConfigForPreset("full").scene, "solarEclipse")).toBe(true);
+    expect(isSceneLayerEnabled(getAppConfigForPreset("full").scene, "lunarEclipse")).toBe(true);
     for (const id of ["minimal", "celestial", "featuredCities"] as const) {
-      expect(getAppConfigForPreset(id).layers.solarEclipse).toBe(false);
-      expect(getAppConfigForPreset(id).layers.lunarEclipse).toBe(false);
+      expect(isSceneLayerEnabled(getAppConfigForPreset(id).scene, "solarEclipse")).toBe(false);
+      expect(isSceneLayerEnabled(getAppConfigForPreset(id).scene, "lunarEclipse")).toBe(false);
     }
   });
 
   it("full matches the default app config composition", () => {
-    expect(DISPLAY_PRESETS.full.layers).toEqual(DEFAULT_APP_CONFIG.layers);
+    expect(DISPLAY_PRESETS.full.scene).toEqual(DEFAULT_APP_CONFIG.scene);
     expect(sortIds(DISPLAY_PRESETS.full.visibleCityIds)).toEqual(
       sortIds(DEFAULT_APP_CONFIG.visibleCityIds),
     );

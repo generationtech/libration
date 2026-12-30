@@ -49,11 +49,11 @@ Missing keys take the **current factory defaults**. Explicit persisted values ar
 
 Config stores **durable semantic ids** — base-map family ids, emissive asset ids, dynamic `sourceId`s — never resolved file paths, month-specific rasters, or feed URLs.
 
-### The transitional legacy-flag surface
+### Layer enablement
 
-`AppConfig.layers` is a flat `LayerEnableFlags` record with one boolean per layer id. It is kept in sync with the authoritative scene, and it is still consulted by some construction paths.
+Whether a layer is on is stored once, in the scene: `scene.layers[].enabled`, and `scene.baseMap.visible` for the base map ([ADR 0039](../decisions/0039-scene-is-the-only-layer-enablement.md)). Read it with `isSceneLayerEnabled(scene, id)` and change it with `applyLayerEnablementToScene(scene, { id: on })`. Factory on/off comes from the default stack rows, through `buildDefaultSceneConfig`.
 
-Treat the flags as derived. Do not add new product behaviour that depends on them, and do not remove them opportunistically — the Config panel, DEV scenarios, and tests currently read them. Collapsing this surface is a real piece of work, not a cleanup.
+Documents and user presets saved by earlier builds also carry a flat `layers` record. `reviveLibrationConfigV2FromUnknown` applies it to the scene once and drops it. Nothing else knows about it.
 
 ### Not dead code
 

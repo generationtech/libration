@@ -24,7 +24,6 @@ import {
   normalizeLibrationConfig,
   v2ToAppConfig,
 } from "./config/v2/librationConfig";
-import type { LayerEnableFlags } from "./config/appConfig";
 import { DEFAULT_DATA_CONFIG, DEMO_TIME_SPEED_MAX } from "./config/appConfig";
 import type { LibrationConfigV2 } from "./config/v2/librationConfig";
 import { WORKING_V2_LOCAL_STORAGE_KEY } from "./config/v2/workingV2Persistence";
@@ -39,6 +38,11 @@ import {
 import { resolveCitiesForPins } from "./config/appConfig";
 import * as workingV2Commit from "./app/workingV2Commit";
 import type { LayerRegistry } from "./layers/LayerRegistry";
+import {
+  applyLayerEnablementToScene,
+  type SceneContentId,
+  isSceneLayerEnabled,
+} from "./config/v2/sceneConfig";
 
 const configSources = import.meta.glob<string>("./components/config/**/*.{ts,tsx}", {
   eager: true,
@@ -512,7 +516,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
       ["Lunar locus", "lunarLocus"],
       ["Solar eclipses", "solarEclipse"],
       ["Solar analemma (ground track)", "solarAnalemma"],
-    ] as const satisfies ReadonlyArray<readonly [string, keyof LayerEnableFlags]>,
+    ] as const satisfies ReadonlyArray<readonly [string, SceneContentId]>,
   )(
     "Layers tab: toggling %s updates working v2 and derived AppConfig",
     async (label, key) => {
@@ -532,14 +536,14 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
 
       render(<ConfigShell workingV2Ref={ref} updateConfig={updateConfig} />);
 
-      const before = ref.current!.layers[key];
+      const before = isSceneLayerEnabled(ref.current!.scene, key);
       const box = screen.getByRole("checkbox", { name: label }) as HTMLInputElement;
       expect(box.checked).toBe(before);
 
       await user.click(box);
 
-      expect(ref.current!.layers[key]).toBe(!before);
-      expect(derivedAppConfigRef.current.layers[key]).toBe(!before);
+      expect(isSceneLayerEnabled(ref.current!.scene, key)).toBe(!before);
+      expect(isSceneLayerEnabled(derivedAppConfigRef.current.scene, key)).toBe(!before);
       expect(v2ToAppConfig(ref.current!)).toEqual(derivedAppConfigRef.current);
     },
   );
@@ -1063,7 +1067,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
     const base = appConfigToV2(getActiveAppConfig());
     const working = normalizeLibrationConfig({
       ...base,
-      layers: { ...base.layers, sublunarMarker: false },
+      scene: applyLayerEnablementToScene(base.scene, { sublunarMarker: false }),
     });
     const ref: { current: LibrationConfigV2 | null } = { current: working };
     const derivedAppConfigRef = {
@@ -1094,7 +1098,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
     const base = appConfigToV2(getActiveAppConfig());
     const working = normalizeLibrationConfig({
       ...base,
-      layers: { ...base.layers, sublunarMarker: true },
+      scene: applyLayerEnablementToScene(base.scene, { sublunarMarker: true }),
     });
     const ref: { current: LibrationConfigV2 | null } = { current: working };
     const derivedAppConfigRef = {
@@ -1174,9 +1178,7 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
 
   it("Layers tab: toggling Grid through App updates the checkbox", async () => {
     const user = userEvent.setup();
-    const beforeGrid = normalizeLibrationConfig(
-      appConfigToV2(getActiveAppConfig()),
-    ).layers.grid;
+    const beforeGrid = isSceneLayerEnabled(getActiveAppConfig().scene, "grid");
     render(<App />);
     await user.click(screen.getByRole("button", { name: "Open configuration panel" }));
     const grid = screen.getByRole("checkbox", { name: "Grid" }) as HTMLInputElement;

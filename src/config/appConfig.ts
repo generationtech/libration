@@ -24,7 +24,7 @@ import { resolveEffectiveProductTextFontAssetId } from "./productTextFont.ts";
 import { TOP_CHROME_STYLE } from "./topChromeStyle.ts";
 import {
   type SceneConfig,
-  buildDefaultSceneConfigFromLayerFlags,
+  buildDefaultSceneConfig,
 } from "./v2/sceneConfig";
 
 export {
@@ -34,59 +34,6 @@ export {
 } from "./productFontConstants.ts";
 
 export type { SceneConfig } from "./v2/sceneConfig";
-
-/**
- * Explicit enable flags for composable scene layers. This module is the application
- * configuration source; layer modules remain unaware of it.
- */
-export interface LayerEnableFlags {
-  baseMap: boolean;
-  solarShading: boolean;
-  grid: boolean;
-  /** Phase 3: scene stack row for {@link SceneLayerInstance} `staticEquirectOverlay` (static raster URL in scene). */
-  staticEquirectOverlay: boolean;
-  /** Clouds v1: Model B global equirect IR-derived overlay (`globalCloudsIr` / `dynamicEquirectRaster`). */
-  globalCloudsIr: boolean;
-  /** DLC-2: Model B earthquake point features (`earthquakes` / `dynamicPointFeatures`). */
-  earthquakes: boolean;
-  /** DLC-3: Model B ISS orbital tracks (`orbitalTracks` / `dynamicTracks`). */
-  orbitalTracks: boolean;
-  /**
-   * Planetary sub-object points, ground tracks, and loci
-   * (scene product `planetaryObjects`). Default off.
-   */
-  planetaryObjects: boolean;
-  /**
-   * Milky Way zenith ribbon and optional Galactic-center altitude contours (scene product `milkyWay`). Default off.
-   */
-  milkyWay: boolean;
-  cityPins: boolean;
-  subsolarMarker: boolean;
-  sublunarMarker: boolean;
-  /**
-   * Geographic trajectory of the sublunar point around the canonical product time
-   * (scene product `sublunarGroundTrack`). Default off.
-   */
-  lunarGroundTrack: boolean;
-  /**
-   * Compact sublunar figure sampled once per mean lunar day over one orbital cycle
-   * (scene product `sublunarLocus`). Default off.
-   */
-  lunarLocus: boolean;
-  /**
-   * NASA-derived live solar eclipse footprint (scene product `solarEclipseLiveFootprint`).
-   * Default on: geography appears only while an event is relevant.
-   */
-  solarEclipse: boolean;
-  /**
-   * NASA-derived lunar eclipse overlay and Moon-glyph Earth-shadow
-   * (scene product `lunarEclipseVisibility`). Default on: event presentation
-   * appears only while an event is relevant.
-   */
-  lunarEclipse: boolean;
-  /** Year-long subsolar locus at the canonical UTC time-of-day (scene product `solarAnalemmaGroundTrack`). */
-  solarAnalemma: boolean;
-}
 
 /** Where the display chrome resolves its reference IANA timezone from. */
 export type DisplayTimeZoneConfig =
@@ -630,16 +577,8 @@ export const DEFAULT_DATA_CONFIG: DataConfig = {
  */
 export interface AppConfig {
   /**
-   * Legacy layer enablement flags (Phase 0 / migration and derived-runtime convenience).
-   *
-   * **Authoritative model:** {@link AppConfig.scene} is the source of truth for the stack. This
-   * field is populated for compatibility; {@link normalizeLibrationConfig} and v2↔app mapping
-   * reconcile it with `scene` so they stay aligned.
-   */
-  layers: LayerEnableFlags;
-  /**
-   * Authoritative scene model (projection, base map, ordered stack). {@link layers} is always
-   * derived from this in normalized v2 documents; kept on AppConfig for the runtime registry path.
+   * Authoritative scene model: projection, base map, ordered stack, and which layers are on.
+   * Read enablement with `isSceneLayerEnabled` (ADR 0039).
    */
   scene: SceneConfig;
   /**
@@ -672,29 +611,8 @@ export const DEFAULT_DISPLAY_TIME_CONFIG: DisplayTimeConfig = {
   topBandAnchor: { mode: "fixedCity", cityId: "city.knoxville" },
 };
 
-const DEFAULT_LAYER_ENABLE_FLAGS: LayerEnableFlags = {
-  baseMap: true,
-  solarShading: true,
-  grid: true,
-  staticEquirectOverlay: false,
-  globalCloudsIr: false,
-  earthquakes: false,
-  orbitalTracks: false,
-  planetaryObjects: false,
-  milkyWay: false,
-  cityPins: true,
-  subsolarMarker: true,
-  sublunarMarker: true,
-  lunarGroundTrack: false,
-  lunarLocus: false,
-  solarEclipse: true,
-  lunarEclipse: true,
-  solarAnalemma: false,
-};
-
 export const DEFAULT_APP_CONFIG: AppConfig = {
-  layers: { ...DEFAULT_LAYER_ENABLE_FLAGS },
-  scene: buildDefaultSceneConfigFromLayerFlags(DEFAULT_LAYER_ENABLE_FLAGS),
+  scene: buildDefaultSceneConfig(),
   visibleCityIds: ALL_REFERENCE_CITY_IDS,
   customPins: [],
   pinPresentation: DEFAULT_PIN_PRESENTATION,

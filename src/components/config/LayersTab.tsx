@@ -13,7 +13,6 @@
 
 import { useState, type ReactElement } from "react";
 import type { LibrationConfigV2 } from "../../config/v2/librationConfig";
-import type { LayerEnableFlags } from "../../config/appConfig";
 import {
   DEFAULT_BASE_MAP_PRESENTATION,
   DEFAULT_EMISSIVE_NIGHT_LIGHTS_PRESENTATION,
@@ -26,15 +25,13 @@ import {
   OVERLAY_READABILITY_LIFT_MULT_MIN,
   OVERLAY_READABILITY_VEIL_SCALE_MAX,
   OVERLAY_READABILITY_VEIL_SCALE_MIN,
-  applyLayerEnableFlagsToScene,
+  applyLayerEnablementToScene,
   applyLunarGroundTrackColorToScene,
   applyLunarGroundTrackExtentToScene,
   applyLunarLocusStrokeToScene,
   applySolarAnalemmaStrokeToScene,
   applySublunarMarkerAppearanceToScene,
-  buildDefaultSceneConfigFromLayerFlags,
   canonicalEquirectBaseMapIdForPersistence,
-  deriveLayerEnableFlagsFromScene,
   getBaseMapPresentationForMapId,
   lunarGroundTrackColorsFromScene,
   lunarGroundTrackExtentsFromScene,
@@ -48,6 +45,8 @@ import {
   type SceneConfig,
   type SceneOverlayReadabilityPerLayerPilotKey,
   type SceneOverlayReadabilityPresentationConfig,
+  type SceneContentId,
+  isSceneLayerEnabled,
 } from "../../config/v2/sceneConfig";
 import {
   ASTRONOMY_PATH_THICKNESS_IDS,
@@ -96,7 +95,7 @@ import {
   type CloudsProvenance,
 } from "../../lifecycle/cloudProvenance";
 
-const LIVE_LAYER_KEYS = new Set<keyof LayerEnableFlags>([
+const LIVE_LAYER_KEYS = new Set<SceneContentId>([
   "globalCloudsIr",
   "earthquakes",
   "orbitalTracks",
@@ -105,7 +104,7 @@ const LIVE_LAYER_KEYS = new Set<keyof LayerEnableFlags>([
 const LIVE_ONLY_HIDDEN_HINT =
   "Live-only data is hidden while viewing another product time.";
 
-const LAYER_KEYS: (keyof LayerEnableFlags)[] = [
+const LAYER_KEYS: SceneContentId[] = [
   "baseMap",
   "solarShading",
   "grid",
@@ -155,8 +154,8 @@ const EMISSIVE_NIGHT_LIGHTS_OPTIONS: {
   },
 ];
 
-function labelForLayer(key: keyof LayerEnableFlags): string {
-  const map: Record<keyof LayerEnableFlags, string> = {
+function labelForLayer(key: SceneContentId): string {
+  const map: Record<SceneContentId, string> = {
     baseMap: "Base map",
     solarShading: "Solar shading",
     grid: "Grid",
@@ -178,7 +177,7 @@ function labelForLayer(key: keyof LayerEnableFlags): string {
   return map[key];
 }
 
-function titleForLayer(key: keyof LayerEnableFlags): string | undefined {
+function titleForLayer(key: SceneContentId): string | undefined {
   if (key === "lunarGroundTrack") {
     return "Shows the geographic path of the point on Earth directly beneath the Moon around the current product time.";
   }
@@ -295,8 +294,7 @@ function OverlayReadabilityPerLayerPilotBlock(props: {
                   ? (e) => {
                       const readabilityVeilScale01 = Number(e.currentTarget.value);
                       updateConfig((draft) => {
-                        const baseScene =
-                          draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
+                        const baseScene = draft.scene;
                         draft.scene = {
                           ...baseScene,
                           overlayReadability: overlayReadabilityWithPerLayerPilotUpdate(
@@ -305,7 +303,6 @@ function OverlayReadabilityPerLayerPilotBlock(props: {
                             { ...curPilot(baseScene), readabilityVeilScale01 },
                           ),
                         };
-                        draft.layers = deriveLayerEnableFlagsFromScene(draft.scene!);
                       });
                     }
                   : undefined
@@ -342,8 +339,7 @@ function OverlayReadabilityPerLayerPilotBlock(props: {
                             )
                           : DEFAULT_SCENE_OVERLAY_READABILITY_PRESENTATION.readabilityVeilScale01;
                         updateConfig((draft) => {
-                          const baseScene =
-                            draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
+                          const baseScene = draft.scene;
                           draft.scene = {
                             ...baseScene,
                             overlayReadability: overlayReadabilityWithPerLayerPilotUpdate(
@@ -352,7 +348,6 @@ function OverlayReadabilityPerLayerPilotBlock(props: {
                               { ...curPilot(baseScene), readabilityVeilScale01 },
                             ),
                           };
-                          draft.layers = deriveLayerEnableFlagsFromScene(draft.scene!);
                         });
                       }
                     : undefined
@@ -389,8 +384,7 @@ function OverlayReadabilityPerLayerPilotBlock(props: {
                   ? (e) => {
                       const overlayLiftMultiplier01 = Number(e.currentTarget.value);
                       updateConfig((draft) => {
-                        const baseScene =
-                          draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
+                        const baseScene = draft.scene;
                         draft.scene = {
                           ...baseScene,
                           overlayReadability: overlayReadabilityWithPerLayerPilotUpdate(
@@ -399,7 +393,6 @@ function OverlayReadabilityPerLayerPilotBlock(props: {
                             { ...curPilot(baseScene), overlayLiftMultiplier01 },
                           ),
                         };
-                        draft.layers = deriveLayerEnableFlagsFromScene(draft.scene!);
                       });
                     }
                   : undefined
@@ -436,8 +429,7 @@ function OverlayReadabilityPerLayerPilotBlock(props: {
                             )
                           : DEFAULT_SCENE_OVERLAY_READABILITY_PRESENTATION.overlayLiftMultiplier01;
                         updateConfig((draft) => {
-                          const baseScene =
-                            draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
+                          const baseScene = draft.scene;
                           draft.scene = {
                             ...baseScene,
                             overlayReadability: overlayReadabilityWithPerLayerPilotUpdate(
@@ -446,7 +438,6 @@ function OverlayReadabilityPerLayerPilotBlock(props: {
                               { ...curPilot(baseScene), overlayLiftMultiplier01 },
                             ),
                           };
-                          draft.layers = deriveLayerEnableFlagsFromScene(draft.scene!);
                         });
                       }
                     : undefined
@@ -466,8 +457,7 @@ function OverlayReadabilityPerLayerPilotBlock(props: {
             mutable && updateConfig
               ? () => {
                   updateConfig((draft) => {
-                    const baseScene =
-                      draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
+                    const baseScene = draft.scene;
                     draft.scene = {
                       ...baseScene,
                       overlayReadability: overlayReadabilityWithPerLayerPilotUpdate(
@@ -476,7 +466,6 @@ function OverlayReadabilityPerLayerPilotBlock(props: {
                         { ...DEFAULT_SCENE_OVERLAY_READABILITY_PRESENTATION },
                       ),
                     };
-                    draft.layers = deriveLayerEnableFlagsFromScene(draft.scene!);
                   });
                 }
               : undefined
@@ -528,7 +517,7 @@ export function LayersTab({
   const [layersTopic, setLayersTopic] = useState<LayersTopicId>(DEFAULT_LAYERS_TOPIC);
   const mutable = Boolean(updateConfig);
 
-  const scene = config.scene ?? buildDefaultSceneConfigFromLayerFlags(config.layers);
+  const scene = config.scene;
   const lunarExtents = lunarGroundTrackExtentsFromScene(scene);
   const lunarColors = lunarGroundTrackColorsFromScene(scene);
   const moonAppearance = sublunarMarkerAppearanceFromScene(scene);
@@ -597,7 +586,7 @@ export function LayersTab({
               ? (canonicalId) => {
                   const id = canonicalEquirectBaseMapIdForPersistence(canonicalId);
                   updateConfig((draft) => {
-                    const baseScene = draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
+                    const baseScene = draft.scene;
                     const currentEffective = getBaseMapPresentationForMapId(
                       baseScene.baseMap.id,
                       baseScene.baseMap.presentationByMapId,
@@ -625,7 +614,6 @@ export function LayersTab({
                         ),
                       },
                     };
-                    draft.layers = deriveLayerEnableFlagsFromScene(draft.scene!);
                   });
                 }
               : undefined
@@ -634,7 +622,7 @@ export function LayersTab({
             mutable && updateConfig
               ? (next) => {
                   updateConfig((draft) => {
-                    const baseScene = draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
+                    const baseScene = draft.scene;
                     const nextByMapId = setBaseMapPresentationForMapId(
                       baseScene.baseMap.presentationByMapId,
                       baseScene.baseMap.id,
@@ -652,7 +640,6 @@ export function LayersTab({
                         ),
                       },
                     };
-                    draft.layers = deriveLayerEnableFlagsFromScene(draft.scene!);
                   });
                 }
               : undefined
@@ -678,8 +665,7 @@ export function LayersTab({
                 ? (e) => {
                     const mode = e.currentTarget.value as MoonlightPresentationMode;
                     updateConfig((draft) => {
-                      const baseScene =
-                        draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
+                      const baseScene = draft.scene;
                       draft.scene = {
                         ...baseScene,
                         illumination: {
@@ -687,7 +673,6 @@ export function LayersTab({
                           moonlight: { mode },
                         },
                       };
-                      draft.layers = deriveLayerEnableFlagsFromScene(draft.scene!);
                     });
                   }
                 : undefined
@@ -712,8 +697,7 @@ export function LayersTab({
                 ? (e) => {
                     const mode = e.currentTarget.value as EmissiveNightLightsPresentationMode;
                     updateConfig((draft) => {
-                      const baseScene =
-                        draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
+                      const baseScene = draft.scene;
                       draft.scene = {
                         ...baseScene,
                         illumination: {
@@ -724,7 +708,6 @@ export function LayersTab({
                           },
                         },
                       };
-                      draft.layers = deriveLayerEnableFlagsFromScene(draft.scene!);
                     });
                   }
                 : undefined
@@ -764,8 +747,7 @@ export function LayersTab({
                     ? (e) => {
                         const intensity = Number(e.currentTarget.value);
                         updateConfig((draft) => {
-                          const baseScene =
-                            draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
+                          const baseScene = draft.scene;
                           draft.scene = {
                             ...baseScene,
                             illumination: {
@@ -779,7 +761,6 @@ export function LayersTab({
                               },
                             },
                           };
-                          draft.layers = deriveLayerEnableFlagsFromScene(draft.scene!);
                         });
                       }
                     : undefined
@@ -816,8 +797,7 @@ export function LayersTab({
                               )
                             : DEFAULT_EMISSIVE_NIGHT_LIGHTS_PRESENTATION.intensity;
                           updateConfig((draft) => {
-                            const baseScene =
-                              draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
+                            const baseScene = draft.scene;
                             draft.scene = {
                               ...baseScene,
                               illumination: {
@@ -831,7 +811,6 @@ export function LayersTab({
                                 },
                               },
                             };
-                            draft.layers = deriveLayerEnableFlagsFromScene(draft.scene!);
                           });
                         }
                       : undefined
@@ -868,8 +847,7 @@ export function LayersTab({
                     ? (e) => {
                         const driverExponent = Number(e.currentTarget.value);
                         updateConfig((draft) => {
-                          const baseScene =
-                            draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
+                          const baseScene = draft.scene;
                           draft.scene = {
                             ...baseScene,
                             illumination: {
@@ -883,7 +861,6 @@ export function LayersTab({
                               },
                             },
                           };
-                          draft.layers = deriveLayerEnableFlagsFromScene(draft.scene!);
                         });
                       }
                     : undefined
@@ -920,8 +897,7 @@ export function LayersTab({
                               )
                             : DEFAULT_EMISSIVE_NIGHT_LIGHTS_PRESENTATION.driverExponent;
                           updateConfig((draft) => {
-                            const baseScene =
-                              draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
+                            const baseScene = draft.scene;
                             draft.scene = {
                               ...baseScene,
                               illumination: {
@@ -935,7 +911,6 @@ export function LayersTab({
                                 },
                               },
                             };
-                            draft.layers = deriveLayerEnableFlagsFromScene(draft.scene!);
                           });
                         }
                       : undefined
@@ -958,8 +933,7 @@ export function LayersTab({
               mutable && updateConfig
                 ? () => {
                     updateConfig((draft) => {
-                      const baseScene =
-                        draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
+                      const baseScene = draft.scene;
                       draft.scene = {
                         ...baseScene,
                         illumination: {
@@ -970,7 +944,6 @@ export function LayersTab({
                           },
                         },
                       };
-                      draft.layers = deriveLayerEnableFlagsFromScene(draft.scene!);
                     });
                   }
                 : undefined
@@ -1011,8 +984,7 @@ export function LayersTab({
                     ? (e) => {
                         const readabilityVeilScale01 = Number(e.currentTarget.value);
                         updateConfig((draft) => {
-                          const baseScene =
-                            draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
+                          const baseScene = draft.scene;
                           draft.scene = {
                             ...baseScene,
                             overlayReadability: {
@@ -1023,7 +995,6 @@ export function LayersTab({
                               },
                             },
                           };
-                          draft.layers = deriveLayerEnableFlagsFromScene(draft.scene!);
                         });
                       }
                     : undefined
@@ -1060,8 +1031,7 @@ export function LayersTab({
                               )
                             : DEFAULT_SCENE_OVERLAY_READABILITY_PRESENTATION.readabilityVeilScale01;
                           updateConfig((draft) => {
-                            const baseScene =
-                              draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
+                            const baseScene = draft.scene;
                             draft.scene = {
                               ...baseScene,
                               overlayReadability: {
@@ -1072,7 +1042,6 @@ export function LayersTab({
                                 },
                               },
                             };
-                            draft.layers = deriveLayerEnableFlagsFromScene(draft.scene!);
                           });
                         }
                       : undefined
@@ -1109,8 +1078,7 @@ export function LayersTab({
                     ? (e) => {
                         const overlayLiftMultiplier01 = Number(e.currentTarget.value);
                         updateConfig((draft) => {
-                          const baseScene =
-                            draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
+                          const baseScene = draft.scene;
                           draft.scene = {
                             ...baseScene,
                             overlayReadability: {
@@ -1121,7 +1089,6 @@ export function LayersTab({
                               },
                             },
                           };
-                          draft.layers = deriveLayerEnableFlagsFromScene(draft.scene!);
                         });
                       }
                     : undefined
@@ -1158,8 +1125,7 @@ export function LayersTab({
                               )
                             : DEFAULT_SCENE_OVERLAY_READABILITY_PRESENTATION.overlayLiftMultiplier01;
                           updateConfig((draft) => {
-                            const baseScene =
-                              draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
+                            const baseScene = draft.scene;
                             draft.scene = {
                               ...baseScene,
                               overlayReadability: {
@@ -1170,7 +1136,6 @@ export function LayersTab({
                                 },
                               },
                             };
-                            draft.layers = deriveLayerEnableFlagsFromScene(draft.scene!);
                           });
                         }
                       : undefined
@@ -1280,15 +1245,13 @@ export function LayersTab({
               mutable && updateConfig
                 ? () => {
                     updateConfig((draft) => {
-                      const baseScene =
-                        draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
+                      const baseScene = draft.scene;
                       draft.scene = {
                         ...baseScene,
                         overlayReadability: {
                           presentation: { ...DEFAULT_SCENE_OVERLAY_READABILITY_PRESENTATION },
                         },
                       };
-                      draft.layers = deriveLayerEnableFlagsFromScene(draft.scene!);
                     });
                   }
                 : undefined
@@ -1347,7 +1310,7 @@ export function LayersTab({
               <input
                 type="checkbox"
                 className="config-input config-input--checkbox"
-                checked={config.layers[key]}
+                checked={isSceneLayerEnabled(config.scene, key)}
                 readOnly={!mutable}
                 disabled={!mutable}
                 tabIndex={mutable ? 0 : -1}
@@ -1362,12 +1325,7 @@ export function LayersTab({
                     ? (e) => {
                         const checked = e.currentTarget.checked;
                         updateConfig((draft) => {
-                          const next: LayerEnableFlags = { ...draft.layers, [key]: checked };
-                          const baseScene =
-                            draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
-                          const scene = applyLayerEnableFlagsToScene(baseScene, next);
-                          draft.scene = scene;
-                          draft.layers = deriveLayerEnableFlagsFromScene(scene);
+                          draft.scene = applyLayerEnablementToScene(draft.scene, { [key]: checked });
                         });
                       }
                     : undefined
@@ -1402,14 +1360,12 @@ export function LayersTab({
                 ? (e) => {
                     const hours = Number(e.currentTarget.value);
                     updateConfig((draft) => {
-                      const baseScene =
-                        draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
+                      const baseScene = draft.scene;
                       draft.scene = applyLunarGroundTrackExtentToScene(
                         baseScene,
                         "pastHours",
                         hours,
                       );
-                      draft.layers = deriveLayerEnableFlagsFromScene(draft.scene);
                     });
                   }
                 : undefined
@@ -1434,14 +1390,12 @@ export function LayersTab({
                 ? (e) => {
                     const hours = Number(e.currentTarget.value);
                     updateConfig((draft) => {
-                      const baseScene =
-                        draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
+                      const baseScene = draft.scene;
                       draft.scene = applyLunarGroundTrackExtentToScene(
                         baseScene,
                         "futureHours",
                         hours,
                       );
-                      draft.layers = deriveLayerEnableFlagsFromScene(draft.scene);
                     });
                   }
                 : undefined
@@ -1467,14 +1421,12 @@ export function LayersTab({
                 ? (e) => {
                     const color = e.currentTarget.value;
                     updateConfig((draft) => {
-                      const baseScene =
-                        draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
+                      const baseScene = draft.scene;
                       draft.scene = applyLunarGroundTrackColorToScene(
                         baseScene,
                         "pastColor",
                         color,
                       );
-                      draft.layers = deriveLayerEnableFlagsFromScene(draft.scene);
                     });
                   }
                 : undefined
@@ -1494,14 +1446,12 @@ export function LayersTab({
                 ? (e) => {
                     const color = e.currentTarget.value;
                     updateConfig((draft) => {
-                      const baseScene =
-                        draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
+                      const baseScene = draft.scene;
                       draft.scene = applyLunarGroundTrackColorToScene(
                         baseScene,
                         "futureColor",
                         color,
                       );
-                      draft.layers = deriveLayerEnableFlagsFromScene(draft.scene);
                     });
                   }
                 : undefined
@@ -1565,10 +1515,7 @@ export function LayersTab({
                 ? (e) => {
                     const size = e.currentTarget.value as SublunarMarkerSizeId;
                     updateConfig((draft) => {
-                      const baseScene =
-                        draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
-                      draft.scene = applySublunarMarkerAppearanceToScene(baseScene, { size });
-                      draft.layers = deriveLayerEnableFlagsFromScene(draft.scene);
+                      draft.scene = applySublunarMarkerAppearanceToScene(draft.scene, { size });
                     });
                   }
                 : undefined
@@ -1596,12 +1543,9 @@ export function LayersTab({
                 ? (e) => {
                     const librationEnabled = e.currentTarget.checked;
                     updateConfig((draft) => {
-                      const baseScene =
-                        draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
-                      draft.scene = applySublunarMarkerAppearanceToScene(baseScene, {
+                      draft.scene = applySublunarMarkerAppearanceToScene(draft.scene, {
                         librationEnabled,
                       });
-                      draft.layers = deriveLayerEnableFlagsFromScene(draft.scene);
                     });
                   }
                 : undefined
@@ -1620,12 +1564,9 @@ export function LayersTab({
                 ? (e) => {
                     const librationStyle = e.currentTarget.value as LibrationIndicatorStyleId;
                     updateConfig((draft) => {
-                      const baseScene =
-                        draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
-                      draft.scene = applySublunarMarkerAppearanceToScene(baseScene, {
+                      draft.scene = applySublunarMarkerAppearanceToScene(draft.scene, {
                         librationStyle,
                       });
-                      draft.layers = deriveLayerEnableFlagsFromScene(draft.scene);
                     });
                   }
                 : undefined
@@ -1654,12 +1595,9 @@ export function LayersTab({
                 ? (e) => {
                     const librationOrientation = e.currentTarget.value as LibrationOrientationId;
                     updateConfig((draft) => {
-                      const baseScene =
-                        draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
-                      draft.scene = applySublunarMarkerAppearanceToScene(baseScene, {
+                      draft.scene = applySublunarMarkerAppearanceToScene(draft.scene, {
                         librationOrientation,
                       });
-                      draft.layers = deriveLayerEnableFlagsFromScene(draft.scene);
                     });
                   }
                 : undefined
@@ -1687,12 +1625,9 @@ export function LayersTab({
                 ? (e) => {
                     const librationUseReferenceCity = e.currentTarget.checked;
                     updateConfig((draft) => {
-                      const baseScene =
-                        draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
-                      draft.scene = applySublunarMarkerAppearanceToScene(baseScene, {
+                      draft.scene = applySublunarMarkerAppearanceToScene(draft.scene, {
                         librationUseReferenceCity,
                       });
-                      draft.layers = deriveLayerEnableFlagsFromScene(draft.scene);
                     });
                   }
                 : undefined
@@ -1712,12 +1647,9 @@ export function LayersTab({
                 ? (e) => {
                     const librationColor = e.currentTarget.value;
                     updateConfig((draft) => {
-                      const baseScene =
-                        draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
-                      draft.scene = applySublunarMarkerAppearanceToScene(baseScene, {
+                      draft.scene = applySublunarMarkerAppearanceToScene(draft.scene, {
                         librationColor,
                       });
-                      draft.layers = deriveLayerEnableFlagsFromScene(draft.scene);
                     });
                   }
                 : undefined
@@ -1736,12 +1668,9 @@ export function LayersTab({
                 ? (e) => {
                     const librationThickness = e.currentTarget.value as LibrationThicknessId;
                     updateConfig((draft) => {
-                      const baseScene =
-                        draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
-                      draft.scene = applySublunarMarkerAppearanceToScene(baseScene, {
+                      draft.scene = applySublunarMarkerAppearanceToScene(draft.scene, {
                         librationThickness,
                       });
-                      draft.layers = deriveLayerEnableFlagsFromScene(draft.scene);
                     });
                   }
                 : undefined
@@ -1766,12 +1695,9 @@ export function LayersTab({
                 ? (e) => {
                     const librationMotionScale = e.currentTarget.value as LibrationMotionScaleId;
                     updateConfig((draft) => {
-                      const baseScene =
-                        draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
-                      draft.scene = applySublunarMarkerAppearanceToScene(baseScene, {
+                      draft.scene = applySublunarMarkerAppearanceToScene(draft.scene, {
                         librationMotionScale,
                       });
-                      draft.layers = deriveLayerEnableFlagsFromScene(draft.scene);
                     });
                   }
                 : undefined
@@ -1801,10 +1727,7 @@ export function LayersTab({
                 ? (e) => {
                     const strokeColor = e.currentTarget.value;
                     updateConfig((draft) => {
-                      const baseScene =
-                        draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
-                      draft.scene = applyLunarLocusStrokeToScene(baseScene, { strokeColor });
-                      draft.layers = deriveLayerEnableFlagsFromScene(draft.scene);
+                      draft.scene = applyLunarLocusStrokeToScene(draft.scene, { strokeColor });
                     });
                   }
                 : undefined
@@ -1823,10 +1746,7 @@ export function LayersTab({
                 ? (e) => {
                     const strokeThickness = e.currentTarget.value as AstronomyPathThicknessId;
                     updateConfig((draft) => {
-                      const baseScene =
-                        draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
-                      draft.scene = applyLunarLocusStrokeToScene(baseScene, { strokeThickness });
-                      draft.layers = deriveLayerEnableFlagsFromScene(draft.scene);
+                      draft.scene = applyLunarLocusStrokeToScene(draft.scene, { strokeThickness });
                     });
                   }
                 : undefined
@@ -1852,10 +1772,7 @@ export function LayersTab({
                 ? (e) => {
                     const strokeColor = e.currentTarget.value;
                     updateConfig((draft) => {
-                      const baseScene =
-                        draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
-                      draft.scene = applySolarAnalemmaStrokeToScene(baseScene, { strokeColor });
-                      draft.layers = deriveLayerEnableFlagsFromScene(draft.scene);
+                      draft.scene = applySolarAnalemmaStrokeToScene(draft.scene, { strokeColor });
                     });
                   }
                 : undefined
@@ -1874,10 +1791,7 @@ export function LayersTab({
                 ? (e) => {
                     const strokeThickness = e.currentTarget.value as AstronomyPathThicknessId;
                     updateConfig((draft) => {
-                      const baseScene =
-                        draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
-                      draft.scene = applySolarAnalemmaStrokeToScene(baseScene, { strokeThickness });
-                      draft.layers = deriveLayerEnableFlagsFromScene(draft.scene);
+                      draft.scene = applySolarAnalemmaStrokeToScene(draft.scene, { strokeThickness });
                     });
                   }
                 : undefined

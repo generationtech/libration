@@ -42,8 +42,6 @@ Not a defect list. These are places where the code is doing something subtle for
 
 **Backend layer-type dispatch.** The Canvas backend routes by `LayerType`. A missing dispatch arm is silent: the layer computes state, emits nothing, and nothing appears. A new layer type needs a dispatch arm and a test at the backend boundary.
 
-**The legacy layer-flag surface** ([configuration](implementation/configuration-and-ui.md#the-transitional-legacy-flag-surface)). Transitional and still read. Neither extend it nor delete it casually.
-
 
 ## Module map
 

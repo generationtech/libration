@@ -19,7 +19,7 @@ import {
   resolvedBottomTimeStackSizeMultiplier,
 } from "./appConfig";
 import { cloneEventPlayback } from "../core/eventPlayback/eventPlaybackConfig";
-import { buildDefaultSceneConfigFromLayerFlags, cloneSceneConfig } from "./v2/sceneConfig";
+import { buildDefaultSceneConfig, cloneSceneConfig } from "./v2/sceneConfig";
 
 /**
  * Named display presets are code-defined {@link AppConfig} compositions.
@@ -63,7 +63,6 @@ function cloneConfig(config: AppConfig): AppConfig {
   const g = config.geography;
   const dcl = config.displayChromeLayout;
   return {
-    layers: { ...config.layers },
     scene: cloneSceneConfig(config.scene),
     visibleCityIds: [...config.visibleCityIds],
     customPins: config.customPins.map((p) => ({ ...p })),
@@ -150,8 +149,9 @@ export const DISPLAY_PRESETS: Record<DisplayPresetId, AppConfig> = {
    * Time-of-day is shown in display chrome (top strip and bottom HUD), not as map overlay clocks.
    * {@link AppConfig.visibleCityIds} is empty because city pins are off.
    */
-  minimal: (() => {
-    const layers = {
+  minimal: {
+    ...cloneConfig(DEFAULT_APP_CONFIG),
+    scene: buildDefaultSceneConfig({
       baseMap: true,
       solarShading: true,
       grid: false,
@@ -169,21 +169,17 @@ export const DISPLAY_PRESETS: Record<DisplayPresetId, AppConfig> = {
       solarEclipse: false,
       lunarEclipse: false,
       solarAnalemma: false,
-    } as const;
-    return {
-      ...cloneConfig(DEFAULT_APP_CONFIG),
-      layers: { ...layers },
-      scene: buildDefaultSceneConfigFromLayerFlags({ ...layers }),
-      visibleCityIds: [],
-    };
-  })(),
+    }),
+    visibleCityIds: [],
+  },
 
   /**
    * Celestial emphasis: base map, shading, grid, subsolar and sublunar markers; no city pins.
    * {@link AppConfig.visibleCityIds} is empty because city pins are off.
    */
-  celestial: (() => {
-    const layers = {
+  celestial: {
+    ...cloneConfig(DEFAULT_APP_CONFIG),
+    scene: buildDefaultSceneConfig({
       baseMap: true,
       solarShading: true,
       grid: true,
@@ -201,21 +197,17 @@ export const DISPLAY_PRESETS: Record<DisplayPresetId, AppConfig> = {
       solarEclipse: false,
       lunarEclipse: false,
       solarAnalemma: false,
-    } as const;
-    return {
-      ...cloneConfig(DEFAULT_APP_CONFIG),
-      layers: { ...layers },
-      scene: buildDefaultSceneConfigFromLayerFlags({ ...layers }),
-      visibleCityIds: [],
-    };
-  })(),
+    }),
+    visibleCityIds: [],
+  },
 
   /**
    * Map plus a small curated set of reference-city pins only: no day/night shading, grid, or celestial markers.
    * Uses {@link FEATURED_REFERENCE_CITY_IDS} (not the full reference list).
    */
-  featuredCities: (() => {
-    const layers = {
+  featuredCities: {
+    ...cloneConfig(DEFAULT_APP_CONFIG),
+    scene: buildDefaultSceneConfig({
       baseMap: true,
       solarShading: false,
       grid: false,
@@ -233,14 +225,9 @@ export const DISPLAY_PRESETS: Record<DisplayPresetId, AppConfig> = {
       solarEclipse: false,
       lunarEclipse: false,
       solarAnalemma: false,
-    } as const;
-    return {
-      ...cloneConfig(DEFAULT_APP_CONFIG),
-      layers: { ...layers },
-      scene: buildDefaultSceneConfigFromLayerFlags({ ...layers }),
-      visibleCityIds: [...FEATURED_REFERENCE_CITY_IDS],
-    };
-  })(),
+    }),
+    visibleCityIds: [...FEATURED_REFERENCE_CITY_IDS],
+  },
 };
 
 /**

@@ -15,9 +15,8 @@ import type { ReactElement } from "react";
 import type { LibrationConfigV2 } from "../../config/v2/librationConfig";
 import {
   applyEarthquakePresentationToScene,
-  buildDefaultSceneConfigFromLayerFlags,
-  deriveLayerEnableFlagsFromScene,
   earthquakePresentationFromScene,
+  isSceneLayerEnabled,
 } from "../../config/v2/sceneConfig";
 import {
   EARTHQUAKE_LABEL_MIN_MAGNITUDE_IDS,
@@ -48,9 +47,8 @@ function patchScene(
     return;
   }
   updateConfig((draft) => {
-    const baseScene = draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
+    const baseScene = draft.scene;
     draft.scene = mutate(baseScene);
-    draft.layers = deriveLayerEnableFlagsFromScene(draft.scene);
   });
 }
 
@@ -69,7 +67,7 @@ export function EarthquakesSection(props: {
     productTimeLiveEnough,
   } = props;
   const mutable = Boolean(updateConfig);
-  const scene = config.scene ?? buildDefaultSceneConfigFromLayerFlags(config.layers);
+  const scene = config.scene;
   const pres = earthquakePresentationFromScene(scene);
 
   const apply = (patch: Partial<EarthquakePresentation>): void => {
@@ -218,7 +216,7 @@ export function EarthquakesSection(props: {
         <p className="config-section__hint" data-testid="earthquake-topic-status">
           {statusText}
         </p>
-      ) : config.layers.earthquakes && productTimeLiveEnough === false ? (
+      ) : isSceneLayerEnabled(config.scene, "earthquakes") && productTimeLiveEnough === false ? (
         <p className="config-section__hint" data-testid="earthquake-topic-status">
           Live-only data is hidden while viewing another product time.
         </p>

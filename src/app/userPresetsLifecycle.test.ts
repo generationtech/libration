@@ -33,6 +33,7 @@ import {
   renamePreset,
   saveCurrentAsPreset,
 } from "./userPresetsLifecycle";
+import { applyLayerEnablementToScene, isSceneLayerEnabled } from "../config/v2/sceneConfig";
 
 function makeMemoryStorage(): Storage {
   const m = new Map<string, string>();
@@ -80,7 +81,7 @@ describe("userPresetsLifecycle", () => {
     const baseA = normalizeLibrationConfig(appConfigToV2(displayPresets.getActiveAppConfig()));
     const baseB = normalizeLibrationConfig({
       ...baseA,
-      layers: { ...baseA.layers, grid: !baseA.layers.grid },
+      scene: applyLayerEnablementToScene(baseA.scene, { grid: !isSceneLayerEnabled(baseA.scene, "grid") }),
     });
     const entry = createUserPresetEntry("snap", baseB);
     saveUserPresets(storage, [entry]);
@@ -100,8 +101,8 @@ describe("userPresetsLifecycle", () => {
     expect(spy).not.toHaveBeenCalled();
     spy.mockRestore();
 
-    expect(workingV2Ref.current!.layers.grid).toBe(baseB.layers.grid);
-    expect(derivedAppConfigRef.current.layers.grid).toBe(baseB.layers.grid);
+    expect(isSceneLayerEnabled(workingV2Ref.current!.scene, "grid")).toBe(isSceneLayerEnabled(baseB.scene, "grid"));
+    expect(isSceneLayerEnabled(derivedAppConfigRef.current.scene, "grid")).toBe(isSceneLayerEnabled(baseB.scene, "grid"));
 
     const rawWorking = storage.getItem(WORKING_V2_LOCAL_STORAGE_KEY);
     expect(rawWorking).not.toBeNull();

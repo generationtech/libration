@@ -58,6 +58,7 @@ import {
   getActiveRingCalibration,
   setDevRingCalibrationOverride,
 } from "../lifecycle/cloudIrInterpretation";
+import { isSceneLayerEnabled } from "../config/v2/sceneConfig";
 
 function makeMemoryStorage(): Storage {
   const m = new Map<string, string>();
@@ -244,9 +245,9 @@ describe("resolveVisualScenarioSession", () => {
     });
     expect(applied.kind).toBe("applied");
     if (applied.kind !== "applied") return;
-    expect(applied.config.layers.globalCloudsIr).toBe(false);
-    expect(applied.config.layers.earthquakes).toBe(false);
-    expect(applied.config.layers.orbitalTracks).toBe(false);
+    expect(isSceneLayerEnabled(applied.config.scene, "globalCloudsIr")).toBe(false);
+    expect(isSceneLayerEnabled(applied.config.scene, "earthquakes")).toBe(false);
+    expect(isSceneLayerEnabled(applied.config.scene, "orbitalTracks")).toBe(false);
     expect(applied.config.scene?.illumination.cloudParticipation.mode).toBe("off");
   });
 
@@ -278,11 +279,11 @@ describe("resolveVisualScenarioSession", () => {
       expect(session.config.data.mode).toBe("demo");
       expect(session.config.data.demoTime.enabled).toBe(true);
       expect(session.config.data.demoTime.startIsoUtc).toBe(VISUAL_SCENARIO_UTC[id]);
-      expect(session.config.layers.globalCloudsIr).toBe(id === "clouds");
-      expect(session.config.layers.earthquakes).toBe(id === "earthquake-presentation");
-      expect(session.config.layers.orbitalTracks).toBe(id === "iss-presentation");
-      expect(session.config.layers.planetaryObjects).toBe(id === "planetary-objects");
-      expect(session.config.layers.milkyWay).toBe(id === "milky-way");
+      expect(isSceneLayerEnabled(session.config.scene, "globalCloudsIr")).toBe(id === "clouds");
+      expect(isSceneLayerEnabled(session.config.scene, "earthquakes")).toBe(id === "earthquake-presentation");
+      expect(isSceneLayerEnabled(session.config.scene, "orbitalTracks")).toBe(id === "iss-presentation");
+      expect(isSceneLayerEnabled(session.config.scene, "planetaryObjects")).toBe(id === "planetary-objects");
+      expect(isSceneLayerEnabled(session.config.scene, "milkyWay")).toBe(id === "milky-way");
       expect(session.config.scene?.illumination.cloudParticipation.mode).toBe("off");
     }
   });
@@ -290,21 +291,21 @@ describe("resolveVisualScenarioSession", () => {
   it("uses factory defaults plus paused demo time for baseline", () => {
     const config = VISUAL_SCENARIOS.baseline.buildConfig();
     expect(config.data.demoTime.startIsoUtc).toBe(DEFAULT_DEMO_TIME_START_ISO_UTC);
-    expect(config.layers.solarShading).toBe(true);
-    expect(config.layers.grid).toBe(true);
-    expect(config.layers.cityPins).toBe(true);
-    expect(config.layers.solarAnalemma).toBe(false);
-    expect(config.layers.lunarGroundTrack).toBe(false);
+    expect(isSceneLayerEnabled(config.scene, "solarShading")).toBe(true);
+    expect(isSceneLayerEnabled(config.scene, "grid")).toBe(true);
+    expect(isSceneLayerEnabled(config.scene, "cityPins")).toBe(true);
+    expect(isSceneLayerEnabled(config.scene, "solarAnalemma")).toBe(false);
+    expect(isSceneLayerEnabled(config.scene, "lunarGroundTrack")).toBe(false);
   });
 
   it("keeps solar shading on for terminator and night", () => {
-    expect(VISUAL_SCENARIOS.terminator.buildConfig().layers.solarShading).toBe(true);
-    expect(VISUAL_SCENARIOS.night.buildConfig().layers.solarShading).toBe(true);
+    expect(isSceneLayerEnabled(VISUAL_SCENARIOS.terminator.buildConfig().scene, "solarShading")).toBe(true);
+    expect(isSceneLayerEnabled(VISUAL_SCENARIOS.night.buildConfig().scene, "solarShading")).toBe(true);
   });
 
   it("seeds twilight-presentation at the near-new-Moon Knoxville case by default", () => {
     const config = VISUAL_SCENARIOS["twilight-presentation"].buildConfig();
-    expect(config.layers.solarShading).toBe(true);
+    expect(isSceneLayerEnabled(config.scene, "solarShading")).toBe(true);
     expect(config.data.demoTime.startIsoUtc).toBe(TWILIGHT_PRESENTATION_CASE_UTC.c);
     expect(config.chrome.displayTime.topBandAnchor).toEqual({
       mode: "fixedCity",
@@ -335,16 +336,16 @@ describe("resolveVisualScenarioSession", () => {
   it("selects the Köppen climate substrate and analemma for readability", () => {
     const config = VISUAL_SCENARIOS.readability.buildConfig();
     expect(config.scene?.baseMap.id).toBe(READABILITY_BASE_MAP_ID);
-    expect(config.layers.solarAnalemma).toBe(true);
-    expect(config.layers.grid).toBe(true);
-    expect(config.layers.cityPins).toBe(true);
+    expect(isSceneLayerEnabled(config.scene, "solarAnalemma")).toBe(true);
+    expect(isSceneLayerEnabled(config.scene, "grid")).toBe(true);
+    expect(isSceneLayerEnabled(config.scene, "cityPins")).toBe(true);
   });
 
   it("enables the lunar ground track with the Moon marker and without the analemma", () => {
     const config = VISUAL_SCENARIOS["lunar-track"].buildConfig();
-    expect(config.layers.lunarGroundTrack).toBe(true);
-    expect(config.layers.sublunarMarker).toBe(true);
-    expect(config.layers.solarAnalemma).toBe(false);
+    expect(isSceneLayerEnabled(config.scene, "lunarGroundTrack")).toBe(true);
+    expect(isSceneLayerEnabled(config.scene, "sublunarMarker")).toBe(true);
+    expect(isSceneLayerEnabled(config.scene, "solarAnalemma")).toBe(false);
     expect(config.data.demoTime.startIsoUtc).toBe(VISUAL_SCENARIO_UTC["lunar-track"]);
     const row = config.scene?.layers.find((l) => l.id === "lunarGroundTrack");
     expect(row?.enabled).toBe(true);
@@ -356,10 +357,10 @@ describe("resolveVisualScenarioSession", () => {
 
   it("enables ISS presentation scenario with orbitalTracks on and no other live feeds", () => {
     const config = VISUAL_SCENARIOS["iss-presentation"].buildConfig();
-    expect(config.layers.orbitalTracks).toBe(true);
-    expect(config.layers.globalCloudsIr).toBe(false);
-    expect(config.layers.earthquakes).toBe(false);
-    expect(config.layers.solarShading).toBe(true);
+    expect(isSceneLayerEnabled(config.scene, "orbitalTracks")).toBe(true);
+    expect(isSceneLayerEnabled(config.scene, "globalCloudsIr")).toBe(false);
+    expect(isSceneLayerEnabled(config.scene, "earthquakes")).toBe(false);
+    expect(isSceneLayerEnabled(config.scene, "solarShading")).toBe(true);
     expect(config.data.demoTime.startIsoUtc).toBe(VISUAL_SCENARIO_UTC["iss-presentation"]);
     const row = config.scene?.layers.find((l) => l.id === "orbitalTracks");
     expect(row?.enabled).toBe(true);
@@ -367,10 +368,10 @@ describe("resolveVisualScenarioSession", () => {
 
   it("enables planetary objects with all bodies on and no live feeds", () => {
     const config = VISUAL_SCENARIOS["planetary-objects"].buildConfig();
-    expect(config.layers.planetaryObjects).toBe(true);
-    expect(config.layers.orbitalTracks).toBe(false);
-    expect(config.layers.globalCloudsIr).toBe(false);
-    expect(config.layers.earthquakes).toBe(false);
+    expect(isSceneLayerEnabled(config.scene, "planetaryObjects")).toBe(true);
+    expect(isSceneLayerEnabled(config.scene, "orbitalTracks")).toBe(false);
+    expect(isSceneLayerEnabled(config.scene, "globalCloudsIr")).toBe(false);
+    expect(isSceneLayerEnabled(config.scene, "earthquakes")).toBe(false);
     expect(config.data.demoTime.startIsoUtc).toBe(VISUAL_SCENARIO_UTC["planetary-objects"]);
     const row = config.scene?.layers.find((l) => l.id === "planetaryObjects");
     expect(row?.enabled).toBe(true);
@@ -382,11 +383,11 @@ describe("resolveVisualScenarioSession", () => {
 
   it("enables Milky Way with factory presentation and no live feeds", () => {
     const config = VISUAL_SCENARIOS["milky-way"].buildConfig();
-    expect(config.layers.milkyWay).toBe(true);
-    expect(config.layers.planetaryObjects).toBe(false);
-    expect(config.layers.orbitalTracks).toBe(false);
-    expect(config.layers.globalCloudsIr).toBe(false);
-    expect(config.layers.earthquakes).toBe(false);
+    expect(isSceneLayerEnabled(config.scene, "milkyWay")).toBe(true);
+    expect(isSceneLayerEnabled(config.scene, "planetaryObjects")).toBe(false);
+    expect(isSceneLayerEnabled(config.scene, "orbitalTracks")).toBe(false);
+    expect(isSceneLayerEnabled(config.scene, "globalCloudsIr")).toBe(false);
+    expect(isSceneLayerEnabled(config.scene, "earthquakes")).toBe(false);
     expect(config.data.demoTime.startIsoUtc).toBe(VISUAL_SCENARIO_UTC["milky-way"]);
     const row = config.scene?.layers.find((l) => l.id === "milkyWay");
     expect(row?.enabled).toBe(true);
@@ -435,7 +436,7 @@ describe("resolveVisualScenarioSession", () => {
     expect(session.kind).toBe("applied");
     if (session.kind !== "applied") return;
     expect(session.id).toBe("earthquake-presentation");
-    expect(session.config.layers.earthquakes).toBe(true);
+    expect(isSceneLayerEnabled(session.config.scene, "earthquakes")).toBe(true);
     expect(session.config.data.demoTime.startIsoUtc).toBe(
       VISUAL_SCENARIO_UTC["earthquake-presentation"],
     );
@@ -462,7 +463,7 @@ describe("resolveVisualScenarioSession", () => {
     expect(session.kind).toBe("applied");
     if (session.kind !== "applied") return;
     expect(session.id).toBe("clouds");
-    expect(session.config.layers.globalCloudsIr).toBe(true);
+    expect(isSceneLayerEnabled(session.config.scene, "globalCloudsIr")).toBe(true);
     expect(session.config.data.demoTime.startIsoUtc).toBe(VISUAL_SCENARIO_UTC.clouds);
     const stub = {
       productInstantMs: Date.parse(VISUAL_SCENARIO_UTC.clouds),
@@ -484,10 +485,10 @@ describe("resolveVisualScenarioSession", () => {
 
   it("seeds moon-libration with the production Moon glyph and libration on by default", () => {
     const config = VISUAL_SCENARIOS["moon-libration"].buildConfig();
-    expect(config.layers.sublunarMarker).toBe(true);
-    expect(config.layers.lunarLocus).toBe(false);
-    expect(config.layers.solarAnalemma).toBe(false);
-    expect(config.layers.cityPins).toBe(false);
+    expect(isSceneLayerEnabled(config.scene, "sublunarMarker")).toBe(true);
+    expect(isSceneLayerEnabled(config.scene, "lunarLocus")).toBe(false);
+    expect(isSceneLayerEnabled(config.scene, "solarAnalemma")).toBe(false);
+    expect(isSceneLayerEnabled(config.scene, "cityPins")).toBe(false);
     expect(config.data.demoTime.startIsoUtc).toBe(VISUAL_SCENARIO_UTC["moon-libration"]);
     const row = config.scene?.layers.find((l) => l.id === "sublunarMarker");
     expect(row?.source.kind === "derived" ? row.source.parameters?.librationEnabled : undefined).toBe(true);
@@ -565,13 +566,13 @@ describe("resolveVisualScenarioSession", () => {
       "solar-eclipse-dateline",
     ] as const) {
       const config = VISUAL_SCENARIOS[id].buildConfig();
-      expect(config.layers.solarEclipse).toBe(true);
-      expect(config.layers.solarShading).toBe(true);
-      expect(config.layers.subsolarMarker).toBe(true);
-      expect(config.layers.sublunarMarker).toBe(true);
-      expect(config.layers.lunarGroundTrack).toBe(false);
-      expect(config.layers.lunarLocus).toBe(false);
-      expect(config.layers.solarAnalemma).toBe(false);
+      expect(isSceneLayerEnabled(config.scene, "solarEclipse")).toBe(true);
+      expect(isSceneLayerEnabled(config.scene, "solarShading")).toBe(true);
+      expect(isSceneLayerEnabled(config.scene, "subsolarMarker")).toBe(true);
+      expect(isSceneLayerEnabled(config.scene, "sublunarMarker")).toBe(true);
+      expect(isSceneLayerEnabled(config.scene, "lunarGroundTrack")).toBe(false);
+      expect(isSceneLayerEnabled(config.scene, "lunarLocus")).toBe(false);
+      expect(isSceneLayerEnabled(config.scene, "solarAnalemma")).toBe(false);
       expect(config.data.demoTime.startIsoUtc).toBe(VISUAL_SCENARIO_UTC[id]);
       const row = config.scene?.layers.find((l) => l.id === "solarEclipse");
       expect(row?.enabled).toBe(true);
@@ -585,7 +586,7 @@ describe("resolveVisualScenarioSession", () => {
 
   it("seeds forecast scenarios with a production overlay several days before NASA events", () => {
     const total = VISUAL_SCENARIOS["solar-eclipse-forecast"].buildConfig();
-    expect(total.layers.solarEclipse).toBe(true);
+    expect(isSceneLayerEnabled(total.scene, "solarEclipse")).toBe(true);
     expect(total.data.demoTime.startIsoUtc).toBe("2024-04-03T18:00:00.000Z");
     const totalRow = total.scene?.layers.find((l) => l.id === "solarEclipse");
     expect(totalRow?.source.kind === "derived" ? totalRow.source.parameters?.forecastHorizonDays : undefined).toBe(
@@ -608,7 +609,7 @@ describe("resolveVisualScenarioSession", () => {
 
   it("seeds lunar-eclipse-forecast-total several days before the 2022 total", () => {
     const config = VISUAL_SCENARIOS["lunar-eclipse-forecast-total"].buildConfig();
-    expect(config.layers.lunarEclipse).toBe(true);
+    expect(isSceneLayerEnabled(config.scene, "lunarEclipse")).toBe(true);
     expect(config.data.demoTime.startIsoUtc).toBe("2022-05-13T04:00:00.000Z");
     const row = config.scene?.layers.find((l) => l.id === "lunarEclipse");
     expect(row?.source.kind === "derived" ? row.source.parameters?.forecastHorizonDays : undefined).toBe(
@@ -636,7 +637,7 @@ describe("resolveVisualScenarioSession", () => {
     if (partial.kind === "applied") {
       expect(partial.startIsoUtc).toBe("2022-05-16T02:50:00.000Z");
       expect(partial.config.data.demoTime.startIsoUtc).toBe("2022-05-16T02:50:00.000Z");
-      expect(partial.config.layers.lunarEclipse).toBe(true);
+      expect(isSceneLayerEnabled(partial.config.scene, "lunarEclipse")).toBe(true);
     }
     const pre = resolveVisualScenarioSession({
       isDev: true,
@@ -650,7 +651,7 @@ describe("resolveVisualScenarioSession", () => {
 
   it("seeds solar-eclipse-2017 with a 7-day horizon and showcase presentation", () => {
     const config = VISUAL_SCENARIOS["solar-eclipse-2017"].buildConfig();
-    expect(config.layers.solarEclipse).toBe(true);
+    expect(isSceneLayerEnabled(config.scene, "solarEclipse")).toBe(true);
     expect(config.data.demoTime.startIsoUtc).toBe("2017-08-21T18:25:29.700Z");
     const row = config.scene?.layers.find((l) => l.id === "solarEclipse");
     expect(row?.source.kind === "derived" ? row.source.parameters?.forecastHorizonDays : undefined).toBe(
@@ -725,11 +726,11 @@ describe("resolveVisualScenarioSession", () => {
   it("seeds lunar eclipse scenarios with the production overlay at NASA fixture UTCs", () => {
     for (const id of ["lunar-eclipse-total", "lunar-eclipse-partial", "lunar-eclipse-horizon"] as const) {
       const config = VISUAL_SCENARIOS[id].buildConfig();
-      expect(config.layers.lunarEclipse).toBe(true);
-      expect(config.layers.sublunarMarker).toBe(true);
-      expect(config.layers.subsolarMarker).toBe(true);
-      expect(config.layers.solarShading).toBe(true);
-      expect(config.layers.cityPins).toBe(true);
+      expect(isSceneLayerEnabled(config.scene, "lunarEclipse")).toBe(true);
+      expect(isSceneLayerEnabled(config.scene, "sublunarMarker")).toBe(true);
+      expect(isSceneLayerEnabled(config.scene, "subsolarMarker")).toBe(true);
+      expect(isSceneLayerEnabled(config.scene, "solarShading")).toBe(true);
+      expect(isSceneLayerEnabled(config.scene, "cityPins")).toBe(true);
       expect(config.data.demoTime.startIsoUtc).toBe(VISUAL_SCENARIO_UTC[id]);
       const row = config.scene?.layers.find((l) => l.id === "lunarEclipse");
       expect(row?.enabled).toBe(true);
@@ -743,7 +744,7 @@ describe("resolveVisualScenarioSession", () => {
 
   it("seeds lunar-eclipse-2029 stations for the June 2029 total", () => {
     const config = VISUAL_SCENARIOS["lunar-eclipse-2029"].buildConfig();
-    expect(config.layers.lunarEclipse).toBe(true);
+    expect(isSceneLayerEnabled(config.scene, "lunarEclipse")).toBe(true);
     expect(config.data.demoTime.startIsoUtc).toBe("2029-06-26T03:22:05.000Z");
     expect(config.scene?.eclipseInfo.labelsEnabled).toBe(true);
     const upcoming = resolveVisualScenarioSession({
@@ -766,12 +767,12 @@ describe("resolveVisualScenarioSession", () => {
 
   it("seeds lunar-locus with the production overlay, Moon marker, track off, and analemma off", () => {
     const config = VISUAL_SCENARIOS["lunar-locus"].buildConfig();
-    expect(config.layers.sublunarMarker).toBe(true);
-    expect(config.layers.lunarLocus).toBe(true);
-    expect(config.layers.lunarGroundTrack).toBe(false);
-    expect(config.layers.solarAnalemma).toBe(false);
-    expect(config.layers.grid).toBe(true);
-    expect(config.layers.cityPins).toBe(false);
+    expect(isSceneLayerEnabled(config.scene, "sublunarMarker")).toBe(true);
+    expect(isSceneLayerEnabled(config.scene, "lunarLocus")).toBe(true);
+    expect(isSceneLayerEnabled(config.scene, "lunarGroundTrack")).toBe(false);
+    expect(isSceneLayerEnabled(config.scene, "solarAnalemma")).toBe(false);
+    expect(isSceneLayerEnabled(config.scene, "grid")).toBe(true);
+    expect(isSceneLayerEnabled(config.scene, "cityPins")).toBe(false);
     expect(config.data.demoTime.startIsoUtc).toBe(VISUAL_SCENARIO_UTC["lunar-locus"]);
   });
 
@@ -792,7 +793,7 @@ describe("resolveVisualScenarioSession", () => {
     expect(minor.kind).toBe("applied");
     if (minor.kind === "applied") {
       expect(minor.startIsoUtc).toBe("2015-09-16T12:00:00.000Z");
-      expect(minor.config.layers.lunarLocus).toBe(true);
+      expect(isSceneLayerEnabled(minor.config.scene, "lunarLocus")).toBe(true);
     }
   });
 });
@@ -902,7 +903,7 @@ describe("eclipse scenario DEV observerCity", () => {
         mode: "fixedCity",
         cityId: "city.tokyo",
       });
-      expect(tokyo.config.layers.solarEclipse).toBe(true);
+      expect(isSceneLayerEnabled(tokyo.config.scene, "solarEclipse")).toBe(true);
     }
     const none = resolveVisualScenarioSession({
       isDev: true,
@@ -911,7 +912,7 @@ describe("eclipse scenario DEV observerCity", () => {
     expect(none.kind).toBe("applied");
     if (none.kind === "applied") {
       expect(none.config.chrome.displayTime.topBandAnchor).toEqual({ mode: "auto" });
-      expect(none.config.layers.lunarEclipse).toBe(true);
+      expect(isSceneLayerEnabled(none.config.scene, "lunarEclipse")).toBe(true);
     }
   });
 });
@@ -928,7 +929,7 @@ describe("milky-way scenario DEV observerCity", () => {
         mode: "fixedCity",
         cityId: "city.sao_paulo",
       });
-      expect(session.config.layers.milkyWay).toBe(true);
+      expect(isSceneLayerEnabled(session.config.scene, "milkyWay")).toBe(true);
       const row = session.config.scene?.layers.find((l) => l.id === "milkyWay");
       expect(row?.source.kind === "derived" ? row.source.parameters?.viewingEventsEnabled : undefined).toBe(
         true,

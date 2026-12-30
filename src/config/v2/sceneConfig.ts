@@ -15,7 +15,6 @@
  * SceneConfig v1 (Phase 1): normalized scene domain for LibrationConfigV2.
  * See `ARCHITECTURE.md` and `docs/ROADMAP.md` for scene authority; this module implements the normalized runtime subset.
  */
-import type { LayerEnableFlags } from "../appConfig";
 import {
   DEFAULT_LUNAR_GROUND_TRACK_FUTURE_HOURS,
   DEFAULT_LUNAR_GROUND_TRACK_PAST_HOURS,
@@ -525,6 +524,12 @@ export const SCENE_STACK_LAYER_IDS = [
 
 export type SceneStackLayerId = (typeof SCENE_STACK_LAYER_IDS)[number];
 
+/** Everything in the scene that can be switched on or off: the base map and each stack row. */
+export type SceneContentId = "baseMap" | SceneStackLayerId;
+
+/** On/off state for some of the scene's content; ids left out keep their current state. */
+export type LayerEnablement = Readonly<Partial<Record<SceneContentId, boolean>>>;
+
 function isPlainObject(x: unknown): x is Record<string, unknown> {
   return typeof x === "object" && x !== null && !Array.isArray(x);
 }
@@ -644,7 +649,7 @@ export function normalizeSceneCloudParticipationInput(
  * Missing `emissiveNightLights` under `illumination` normalizes like a greenfield subtree:
  * {@link DEFAULT_SCENE_EMISSIVE_NIGHT_LIGHTS_PRESENTATION_MODE}.
  * Missing `cloudParticipation` normalizes to {@link DEFAULT_SCENE_CLOUD_PARTICIPATION_PRESENTATION_MODE} (`off`).
- * {@link buildDefaultSceneConfigFromLayerFlags} uses illustrative moonlight and illustrative emissive night lights.
+ * {@link buildDefaultSceneConfig} uses illustrative moonlight and illustrative emissive night lights.
  */
 export function normalizeSceneIlluminationInput(
   input: Record<string, unknown>,
@@ -1046,58 +1051,18 @@ const DEFAULT_STACK: readonly SceneLayerInstance[] = [
   SOLAR_ANALEMMA_ROW,
 ];
 
-function mapLayerIdToKey(id: string): keyof LayerEnableFlags | "base" | null {
-  switch (id) {
-    case "solarShading":
-      return "solarShading";
-    case "grid":
-      return "grid";
-    case "cityPins":
-      return "cityPins";
-    case "subsolarMarker":
-      return "subsolarMarker";
-    case "lunarGroundTrack":
-      return "lunarGroundTrack";
-    case "lunarLocus":
-      return "lunarLocus";
-    case "sublunarMarker":
-      return "sublunarMarker";
-    case "staticEquirectOverlay":
-      return "staticEquirectOverlay";
-    case "globalCloudsIr":
-      return "globalCloudsIr";
-    case "milkyWay":
-      return "milkyWay";
-    case "solarEclipse":
-      return "solarEclipse";
-    case "lunarEclipse":
-      return "lunarEclipse";
-    case "earthquakes":
-      return "earthquakes";
-    case "orbitalTracks":
-      return "orbitalTracks";
-    case "planetaryObjects":
-      return "planetaryObjects";
-    case "solarAnalemma":
-      return "solarAnalemma";
-    default:
-      return null;
-  }
+/** The factory row for a known stack id. */
+function defaultRowForLayerId(id: string): SceneLayerInstance | undefined {
+  const row = DEFAULT_STACK.find((d) => d.id === id);
+  return row && { ...row, opacity: id === "globalCloudsIr" ? row.opacity : 1 };
 }
 
-/**
- * Initial scene stack that mirrors current layer enable flags (one row per legacy boolean, sans base map).
- */
-export function buildDefaultSceneConfigFromLayerFlags(layers: LayerEnableFlags): SceneConfig {
-  const withFlags: SceneLayerInstance[] = DEFAULT_STACK.map((def) => {
-    const k = mapLayerIdToKey(def.id);
-    const en = k && k !== "base" ? layers[k] : true;
-    return {
-      ...def,
-      enabled: en,
-      opacity: def.id === "globalCloudsIr" ? def.opacity : 1,
-    };
-  });
+/** The factory scene, optionally with some content switched on or off. */
+export function buildDefaultSceneConfig(enablement: LayerEnablement = {}): SceneConfig {
+  return applyLayerEnablementToScene(factoryScene(), enablement);
+}
+
+function factoryScene(): SceneConfig {
   return {
     version: 1,
     projectionId: DEFAULT_SCENE_PROJECTION_ID,
@@ -1105,11 +1070,11 @@ export function buildDefaultSceneConfigFromLayerFlags(layers: LayerEnableFlags):
     orderingMode: DEFAULT_SCENE_ORDERING_MODE,
     baseMap: {
       id: DEFAULT_EQUIRECT_BASE_MAP_ID,
-      visible: layers.baseMap,
+      visible: true,
       opacity: 1,
       presentation: { ...DEFAULT_BASE_MAP_PRESENTATION },
     },
-    layers: withFlags,
+    layers: DEFAULT_STACK.map((row) => defaultRowForLayerId(row.id)!),
     illumination: {
       moonlight: { mode: DEFAULT_SCENE_MOONLIGHT_PRESENTATION_MODE },
       emissiveNightLights: {
@@ -1143,57 +1108,23 @@ export function buildDefaultSceneConfigFromLayerFlags(layers: LayerEnableFlags):
   };
 }
 
-export function deriveLayerEnableFlagsFromScene(scene: SceneConfig): LayerEnableFlags {
-  const out: LayerEnableFlags = {
-    baseMap: scene.baseMap.visible,
-    solarShading: false,
-    grid: false,
-    staticEquirectOverlay: false,
-    globalCloudsIr: false,
-    solarEclipse: false,
-    lunarEclipse: false,
-    earthquakes: false,
-    orbitalTracks: false,
-    planetaryObjects: false,
-    milkyWay: false,
-    cityPins: false,
-    subsolarMarker: false,
-    lunarGroundTrack: false,
-    lunarLocus: false,
-    sublunarMarker: false,
-    solarAnalemma: false,
-  };
-  for (const inst of scene.layers) {
-    const k = mapLayerIdToKey(inst.id);
-    if (k && k !== "base") {
-      out[k] = inst.enabled;
-    }
-  }
-  return out;
+/** Whether the scene has this content switched on. The scene is the only record of it (ADR 0039). */
+export function isSceneLayerEnabled(scene: SceneConfig, id: SceneContentId): boolean {
+  return id === "baseMap"
+    ? scene.baseMap.visible
+    : (scene.layers.find((row) => row.id === id)?.enabled ?? false);
 }
 
-/**
- * Updates enable flags in an existing scene to match `layers` (base map uses `baseMap.visible`).
- * Preserves order and other scene fields.
- */
-export function applyLayerEnableFlagsToScene(
+/** Switches scene content on or off, preserving order and every other scene field. */
+export function applyLayerEnablementToScene(
   scene: SceneConfig,
-  layers: LayerEnableFlags,
+  enablement: LayerEnablement,
 ): SceneConfig {
-  const nextLayers: SceneLayerInstance[] = scene.layers.map((def) => {
-    const k = mapLayerIdToKey(def.id);
-    if (!k || k === "base") {
-      return { ...def };
-    }
-    return { ...def, enabled: layers[k] };
-  });
+  const byId: Readonly<Record<string, boolean | undefined>> = enablement;
   return {
     ...scene,
-    baseMap: {
-      ...scene.baseMap,
-      visible: layers.baseMap,
-    },
-    layers: nextLayers,
+    baseMap: { ...scene.baseMap, visible: enablement.baseMap ?? scene.baseMap.visible },
+    layers: scene.layers.map((row) => ({ ...row, enabled: byId[row.id] ?? row.enabled })),
   };
 }
 
@@ -1739,8 +1670,8 @@ export function cloneSceneConfig(scene: SceneConfig): SceneConfig {
   };
 }
 
-function normalizeBaseMap(input: unknown, fallbacks: LayerEnableFlags): BaseMapConfig {
-  const d = buildDefaultSceneConfigFromLayerFlags(fallbacks).baseMap;
+function normalizeBaseMap(input: unknown): BaseMapConfig {
+  const d = factoryScene().baseMap;
   if (!isPlainObject(input)) {
     return { ...d };
   }
@@ -1964,33 +1895,7 @@ function defaultSourceForLayerId(id: string): LayerSourceConfig {
   return m.get(id) ?? { kind: "custom", config: { layerId: id } };
 }
 
-function defaultForLayerId(
-  id: string,
-  order: number,
-  fallbacks: LayerEnableFlags,
-): SceneLayerInstance {
-  const d = DEFAULT_STACK.find((s) => s.id === id);
-  if (!d) {
-    return {
-      id,
-      family: "custom",
-      type: "custom",
-      enabled: true,
-      order,
-      source: { kind: "custom", config: { layerId: id } },
-    };
-  }
-  const k = mapLayerIdToKey(d.id);
-  const en = k && k !== "base" ? fallbacks[k] : true;
-  return {
-    ...d,
-    order,
-    enabled: en,
-    opacity: d.id === "globalCloudsIr" ? d.opacity : 1,
-  };
-}
-
-function parseLayerInstance(raw: unknown, fallbacks: LayerEnableFlags): SceneLayerInstance | null {
+function parseLayerInstance(raw: unknown): SceneLayerInstance | null {
   if (!isPlainObject(raw)) {
     return null;
   }
@@ -1999,13 +1904,8 @@ function parseLayerInstance(raw: unknown, fallbacks: LayerEnableFlags): SceneLay
     return null;
   }
   const idNorm = id.trim();
-  const k0 = mapLayerIdToKey(idNorm);
   const en =
-    typeof raw.enabled === "boolean"
-      ? raw.enabled
-      : k0 && k0 !== "base"
-        ? fallbacks[k0]
-        : true;
+    typeof raw.enabled === "boolean" ? raw.enabled : (defaultRowForLayerId(idNorm)?.enabled ?? true);
   const or = raw.order;
   const order = typeof or === "number" && Number.isFinite(or) ? or : 0;
   const fam = raw.family;
@@ -2126,18 +2026,16 @@ function parseLayerInstance(raw: unknown, fallbacks: LayerEnableFlags): SceneLay
 }
 
 /**
- * Coerces partial / unknown `scene` input and legacy `layers` into a normalized {@link SceneConfig}.
+ * Coerces partial / unknown `scene` input into a normalized {@link SceneConfig}. Missing rows and
+ * missing fields take their factory values.
  */
-export function normalizeSceneConfig(
-  input: unknown,
-  layerFallbacks: LayerEnableFlags,
-): SceneConfig {
+export function normalizeSceneConfig(input: unknown): SceneConfig {
   if (!isPlainObject(input)) {
-    return buildDefaultSceneConfigFromLayerFlags(layerFallbacks);
+    return factoryScene();
   }
   const ver = input.version;
   if (ver !== 1) {
-    return buildDefaultSceneConfigFromLayerFlags(layerFallbacks);
+    return factoryScene();
   }
   const proj = input.projectionId;
   const projectionId =
@@ -2146,38 +2044,21 @@ export function normalizeSceneConfig(
   const viewMode: SceneViewMode = vm === "fullWorldFixed" ? "fullWorldFixed" : DEFAULT_SCENE_VIEW_MODE;
   const om = input.orderingMode;
   const orderingMode: SceneOrderingMode = om === "user" ? "user" : DEFAULT_SCENE_ORDERING_MODE;
-  const baseMap = normalizeBaseMap(input.baseMap, layerFallbacks);
+  const baseMap = normalizeBaseMap(input.baseMap);
   const layersRaw = input.layers;
   const parsed: SceneLayerInstance[] = [];
   if (Array.isArray(layersRaw)) {
     for (const item of layersRaw) {
-      const p = parseLayerInstance(item, layerFallbacks);
+      const p = parseLayerInstance(item);
       if (p) {
         parsed.push(p);
       }
     }
   }
   const byId = new Map(parsed.map((l) => [l.id, l] as const));
-  for (const id of SCENE_STACK_LAYER_IDS) {
-    if (!byId.has(id)) {
-      const d = defaultForLayerId(
-        id,
-        DEFAULT_STACK.find((s) => s.id === id)!.order,
-        layerFallbacks,
-      );
-      byId.set(id, d);
-    }
-  }
-  const mergedKnownRows: SceneLayerInstance[] = SCENE_STACK_LAYER_IDS.map((id) => {
-    const got = byId.get(id);
-    if (got) {
-      return {
-        ...got,
-        opacity: got.opacity ?? (id === "globalCloudsIr" ? DEFAULT_CLOUDS_LAYER_OPACITY : 1),
-      };
-    }
-    return defaultForLayerId(id, DEFAULT_STACK.find((s) => s.id === id)!.order, layerFallbacks);
-  });
+  const mergedKnownRows: SceneLayerInstance[] = SCENE_STACK_LAYER_IDS.map(
+    (id) => byId.get(id) ?? defaultRowForLayerId(id)!,
+  );
   const knownIds = new Set<string>(SCENE_STACK_LAYER_IDS);
   const mergedAdditionalRows: SceneLayerInstance[] = parsed
     .filter((row) => !knownIds.has(row.id))

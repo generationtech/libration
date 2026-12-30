@@ -14,13 +14,9 @@
 import { describe, expect, it } from "vitest";
 import { SCENE_BASE_MAP_Z_INDEX, zIndexForSceneStackIndex } from "./sceneLayerOrder";
 import { planSceneStackComposition } from "./sceneStackComposition";
-import {
-  buildDefaultSceneConfigFromLayerFlags,
-  type SceneConfig,
-} from "./v2/sceneConfig";
-import type { LayerEnableFlags } from "./appConfig";
+import { buildDefaultSceneConfig, type SceneConfig, type LayerEnablement } from "./v2/sceneConfig";
 
-const ALL: LayerEnableFlags = {
+const ALL: LayerEnablement = {
   baseMap: true,
   solarShading: true,
   grid: true,
@@ -44,7 +40,7 @@ function sceneWith(
   base: Partial<SceneConfig["baseMap"]> | undefined,
   patchLayers: (rows: SceneConfig["layers"]) => SceneConfig["layers"],
 ): SceneConfig {
-  const d = buildDefaultSceneConfigFromLayerFlags(ALL);
+  const d = buildDefaultSceneConfig(ALL);
   return {
     ...d,
     baseMap: base ? { ...d.baseMap, ...base } : d.baseMap,
@@ -63,7 +59,7 @@ describe("planSceneStackComposition", () => {
   });
 
   it("overlay composition stays stable when only baseMap.id changes", () => {
-    const base = buildDefaultSceneConfigFromLayerFlags(ALL);
+    const base = buildDefaultSceneConfig(ALL);
     const switched: SceneConfig = {
       ...base,
       baseMap: { ...base.baseMap, id: "equirect-world-topography-v1" },
@@ -85,7 +81,7 @@ describe("planSceneStackComposition", () => {
   });
 
   it("assigns overlay z-indices in deterministic scene order, dense after skips", () => {
-    const s = buildDefaultSceneConfigFromLayerFlags(ALL);
+    const s = buildDefaultSceneConfig(ALL);
     const p = planSceneStackComposition(s);
     expect(p.overlays.map((o) => o.layerId)).toEqual([
       "solarShading",
@@ -106,7 +102,7 @@ describe("planSceneStackComposition", () => {
   });
 
   it("keeps base z strictly below every overlay", () => {
-    const s = buildDefaultSceneConfigFromLayerFlags(ALL);
+    const s = buildDefaultSceneConfig(ALL);
     const p = planSceneStackComposition(s);
     expect(p.baseMap?.zIndex).toBe(0);
     for (const o of p.overlays) {
@@ -115,7 +111,7 @@ describe("planSceneStackComposition", () => {
   });
 
   it("reorders z-indices when `order` fields are swapped (reordered stack semantics)", () => {
-    const s0 = buildDefaultSceneConfigFromLayerFlags(ALL);
+    const s0 = buildDefaultSceneConfig(ALL);
     const g0 = s0.layers.find((l) => l.id === "grid")!;
     const sol0 = s0.layers.find((l) => l.id === "solarShading")!;
     const s1 = {
@@ -175,7 +171,7 @@ describe("planSceneStackComposition", () => {
 
   it("includes solar eclipse between the static overlay and city pins when enabled", () => {
     expect(
-      planSceneStackComposition(buildDefaultSceneConfigFromLayerFlags(ALL)).overlays.some(
+      planSceneStackComposition(buildDefaultSceneConfig(ALL)).overlays.some(
         (o) => o.layerId === "solarEclipse",
       ),
     ).toBe(false);
@@ -218,7 +214,7 @@ describe("planSceneStackComposition", () => {
   });
 
   it("draws the Moon glyph after the Sun glyph when both markers participate", () => {
-    const p = planSceneStackComposition(buildDefaultSceneConfigFromLayerFlags(ALL));
+    const p = planSceneStackComposition(buildDefaultSceneConfig(ALL));
     const sun = p.overlays.findIndex((o) => o.layerId === "subsolarMarker");
     const moon = p.overlays.findIndex((o) => o.layerId === "sublunarMarker");
     expect(sun).toBeGreaterThanOrEqual(0);
@@ -229,7 +225,7 @@ describe("planSceneStackComposition", () => {
 
   it("keeps Moon above Sun when solar and lunar eclipse layers are enabled", () => {
     const p = planSceneStackComposition(
-      buildDefaultSceneConfigFromLayerFlags({
+      buildDefaultSceneConfig({
         ...ALL,
         solarEclipse: true,
         lunarEclipse: true,

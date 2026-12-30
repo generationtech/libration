@@ -123,7 +123,7 @@ describe("LibrationConfig v2 Phase 2 (shell ownership)", () => {
   it("rejects a production-shaped v2 import in renderer source", () => {
     expect(() =>
       assertNoV2ImportInSource(
-        `import { buildDefaultSceneConfigFromLayerFlags } from "../config/v2/sceneConfig";\n`,
+        `import { buildDefaultSceneConfig } from "../config/v2/sceneConfig";\n`,
         "synthetic-production.ts",
       ),
     ).toThrow(/Unexpected v2 import in synthetic-production\.ts:1/);

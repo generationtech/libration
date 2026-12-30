@@ -19,7 +19,11 @@ import {
   defaultLibrationConfigV2,
   normalizeLibrationConfig,
 } from "./librationConfig";
-import { applyLunarEclipsePresentationToScene } from "./sceneConfig";
+import {
+  applyLunarEclipsePresentationToScene,
+  applyLayerEnablementToScene,
+  isSceneLayerEnabled,
+} from "./sceneConfig";
 import persistenceSource from "./workingV2Persistence.ts?raw";
 import {
   loadPersistedWorkingV2,
@@ -74,7 +78,28 @@ function assertSourceImportsNoRenderer(source: string, label: string): void {
   }
 }
 
-const ALLOWED_PERSISTED_TOP_KEYS = ["chrome", "data", "geography", "layers", "meta", "pins", "scene"];
+const ALLOWED_PERSISTED_TOP_KEYS = ["chrome", "data", "geography", "meta", "pins", "scene"];
+
+/** The flat on/off record that documents saved before ADR 0039 carried. */
+const LEGACY_LAYER_FLAGS = {
+  baseMap: true,
+  solarShading: true,
+  grid: false,
+  staticEquirectOverlay: false,
+  globalCloudsIr: true,
+  earthquakes: false,
+  orbitalTracks: false,
+  planetaryObjects: false,
+  milkyWay: false,
+  cityPins: true,
+  subsolarMarker: true,
+  sublunarMarker: true,
+  lunarGroundTrack: false,
+  lunarLocus: false,
+  solarEclipse: true,
+  lunarEclipse: true,
+  solarAnalemma: false,
+};
 
 describe("workingV2Persistence", () => {
   afterEach(() => {
@@ -83,12 +108,12 @@ describe("workingV2Persistence", () => {
   describe("startup / load", () => {
     it("loads a valid stored v2 document on startup", () => {
       const stored = normalizeLibrationConfig(defaultLibrationConfigV2());
-      stored.layers.grid = !stored.layers.grid;
+      stored.scene = applyLayerEnablementToScene(stored.scene, { grid: !isSceneLayerEnabled(stored.scene, "grid") });
       const mem = makeMemoryStorage();
       mem.setItem(WORKING_V2_LOCAL_STORAGE_KEY, JSON.stringify(stored));
 
       const got = resolveStartupWorkingV2(mem, () => appConfigToV2(getActiveAppConfig()));
-      expect(got.layers.grid).toBe(stored.layers.grid);
+      expect(isSceneLayerEnabled(got.scene, "grid")).toBe(isSceneLayerEnabled(stored.scene, "grid"));
     });
 
     it("falls back safely when storage is absent", () => {
@@ -115,6 +140,42 @@ describe("workingV2Persistence", () => {
       expect(loadPersistedWorkingV2(mem)).toBeNull();
     });
 
+    describe("documents saved with a flat `layers` record", () => {
+      const current = () => normalizeLibrationConfig(defaultLibrationConfigV2());
+
+      it("applies the flags to the scene, which they used to override, and drops them", () => {
+        const base = current();
+        const revived = reviveLibrationConfigV2FromUnknown({ ...base, layers: LEGACY_LAYER_FLAGS });
+        expect(revived).not.toHaveProperty("layers");
+        expect(revived).toEqual({
+          ...base,
+          scene: applyLayerEnablementToScene(base.scene, { grid: false, globalCloudsIr: true }),
+        });
+      });
+
+      it("keeps the scene's own state for layers the record does not mention", () => {
+        const base = current();
+        const scene = applyLayerEnablementToScene(base.scene, { milkyWay: true, grid: true });
+        const revived = reviveLibrationConfigV2FromUnknown({ ...base, scene, layers: { grid: false } });
+        expect(isSceneLayerEnabled(revived!.scene, "milkyWay")).toBe(true);
+        expect(isSceneLayerEnabled(revived!.scene, "grid")).toBe(false);
+      });
+
+      it("builds the scene from the flags when the document has no scene", () => {
+        const { scene: _scene, ...rest } = current();
+        const revived = reviveLibrationConfigV2FromUnknown({ ...rest, layers: LEGACY_LAYER_FLAGS });
+        expect(isSceneLayerEnabled(revived!.scene, "grid")).toBe(false);
+        expect(isSceneLayerEnabled(revived!.scene, "globalCloudsIr")).toBe(true);
+      });
+
+      it("rejects a malformed record, and a document with neither record nor scene", () => {
+        const { scene: _scene, ...rest } = current();
+        expect(reviveLibrationConfigV2FromUnknown({ ...current(), layers: { grid: "yes" } })).toBeNull();
+        expect(reviveLibrationConfigV2FromUnknown({ ...current(), layers: [] })).toBeNull();
+        expect(reviveLibrationConfigV2FromUnknown(rest)).toBeNull();
+      });
+    });
+
     it("rejects wrong schema version", () => {
       const base = normalizeLibrationConfig(defaultLibrationConfigV2());
       const bad = { ...base, meta: { ...base.meta, schemaVersion: 3 } };
@@ -125,7 +186,7 @@ describe("workingV2Persistence", () => {
       const base = normalizeLibrationConfig(defaultLibrationConfigV2());
       const legacy = {
         meta: base.meta,
-        layers: base.layers,
+        layers: LEGACY_LAYER_FLAGS,
         pins: base.pins,
         chrome: { displayTime: base.chrome.displayTime },
         geography: base.geography,
@@ -140,7 +201,7 @@ describe("workingV2Persistence", () => {
       const base = normalizeLibrationConfig(defaultLibrationConfigV2());
       const legacy = {
         meta: base.meta,
-        layers: base.layers,
+        layers: LEGACY_LAYER_FLAGS,
         pins: {
           reference: base.pins.reference,
           custom: base.pins.custom,

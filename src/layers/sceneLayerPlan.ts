@@ -35,6 +35,7 @@ import {
   resolveMoonlightPresentationMode,
   solarEclipsePresentationFromScene,
   sublunarMarkerAppearanceFromScene,
+  isSceneLayerEnabled,
 } from "../config/v2/sceneConfig";
 import type { SceneLayerSpec } from "./sceneLayerCreators";
 import {
@@ -232,7 +233,7 @@ function astronomyPathThicknessFromOptionalParameters(
 function resolveCityLabelHints(
   config: AppConfig,
 ): readonly { latDeg: number; lonDeg: number; name: string }[] {
-  if (!config.layers.cityPins || !config.pinPresentation.showLabels) {
+  if (!isSceneLayerEnabled(config.scene, "cityPins") || !config.pinPresentation.showLabels) {
     return [];
   }
   return [

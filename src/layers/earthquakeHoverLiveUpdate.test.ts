@@ -20,8 +20,7 @@ import { createLayerRegistryFromConfig } from "../app/bootstrap";
 import { DEFAULT_APP_CONFIG } from "../config/appConfig";
 import {
   applyEarthquakePresentationToScene,
-  applyLayerEnableFlagsToScene,
-  buildDefaultSceneConfigFromLayerFlags,
+  applyLayerEnablementToScene,
 } from "../config/v2/sceneConfig";
 import {
   defaultLibrationConfigV2,
@@ -59,11 +58,7 @@ function configWithPresentation(
   patch: Partial<EarthquakePresentation> = {},
 ): LibrationConfigV2 {
   const draft = defaultLibrationConfigV2();
-  draft.layers = { ...DEFAULT_APP_CONFIG.layers, earthquakes: true };
-  const scene = applyLayerEnableFlagsToScene(
-    draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers),
-    draft.layers,
-  );
+  const scene = applyLayerEnablementToScene(draft.scene, { earthquakes: true });
   draft.scene = applyEarthquakePresentationToScene(scene, patch);
   return normalizeLibrationConfig(draft);
 }
@@ -277,7 +272,7 @@ describe("LIB-060 earthquake hover over one prepared view", () => {
 
     const disabled = normalizeLibrationConfig({
       ...configWithPresentation(),
-      layers: { ...DEFAULT_APP_CONFIG.layers, earthquakes: false },
+      scene: applyLayerEnablementToScene(DEFAULT_APP_CONFIG.scene, { earthquakes: false }),
     });
     const disabledReg = createLayerRegistryFromConfig(v2ToAppConfig(disabled));
     expect(disabledReg.getLayers().some((l) => l.id === LAYER_ID)).toBe(false);

@@ -483,7 +483,7 @@ Presentation remains on the existing `SceneConfig` rows (`solarEclipse`, `lunarE
 
 **Recommendation:** global `EclipseEventService` feeding **two** presentation layers (`solarEclipse`, `lunarEclipse`), with a shared config root for master enable, types, and horizon. Do not start a generic events framework.
 
-E1 followed existing overlay patterns: `source.kind === "derived"` product `solarEclipseLiveFootprint`, presentation parameters on the row, factory dispatch by product. A `LayerEnableFlags.solarEclipse` compatibility flag exists (factory default **on** as of E6; named presets may still be explicitly off). E2 added `forecastHorizonDays` (default 7; `0` = live only) plus `showForecastCorridor` / `showForecastPartialRegion` on the same row. E6 added type filters, user style, labels, and event information on those owners rather than inventing a second config root.
+E1 followed existing overlay patterns: `source.kind === "derived"` product `solarEclipseLiveFootprint`, presentation parameters on the row, factory dispatch by product. The row is on in the factory scene as of E6; named presets may still switch it off. E2 added `forecastHorizonDays` (default 7; `0` = live only) plus `showForecastCorridor` / `showForecastPartialRegion` on the same row. E6 added type filters, user style, labels, and event information on those owners rather than inventing a second config root.
 
 ---
 
@@ -629,7 +629,7 @@ Do **not** create these work items here. Finite vertical slices, derived from th
 - **Dependencies:** E1–E5 as shipped.
 - **Status:** Production. See [`docs/IMPLEMENTATION.md`](../../IMPLEMENTATION.md).
 - **User-visible:** Coherent Eclipse System controls, event information, restrained labels, type filters, independent styling, factory solar/lunar masters on, honest unsupported-range copy.
-- **Principal risks:** Schema sprawl; legacy layer flags.
+- **Principal risks:** Schema sprawl.
 - **Completion evidence:** Normalization/persistence tests; visual default vs rich configuration; end-to-end solar/lunar workflows.
 
 E1–E6 are production. The planned Eclipse System sequence is complete. Do not invent E7 here. [LIB-020](../../work/LIB-020-eclipse-reconciliation-and-lunar-forecast.md) added lunar forecasting on the same EclipseAuthority / EclipseEventService path as solar, with a separate lunar horizon (default 7 days). [LIB-046](../../work/LIB-046-remove-lunar-eclipse-moon-visible-geography.md) removed instantaneous Moon-visible map geography. [LIB-054](../../work/LIB-054-static-lunar-eclipse-visibility-footprint.md) adds a different product: an event-static visibility footprint line. Ordinary Moon-above-horizon mechanics remain. Intentionally deferred ideas (event browser/history, swept *solar* penumbra union, atmospheric/ambient eclipse shading, map click-inspect) remain in [`docs/FUTURE_FEATURES.md`](../../FUTURE_FEATURES.md#eclipse-system). The NASA/Espenak–Meeus authority classifies hybrid solar and penumbral lunar events; E6 labels them honestly in ordinary UI.

@@ -18,7 +18,6 @@
 
 import type { LibrationConfigV2 } from "../config/v2/librationConfig";
 import {
-  buildDefaultSceneConfigFromLayerFlags,
   lunarEclipsePresentationFromScene,
   solarEclipsePresentationFromScene,
 } from "../config/v2/sceneConfig";
@@ -47,7 +46,7 @@ import type { EclipseTourScheduledEvent } from "../core/eclipse/eclipseTourCatal
 export type { EventPlaybackListedEvent, EventPlaybackLookupQuery } from "../core/eventPlayback/eventPlaybackLookup";
 
 function sceneFromV2(v2: LibrationConfigV2) {
-  return v2.scene ?? buildDefaultSceneConfigFromLayerFlags(v2.layers);
+  return v2.scene;
 }
 
 export function eventPlaybackUseUtcCivilFrame(v2: LibrationConfigV2): boolean {

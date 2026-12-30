@@ -13,13 +13,11 @@
 
 import { useMemo, type ReactElement } from "react";
 import type { LibrationConfigV2 } from "../../config/v2/librationConfig";
-import type { LayerEnableFlags } from "../../config/appConfig";
 import {
-  applyLayerEnableFlagsToScene,
+  applyLayerEnablementToScene,
   applyMilkyWayPresentationToScene,
-  buildDefaultSceneConfigFromLayerFlags,
-  deriveLayerEnableFlagsFromScene,
   milkyWayPresentationFromScene,
+  isSceneLayerEnabled,
 } from "../../config/v2/sceneConfig";
 import { ASTRONOMY_PATH_THICKNESS_IDS } from "../../core/astronomyOverlayStrokeAppearance";
 import { displayTimeModeFromTopBandTimeMode } from "../../core/displayTimeMode";
@@ -61,9 +59,8 @@ function patchScene(
     return;
   }
   updateConfig((draft) => {
-    const baseScene = draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
+    const baseScene = draft.scene;
     draft.scene = mutate(baseScene);
-    draft.layers = deriveLayerEnableFlagsFromScene(draft.scene);
   });
 }
 
@@ -78,9 +75,9 @@ export function MilkyWaySection(props: {
 }): ReactElement {
   const { config, updateConfig, productInstantMs } = props;
   const mutable = Boolean(updateConfig);
-  const scene = config.scene ?? buildDefaultSceneConfigFromLayerFlags(config.layers);
+  const scene = config.scene;
   const pres = milkyWayPresentationFromScene(scene);
-  const masterOn = config.layers.milkyWay;
+  const masterOn = isSceneLayerEnabled(config.scene, "milkyWay");
   const childOff = !masterOn;
   const unsupported =
     productInstantMs !== undefined && !isPlanetaryEphemerisSupportedUtc(productInstantMs);
@@ -94,11 +91,7 @@ export function MilkyWaySection(props: {
       return;
     }
     updateConfig((draft) => {
-      const next: LayerEnableFlags = { ...draft.layers, milkyWay: checked };
-      const baseScene = draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
-      const nextScene = applyLayerEnableFlagsToScene(baseScene, next);
-      draft.scene = nextScene;
-      draft.layers = deriveLayerEnableFlagsFromScene(nextScene);
+      draft.scene = applyLayerEnablementToScene(draft.scene, { milkyWay: checked });
     });
   };
 

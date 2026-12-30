@@ -15,10 +15,9 @@ import type { ReactElement } from "react";
 import type { LibrationConfigV2 } from "../../config/v2/librationConfig";
 import {
   applyCloudsLayerOpacityToScene,
-  buildDefaultSceneConfigFromLayerFlags,
   cloudsLayerOpacityFromScene,
-  deriveLayerEnableFlagsFromScene,
   DEFAULT_CLOUDS_LAYER_OPACITY,
+  isSceneLayerEnabled,
 } from "../../config/v2/sceneConfig";
 import {
   cloudsConfigStatusHintCopy,
@@ -38,9 +37,8 @@ function patchScene(
     return;
   }
   updateConfig((draft) => {
-    const baseScene = draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
+    const baseScene = draft.scene;
     draft.scene = mutate(baseScene);
-    draft.layers = deriveLayerEnableFlagsFromScene(draft.scene);
   });
 }
 
@@ -59,7 +57,7 @@ export function WeatherSection(props: {
     productTimeLiveEnough,
   } = props;
   const mutable = Boolean(updateConfig);
-  const scene = config.scene ?? buildDefaultSceneConfigFromLayerFlags(config.layers);
+  const scene = config.scene;
   const opacity = cloudsLayerOpacityFromScene(scene);
 
   const statusText =
@@ -131,7 +129,7 @@ export function WeatherSection(props: {
         <p className="config-section__hint" data-testid="clouds-topic-status">
           {statusText}
         </p>
-      ) : config.layers.globalCloudsIr && productTimeLiveEnough === false ? (
+      ) : isSceneLayerEnabled(config.scene, "globalCloudsIr") && productTimeLiveEnough === false ? (
         <p className="config-section__hint" data-testid="clouds-topic-status">
           Live-only data is hidden while viewing another product time.
         </p>

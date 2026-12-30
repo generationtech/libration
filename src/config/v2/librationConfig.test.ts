@@ -579,7 +579,7 @@ describe("librationConfig v2 (Phase 1)", () => {
       const v2 = appConfigToV2(cfg);
       assertIsNormalizedLibrationConfig(v2);
       expect(v2.meta.schemaVersion).toBe(2);
-      expect(typeof v2.layers).toBe("object");
+      expect(v2).not.toHaveProperty("layers");
       expect(v2.pins.reference.visibleCityIds).toEqual([...cfg.visibleCityIds]);
       expect(Array.isArray(v2.pins.custom)).toBe(true);
       expect(v2.pins.custom).toEqual(normalizeCustomPinsArray(cfg.customPins));

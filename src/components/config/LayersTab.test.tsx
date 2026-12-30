@@ -22,7 +22,7 @@ import { defaultLibrationConfigV2, normalizeLibrationConfig, type LibrationConfi
 import {
   DEFAULT_EMISSIVE_NIGHT_LIGHTS_ASSET_ID,
   DEFAULT_EMISSIVE_NIGHT_LIGHTS_PRESENTATION,
-  applyLayerEnableFlagsToScene,
+  applyLayerEnablementToScene,
 } from "../../config/v2/sceneConfig";
 import { LayersTab } from "./LayersTab";
 import { LAYERS_TOPIC_IDS, type LayersTopicId } from "./layersTopicTypes";
@@ -84,9 +84,8 @@ function LayersTabCommitHarness({ initial }: { initial: LibrationConfigV2 }) {
       <pre data-testid="committed-illumination">
         {JSON.stringify(workingV2Ref.current.scene?.illumination ?? null)}
       </pre>
-      <pre data-testid="committed-layer-flags">
+      <pre data-testid="committed-layer-rows">
         {JSON.stringify({
-          flags: workingV2Ref.current.layers,
           rows: (workingV2Ref.current.scene?.layers ?? []).map((row) => ({
             id: row.id,
             enabled: row.enabled,
@@ -485,8 +484,7 @@ describe("LayersTab reference-city eclipse circumstances", () => {
 
   it("keeps Layers eclipse controls-only during an active solar event", () => {
     const initial = normalizeLibrationConfig(defaultLibrationConfigV2());
-    initial.layers.solarEclipse = true;
-    initial.scene = applyLayerEnableFlagsToScene(initial.scene!, initial.layers);
+    initial.scene = applyLayerEnablementToScene(initial.scene, { solarEclipse: true });
     function Harness() {
       const [config, setConfig] = useState(initial);
       return (
@@ -853,7 +851,7 @@ describe("LayersTab topic navigation", () => {
   it("Earthquakes topic shows live-only copy in historical Demo", () => {
     const initial = normalizeLibrationConfig({
       ...defaultLibrationConfigV2(),
-      layers: { ...defaultLibrationConfigV2().layers, earthquakes: true },
+      scene: applyLayerEnablementToScene(defaultLibrationConfigV2().scene, { earthquakes: true }),
     });
     render(<LayersTab config={initial} productTimeLiveEnough={false} />);
     selectLayersTopic("earthquakes");
@@ -1023,28 +1021,23 @@ describe("LayersTab live overlay masters", () => {
 
     await user.click(quakes);
     expect(quakes.checked).toBe(true);
-    let dumped = JSON.parse(screen.getByTestId("committed-layer-flags").textContent ?? "{}") as {
-      flags: { globalCloudsIr: boolean; earthquakes: boolean; orbitalTracks: boolean };
+    let dumped = JSON.parse(screen.getByTestId("committed-layer-rows").textContent ?? "{}") as {
       rows: Array<{ id: string; enabled: boolean }>;
     };
-    expect(dumped.flags.earthquakes).toBe(true);
     expect(dumped.rows.find((r) => r.id === "earthquakes")?.enabled).toBe(true);
-    expect(dumped.flags.globalCloudsIr).toBe(false);
-    expect(dumped.flags.orbitalTracks).toBe(false);
+    expect(dumped.rows.find((r) => r.id === "globalCloudsIr")?.enabled).toBe(false);
+    expect(dumped.rows.find((r) => r.id === "orbitalTracks")?.enabled).toBe(false);
 
     await user.click(clouds);
     await user.click(iss);
-    dumped = JSON.parse(screen.getByTestId("committed-layer-flags").textContent ?? "{}");
-    expect(dumped.flags.globalCloudsIr).toBe(true);
-    expect(dumped.flags.orbitalTracks).toBe(true);
+    dumped = JSON.parse(screen.getByTestId("committed-layer-rows").textContent ?? "{}");
     expect(dumped.rows.find((r) => r.id === "globalCloudsIr")?.enabled).toBe(true);
     expect(dumped.rows.find((r) => r.id === "orbitalTracks")?.enabled).toBe(true);
 
     await user.click(quakes);
-    dumped = JSON.parse(screen.getByTestId("committed-layer-flags").textContent ?? "{}");
-    expect(dumped.flags.earthquakes).toBe(false);
+    dumped = JSON.parse(screen.getByTestId("committed-layer-rows").textContent ?? "{}");
     expect(dumped.rows.find((r) => r.id === "earthquakes")?.enabled).toBe(false);
-    expect(dumped.flags.globalCloudsIr).toBe(true);
+    expect(dumped.rows.find((r) => r.id === "globalCloudsIr")?.enabled).toBe(true);
   });
 
   it("shows live-only suppression hint when product time is not live-enough without disabling enablement", () => {

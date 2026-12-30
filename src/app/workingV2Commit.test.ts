@@ -36,8 +36,8 @@ import {
   applyEclipseInfoPresentationToScene,
   applyIssOrbitalPresentationToScene,
   applyPlanetaryObjectsPresentationToScene,
-  buildDefaultSceneConfigFromLayerFlags,
-  deriveLayerEnableFlagsFromScene,
+  applyLayerEnablementToScene,
+  isSceneLayerEnabled,
 } from "../config/v2/sceneConfig";
 import {
   commitWorkingV2Update,
@@ -105,18 +105,18 @@ function earthquakeParams(scene: { layers: readonly { id: string; source: { kind
 describe("commitWorkingV2Update", () => {
   it("toggling grid updates working v2 and derived AppConfig", () => {
     const base = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
-    const beforeGrid = base.layers.grid;
+    const beforeGrid = isSceneLayerEnabled(base.scene, "grid");
     const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(base);
 
     commitWorkingV2Update(workingV2Ref, derivedAppConfigRef, registryRef, (draft) => {
-      draft.layers = { ...draft.layers, grid: !draft.layers.grid };
+      draft.scene = applyLayerEnablementToScene(draft.scene, { grid: !isSceneLayerEnabled(draft.scene, "grid") });
     });
 
-    expect(workingV2Ref.current!.layers.grid).toBe(!beforeGrid);
-    expect(derivedAppConfigRef.current.layers.grid).toBe(!beforeGrid);
-    expect(v2ToAppConfig(workingV2Ref.current!).layers.grid).toBe(!beforeGrid);
+    expect(isSceneLayerEnabled(workingV2Ref.current!.scene, "grid")).toBe(!beforeGrid);
+    expect(isSceneLayerEnabled(derivedAppConfigRef.current.scene, "grid")).toBe(!beforeGrid);
+    expect(isSceneLayerEnabled(v2ToAppConfig(workingV2Ref.current!).scene, "grid")).toBe(!beforeGrid);
     const ids = registryIds(registryRef);
-    if (workingV2Ref.current!.layers.grid) {
+    if (isSceneLayerEnabled(workingV2Ref.current!.scene, "grid")) {
       expect(ids).toContain(GRID_LAYER_ID);
     } else {
       expect(ids).not.toContain(GRID_LAYER_ID);
@@ -125,11 +125,11 @@ describe("commitWorkingV2Update", () => {
 
   it("toggling cityPins updates the layer registry membership", () => {
     const base = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
-    const wantPins = !base.layers.cityPins;
+    const wantPins = !isSceneLayerEnabled(base.scene, "cityPins");
     const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(base);
 
     commitWorkingV2Update(workingV2Ref, derivedAppConfigRef, registryRef, (draft) => {
-      draft.layers = { ...draft.layers, cityPins: wantPins };
+      draft.scene = applyLayerEnablementToScene(draft.scene, { cityPins: wantPins });
     });
 
     const ids = registryIds(registryRef);
@@ -191,7 +191,7 @@ describe("commitWorkingV2Update", () => {
 
   it("changing pins.presentation replaces the registry when cityPins is on", () => {
     const base = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
-    expect(base.layers.cityPins).toBe(true);
+    expect(isSceneLayerEnabled(base.scene, "cityPins")).toBe(true);
     const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(base);
     const registryBefore = registryRef.current;
 
@@ -207,7 +207,7 @@ describe("commitWorkingV2Update", () => {
     const v2 = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
     const base = normalizeLibrationConfig({
       ...v2,
-      layers: { ...v2.layers, cityPins: false },
+      scene: applyLayerEnablementToScene(v2.scene, { cityPins: false }),
     });
     const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(base);
     const registryBefore = registryRef.current;
@@ -261,7 +261,7 @@ describe("commitWorkingV2Update", () => {
     const base = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
     const v2 = normalizeLibrationConfig({
       ...base,
-      layers: { ...base.layers, cityPins: true },
+      scene: applyLayerEnablementToScene(base.scene, { cityPins: true }),
     });
     const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(v2);
     const registryBefore = registryRef.current;
@@ -278,7 +278,7 @@ describe("commitWorkingV2Update", () => {
     const base = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
     const v2 = normalizeLibrationConfig({
       ...base,
-      layers: { ...base.layers, sublunarMarker: false },
+      scene: applyLayerEnablementToScene(base.scene, { sublunarMarker: false }),
     });
     const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(v2);
     const registryBefore = registryRef.current;
@@ -295,7 +295,7 @@ describe("commitWorkingV2Update", () => {
     const base = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
     const v2 = normalizeLibrationConfig({
       ...base,
-      layers: { ...base.layers, sublunarMarker: true },
+      scene: applyLayerEnablementToScene(base.scene, { sublunarMarker: true }),
     });
     const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(v2);
     const registryBefore = registryRef.current;
@@ -316,7 +316,7 @@ describe("commitWorkingV2Update", () => {
       const base = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
       return normalizeLibrationConfig({
         ...base,
-        layers: { ...base.layers, milkyWay: true, sublunarMarker: false },
+        scene: applyLayerEnablementToScene(base.scene, { milkyWay: true, sublunarMarker: false }),
       });
     }
 
@@ -409,7 +409,7 @@ describe("commitWorkingV2Update", () => {
     const registryBefore = registryRef.current;
 
     commitWorkingV2Update(workingV2Ref, derivedAppConfigRef, registryRef, (draft) => {
-      const baseScene = draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
+      const baseScene = draft.scene;
       draft.scene = {
         ...baseScene,
         illumination: {
@@ -420,7 +420,6 @@ describe("commitWorkingV2Update", () => {
           },
         },
       };
-      draft.layers = deriveLayerEnableFlagsFromScene(draft.scene!);
     });
 
     expect(workingV2Ref.current!.scene!.illumination.emissiveNightLights.mode).toBe("illustrative");
@@ -445,11 +444,11 @@ describe("commitWorkingV2Update", () => {
 
   it("toggling solarShading updates the layer registry membership", () => {
     const base = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
-    const wantShading = !base.layers.solarShading;
+    const wantShading = !isSceneLayerEnabled(base.scene, "solarShading");
     const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(base);
 
     commitWorkingV2Update(workingV2Ref, derivedAppConfigRef, registryRef, (draft) => {
-      draft.layers = { ...draft.layers, solarShading: wantShading };
+      draft.scene = applyLayerEnablementToScene(draft.scene, { solarShading: wantShading });
     });
 
     const ids = registryIds(registryRef);
@@ -472,17 +471,17 @@ describe("commitWorkingV2Update", () => {
     "toggling %s updates derived AppConfig and rebuilds the layer registry",
     (layerKey, layerId) => {
       const base = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
-      const want = !base.layers[layerKey];
+      const want = !isSceneLayerEnabled(base.scene, layerKey);
       const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(base);
       const registryBefore = registryRef.current;
 
       commitWorkingV2Update(workingV2Ref, derivedAppConfigRef, registryRef, (draft) => {
-        draft.layers = { ...draft.layers, [layerKey]: want };
+        draft.scene = applyLayerEnablementToScene(draft.scene, { [layerKey]: want });
       });
 
       expect(registryRef.current).not.toBe(registryBefore);
-      expect(derivedAppConfigRef.current.layers[layerKey]).toBe(want);
-      expect(workingV2Ref.current!.layers[layerKey]).toBe(want);
+      expect(isSceneLayerEnabled(derivedAppConfigRef.current.scene, layerKey)).toBe(want);
+      expect(isSceneLayerEnabled(workingV2Ref.current!.scene, layerKey)).toBe(want);
 
       const ids = registryIds(registryRef);
       if (want) {
@@ -552,7 +551,7 @@ describe("commitWorkingV2Update", () => {
     const seed = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
     const base = normalizeLibrationConfig({
       ...seed,
-      layers: { ...seed.layers, solarAnalemma: true },
+      scene: applyLayerEnablementToScene(seed.scene, { solarAnalemma: true }),
     });
     const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(base);
     const registryBefore = registryRef.current;
@@ -582,7 +581,7 @@ describe("commitWorkingV2Update", () => {
     const seed = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
     const base = normalizeLibrationConfig({
       ...seed,
-      layers: { ...seed.layers, staticEquirectOverlay: true },
+      scene: applyLayerEnablementToScene(seed.scene, { staticEquirectOverlay: true }),
     });
     const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(base);
     const registryBefore = registryRef.current;
@@ -610,22 +609,21 @@ describe("commitWorkingV2Update", () => {
     const seed = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
     const base = normalizeLibrationConfig({
       ...seed,
-      layers: { ...seed.layers, earthquakes: true },
+      scene: applyLayerEnablementToScene(seed.scene, { earthquakes: true }),
     });
     const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(base);
     const registryBefore = registryRef.current;
 
     commitWorkingV2Update(workingV2Ref, derivedAppConfigRef, registryRef, (draft) => {
-      const baseScene = draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
+      const baseScene = draft.scene;
       draft.scene = applyEarthquakePresentationToScene(baseScene, {
         minMagnitude: "4",
         showLabels: false,
         maxAge: "6h",
       });
-      draft.layers = deriveLayerEnableFlagsFromScene(draft.scene);
     });
 
-    expect(derivedAppConfigRef.current.layers.earthquakes).toBe(true);
+    expect(isSceneLayerEnabled(derivedAppConfigRef.current.scene, "earthquakes")).toBe(true);
     expect(registryRef.current).not.toBe(registryBefore);
     expect(earthquakeParams(derivedAppConfigRef.current.scene)?.minMagnitude).toBe("4");
     expect(earthquakeParams(derivedAppConfigRef.current.scene)?.showLabels).toBe(false);
@@ -636,22 +634,21 @@ describe("commitWorkingV2Update", () => {
     const seed = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
     const base = normalizeLibrationConfig({
       ...seed,
-      layers: { ...seed.layers, orbitalTracks: true },
+      scene: applyLayerEnablementToScene(seed.scene, { orbitalTracks: true }),
     });
     const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(base);
     const registryBefore = registryRef.current;
 
     commitWorkingV2Update(workingV2Ref, derivedAppConfigRef, registryRef, (draft) => {
-      const baseScene = draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
+      const baseScene = draft.scene;
       draft.scene = applyIssOrbitalPresentationToScene(baseScene, {
         trackEnabled: false,
         pastColor: "#cc0000",
         glyphType: "silhouette",
       });
-      draft.layers = deriveLayerEnableFlagsFromScene(draft.scene);
     });
 
-    expect(derivedAppConfigRef.current.layers.orbitalTracks).toBe(true);
+    expect(isSceneLayerEnabled(derivedAppConfigRef.current.scene, "orbitalTracks")).toBe(true);
     expect(registryRef.current).not.toBe(registryBefore);
     expect(issOrbitalParams(derivedAppConfigRef.current.scene)?.trackEnabled).toBe(false);
     expect(issOrbitalParams(derivedAppConfigRef.current.scene)?.pastColor).toBe("#cc0000");
@@ -662,21 +659,20 @@ describe("commitWorkingV2Update", () => {
     const seed = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
     const base = normalizeLibrationConfig({
       ...seed,
-      layers: { ...seed.layers, planetaryObjects: true },
+      scene: applyLayerEnablementToScene(seed.scene, { planetaryObjects: true }),
     });
     const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(base);
     const registryBefore = registryRef.current;
 
     commitWorkingV2Update(workingV2Ref, derivedAppConfigRef, registryRef, (draft) => {
-      const baseScene = draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
+      const baseScene = draft.scene;
       draft.scene = applyPlanetaryObjectsPresentationToScene(baseScene, {
         glyphType: "dot",
         bodies: { mars: { enabled: true, color: "#ff00ff" } },
       });
-      draft.layers = deriveLayerEnableFlagsFromScene(draft.scene);
     });
 
-    expect(derivedAppConfigRef.current.layers.planetaryObjects).toBe(true);
+    expect(isSceneLayerEnabled(derivedAppConfigRef.current.scene, "planetaryObjects")).toBe(true);
     expect(registryRef.current).not.toBe(registryBefore);
   });
 });
@@ -686,7 +682,7 @@ describe("replaceWorkingV2FromSnapshot", () => {
     const base = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
     const alternate = normalizeLibrationConfig({
       ...base,
-      layers: { ...base.layers, grid: !base.layers.grid },
+      scene: applyLayerEnablementToScene(base.scene, { grid: !isSceneLayerEnabled(base.scene, "grid") }),
     });
     const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(base);
 
@@ -697,8 +693,8 @@ describe("replaceWorkingV2FromSnapshot", () => {
       alternate,
     );
 
-    expect(workingV2Ref.current!.layers.grid).toBe(alternate.layers.grid);
-    expect(derivedAppConfigRef.current.layers.grid).toBe(alternate.layers.grid);
+    expect(isSceneLayerEnabled(workingV2Ref.current!.scene, "grid")).toBe(isSceneLayerEnabled(alternate.scene, "grid"));
+    expect(isSceneLayerEnabled(derivedAppConfigRef.current.scene, "grid")).toBe(isSceneLayerEnabled(alternate.scene, "grid"));
   });
 });
 
@@ -712,17 +708,17 @@ describe("commitWorkingV2Update persistence", () => {
 
   it("writes updated working v2 to localStorage after commit", () => {
     const base = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
-    const beforeGrid = base.layers.grid;
+    const beforeGrid = isSceneLayerEnabled(base.scene, "grid");
     const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(base);
 
     commitWorkingV2Update(workingV2Ref, derivedAppConfigRef, registryRef, (draft) => {
-      draft.layers = { ...draft.layers, grid: !draft.layers.grid };
+      draft.scene = applyLayerEnablementToScene(draft.scene, { grid: !isSceneLayerEnabled(draft.scene, "grid") });
     });
 
     const raw = globalThis.localStorage.getItem(WORKING_V2_LOCAL_STORAGE_KEY);
     expect(raw).not.toBeNull();
     const parsed = reviveLibrationConfigV2FromUnknown(JSON.parse(raw!));
     expect(parsed).not.toBeNull();
-    expect(parsed!.layers.grid).toBe(!beforeGrid);
+    expect(isSceneLayerEnabled(parsed!.scene, "grid")).toBe(!beforeGrid);
   });
 });

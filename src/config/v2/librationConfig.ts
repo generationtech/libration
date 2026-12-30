@@ -26,7 +26,6 @@ import type {
   DisplayTimeConfig,
   GeographyConfig,
   GeographyFixedCoordinate,
-  LayerEnableFlags,
   PinLabelMode,
   PinPresentationConfig,
   PinScale,
@@ -62,10 +61,7 @@ import {
   normalizeEventPlayback,
 } from "../../core/eventPlayback/eventPlaybackConfig";
 import {
-  applyLayerEnableFlagsToScene,
-  buildDefaultSceneConfigFromLayerFlags,
   cloneSceneConfig,
-  deriveLayerEnableFlagsFromScene,
   isCloudParticipationPresentationMode,
   isEmissiveNightLightsPresentationMode,
   isMoonlightPresentationMode,
@@ -86,19 +82,10 @@ export type LibrationConfigV2Meta = {
 export interface LibrationConfigV2 {
   meta: LibrationConfigV2Meta;
   /**
-   * Legacy layer enablement flags (Phase 0 / migration).
-   *
-   * **Authoritative model:** {@link LibrationConfigV2.scene} is the source of truth for which
-   * layers exist, their order, and visibility. This field is kept for backward compatibility
-   * and round-trips; {@link normalizeLibrationConfig} reconciles it with `scene` so they stay
-   * aligned.
-   */
-  layers: LayerEnableFlags;
-  /**
    * Authoritative scene: projection, base map, ordered layer stack.
-   * Optional on partial inputs; always set on documents returned from {@link normalizeLibrationConfig}.
+   * The only record of which layers exist, their order, and whether each is on (ADR 0039).
    */
-  scene?: SceneConfig;
+  scene: SceneConfig;
   pins: {
     reference: { visibleCityIds: readonly string[] };
     /** User-defined pins; normalized to stable {@link CustomPinConfig} records. */
@@ -602,83 +589,6 @@ export function cloneV2(config: LibrationConfigV2): LibrationConfigV2 {
 }
 
 /**
- * Returns a canonical deep clone with every Phase 0 domain populated and `meta.schemaVersion === 2`.
- * Safe to call on outputs of {@link appConfigToV2}; idempotent for normalized documents.
- */
-function normalizeLayerEnableFlags(raw: unknown): LayerEnableFlags {
-  const d = DEFAULT_APP_CONFIG.layers;
-  if (!isPlainObject(raw)) {
-    return { ...d };
-  }
-  const r = raw as Record<string, unknown>;
-  return {
-    baseMap: typeof r.baseMap === "boolean" ? r.baseMap : d.baseMap,
-    solarShading: typeof r.solarShading === "boolean" ? r.solarShading : d.solarShading,
-    grid: typeof r.grid === "boolean" ? r.grid : d.grid,
-    staticEquirectOverlay:
-      typeof r.staticEquirectOverlay === "boolean" ? r.staticEquirectOverlay : d.staticEquirectOverlay,
-    globalCloudsIr:
-      typeof r.globalCloudsIr === "boolean" ? r.globalCloudsIr : d.globalCloudsIr,
-    earthquakes:
-      typeof r.earthquakes === "boolean" ? r.earthquakes : d.earthquakes,
-    orbitalTracks:
-      typeof r.orbitalTracks === "boolean" ? r.orbitalTracks : d.orbitalTracks,
-    planetaryObjects:
-      typeof r.planetaryObjects === "boolean" ? r.planetaryObjects : d.planetaryObjects,
-    milkyWay: typeof r.milkyWay === "boolean" ? r.milkyWay : d.milkyWay,
-    cityPins: typeof r.cityPins === "boolean" ? r.cityPins : d.cityPins,
-    subsolarMarker: typeof r.subsolarMarker === "boolean" ? r.subsolarMarker : d.subsolarMarker,
-    sublunarMarker: typeof r.sublunarMarker === "boolean" ? r.sublunarMarker : d.sublunarMarker,
-    lunarGroundTrack: typeof r.lunarGroundTrack === "boolean" ? r.lunarGroundTrack : d.lunarGroundTrack,
-    lunarLocus: typeof r.lunarLocus === "boolean" ? r.lunarLocus : d.lunarLocus,
-    solarEclipse: typeof r.solarEclipse === "boolean" ? r.solarEclipse : d.solarEclipse,
-    lunarEclipse: typeof r.lunarEclipse === "boolean" ? r.lunarEclipse : d.lunarEclipse,
-    solarAnalemma: typeof r.solarAnalemma === "boolean" ? r.solarAnalemma : d.solarAnalemma,
-  };
-}
-
-function layerFlagsEqualShallow(a: LayerEnableFlags, b: LayerEnableFlags): boolean {
-  return (
-    a.baseMap === b.baseMap &&
-    a.solarShading === b.solarShading &&
-    a.grid === b.grid &&
-    a.staticEquirectOverlay === b.staticEquirectOverlay &&
-    a.globalCloudsIr === b.globalCloudsIr &&
-    a.earthquakes === b.earthquakes &&
-    a.orbitalTracks === b.orbitalTracks &&
-    a.planetaryObjects === b.planetaryObjects &&
-    a.milkyWay === b.milkyWay &&
-    a.cityPins === b.cityPins &&
-    a.subsolarMarker === b.subsolarMarker &&
-    a.sublunarMarker === b.sublunarMarker &&
-    a.lunarGroundTrack === b.lunarGroundTrack &&
-    a.lunarLocus === b.lunarLocus &&
-    a.solarEclipse === b.solarEclipse &&
-    a.lunarEclipse === b.lunarEclipse &&
-    a.solarAnalemma === b.solarAnalemma
-  );
-}
-
-/**
- * Reconciles legacy `layers` with `scene`: when only one side was updated (e.g. older persistence),
- * layer flags win for enablement so the stack stays consistent.
- */
-function normalizeSceneForV2(
-  rawScene: unknown,
-  layerFlags: LayerEnableFlags,
-): SceneConfig {
-  const L0 = layerFlags;
-  const S0 = isPlainObject(rawScene) && rawScene !== null && (rawScene as { version?: unknown }).version === 1
-    ? normalizeSceneConfig(rawScene, L0)
-    : buildDefaultSceneConfigFromLayerFlags(L0);
-  const fromS = deriveLayerEnableFlagsFromScene(S0);
-  if (!layerFlagsEqualShallow(fromS, L0)) {
-    return applyLayerEnableFlagsToScene(S0, L0);
-  }
-  return S0;
-}
-
-/**
  * `utc24` hour labels require text hour-marker realization; coerce legacy or invalid procedural authoring.
  */
 function coerceUtcHourMarkersInNormalizedConfig(config: LibrationConfigV2): LibrationConfigV2 {
@@ -710,20 +620,19 @@ function legacyEclipseTourFromSceneInput(scene: unknown): Readonly<Record<string
   return isPlainObject(tour) ? tour : undefined;
 }
 
+/**
+ * Returns a canonical deep clone with every Phase 0 domain populated and `meta.schemaVersion === 2`.
+ * Safe to call on outputs of {@link appConfigToV2}; idempotent for normalized documents.
+ */
 export function normalizeLibrationConfig(config: LibrationConfigV2): LibrationConfigV2 {
-  const L0 = normalizeLayerEnableFlags(config.layers);
   const sceneInput = (config as { scene?: unknown }).scene;
   const legacyEclipseTour = legacyEclipseTourFromSceneInput(sceneInput);
-  const scene = cloneSceneConfig(
-    normalizeSceneForV2(sceneInput, L0),
-  );
-  const layers = deriveLayerEnableFlagsFromScene(scene);
+  const scene = cloneSceneConfig(normalizeSceneConfig(sceneInput));
   const n: LibrationConfigV2 = {
     meta: {
       ...config.meta,
       schemaVersion: 2,
     },
-    layers,
     scene,
     pins: {
       reference: {
@@ -754,7 +663,7 @@ export function assertIsNormalizedLibrationConfig(
       `assertIsNormalizedLibrationConfig: expected meta.schemaVersion === 2, got ${String(c.meta.schemaVersion)}`,
     );
   }
-  const top = ["meta", "layers", "scene", "pins", "chrome", "geography", "data"] as const;
+  const top = ["meta", "scene", "pins", "chrome", "geography", "data"] as const;
   const asRecord = c as unknown as Record<string, unknown>;
   for (const k of top) {
     if (!(k in c) || asRecord[k] === undefined) {
@@ -1275,7 +1184,6 @@ export function defaultLibrationConfigV2(): LibrationConfigV2 {
 export function appConfigToV2(config: AppConfig): LibrationConfigV2 {
   return normalizeLibrationConfig({
     meta: { schemaVersion: 2 },
-    layers: { ...config.layers },
     scene: cloneSceneConfig(config.scene),
     pins: {
       reference: { visibleCityIds: [...config.visibleCityIds] },
@@ -1295,8 +1203,7 @@ export function appConfigToV2(config: AppConfig): LibrationConfigV2 {
 export function v2ToAppConfig(v2: LibrationConfigV2): AppConfig {
   const n = normalizeLibrationConfig(v2);
   return {
-    layers: { ...n.layers },
-    scene: cloneSceneConfig(n.scene!),
+    scene: cloneSceneConfig(n.scene),
     visibleCityIds: [...n.pins.reference.visibleCityIds],
     customPins: n.pins.custom.map((p) => ({ ...p })),
     pinPresentation: { ...n.pins.presentation },

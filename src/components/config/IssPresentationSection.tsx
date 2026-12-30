@@ -15,8 +15,6 @@ import type { ReactElement } from "react";
 import type { LibrationConfigV2 } from "../../config/v2/librationConfig";
 import {
   applyIssOrbitalPresentationToScene,
-  buildDefaultSceneConfigFromLayerFlags,
-  deriveLayerEnableFlagsFromScene,
   issOrbitalPresentationFromScene,
 } from "../../config/v2/sceneConfig";
 import {
@@ -46,9 +44,8 @@ function patchScene(
     return;
   }
   updateConfig((draft) => {
-    const baseScene = draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
+    const baseScene = draft.scene;
     draft.scene = mutate(baseScene);
-    draft.layers = deriveLayerEnableFlagsFromScene(draft.scene);
   });
 }
 
@@ -58,7 +55,7 @@ export function IssPresentationSection(props: {
 }): ReactElement {
   const { config, updateConfig } = props;
   const mutable = Boolean(updateConfig);
-  const scene = config.scene ?? buildDefaultSceneConfigFromLayerFlags(config.layers);
+  const scene = config.scene;
   const pres = issOrbitalPresentationFromScene(scene);
   const trackOff = !pres.trackEnabled;
   const pastOff = trackOff || !pres.pastEnabled;

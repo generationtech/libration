@@ -14,9 +14,9 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_APP_CONFIG, type AppConfig } from "../config/appConfig";
 import {
-  buildDefaultSceneConfigFromLayerFlags,
-  deriveLayerEnableFlagsFromScene,
+  buildDefaultSceneConfig,
   normalizeSceneConfig,
+  isSceneLayerEnabled,
 } from "../config/v2/sceneConfig";
 import { planSceneStackComposition } from "../config/sceneStackComposition";
 import { createLayerRegistryFromConfig } from "../app/bootstrap";
@@ -27,6 +27,7 @@ describe("DLC-1 SceneConfig + composition + registry", () => {
   it("normalizes globalCloudsIr with durable dynamicEquirectRaster sourceId", () => {
     const scene = normalizeSceneConfig(
       {
+        version: 1,
         layers: [
           {
             id: "globalCloudsIr",
@@ -38,7 +39,6 @@ describe("DLC-1 SceneConfig + composition + registry", () => {
           },
         ],
       },
-      { ...DEFAULT_APP_CONFIG.layers, globalCloudsIr: true },
     );
     const row = scene.layers.find((l) => l.id === "globalCloudsIr");
     expect(row).toBeDefined();
@@ -47,11 +47,11 @@ describe("DLC-1 SceneConfig + composition + registry", () => {
       kind: "dynamicEquirectRaster",
       sourceId: GLOBAL_CLOUDS_IR_SOURCE_ID,
     });
-    expect(deriveLayerEnableFlagsFromScene(scene).globalCloudsIr).toBe(true);
+    expect(isSceneLayerEnabled(scene, "globalCloudsIr")).toBe(true);
   });
 
   it("default stack includes globalCloudsIr disabled with catalog sourceId", () => {
-    const scene = buildDefaultSceneConfigFromLayerFlags(DEFAULT_APP_CONFIG.layers);
+    const scene = buildDefaultSceneConfig();
     const row = scene.layers.find((l) => l.id === "globalCloudsIr");
     expect(row).toBeDefined();
     expect(row!.enabled).toBe(false);
@@ -62,8 +62,7 @@ describe("DLC-1 SceneConfig + composition + registry", () => {
   });
 
   it("composition includes globalCloudsIr when enabled", () => {
-    const scene = buildDefaultSceneConfigFromLayerFlags({
-      ...DEFAULT_APP_CONFIG.layers,
+    const scene = buildDefaultSceneConfig({
       globalCloudsIr: true,
     });
     const plan = planSceneStackComposition(scene);
@@ -71,11 +70,10 @@ describe("DLC-1 SceneConfig + composition + registry", () => {
   });
 
   it("registry registers dynamic equirect runtime id when enabled", () => {
-    const layers = { ...DEFAULT_APP_CONFIG.layers, globalCloudsIr: true };
+    const layers = { globalCloudsIr: true };
     const config: AppConfig = {
       ...DEFAULT_APP_CONFIG,
-      layers,
-      scene: buildDefaultSceneConfigFromLayerFlags(layers),
+      scene: buildDefaultSceneConfig(layers),
     };
     const registry = createLayerRegistryFromConfig(config);
     const id = runtimeIdForDynamicEquirectSceneLayer("globalCloudsIr");

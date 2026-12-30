@@ -23,6 +23,7 @@ import {
   saveUserPresets,
   createUserPresetEntry,
 } from "./userPresetsPersistence";
+import { isSceneLayerEnabled } from "./sceneConfig";
 import { reviveLibrationConfigV2FromUnknown } from "./workingV2Persistence";
 
 function makeMemoryStorage(): Storage {
@@ -63,6 +64,19 @@ describe("userPresetsPersistence", () => {
     const revived = reviveLibrationConfigV2FromUnknown(storedSnap);
     expect(revived).not.toBeNull();
     expect(normalizeLibrationConfig(revived!)).toEqual(snap);
+  });
+
+  it("loads a preset saved with the flat layer flags that preceded ADR 0039", () => {
+    const storage = makeMemoryStorage();
+    const snap = normalizeLibrationConfig(appConfigToV2(getActiveAppConfig()));
+    const entry = createUserPresetEntry("Old layout", snap);
+    const saved = { ...entry, snapshot: { ...entry.snapshot, layers: { grid: false } } };
+    storage.setItem(USER_PRESETS_LOCAL_STORAGE_KEY, JSON.stringify({ version: 1, presets: [saved] }));
+
+    const [loaded] = loadUserPresets(storage);
+    expect(loaded?.name).toBe("Old layout");
+    expect(loaded?.snapshot).not.toHaveProperty("layers");
+    expect(isSceneLayerEnabled(loaded!.snapshot.scene, "grid")).toBe(false);
   });
 
   it("invalid preset storage is safely ignored", () => {

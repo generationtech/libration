@@ -19,13 +19,12 @@ import {
   applyLunarEclipsePresentationToScene,
   applyReferenceCityEclipsePresentationToScene,
   applySolarEclipsePresentationToScene,
-  buildDefaultSceneConfigFromLayerFlags,
-  deriveLayerEnableFlagsFromScene,
   eclipseAlignmentPresentationFromScene,
   eclipseInfoPresentationFromScene,
   lunarEclipsePresentationFromScene,
   referenceCityEclipsePresentationFromScene,
   solarEclipsePresentationFromScene,
+  isSceneLayerEnabled,
 } from "../../config/v2/sceneConfig";
 import type { AstronomyPathThicknessId } from "../../core/astronomyOverlayStrokeAppearance";
 import { ASTRONOMY_PATH_THICKNESS_IDS } from "../../core/astronomyOverlayStrokeAppearance";
@@ -54,9 +53,8 @@ function patchScene(
     return;
   }
   updateConfig((draft) => {
-    const baseScene = draft.scene ?? buildDefaultSceneConfigFromLayerFlags(draft.layers);
+    const baseScene = draft.scene;
     draft.scene = mutate(baseScene);
-    draft.layers = deriveLayerEnableFlagsFromScene(draft.scene);
   });
 }
 
@@ -66,15 +64,15 @@ export function EclipseSystemSection(props: {
 }): ReactElement {
   const { config, updateConfig } = props;
   const mutable = Boolean(updateConfig);
-  const scene = config.scene ?? buildDefaultSceneConfigFromLayerFlags(config.layers);
+  const scene = config.scene;
   const solar = solarEclipsePresentationFromScene(scene);
   const lunar = lunarEclipsePresentationFromScene(scene);
   const alignment = eclipseAlignmentPresentationFromScene(scene);
   const circumstancesPres = referenceCityEclipsePresentationFromScene(scene);
   const infoPres = eclipseInfoPresentationFromScene(scene);
-  const solarOn = config.layers.solarEclipse;
-  const solarShadingOn = config.layers.solarShading;
-  const lunarOn = config.layers.lunarEclipse;
+  const solarOn = isSceneLayerEnabled(config.scene, "solarEclipse");
+  const solarShadingOn = isSceneLayerEnabled(config.scene, "solarShading");
+  const lunarOn = isSceneLayerEnabled(config.scene, "lunarEclipse");
   const liveOnly = solar.forecastHorizonDays === 0;
   const alignmentChildrenOff = !alignment.enabled;
 

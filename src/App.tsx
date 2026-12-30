@@ -101,6 +101,7 @@ import {
   milkyWayPresentationFromScene,
   solarEclipsePresentationFromScene,
   referenceCityEclipsePresentationFromScene,
+  isSceneLayerEnabled,
 } from "./config/v2/sceneConfig";
 import { forecastHorizonMsFromDays } from "./core/eclipse/solarEclipseAppearance";
 import { buildEclipseEventInformation } from "./core/eclipse/eclipseEventInformation";
@@ -491,10 +492,10 @@ export default function App() {
     );
     dynamicLifecycleHostRef.current = host;
     armDynamicLifecycleConsumers(host, {
-      cloudsIrOverlay: derivedAppConfigRef.current.layers.globalCloudsIr,
+      cloudsIrOverlay: isSceneLayerEnabled(derivedAppConfigRef.current.scene, "globalCloudsIr"),
       cloudParticipationOn: false,
-      earthquakes: derivedAppConfigRef.current.layers.earthquakes,
-      orbitalTracks: derivedAppConfigRef.current.layers.orbitalTracks,
+      earthquakes: isSceneLayerEnabled(derivedAppConfigRef.current.scene, "earthquakes"),
+      orbitalTracks: isSceneLayerEnabled(derivedAppConfigRef.current.scene, "orbitalTracks"),
       productTimeLiveEnough: liveProductTimeEligibleRef.current,
     });
   }, []);
@@ -939,10 +940,10 @@ export default function App() {
       );
       const eclipsePresentation = solarEclipsePresentationFromScene(scene);
       const lunarPresentation = lunarEclipsePresentationFromScene(scene);
-      const eclipseHorizonMs = derivedAppConfigRef.current.layers.solarEclipse
+      const eclipseHorizonMs = isSceneLayerEnabled(derivedAppConfigRef.current.scene, "solarEclipse")
         ? forecastHorizonMsFromDays(eclipsePresentation.forecastHorizonDays)
         : 0;
-      const lunarHorizonMs = derivedAppConfigRef.current.layers.lunarEclipse
+      const lunarHorizonMs = isSceneLayerEnabled(derivedAppConfigRef.current.scene, "lunarEclipse")
         ? forecastHorizonMsFromDays(lunarPresentation.forecastHorizonDays)
         : 0;
       const eclipseFrame = resolveEclipseFrame(clockNowMs, {
@@ -978,7 +979,7 @@ export default function App() {
         setIssTrackingAvailable(issAvailable);
       }
       const nextIssHint = issConfigStatusHint({
-        enabled: derivedAppConfigRef.current.layers.orbitalTracks,
+        enabled: isSceneLayerEnabled(derivedAppConfigRef.current.scene, "orbitalTracks"),
         productTimeLiveEnough: liveEnough,
         lifecycleState: issLife,
         provenance:
@@ -1012,7 +1013,7 @@ export default function App() {
               versionId: eqView.versionId,
             });
       const nextEqHint = earthquakeConfigStatusHint({
-        enabled: derivedAppConfigRef.current.layers.earthquakes,
+        enabled: isSceneLayerEnabled(derivedAppConfigRef.current.scene, "earthquakes"),
         productTimeLiveEnough: liveEnough,
         lifecycleState: eqLife,
         provenance: nextEqProvenance,
@@ -1059,7 +1060,7 @@ export default function App() {
                 : {}),
             });
       const nextCloudsHint = cloudsConfigStatusHint({
-        enabled: derivedAppConfigRef.current.layers.globalCloudsIr,
+        enabled: isSceneLayerEnabled(derivedAppConfigRef.current.scene, "globalCloudsIr"),
         productTimeLiveEnough: liveEnough,
         lifecycleState: cloudsLife,
         provenance: nextCloudsProvenance,
@@ -1172,8 +1173,8 @@ export default function App() {
           : "";
       const eventInfo = buildEclipseEventInformation({
         frame: eclipseFrame,
-        solarEnabled: derivedAppConfigRef.current.layers.solarEclipse,
-        lunarEnabled: derivedAppConfigRef.current.layers.lunarEclipse,
+        solarEnabled: isSceneLayerEnabled(derivedAppConfigRef.current.scene, "solarEclipse"),
+        lunarEnabled: isSceneLayerEnabled(derivedAppConfigRef.current.scene, "lunarEclipse"),
         solar: solarPres,
         lunar: lunarPres,
         info: eclipseInfoPres,
@@ -1183,8 +1184,8 @@ export default function App() {
       const noticeStack = collectProductEventNotices({
         eclipseInput: {
           frame: eclipseFrame,
-          solarEnabled: derivedAppConfigRef.current.layers.solarEclipse,
-          lunarEnabled: derivedAppConfigRef.current.layers.lunarEclipse,
+          solarEnabled: isSceneLayerEnabled(derivedAppConfigRef.current.scene, "solarEclipse"),
+          lunarEnabled: isSceneLayerEnabled(derivedAppConfigRef.current.scene, "lunarEclipse"),
           solar: solarPres,
           lunar: lunarPres,
           circumstances,
@@ -1224,7 +1225,7 @@ export default function App() {
       };
       const eqLayerId = runtimeIdForDynamicPointFeaturesSceneLayer("earthquakes");
       const showLabelOnHover =
-        derivedAppConfigRef.current.layers.earthquakes &&
+        isSceneLayerEnabled(derivedAppConfigRef.current.scene, "earthquakes") &&
         earthquakePresentationFromScene(scene).showLabelOnHover;
       const layersForRender = layers.map((layer) => {
         if (

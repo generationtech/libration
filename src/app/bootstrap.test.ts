@@ -17,11 +17,7 @@ import {
   resolveCitiesForPins,
   type AppConfig,
 } from "../config/appConfig";
-import {
-  DEFAULT_EQUIRECT_BASE_MAP_ID,
-  buildDefaultSceneConfigFromLayerFlags,
-  deriveLayerEnableFlagsFromScene,
-} from "../config/v2/sceneConfig";
+import { DEFAULT_EQUIRECT_BASE_MAP_ID, buildDefaultSceneConfig } from "../config/v2/sceneConfig";
 import { createTimeContext } from "../core/time";
 import { CITY_PINS_KIND } from "../layers/cityPinsPayload";
 import { runtimeIdForStaticRasterSceneLayer } from "../layers/staticEquirectRasterOverlayLayer";
@@ -62,41 +58,37 @@ describe("createLayerRegistryFromConfig", () => {
   });
 
   it("omits the grid layer when grid is disabled in config", () => {
-    const layers = { ...DEFAULT_APP_CONFIG.layers, grid: false };
+    const layers = { grid: false };
     const config: AppConfig = {
       ...DEFAULT_APP_CONFIG,
-      layers,
-      scene: buildDefaultSceneConfigFromLayerFlags(layers),
+      scene: buildDefaultSceneConfig(layers),
     };
     const registry = createLayerRegistryFromConfig(config);
     expect(registry.getLayers().some((l) => l.id === GRID_ID)).toBe(false);
   });
 
   it("registers static equirect overlay when enabled in scene", () => {
-    const layers = { ...DEFAULT_APP_CONFIG.layers, staticEquirectOverlay: true };
+    const layers = { staticEquirectOverlay: true };
     const config: AppConfig = {
       ...DEFAULT_APP_CONFIG,
-      layers,
-      scene: buildDefaultSceneConfigFromLayerFlags(layers),
+      scene: buildDefaultSceneConfig(layers),
     };
     const registry = createLayerRegistryFromConfig(config);
     expect(registry.getLayers().some((l) => l.id === STATIC_EQUIRECT_OVERLAY_ID)).toBe(true);
   });
 
   it("omits static equirect overlay when disabled in scene", () => {
-    const layers = { ...DEFAULT_APP_CONFIG.layers, staticEquirectOverlay: false };
+    const layers = { staticEquirectOverlay: false };
     const config: AppConfig = {
       ...DEFAULT_APP_CONFIG,
-      layers,
-      scene: buildDefaultSceneConfigFromLayerFlags(layers),
+      scene: buildDefaultSceneConfig(layers),
     };
     const registry = createLayerRegistryFromConfig(config);
     expect(registry.getLayers().some((l) => l.id === STATIC_EQUIRECT_OVERLAY_ID)).toBe(false);
   });
 
   it("applies scene opacity to static equirect overlay state", () => {
-    const base = buildDefaultSceneConfigFromLayerFlags({
-      ...DEFAULT_APP_CONFIG.layers,
+    const base = buildDefaultSceneConfig({
       staticEquirectOverlay: true,
     });
     const scene = {
@@ -108,7 +100,6 @@ describe("createLayerRegistryFromConfig", () => {
     const config: AppConfig = {
       ...DEFAULT_APP_CONFIG,
       scene,
-      layers: deriveLayerEnableFlagsFromScene(scene),
     };
     const registry = createLayerRegistryFromConfig(config);
     const layer = registry.getLayers().find((l) => l.id === STATIC_EQUIRECT_OVERLAY_ID);
@@ -117,11 +108,10 @@ describe("createLayerRegistryFromConfig", () => {
   });
 
   it("static equirect overlay draws above grid and below city pins with default order", () => {
-    const layers = { ...DEFAULT_APP_CONFIG.layers, staticEquirectOverlay: true };
+    const layers = { staticEquirectOverlay: true };
     const config: AppConfig = {
       ...DEFAULT_APP_CONFIG,
-      layers,
-      scene: buildDefaultSceneConfigFromLayerFlags(layers),
+      scene: buildDefaultSceneConfig(layers),
     };
     const r = createLayerRegistryFromConfig(config);
     const z = (id: string) => r.getLayers().find((l) => l.id === id)!.zIndex;
@@ -132,56 +122,50 @@ describe("createLayerRegistryFromConfig", () => {
   });
 
   it("registers solar analemma when enabled in scene (Phase 4 derived)", () => {
-    const layers = { ...DEFAULT_APP_CONFIG.layers, solarAnalemma: true };
+    const layers = { solarAnalemma: true };
     const config: AppConfig = {
       ...DEFAULT_APP_CONFIG,
-      layers,
-      scene: buildDefaultSceneConfigFromLayerFlags(layers),
+      scene: buildDefaultSceneConfig(layers),
     };
     const registry = createLayerRegistryFromConfig(config);
     expect(registry.getLayers().some((l) => l.id === "layer.solarAnalemma.groundTrack")).toBe(true);
   });
 
   it("registers lunar ground track when enabled and omits it when disabled", () => {
-    const on = { ...DEFAULT_APP_CONFIG.layers, lunarGroundTrack: true };
-    const off = { ...DEFAULT_APP_CONFIG.layers, lunarGroundTrack: false };
+    const on = { lunarGroundTrack: true };
+    const off = { lunarGroundTrack: false };
     const onReg = createLayerRegistryFromConfig({
       ...DEFAULT_APP_CONFIG,
-      layers: on,
-      scene: buildDefaultSceneConfigFromLayerFlags(on),
+      scene: buildDefaultSceneConfig(on),
     });
     const offReg = createLayerRegistryFromConfig({
       ...DEFAULT_APP_CONFIG,
-      layers: off,
-      scene: buildDefaultSceneConfigFromLayerFlags(off),
+      scene: buildDefaultSceneConfig(off),
     });
     expect(onReg.getLayers().some((l) => l.id === "layer.lunarGroundTrack.sublunar")).toBe(true);
     expect(offReg.getLayers().some((l) => l.id === "layer.lunarGroundTrack.sublunar")).toBe(false);
   });
 
   it("registers lunar locus when enabled and omits it when disabled", () => {
-    const on = { ...DEFAULT_APP_CONFIG.layers, lunarLocus: true };
-    const off = { ...DEFAULT_APP_CONFIG.layers, lunarLocus: false };
+    const on = { lunarLocus: true };
+    const off = { lunarLocus: false };
     const onReg = createLayerRegistryFromConfig({
       ...DEFAULT_APP_CONFIG,
-      layers: on,
-      scene: buildDefaultSceneConfigFromLayerFlags(on),
+      scene: buildDefaultSceneConfig(on),
     });
     const offReg = createLayerRegistryFromConfig({
       ...DEFAULT_APP_CONFIG,
-      layers: off,
-      scene: buildDefaultSceneConfigFromLayerFlags(off),
+      scene: buildDefaultSceneConfig(off),
     });
     expect(onReg.getLayers().some((l) => l.id === "layer.lunarLocus.sublunar")).toBe(true);
     expect(offReg.getLayers().some((l) => l.id === "layer.lunarLocus.sublunar")).toBe(false);
   });
 
   it("omits solar shading when solarShading is disabled in config", () => {
-    const layers = { ...DEFAULT_APP_CONFIG.layers, solarShading: false };
+    const layers = { solarShading: false };
     const config: AppConfig = {
       ...DEFAULT_APP_CONFIG,
-      layers,
-      scene: buildDefaultSceneConfigFromLayerFlags(layers),
+      scene: buildDefaultSceneConfig(layers),
     };
     const registry = createLayerRegistryFromConfig(config);
     expect(registry.getLayers().some((l) => l.id === "layer.solarShading.dayNight")).toBe(
@@ -251,7 +235,7 @@ describe("createLayerRegistryFromConfig", () => {
   });
 
   it("applies scene per-layer opacity on layer state (renderer composition path)", () => {
-    const base = buildDefaultSceneConfigFromLayerFlags(DEFAULT_APP_CONFIG.layers);
+    const base = buildDefaultSceneConfig();
     const scene = {
       ...base,
       layers: base.layers.map((L) =>
@@ -261,7 +245,6 @@ describe("createLayerRegistryFromConfig", () => {
     const config: AppConfig = {
       ...DEFAULT_APP_CONFIG,
       scene,
-      layers: deriveLayerEnableFlagsFromScene(scene),
     };
     const registry = createLayerRegistryFromConfig(config);
     const grid = registry.getLayers().find((l) => l.id === GRID_ID);
@@ -270,7 +253,7 @@ describe("createLayerRegistryFromConfig", () => {
   });
 
   it("resolves base map raster src from scene.baseMap.id", () => {
-    const base = buildDefaultSceneConfigFromLayerFlags(DEFAULT_APP_CONFIG.layers);
+    const base = buildDefaultSceneConfig();
     const scene = {
       ...base,
       baseMap: {
@@ -281,7 +264,6 @@ describe("createLayerRegistryFromConfig", () => {
     const config: AppConfig = {
       ...DEFAULT_APP_CONFIG,
       scene,
-      layers: deriveLayerEnableFlagsFromScene(scene),
     };
     const registry = createLayerRegistryFromConfig(config);
     const layer = registry.getLayers().find((l) => l.id === "layer.baseMap.world");
@@ -291,7 +273,7 @@ describe("createLayerRegistryFromConfig", () => {
   });
 
   it("resolves static Natural Earth topography family raster from scene.baseMap.id", () => {
-    const base = buildDefaultSceneConfigFromLayerFlags(DEFAULT_APP_CONFIG.layers);
+    const base = buildDefaultSceneConfig();
     const scene = {
       ...base,
       baseMap: {
@@ -302,7 +284,6 @@ describe("createLayerRegistryFromConfig", () => {
     const config: AppConfig = {
       ...DEFAULT_APP_CONFIG,
       scene,
-      layers: deriveLayerEnableFlagsFromScene(scene),
     };
     const registry = createLayerRegistryFromConfig(config);
     const layer = registry.getLayers().find((l) => l.id === "layer.baseMap.world");
@@ -312,7 +293,7 @@ describe("createLayerRegistryFromConfig", () => {
   });
 
   it("uses selected map-family effective presentation in base map layer payload", () => {
-    const base = buildDefaultSceneConfigFromLayerFlags(DEFAULT_APP_CONFIG.layers);
+    const base = buildDefaultSceneConfig();
     const scene = {
       ...base,
       baseMap: {
@@ -327,7 +308,6 @@ describe("createLayerRegistryFromConfig", () => {
     const config: AppConfig = {
       ...DEFAULT_APP_CONFIG,
       scene,
-      layers: deriveLayerEnableFlagsFromScene(scene),
     };
     const registry = createLayerRegistryFromConfig(config);
     const layer = registry.getLayers().find((l) => l.id === "layer.baseMap.world");
@@ -338,7 +318,7 @@ describe("createLayerRegistryFromConfig", () => {
   });
 
   it("resolves month-aware family raster from the effective product instant on the layer clock", () => {
-    const base = buildDefaultSceneConfigFromLayerFlags(DEFAULT_APP_CONFIG.layers);
+    const base = buildDefaultSceneConfig();
     const scene = {
       ...base,
       baseMap: {
@@ -349,7 +329,6 @@ describe("createLayerRegistryFromConfig", () => {
     const config: AppConfig = {
       ...DEFAULT_APP_CONFIG,
       scene,
-      layers: deriveLayerEnableFlagsFromScene(scene),
     };
     const registry = createLayerRegistryFromConfig(config);
     const layer = registry.getLayers().find((l) => l.id === "layer.baseMap.world");
@@ -360,7 +339,7 @@ describe("createLayerRegistryFromConfig", () => {
   });
 
   it("moves the base map layer to a non-failed month src when the resolved month is excluded", () => {
-    const base = buildDefaultSceneConfigFromLayerFlags(DEFAULT_APP_CONFIG.layers);
+    const base = buildDefaultSceneConfig();
     const scene = {
       ...base,
       baseMap: {
@@ -371,7 +350,6 @@ describe("createLayerRegistryFromConfig", () => {
     const config: AppConfig = {
       ...DEFAULT_APP_CONFIG,
       scene,
-      layers: deriveLayerEnableFlagsFromScene(scene),
     };
     const registry = createLayerRegistryFromConfig(config);
     const layer = registry.getLayers().find((l) => l.id === "layer.baseMap.world");
@@ -383,7 +361,7 @@ describe("createLayerRegistryFromConfig", () => {
   });
 
   it("falls back to default base map raster src for unknown scene.baseMap.id", () => {
-    const base = buildDefaultSceneConfigFromLayerFlags(DEFAULT_APP_CONFIG.layers);
+    const base = buildDefaultSceneConfig();
     const scene = {
       ...base,
       baseMap: {
@@ -394,7 +372,6 @@ describe("createLayerRegistryFromConfig", () => {
     const config: AppConfig = {
       ...DEFAULT_APP_CONFIG,
       scene,
-      layers: deriveLayerEnableFlagsFromScene(scene),
     };
     const registry = createLayerRegistryFromConfig(config);
     const layer = registry.getLayers().find((l) => l.id === "layer.baseMap.world");
@@ -405,7 +382,7 @@ describe("createLayerRegistryFromConfig", () => {
   });
 
   it("registry z-order matches plan when `order` is swapped (solar draws above grid)", () => {
-    const base = buildDefaultSceneConfigFromLayerFlags(DEFAULT_APP_CONFIG.layers);
+    const base = buildDefaultSceneConfig();
     const scene = {
       ...base,
       layers: base.layers.map((L) => {
@@ -421,7 +398,6 @@ describe("createLayerRegistryFromConfig", () => {
     const config: AppConfig = {
       ...DEFAULT_APP_CONFIG,
       scene,
-      layers: deriveLayerEnableFlagsFromScene(scene),
     };
     const r = createLayerRegistryFromConfig(config);
     const z = (id: string) => r.getLayers().find((l) => l.id === id)!.zIndex;

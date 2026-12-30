@@ -11,7 +11,16 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
-import { applyEclipseAlignmentPresentationToScene, applyEclipseInfoPresentationToScene, applyLayerEnableFlagsToScene, applyLunarEclipsePresentationToScene, applyMilkyWayPresentationToScene, applyPlanetaryObjectsPresentationToScene, applySolarEclipsePresentationToScene, applySublunarMarkerAppearanceToScene } from "../config/v2/sceneConfig";
+import {
+  applyEclipseAlignmentPresentationToScene,
+  applyEclipseInfoPresentationToScene,
+  applyLunarEclipsePresentationToScene,
+  applyMilkyWayPresentationToScene,
+  applyPlanetaryObjectsPresentationToScene,
+  applySolarEclipsePresentationToScene,
+  applySublunarMarkerAppearanceToScene,
+  applyLayerEnablementToScene,
+} from "../config/v2/sceneConfig";
 import {
   assertIsNormalizedLibrationConfig,
   defaultLibrationConfigV2,
@@ -260,9 +269,11 @@ export type ResolveVisualScenarioInput = {
 };
 
 function isolateFromLiveNetworkData(draft: LibrationConfigV2): void {
-  draft.layers.globalCloudsIr = false;
-  draft.layers.earthquakes = false;
-  draft.layers.orbitalTracks = false;
+  draft.scene = applyLayerEnablementToScene(draft.scene, {
+    globalCloudsIr: false,
+    earthquakes: false,
+    orbitalTracks: false,
+  });
   const scene = draft.scene;
   if (!scene) {
     return;
@@ -298,7 +309,6 @@ function withDemoAt(
   if (!draft.scene) {
     throw new Error("visual scenario: default config is missing scene");
   }
-  draft.scene = applyLayerEnableFlagsToScene(draft.scene, draft.layers);
   const normalized = normalizeLibrationConfig(draft);
   assertIsNormalizedLibrationConfig(normalized);
   return normalized;
@@ -319,7 +329,7 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
       "Equinox 12:00 UTC so the solar terminator and twilight are geographically prominent.",
     buildConfig: () =>
       withDemoAt(VISUAL_SCENARIO_UTC.terminator, (draft) => {
-        draft.layers.solarShading = true;
+        draft.scene = applyLayerEnablementToScene(draft.scene, { solarShading: true });
       }),
   },
   night: {
@@ -329,7 +339,7 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
       "Winter-solstice 06:00 UTC (subsolar near 90°E) with the Americas in night so emissive lights and dark-side composition are visible.",
     buildConfig: () =>
       withDemoAt(VISUAL_SCENARIO_UTC.night, (draft) => {
-        draft.layers.solarShading = true;
+        draft.scene = applyLayerEnablementToScene(draft.scene, { solarShading: true });
       }),
   },
   "twilight-presentation": {
@@ -347,12 +357,14 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
       "Dense overlays on a chromatic climate substrate for label, contrast, and chrome/scene interaction checks.",
     buildConfig: () =>
       withDemoAt(VISUAL_SCENARIO_UTC.readability, (draft) => {
-        draft.layers.grid = true;
-        draft.layers.cityPins = true;
-        draft.layers.subsolarMarker = true;
-        draft.layers.sublunarMarker = true;
-        draft.layers.solarShading = true;
-        draft.layers.solarAnalemma = true;
+        draft.scene = applyLayerEnablementToScene(draft.scene, {
+          grid: true,
+          cityPins: true,
+          subsolarMarker: true,
+          sublunarMarker: true,
+          solarShading: true,
+          solarAnalemma: true,
+        });
         if (draft.scene) {
           draft.scene = {
             ...draft.scene,
@@ -371,12 +383,14 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
       "Sublunar ground track with past and future extents, Moon marker on, analemma off, for seam and alignment checks.",
     buildConfig: () =>
       withDemoAt(VISUAL_SCENARIO_UTC["lunar-track"], (draft) => {
-        draft.layers.solarShading = true;
-        draft.layers.grid = true;
-        draft.layers.sublunarMarker = true;
-        draft.layers.lunarGroundTrack = true;
-        draft.layers.solarAnalemma = false;
-        draft.layers.cityPins = false;
+        draft.scene = applyLayerEnablementToScene(draft.scene, {
+          solarShading: true,
+          grid: true,
+          sublunarMarker: true,
+          lunarGroundTrack: true,
+          solarAnalemma: false,
+          cityPins: false,
+        });
       }),
   },
   "lunar-locus": {
@@ -550,8 +564,7 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
 };
 
 function applyTwilightPresentationScene(draft: LibrationConfigV2): void {
-  draft.layers.solarShading = true;
-  draft.layers.grid = true;
+  draft.scene = applyLayerEnablementToScene(draft.scene, { solarShading: true, grid: true });
   draft.chrome = {
     ...draft.chrome,
     displayTime: {
@@ -562,55 +575,67 @@ function applyTwilightPresentationScene(draft: LibrationConfigV2): void {
 }
 
 function applyLunarLocusScene(draft: LibrationConfigV2): void {
-  draft.layers.solarShading = true;
-  draft.layers.grid = true;
-  draft.layers.sublunarMarker = true;
-  draft.layers.lunarGroundTrack = false;
-  draft.layers.lunarLocus = true;
-  draft.layers.solarAnalemma = false;
-  draft.layers.cityPins = false;
+  draft.scene = applyLayerEnablementToScene(draft.scene, {
+    solarShading: true,
+    grid: true,
+    sublunarMarker: true,
+    lunarGroundTrack: false,
+    lunarLocus: true,
+    solarAnalemma: false,
+    cityPins: false,
+  });
 }
 
 function applyMoonLibrationScene(draft: LibrationConfigV2): void {
-  draft.layers.solarShading = true;
-  draft.layers.grid = true;
-  draft.layers.sublunarMarker = true;
-  draft.layers.lunarGroundTrack = false;
-  draft.layers.lunarLocus = false;
-  draft.layers.solarAnalemma = false;
-  draft.layers.cityPins = false;
+  draft.scene = applyLayerEnablementToScene(draft.scene, {
+    solarShading: true,
+    grid: true,
+    sublunarMarker: true,
+    lunarGroundTrack: false,
+    lunarLocus: false,
+    solarAnalemma: false,
+    cityPins: false,
+  });
 }
 
 function applyIssPresentationScene(draft: LibrationConfigV2): void {
-  draft.layers.solarShading = true;
-  draft.layers.grid = true;
-  draft.layers.orbitalTracks = true;
-  draft.layers.cityPins = false;
-  draft.layers.solarAnalemma = false;
+  draft.scene = applyLayerEnablementToScene(draft.scene, {
+    solarShading: true,
+    grid: true,
+    orbitalTracks: true,
+    cityPins: false,
+    solarAnalemma: false,
+  });
 }
 
 function applyEarthquakePresentationScene(draft: LibrationConfigV2): void {
-  draft.layers.solarShading = true;
-  draft.layers.grid = true;
-  draft.layers.earthquakes = true;
-  draft.layers.cityPins = false;
-  draft.layers.solarAnalemma = false;
+  draft.scene = applyLayerEnablementToScene(draft.scene, {
+    solarShading: true,
+    grid: true,
+    earthquakes: true,
+    cityPins: false,
+    solarAnalemma: false,
+  });
 }
 
 function applyCloudsPresentationScene(draft: LibrationConfigV2): void {
-  draft.layers.solarShading = true;
-  draft.layers.grid = true;
-  draft.layers.globalCloudsIr = true;
-  draft.layers.cityPins = false;
-  draft.layers.solarAnalemma = false;
+  draft.scene = applyLayerEnablementToScene(draft.scene, {
+    solarShading: true,
+    grid: true,
+    globalCloudsIr: true,
+    cityPins: false,
+    solarAnalemma: false,
+  });
 }
 
 function applyPlanetaryObjectsScene(draft: LibrationConfigV2): void {
-  draft.layers.solarShading = true;
-  draft.layers.grid = true;
-  draft.layers.planetaryObjects = true;
-  draft.layers.cityPins = false;
-  draft.layers.solarAnalemma = false;
+  draft.scene = applyLayerEnablementToScene(draft.scene, {
+    solarShading: true,
+    grid: true,
+    planetaryObjects: true,
+    cityPins: false,
+    solarAnalemma: false,
+  });
   if (draft.scene) {
     draft.scene = applyPlanetaryObjectsPresentationToScene(draft.scene, {
       bodies: {
@@ -624,18 +649,19 @@ function applyPlanetaryObjectsScene(draft: LibrationConfigV2): void {
         pluto: { enabled: true },
       },
     });
-    draft.scene = applyLayerEnableFlagsToScene(draft.scene, draft.layers);
   }
 }
 
 function applyMilkyWayScene(draft: LibrationConfigV2): void {
-  draft.layers.solarShading = true;
-  draft.layers.grid = true;
-  draft.layers.milkyWay = true;
-  draft.layers.cityPins = false;
-  draft.layers.solarAnalemma = false;
-  draft.layers.planetaryObjects = false;
-  draft.layers.orbitalTracks = false;
+  draft.scene = applyLayerEnablementToScene(draft.scene, {
+    solarShading: true,
+    grid: true,
+    milkyWay: true,
+    cityPins: false,
+    solarAnalemma: false,
+    planetaryObjects: false,
+    orbitalTracks: false,
+  });
   if (draft.scene) {
     draft.scene = applyMilkyWayPresentationToScene(draft.scene, {
       planeEnabled: true,
@@ -658,20 +684,21 @@ function applyMilkyWayScene(draft: LibrationConfigV2): void {
       showViewingFootprint: true,
       eventLabelAdvanceHorizonId: "2d",
     });
-    draft.scene = applyLayerEnableFlagsToScene(draft.scene, draft.layers);
   }
 }
 
 function applySolarEclipseScene(draft: LibrationConfigV2): void {
-  draft.layers.solarShading = true;
-  draft.layers.grid = true;
-  draft.layers.solarEclipse = true;
-  draft.layers.subsolarMarker = true;
-  draft.layers.sublunarMarker = true;
-  draft.layers.lunarGroundTrack = false;
-  draft.layers.lunarLocus = false;
-  draft.layers.solarAnalemma = false;
-  draft.layers.cityPins = false;
+  draft.scene = applyLayerEnablementToScene(draft.scene, {
+    solarShading: true,
+    grid: true,
+    solarEclipse: true,
+    subsolarMarker: true,
+    sublunarMarker: true,
+    lunarGroundTrack: false,
+    lunarLocus: false,
+    solarAnalemma: false,
+    cityPins: false,
+  });
 }
 
 function applySolarEclipseLiveScene(draft: LibrationConfigV2): void {
@@ -705,15 +732,17 @@ function applySolarEclipse2017Scene(draft: LibrationConfigV2): void {
 }
 
 function applyLunarEclipseLiveScene(draft: LibrationConfigV2): void {
-  draft.layers.solarShading = true;
-  draft.layers.grid = true;
-  draft.layers.lunarEclipse = true;
-  draft.layers.subsolarMarker = true;
-  draft.layers.sublunarMarker = true;
-  draft.layers.lunarGroundTrack = false;
-  draft.layers.lunarLocus = false;
-  draft.layers.solarAnalemma = false;
-  draft.layers.cityPins = true;
+  draft.scene = applyLayerEnablementToScene(draft.scene, {
+    solarShading: true,
+    grid: true,
+    lunarEclipse: true,
+    subsolarMarker: true,
+    sublunarMarker: true,
+    lunarGroundTrack: false,
+    lunarLocus: false,
+    solarAnalemma: false,
+    cityPins: true,
+  });
 }
 
 function applyLunarEclipseForecastScene(

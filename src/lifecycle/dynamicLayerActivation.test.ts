@@ -218,7 +218,6 @@ describe("LIB-034 dynamic layer activation after host dispose", () => {
   it("disabling a layer drops it from the registry so primitives are not emitted", () => {
     const enabled: AppConfig = {
       ...DEFAULT_APP_CONFIG,
-      layers: { ...DEFAULT_APP_CONFIG.layers, earthquakes: true },
       scene: {
         ...DEFAULT_APP_CONFIG.scene,
         layers: DEFAULT_APP_CONFIG.scene.layers.map((row) =>
@@ -228,7 +227,6 @@ describe("LIB-034 dynamic layer activation after host dispose", () => {
     };
     const disabled: AppConfig = {
       ...enabled,
-      layers: { ...enabled.layers, earthquakes: false },
       scene: {
         ...enabled.scene,
         layers: enabled.scene.layers.map((row) =>
@@ -258,11 +256,6 @@ describe("LIB-034 dynamic layer activation after host dispose", () => {
 
     const on: AppConfig = {
       ...DEFAULT_APP_CONFIG,
-      layers: {
-        ...DEFAULT_APP_CONFIG.layers,
-        globalCloudsIr: true,
-        orbitalTracks: true,
-      },
       scene: {
         ...DEFAULT_APP_CONFIG.scene,
         layers: DEFAULT_APP_CONFIG.scene.layers.map((row) =>
