@@ -21,6 +21,11 @@
   -webkit-text-size-adjust: 100%;
 }
 
+/* The canvas fills the viewport: drop the browser's default 8px body margin. */
+body {
+  margin: 0;
+}
+
 .app-shell {
   position: relative;
   min-height: 100vh;

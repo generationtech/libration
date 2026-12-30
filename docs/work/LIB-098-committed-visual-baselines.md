@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | ID | LIB-098 |
-| Status | proposed |
+| Status | active |
 | Created | 2026-12-29 |
 | Completed | |
 

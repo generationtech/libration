@@ -5,15 +5,13 @@ Status: ACTIVE
 
 ## Active work item
 
-[LIB-097](work/LIB-097-remove-page-margin.md) — Remove the page margin around the canvas.
+[LIB-098](work/LIB-098-committed-visual-baselines.md) — Committed visual baselines in the completion gate.
 
-Next step: zero the body margin in `src/App.css`, then compare every scenario with the previous rendering.
+Next step: commit the baselines and the comparison tool, and run the comparison from `./dev check`.
 
 ## Queue
 
-Phase 1, regression safety net, in order (LIB-096 is done):
-
-1. [LIB-098](work/LIB-098-committed-visual-baselines.md) — Committed visual baselines in the completion gate. After LIB-097, because the margin change moves every capture.
+Nothing queued. LIB-098 is the last item of phase 1, regression safety net.
 
 Candidates, not yet written up:
 
@@ -22,11 +20,11 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-096](work/LIB-096-vitest-5-upgrade.md) — Vitest 5 upgrade.
+[LIB-097](work/LIB-097-remove-page-margin.md) — Page margin around the canvas removed.
 
-Previous: [LIB-095](work/LIB-095-split-reference-docs-by-subsystem.md) — Reference docs split by subsystem.
+Previous: [LIB-096](work/LIB-096-vitest-5-upgrade.md) — Vitest 5 upgrade.
 
-Before that: [LIB-094](work/LIB-094-containerized-dev-environment-and-autonomous-workflow.md) — Containerized development environment and autonomous workflow.
+Before that: [LIB-095](work/LIB-095-split-reference-docs-by-subsystem.md) — Reference docs split by subsystem.
 
 The LIB-093 commit (`bee96ba`) is where `main` and `cursor-era` sit.
 
