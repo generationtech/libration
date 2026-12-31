@@ -1,11 +1,11 @@
 # Development state
 
 Updated: 2026-12-30
-Status: ACTIVE
+Status: IDLE
 
 ## Active work item
 
-[LIB-153](work/LIB-153-live-flight.md) — one live flight by its number, without an account. Next: the relay (`tools/relay/`), then the panel, the layer, and the provider list.
+None.
 
 ## Queue
 
@@ -23,11 +23,13 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-152](work/LIB-152-volcanoes.md) — volcanoes: those NASA lists as erupting, now and back to 1980, off by default
+[LIB-153](work/LIB-153-live-flight.md) — One live flight by its number: a relay on the user's computer, adsb.lol without an account, a Flights panel, the track on the map, and following it.
 
-Previous: [LIB-151](work/LIB-151-rain-and-snow.md) — rain and snow: NASA half-hourly satellite images in this map’s own colors, now and back to 1998, off by default
+Previous: [LIB-152](work/LIB-152-volcanoes.md) — volcanoes: those NASA lists as erupting, now and back to 1980, off by default
 
-Before that: [LIB-150](work/LIB-150-aurora-forecast.md) — aurora forecast: a glow on the night side from the live NOAA forecast, off by default
+Before that: [LIB-151](work/LIB-151-rain-and-snow.md) — rain and snow: NASA half-hourly satellite images in this map’s own colors, now and back to 1998, off by default
+
+Then: [LIB-150](work/LIB-150-aurora-forecast.md) — aurora forecast: a glow on the night side from the live NOAA forecast, off by default
 
 Then: [LIB-149](work/LIB-149-flight-routes.md) — flight routes of 2019 between up to 180 airports, from GAIA (CC BY 4.0)
 
@@ -40,8 +42,6 @@ Then: [LIB-146](work/LIB-146-own-routes.md) — Own routes: Config → Pins → 
 Then: [LIB-145](work/LIB-145-pins-from-the-map.md) — Pins from the map. The card of a clicked place names the city there, or how far away the nearest is, and its Add pin button puts a pin there.
 
 Then: [LIB-144](work/LIB-144-city-labels.md) — City labels: an optional layer with the names of the cities of the world, more of them the closer the camera is.
-
-Then: [LIB-143](work/LIB-143-ocean-currents.md) — the map can show the currents of the sea, and whether their water is warm or cold
 
 ## Blockers
 

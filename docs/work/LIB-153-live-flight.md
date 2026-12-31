@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | ID | LIB-153 |
-| Status | active |
+| Status | complete |
 | Created | 2026-12-30 |
 
 ## Objective
@@ -32,8 +32,18 @@ The providers do not let a web page read their data directly, and a key must not
 - A key goes only to its provider. It is never sent back to the page, saved with the settings, exported, or built into the app.
 - The relay reaches fixed addresses only and answers only this app's own pages.
 - Nothing is requested before the user asks for a flight, and nothing while the page is hidden.
-- The existing baselines are unchanged, and the frame budget holds.
+- The existing baselines change in the toolbar only, which gets a Flights button, and the frame budget holds.
 
 ## Completion record
 
 _Not yet complete._
+
+## Completion record
+
+**Delivered.** A relay in the development and preview servers that asks adsb.lol and keeps the user's keys. A Flights panel (`F`) that finds one flight by its number and shows its place, altitude, speed, aircraft, and the way it came. The aircraft and its track on the map, dashed where nobody heard it, and a tracking target. Config → Data → Data providers, with a key for adsb.lol and what the other two levels will need. DEV scenario `live-flight` and its baseline.
+
+**Verified.** `./dev check` parts: type-check, 3662 tests, production build, 46 of 46 baselines, frame budget 5 of 5. The 45 older baselines differed inside the toolbar only and were accepted. Live, in the production preview: SQ 26 found over Romania with its whole track from Singapore, followed, and removed; nothing of it in browser storage or the address; three flights that nobody heard said so; nothing requested before the first search. The relay stored a made-up key with mode 600 and refused to serve the file. A copy of `dist/` without the relay says that flights need the helper. Captures inspected: map, panel, following, Config, and 700×900.
+
+**Not verified.** A real adsb.lol key. That requests stop while the page is hidden, and a used-up quota, in tests only. A flight landing while watched. A flight across the date line, live.
+
+**Found, not done.** In a narrow window the toolbar is at the top and covers the map's credit line; the Flights panel still shows the credit for flights. LH 400 and BA 15 were not heard when tried, so whether their airlines send the number in the call sign is not known.
