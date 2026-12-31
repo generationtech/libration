@@ -70,7 +70,7 @@ export function labelForLayersTopic(id: LayersTopicId): string {
     case "time":
       return "Time";
     case "earthquakes":
-      return "Earthquakes";
+      return "Earthquakes and volcanoes";
     case "weather":
       return "Weather";
     case "advanced":
@@ -105,7 +105,7 @@ export function descriptionForLayersTopic(id: LayersTopicId): string {
     case "time":
       return "Lines where clocks or the date change, and noon and midnight by the Sun.";
     case "earthquakes":
-      return "Live USGS earthquakes from the past day. Filters are applied locally.";
+      return "Earthquakes of the past day, and the volcanoes that are erupting.";
     case "weather":
       return "Clouds, rain and snow from satellites, and the aurora forecast.";
     case "advanced":

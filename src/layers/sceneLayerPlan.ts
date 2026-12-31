@@ -42,6 +42,7 @@ import {
   cityLabelsPresentationFromScene,
   routesPresentationFromScene,
   oppositesPresentationFromScene,
+  volcanoesPresentationFromScene,
   shippingLanesPresentationFromScene,
   flightRoutesPresentationFromScene,
   timeZonesPresentationFromScene,
@@ -53,6 +54,7 @@ import {
   sublunarMarkerAppearanceFromScene,
   isSceneLayerEnabled,
 } from "../config/v2/sceneConfig";
+import { VOLCANOES_SOURCE_ID } from "../lifecycle/dynamicPointFeaturesSourceCatalog";
 import type { DrawnPinNames } from "./cityLabelsPayload";
 import type { SceneLayerSpec } from "./sceneLayerCreators";
 import {
@@ -157,6 +159,18 @@ export function resolveSceneOverlaySpec(
             : inst.id === "precipitation"
               ? "Rain and snow"
               : undefined,
+      },
+    };
+  }
+  if (s.kind === "dynamicPointFeatures" && s.sourceId === VOLCANOES_SOURCE_ID) {
+    return {
+      kind: "volcanoes",
+      input: {
+        sourceId: s.sourceId,
+        zIndex,
+        opacity,
+        presentation: volcanoesPresentationFromScene(config.scene),
+        pinNames: drawnPinNames(config),
       },
     };
   }

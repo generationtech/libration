@@ -12,6 +12,7 @@
  */
 
 import { describe, expect, it } from "vitest";
+import type { VolcanicEruption } from "./volcanicEruptions";
 import { describeMapPoint, mapPointAtScenePoint, scenePointOfMapPoint } from "./mapPoint";
 import { IDENTITY_SCENE_CAMERA } from "./sceneCamera";
 import {
@@ -170,5 +171,30 @@ describe("the city of a clicked place", () => {
     expect(
       describeMapPoint({ lonDeg: 2, latDeg: 48, decimals: 1, withinDeg: 1 }, 0, false, null).city,
     ).toBeNull();
+  });
+});
+
+describe("a volcano at the clicked place", () => {
+  const etna: VolcanicEruption = {
+    volcanoId: "211060",
+    name: "Etna",
+    lonDeg: 15,
+    latDeg: 37.73,
+    startMs: Date.UTC(2026, 9, 25),
+    endMs: null,
+  };
+  const clickAt = (lonDeg: number, latDeg: number) =>
+    describeMapPoint({ lonDeg, latDeg, decimals: 1, withinDeg: 0.5 }, 0, false, null, [], [etna]);
+
+  it("is named with its listing, and the pin goes on the volcano", () => {
+    const text = clickAt(15.8, 38.2);
+    expect(text.volcano).toBe("Etna, listed as erupting since 25 Oct 2026");
+    expect(text.pin).toEqual({ label: "Etna", lonDeg: 15, latDeg: 37.73 });
+  });
+
+  it("is none away from it", () => {
+    const text = clickAt(20, 38);
+    expect(text.volcano).toBeNull();
+    expect(text.pin.lonDeg).toBe(20);
   });
 });

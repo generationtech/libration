@@ -153,7 +153,7 @@ describe("SceneConfig (Phase 1)", () => {
     } as LibrationConfigV2);
     expect(v2.scene?.orderingMode).toBe("user");
     expect(v2.scene?.baseMap.opacity).toBe(1);
-    expect(v2.scene?.layers).toHaveLength(31);
+    expect(v2.scene?.layers).toHaveLength(32);
     expect(v2.scene?.layers.some((l) => l.id === "lunarEclipse")).toBe(true);
     expect(v2.scene?.layers.some((l) => l.id === "planetaryObjects")).toBe(true);
     expect(v2.scene?.layers.some((l) => l.id === "milkyWay")).toBe(true);

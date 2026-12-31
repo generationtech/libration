@@ -39,6 +39,8 @@ import { forecastHorizonMsFromDays } from "../core/eclipse/solarEclipseAppearanc
 import type { EclipseFrame } from "../core/eclipse/solarEclipseTypes";
 import { FrameProfiler } from "../core/frameProfiler";
 import { computeOverlayReadabilityFrameFromTimeMs } from "../core/overlayReadabilityFrame";
+import { isVolcanoesPayload } from "../layers/volcanoesPayload";
+import type { VolcanicEruption } from "../core/volcanicEruptions";
 import { describeMapPoint, scenePointOfMapPoint, type MapPointText } from "../core/mapPoint";
 import { resolveReferenceCityObserverLocation } from "../core/referenceCityObserver";
 import { createTimeContext } from "../core/time";
@@ -243,6 +245,7 @@ export function renderAppFrame(
     time.now,
     config.displayTime.topBandMode === "local12",
     session.earthMaps.cityLabels?.places,
+    layers,
   );
   const layersForRender = withEarthquakeHover(layers, scene, view, sceneRect);
   view.hitTargets = profiler.measure("hit targets", () =>
@@ -413,6 +416,7 @@ function reportClickedPlace(
   nowMs: number,
   hour12: boolean,
   places: readonly MapPlace[] | undefined,
+  layers: readonly RenderableLayerState[],
 ): void {
   if (clickedPlace === null || layout === null) {
     listener.onClickedPlace(null, null);
@@ -426,9 +430,13 @@ function reportClickedPlace(
     frame,
   });
   listener.onClickedPlace(
-    describeMapPoint(clickedPlace, nowMs, hour12, timeZones, places),
+    describeMapPoint(clickedPlace, nowMs, hour12, timeZones, places, drawnEruptions(layers)),
     at && { x: (scene.x + at.x) / canvasCssWidth, y: (scene.y + at.y) / canvasCssHeight },
   );
+}
+
+function drawnEruptions(layers: readonly RenderableLayerState[]): readonly VolcanicEruption[] {
+  return layers.flatMap(({ data }) => (isVolcanoesPayload(data) ? data.eruptions : []));
 }
 
 function resolveEventNoticeTexts(

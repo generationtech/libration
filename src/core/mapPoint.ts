@@ -29,6 +29,7 @@ import { subsolarPoint } from "./subsolarPoint";
 import { formatWallClockInTimeZone } from "./timeFormat";
 import { timeZonesAt, type TimeZoneGrid } from "./timeZoneGrid";
 import { formatUtcOffset, knownUtcOffsetHours } from "./timeZoneOffset";
+import { describeEruption, eruptionNear, type VolcanicEruption } from "./volcanicEruptions";
 
 export type MapPoint = {
   readonly lonDeg: number;
@@ -60,6 +61,8 @@ export type MapPointText = {
   readonly position: string;
   /** The city there, or how far the nearest is and where from it; null while not known. */
   readonly city: string | null;
+  /** The volcano drawn there, and since when it is known to erupt. */
+  readonly volcano: string | null;
   readonly pin: MapPointPin;
   readonly solarTime: string;
   /** Usually one. Two where two zones claim the place and disagree; none while it is not known. */
@@ -68,6 +71,8 @@ export type MapPointText = {
 
 /** A click means what is this near to it. */
 const CLICK_WITHIN_PX = 3;
+/** The mark of a volcano reaches further than a click, by so many times. */
+const VOLCANO_REACH = 3;
 
 /** The place under a point of the scene, or null beyond a pole. */
 export function mapPointAtScenePoint(
@@ -107,6 +112,8 @@ export function describeMapPoint(
   hour12: boolean,
   timeZones: TimeZoneGrid | null,
   places: readonly MapPlace[] = [],
+  /** Those drawn on the map. */
+  eruptions: readonly VolcanicEruption[] = [],
 ): MapPointText {
   const angle = (deg: number, positive: string, negative: string): string => {
     const size = Math.abs(deg).toFixed(point.decimals);
@@ -114,11 +121,14 @@ export function describeMapPoint(
   };
   const position = `${angle(point.latDeg, "N", "S")}, ${angle(point.lonDeg, "E", "W")}`;
   const near = nearestPlace(places, point, point.withinDeg);
-  const { lonDeg, latDeg } = near?.isThere ? near.place : point;
+  const eruption = eruptionNear(eruptions, point, point.withinDeg * VOLCANO_REACH);
+  const there = eruption ?? (near?.isThere ? near.place : null);
+  const { lonDeg, latDeg } = there ?? point;
   return {
     position,
     city: near && describeNearPlace(near, point),
-    pin: { label: near?.isThere ? near.place.name : position, lonDeg, latDeg },
+    volcano: eruption && describeEruption(eruption),
+    pin: { label: there?.name ?? position, lonDeg, latDeg },
     solarTime: formatWallClockInTimeZone(solarClockMs(point.lonDeg, utcMs), "UTC", hour12, {
       includeSeconds: false,
     }),

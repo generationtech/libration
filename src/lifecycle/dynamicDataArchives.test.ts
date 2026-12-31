@@ -19,7 +19,7 @@ import {
   armDynamicLifecycleConsumers,
   createDynamicDataLifecycleHost,
 } from "./dynamicDataLifecycleHost";
-import { USGS_EARTHQUAKES_SOURCE_ID } from "./dynamicPointFeaturesSourceCatalog";
+import { USGS_EARTHQUAKES_SOURCE_ID, VOLCANOES_SOURCE_ID } from "./dynamicPointFeaturesSourceCatalog";
 import { ISS_ORBITAL_TRACK_SOURCE_ID } from "./dynamicTracksSourceCatalog";
 import { ISS_ORIGIN_PROPERTY } from "./issOrbitalTrackAcquisition";
 
@@ -149,6 +149,44 @@ describe("live data and the archive", () => {
     expect(view().getPreparedEquirectRaster(PRECIPITATION_SOURCE_ID)).toBeNull();
     host.dispose();
     createObjectURL.mockRestore();
+  });
+
+  it("reads volcanoes from the list in the present too, and only while they are on", async () => {
+    const urls: string[] = [];
+    const host = createDynamicDataLifecycleHost({
+      volcanoesFetchFn: (url) => {
+        urls.push(url);
+        const geometry = [{ date: "2002-01-04T00:00:00Z", coordinates: [-90.88, 14.473] }];
+        return Promise.resolve(
+          Response.json({ events: [{ id: "fuego", title: "Fuego Volcano, Guatemala", geometry }] }),
+        );
+      },
+    });
+    const arm = (volcanoes: boolean) =>
+      armDynamicLifecycleConsumers(host, {
+        cloudsIrOverlay: false,
+        cloudParticipationOn: false,
+        earthquakes: false,
+        orbitalTracks: false,
+        volcanoes,
+        productTimeLiveEnough: true,
+        followedTime: () => ({ utcMs: NOW, speed: 1 }),
+      });
+    const ids = () =>
+      host
+        .attachForProductInstant(NOW, { wallClockUtcMs: Date.now() })
+        .getPreparedPointFeatures(VOLCANOES_SOURCE_ID)
+        ?.features.map(({ id }) => id);
+    arm(false);
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(urls).toEqual([]);
+    arm(true);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(urls).toHaveLength(1);
+    expect(ids()).toEqual(["fuego"]);
+    arm(false);
+    expect(ids()).toBeUndefined();
+    host.dispose();
   });
 
   it("asks for nothing while the layer is off", async () => {

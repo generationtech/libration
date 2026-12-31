@@ -13,6 +13,7 @@
 
 import type { AuroraStatus } from "../../lifecycle/auroraStatus";
 import type { PrecipitationStatus } from "../../lifecycle/precipitationStatus";
+import type { VolcanoStatus } from "../../lifecycle/volcanoStatus";
 import type { ArchiveStatuses } from "../../app/archiveStatus";
 import type { UserPresetsUi } from "../../app/useUserPresets";
 import { Fragment, useEffect, useMemo, useState } from "react";
@@ -89,6 +90,7 @@ export type ConfigShellProps = {
   cloudsProvenance?: CloudsProvenance | null;
   auroraStatus?: AuroraStatus | null;
   precipitationStatus?: PrecipitationStatus | null;
+  volcanoStatus?: VolcanoStatus | null;
   archiveStatuses?: ArchiveStatuses;
   /** Saved presets; optional when the panel is read-only. */
   userPresetsUi?: UserPresetsUi;
@@ -124,6 +126,7 @@ function renderTab(
           cloudsProvenance={props.cloudsProvenance}
           auroraStatus={props.auroraStatus}
           precipitationStatus={props.precipitationStatus}
+          volcanoStatus={props.volcanoStatus}
           archiveStatuses={props.archiveStatuses}
         />
       );

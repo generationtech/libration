@@ -786,6 +786,25 @@ describe("LayersTab topic navigation", () => {
     expect(screen.getByTestId("illumination-state").textContent).toBe(illuminationBefore);
   });
 
+  it("sets how volcanoes look beside the earthquakes, and says what is known of them", () => {
+    render(<LayersTabHarness initial={defaultLibrationConfigV2()} />);
+    selectLayersTopic("earthquakes");
+    const names = screen.getByLabelText("Volcano names");
+    expect(names).toBeChecked();
+    fireEvent.click(names);
+    expect(names).not.toBeChecked();
+    expect(screen.getByTestId("volcano-topic-status").textContent).toMatch(/^Turn on Volcanoes/);
+    cleanup();
+    render(
+      <LayersTab
+        config={defaultLibrationConfigV2()}
+        updateConfig={() => {}}
+        volcanoStatus={{ hint: "shown", count: 36 }}
+      />,
+    );
+    expect(screen.getByTestId("volcano-status-hint").textContent).toMatch(/^36 volcanoes/);
+  });
+
   it("Earthquakes topic exists after Space objects and owns local filters", async () => {
     const user = userEvent.setup();
     render(<LayersTabHarness initial={normalizeLibrationConfig(defaultLibrationConfigV2())} />);
@@ -795,7 +814,7 @@ describe("LayersTab topic navigation", () => {
     selectLayersTopic("earthquakes");
     expect(screen.getByTestId("layers-topic-earthquakes")).toBeInTheDocument();
     expect(
-      screen.getByText(/Live USGS earthquakes from the past day\. Filters are applied locally\./),
+      screen.getByText(/Earthquakes of the past day, and the volcanoes that are erupting\./),
     ).toBeInTheDocument();
     expect(screen.getByLabelText("Minimum magnitude")).toHaveValue("2.5");
     expect(screen.getByLabelText("Maximum age")).toHaveValue("24h");

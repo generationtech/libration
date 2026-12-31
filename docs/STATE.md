@@ -11,7 +11,7 @@ None.
 
 Candidates, not yet written up:
 
-- Keep the names of different map layers clear of each other when several are on (LIB-143); straits and cities are the worst now (LIB-149).
+- Keep the names of different map layers clear of each other when several are on (LIB-143); straits and cities, and volcanoes and earthquakes, are the worst now (LIB-149, LIB-152).
 - Say "tomorrow" by local date in eclipse and Milky Way lines (LIB-131).
 - Show some planets when the Planets layer is switched on and none is chosen (LIB-133).
 - A test in `lunarEclipseVisibilityFootprint.test.ts` limits wall time to 200 ms and can fail on a busy machine (LIB-135). So can the cache test in `milkyWayEventLabel.test.ts`, which compares two times of a few milliseconds (LIB-149).
@@ -23,11 +23,13 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-151](work/LIB-151-rain-and-snow.md) — rain and snow: NASA half-hourly satellite images in this map’s own colors, now and back to 1998, off by default
+[LIB-152](work/LIB-152-volcanoes.md) — volcanoes: those NASA lists as erupting, now and back to 1980, off by default
 
-Previous: [LIB-150](work/LIB-150-aurora-forecast.md) — aurora forecast: a glow on the night side from the live NOAA forecast, off by default
+Previous: [LIB-151](work/LIB-151-rain-and-snow.md) — rain and snow: NASA half-hourly satellite images in this map’s own colors, now and back to 1998, off by default
 
-Before that: [LIB-149](work/LIB-149-flight-routes.md) — flight routes of 2019 between up to 180 airports, from GAIA (CC BY 4.0)
+Before that: [LIB-150](work/LIB-150-aurora-forecast.md) — aurora forecast: a glow on the night side from the live NOAA forecast, off by default
+
+Then: [LIB-149](work/LIB-149-flight-routes.md) — flight routes of 2019 between up to 180 airports, from GAIA (CC BY 4.0)
 
 Then: [LIB-148](work/LIB-148-shipping-lanes.md) — shipping lanes: shortest ways by sea between 42 ports, computed from public-domain coasts
 
@@ -40,8 +42,6 @@ Then: [LIB-145](work/LIB-145-pins-from-the-map.md) — Pins from the map. The ca
 Then: [LIB-144](work/LIB-144-city-labels.md) — City labels: an optional layer with the names of the cities of the world, more of them the closer the camera is.
 
 Then: [LIB-143](work/LIB-143-ocean-currents.md) — the map can show the currents of the sea, and whether their water is warm or cold
-
-Then: [LIB-142](work/LIB-142-tectonic-plates.md) — the map can show the tectonic plates, what happens at each boundary, and which plate stays up
 
 ## Blockers
 

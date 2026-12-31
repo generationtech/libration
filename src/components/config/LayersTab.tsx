@@ -13,6 +13,7 @@
 
 import type { AuroraStatus } from "../../lifecycle/auroraStatus";
 import type { PrecipitationStatus } from "../../lifecycle/precipitationStatus";
+import type { VolcanoStatus } from "../../lifecycle/volcanoStatus";
 import type { ArchiveStatuses } from "../../app/archiveStatus";
 import { useState, type ReactElement } from "react";
 import type { LibrationConfigV2 } from "../../config/v2/librationConfig";
@@ -30,6 +31,7 @@ import { IssPresentationSection } from "./IssPresentationSection";
 import { LayersTopicSelector } from "./LayersTopicSelector";
 import { MilkyWaySection } from "./MilkyWaySection";
 import { PlanetaryObjectsSection } from "./PlanetaryObjectsSection";
+import { VolcanoesSection } from "./VolcanoesSection";
 import { WeatherSection } from "./WeatherSection";
 import { AdvancedTopic } from "./layersTopics/AdvancedTopic";
 import { AstronomyPathsTopic } from "./layersTopics/AstronomyPathsTopic";
@@ -74,6 +76,7 @@ export type LayersTabProps = {
   cloudsProvenance?: CloudsProvenance | null;
   auroraStatus?: AuroraStatus | null;
   precipitationStatus?: PrecipitationStatus | null;
+  volcanoStatus?: VolcanoStatus | null;
   /** For the layers read from an archive because another time is shown. */
   archiveStatuses?: ArchiveStatuses;
 };
@@ -119,6 +122,7 @@ function LayersTopicBody(props: LayersTabProps & { topic: LayersTopicId }): Reac
           cloudsProvenance={props.cloudsProvenance}
           auroraStatus={props.auroraStatus}
           precipitationStatus={props.precipitationStatus}
+          volcanoStatus={props.volcanoStatus}
         />
       );
     case "eclipse":
@@ -149,14 +153,21 @@ function LayersTopicBody(props: LayersTabProps & { topic: LayersTopicId }): Reac
       );
     case "earthquakes":
       return (
-        <EarthquakesSection
-          config={config}
-          updateConfig={updateConfig}
-          earthquakeConfigStatusHint={props.earthquakeConfigStatusHint}
-          earthquakeProvenance={props.earthquakeProvenance}
-          productTimeLiveEnough={productTimeLiveEnough}
-          archiveStatuses={props.archiveStatuses}
-        />
+        <>
+          <EarthquakesSection
+            config={config}
+            updateConfig={updateConfig}
+            earthquakeConfigStatusHint={props.earthquakeConfigStatusHint}
+            earthquakeProvenance={props.earthquakeProvenance}
+            productTimeLiveEnough={productTimeLiveEnough}
+            archiveStatuses={props.archiveStatuses}
+          />
+          <VolcanoesSection
+            config={config}
+            updateConfig={updateConfig}
+            volcanoStatus={props.volcanoStatus}
+          />
+        </>
       );
     case "weather":
       return (

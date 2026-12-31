@@ -99,4 +99,4 @@ GPU feasibility, backend capability matrix, performance instrumentation, rendere
 
 ### Further dynamic-data consumers
 
-New feeds (radar, volcanoes, lightning, additional spacecraft, and so on) reuse [`docs/specs/scene/dynamic-data-lifecycle.md`](specs/scene/dynamic-data-lifecycle.md). The seam existing is not scope.
+New feeds (radar, lightning, additional spacecraft, and so on) reuse [`docs/specs/scene/dynamic-data-lifecycle.md`](specs/scene/dynamic-data-lifecycle.md). The seam existing is not scope.

@@ -51,12 +51,21 @@
   margin: 0;
 }
 
+.map-point__volcano,
 .map-point__city,
 .map-point__position {
   font-weight: 600;
 }
 
-.map-point__city + .map-point__position {
+.map-point__volcano {
+  max-width: 14rem;
+  white-space: normal;
+  text-wrap: balance;
+}
+
+.map-point__volcano + .map-point__city,
+.map-point__volcano ~ .map-point__position,
+.map-point__city ~ .map-point__position {
   color: var(--ivory-soft);
   font-weight: 400;
 }

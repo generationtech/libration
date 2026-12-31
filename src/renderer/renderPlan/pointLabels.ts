@@ -36,7 +36,8 @@ const CELL_PX = 64;
 /**
  * The points whose names have room, taken in the order given. A name goes to the right of its point, or, if
  * that is not free, to the left, below, or above. A point goes with its name: neither is on another point or
- * name, nor on what is already `taken`.
+ * name, nor on what is already `taken`. With `allPointsDrawn` the points are there with or without their names,
+ * so names keep clear of them all.
  */
 export function placePointLabels<P extends LabelledPoint>(
   points: readonly P[],
@@ -45,7 +46,14 @@ export function placePointLabels<P extends LabelledPoint>(
     sizePx,
     pointRadiusPx,
     marginPx,
-  }: { sizePx: number; pointRadiusPx: number; /** Between one name and the next. */ marginPx: number },
+    allPointsDrawn = false,
+  }: {
+    sizePx: number;
+    pointRadiusPx: number;
+    /** Between one name and the next. */
+    marginPx: number;
+    allPointsDrawn?: boolean;
+  },
 ): PlacedPoint<P>[] {
   const cells = new Map<string, LabelBox[]>();
   const cellsOf = ({ left, right, top, bottom }: LabelBox): string[] => {
@@ -67,11 +75,12 @@ export function placePointLabels<P extends LabelledPoint>(
       }
     }
   };
-  const isFree = (box: LabelBox, sideMarginPx: number): boolean => {
+  const isFree = (box: LabelBox, sideMarginPx: number, own?: LabelBox): boolean => {
     const wide = { ...box, left: box.left - sideMarginPx, right: box.right + sideMarginPx };
     return cellsOf(wide).every((key) =>
       (cells.get(key) ?? []).every(
         (other) =>
+          other === own ||
           other.left >= wide.right ||
           other.right <= wide.left ||
           other.top >= wide.bottom ||
@@ -79,20 +88,24 @@ export function placePointLabels<P extends LabelledPoint>(
       ),
     );
   };
+  const boxAround = ({ x, y }: LabelledPoint): LabelBox => ({
+    left: x - pointRadiusPx,
+    right: x + pointRadiusPx,
+    top: y - pointRadiusPx,
+    bottom: y + pointRadiusPx,
+  });
   taken.forEach(take);
+  const drawn = allPointsDrawn ? points.map(boxAround) : [];
+  drawn.forEach(take);
   const placed: PlacedPoint<P>[] = [];
   const gapPx = pointRadiusPx + sizePx * 0.35;
   const halfHeightPx = sizePx * 0.62;
   const offsetPx = pointRadiusPx + sizePx * 0.7;
-  for (const point of points) {
+  for (const [i, point] of points.entries()) {
     const { x, y, text } = point;
-    const pointBox = {
-      left: x - pointRadiusPx,
-      right: x + pointRadiusPx,
-      top: y - pointRadiusPx,
-      bottom: y + pointRadiusPx,
-    };
-    if (!isFree(pointBox, 0)) {
+    const own = drawn[i];
+    const pointBox = own ?? boxAround(point);
+    if (!own && !isFree(pointBox, 0)) {
       continue;
     }
     const widthPx = text.length * MAP_LABEL_CHARACTER_EM * sizePx;
@@ -112,9 +125,11 @@ export function placePointLabels<P extends LabelledPoint>(
         box: boxFrom(x - widthPx / 2, labelY),
       })),
     ] as const;
-    const way = ways.find(({ box }) => isFree(box, marginPx));
+    const way = ways.find(({ box }) => isFree(box, marginPx, own));
     if (way) {
-      take(pointBox);
+      if (!own) {
+        take(pointBox);
+      }
       take(way.box);
       placed.push({ ...point, labelX: way.labelX, labelY: way.labelY, align: way.align });
     }

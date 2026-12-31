@@ -39,6 +39,8 @@ import {
   resolvePrecipitationStatus,
   type PrecipitationStatus,
 } from "../lifecycle/precipitationStatus";
+import { VOLCANOES_SOURCE_ID } from "../lifecycle/dynamicPointFeaturesSourceCatalog";
+import { resolveVolcanoStatus, type VolcanoStatus } from "../lifecycle/volcanoStatus";
 import type { TimeContext } from "../layers/types";
 import { NO_ARCHIVE_STATUSES, type ArchiveStatuses } from "./archiveStatus";
 
@@ -52,6 +54,8 @@ export type LiveDataStatus = {
   aurora: AuroraStatus | null;
   /** Null while the layer is off. */
   precipitation: PrecipitationStatus | null;
+  /** Likewise. */
+  volcanoes: VolcanoStatus | null;
   /** For the layers read from an archive because another time is shown. */
   archive: ArchiveStatuses;
 };
@@ -64,6 +68,7 @@ export const NO_LIVE_DATA_STATUS: LiveDataStatus = {
   cloudsProvenance: null,
   aurora: null,
   precipitation: null,
+  volcanoes: null,
   archive: NO_ARCHIVE_STATUSES,
 };
 
@@ -148,6 +153,13 @@ export function resolveLiveDataStatus(
         time.now,
       )
     : null;
+  const volcanoes = isSceneLayerEnabled(scene, "volcanoes")
+    ? resolveVolcanoStatus(
+        data?.getPreparedPointFeatures(VOLCANOES_SOURCE_ID) ?? null,
+        archiveStatus(VOLCANOES_SOURCE_ID),
+        time.now,
+      )
+    : null;
   const archive: ArchiveStatuses = {
     iss: archiveStatus(ISS_ORBITAL_TRACK_SOURCE_ID),
     earthquakes: archiveStatus(USGS_EARTHQUAKES_SOURCE_ID),
@@ -162,6 +174,7 @@ export function resolveLiveDataStatus(
     cloudsProvenance,
     aurora: liveEnough || aurora?.forecastTimeMs != null ? aurora : null,
     precipitation,
+    volcanoes,
     archive,
   };
 }
@@ -174,6 +187,7 @@ export function sameLiveDataStatus(a: LiveDataStatus, b: LiveDataStatus): boolea
     a.cloudsHint === b.cloudsHint &&
     sameFields(a.aurora, b.aurora, ["hint", "forecastTimeMs"]) &&
     sameFields(a.precipitation, b.precipitation, ["hint", "imageTimeMs", "hoursBehind", "newest"]) &&
+    sameFields(a.volcanoes, b.volcanoes, ["hint", "count"]) &&
     sameFields(a.archive, b.archive, ["iss", "earthquakes", "clouds"]) &&
     sameFields(a.earthquakeProvenance, b.earthquakeProvenance, [
       "origin",

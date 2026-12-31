@@ -43,6 +43,7 @@ import {
   precipitationStatusCopy,
   type PrecipitationStatus,
 } from "../../../lifecycle/precipitationStatus";
+import { volcanoStatusCopy, type VolcanoStatus } from "../../../lifecycle/volcanoStatus";
 import { ConfigCheckboxRow } from "../ConfigFieldRows";
 import type { EditScene } from "../sceneEdit";
 
@@ -75,7 +76,7 @@ const LAYER_GROUPS: readonly { title: string; keys: readonly SceneContentId[] }[
   { title: "Places and routes", keys: ["cityPins", "cityLabels", "routes", "opposites", "shippingLanes", "flightRoutes"] },
   { title: "Earth", keys: ["climateBands", "oceanCurrents", "tectonicPlates", "countryBorders"] },
   { title: "Time", keys: ["timeZones", "civilDates", "solarMeridians"] },
-  { title: "Live data", keys: ["globalCloudsIr", "precipitation", "aurora", "earthquakes", "orbitalTracks"] },
+  { title: "Live data", keys: ["globalCloudsIr", "precipitation", "aurora", "earthquakes", "volcanoes", "orbitalTracks"] },
 ];
 
 const LAYER_LABELS: Record<SceneContentId, string> = {
@@ -87,6 +88,7 @@ const LAYER_LABELS: Record<SceneContentId, string> = {
   precipitation: "Rain and snow",
   aurora: "Aurora",
   earthquakes: "Earthquakes",
+  volcanoes: "Volcanoes",
   orbitalTracks: "ISS orbital track",
   planetaryObjects: "Planets",
   milkyWay: "Milky Way",
@@ -154,6 +156,8 @@ const LAYER_TITLES: Partial<Record<SceneContentId, string>> = {
     "Clouds from weather satellites. Neighboring areas can be from different times, and the poles are not covered. Its look is set under Weather.",
   precipitation:
     "Where it rains and snows, measured by satellites. The newest image is a few hours old. Its colors are explained under Weather.",
+  volcanoes:
+    "Volcanoes that are erupting at the time shown, now or since 1980. Click one to see how long. Its look is set under Earthquakes and volcanoes.",
   aurora:
     "Where the aurora may be overhead in the next hour, where the sky is dark. Its brightness is set under Weather.",
 };
@@ -172,6 +176,7 @@ export type LayerMastersTopicProps = {
   cloudsProvenance?: CloudsProvenance | null;
   auroraStatus?: AuroraStatus | null;
   precipitationStatus?: PrecipitationStatus | null;
+  volcanoStatus?: VolcanoStatus | null;
 };
 
 export function LayerMastersTopic({
@@ -186,9 +191,14 @@ export function LayerMastersTopic({
   cloudsProvenance,
   auroraStatus,
   precipitationStatus,
+  volcanoStatus,
 }: LayerMastersTopicProps): ReactElement {
   const pastLayers = ARCHIVED_LAYERS.filter((layer) => archiveStatuses[layer] !== null);
-  const liveHidden = productTimeLiveEnough === false && pastLayers.length === 0 && !precipitationStatus;
+  const liveHidden =
+    productTimeLiveEnough === false &&
+    pastLayers.length === 0 &&
+    !precipitationStatus &&
+    !volcanoStatus;
   return (
     <>
       {LAYER_GROUPS.map(({ title, keys }) => (
@@ -257,6 +267,11 @@ export function LayerMastersTopic({
       {precipitationStatus ? (
         <p className="config-section__hint" data-testid="precipitation-status-hint">
           {precipitationStatusCopy(precipitationStatus)}
+        </p>
+      ) : null}
+      {volcanoStatus ? (
+        <p className="config-section__hint" data-testid="volcano-status-hint">
+          {volcanoStatusCopy(volcanoStatus)}
         </p>
       ) : null}
       {auroraStatus ? (

@@ -76,4 +76,17 @@ describe("point labels", () => {
       expect(chosenAt(d, d / 2)).toEqual(chosen);
     }
   });
+
+  it("keeps names clear of points drawn without one", () => {
+    const crowd = ["A", "B", "C"].map((text, i) => ({ x: 100 + i * 10, y: 100, text }));
+    const labels = placePointLabels(crowd, [], {
+      sizePx: 10,
+      pointRadiusPx: 4,
+      marginPx: 2,
+      allPointsDrawn: true,
+    });
+    expect(labels.map(({ text, align }) => [text, align])).toContainEqual(["A", "right"]);
+    expect(labels.find(({ text }) => text === "C")?.align).toBe("left");
+    expect(labels.find(({ text }) => text === "B")?.align).toBe("center");
+  });
 });

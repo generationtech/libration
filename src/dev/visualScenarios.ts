@@ -12,6 +12,7 @@
  */
 
 import { AURORA_SCENARIO_UTC, buildAuroraScenarioView } from "./auroraScenario";
+import { VOLCANOES_SCENARIO_UTC, buildVolcanoesScenarioView } from "./volcanoesScenario";
 import {
   PRECIPITATION_SCENARIO_UTC,
   buildPrecipitationScenarioView,
@@ -109,6 +110,7 @@ export const VISUAL_SCENARIO_IDS = [
   "clouds",
   "precipitation",
   "aurora",
+  "volcanoes",
   "planetary-objects",
   "milky-way",
   "solar-eclipse-total",
@@ -159,6 +161,7 @@ export const VISUAL_SCENARIO_UTC = {
   clouds: CLOUDS_PRESENTATION_SCENARIO_UTC,
   precipitation: PRECIPITATION_SCENARIO_UTC,
   aurora: AURORA_SCENARIO_UTC,
+  volcanoes: VOLCANOES_SCENARIO_UTC,
   "planetary-objects": "2026-08-19T15:30:00.000Z",
   "milky-way": "2026-08-19T06:00:00.000Z",
   "solar-eclipse-total": "2024-04-08T18:17:15.000Z",
@@ -316,6 +319,7 @@ function isolateFromLiveNetworkData(draft: LibrationConfigV2): void {
     globalCloudsIr: false,
     precipitation: false,
     aurora: false,
+    volcanoes: false,
     earthquakes: false,
     orbitalTracks: false,
   });
@@ -708,6 +712,21 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
           solarShading: true,
           grid: false,
           precipitation: true,
+          cityPins: false,
+        });
+      }),
+  },
+  volcanoes: {
+    id: "volcanoes",
+    startIsoUtc: VISUAL_SCENARIO_UTC.volcanoes,
+    purpose: "The volcanoes erupting on one day, by NASA's list, along the plate boundaries.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC.volcanoes, (draft) => {
+        draft.scene = applyLayerEnablementToScene(draft.scene, {
+          solarShading: true,
+          grid: false,
+          tectonicPlates: true,
+          volcanoes: true,
           cityPins: false,
         });
       }),
@@ -1417,7 +1436,9 @@ export function applyVisualScenarioFromLocation(search: string): VisualScenarioR
   setVisualScenarioPreparedPointFeatures(
     session.kind === "applied" && session.id === "earthquake-presentation"
       ? buildEarthquakePresentationPreparedPointFeaturesView()
-      : null,
+      : session.kind === "applied" && session.id === "volcanoes"
+        ? buildVolcanoesScenarioView()
+        : null,
   );
   setVisualScenarioPreparedEquirect(
     session.kind === "applied" && session.id === "clouds"

@@ -41,6 +41,7 @@ export function MapPointReadout(props: {
       <span className="map-point__mark" aria-hidden />
       <section className="map-point__card" aria-label="Clicked place">
         <div>
+          {props.text.volcano ? <p className="map-point__volcano">{props.text.volcano}</p> : null}
           {props.text.city ? <p className="map-point__city">{props.text.city}</p> : null}
           <p className="map-point__position">{props.text.position}</p>
           {props.text.clocks.map(({ time, zone }) => (

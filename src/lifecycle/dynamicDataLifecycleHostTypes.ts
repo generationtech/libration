@@ -211,6 +211,7 @@ export type DynamicLifecycleConsumerFlags = Readonly<{
   orbitalTracks: boolean;
   aurora?: boolean;
   precipitation?: boolean;
+  volcanoes?: boolean;
   /**
    * When false, current-only consumers are not periodically acquired even if
    * the matching SceneConfig enable flag is on. Defaults to true when omitted.
@@ -218,7 +219,7 @@ export type DynamicLifecycleConsumerFlags = Readonly<{
   productTimeLiveEnough?: boolean;
   /**
    * Reads the shown time. When given, sources with an archive follow it while product time is
-   * not live-enough, and rain and snow always. Without it nothing is loaded from an archive.
+   * not live-enough, and rain, snow, and volcanoes always. Without it nothing is loaded from an archive.
    */
   followedTime?: () => FollowedTime;
 }>;
@@ -250,6 +251,8 @@ export type DynamicDataLifecycleHostDeps = Readonly<{
   auroraLiveFetchFn?: LiveHttpFetchFn;
   /** Likewise for rain and snow. */
   precipitationFetchFn?: LiveHttpFetchFn;
+  /** Likewise for volcanoes. */
+  volcanoesFetchFn?: LiveHttpFetchFn;
   /**
    * DEV-only Clouds sector-footprint tint. Production omits this.
    */

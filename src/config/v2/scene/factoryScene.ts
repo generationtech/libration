@@ -73,6 +73,7 @@ import { normalizeOceanCurrentsPresentation } from "../../../core/oceanCurrentsP
 import { normalizeCityLabelsPresentation } from "../../../core/cityLabelsPresentation";
 import { normalizeRoutesPresentation } from "../../../core/routesPresentation";
 import { normalizeOppositesPresentation } from "../../../core/oppositesPresentation";
+import { normalizeVolcanoesPresentation } from "../../../core/volcanoesPresentation";
 import { normalizeShippingLanesPresentation } from "../../../core/shippingLanesPresentation";
 import { normalizeFlightRoutesPresentation } from "../../../core/flightRoutesPresentation";
 import { normalizeTimeZonesPresentation } from "../../../core/timeZonesPresentation";
@@ -263,6 +264,19 @@ const EARTHQUAKES: SceneLayerInstance = {
     kind: "dynamicPointFeatures",
     sourceId: "usgs-earthquakes-v1",
     parameters: { ...DEFAULT_EARTHQUAKE_PRESENTATION },
+  },
+};
+
+const VOLCANOES: SceneLayerInstance = {
+  id: "volcanoes",
+  family: "annotation",
+  type: "annotationPoints",
+  enabled: false,
+  order: 3.4,
+  source: {
+    kind: "dynamicPointFeatures",
+    sourceId: "nasa-eonet-volcanoes-v1",
+    parameters: { ...normalizeVolcanoesPresentation(undefined) },
   },
 };
 
@@ -578,6 +592,7 @@ const DEFAULT_STACK: readonly SceneLayerInstance[] = [
   SOLAR_ECLIPSE_ROW,
   LUNAR_ECLIPSE_ROW,
   CITY,
+  VOLCANOES,
   EARTHQUAKES,
   ORBITAL_TRACKS,
   PLANETARY_OBJECTS,

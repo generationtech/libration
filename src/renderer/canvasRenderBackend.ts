@@ -29,6 +29,7 @@ import { isOceanCurrentsPayload } from "../layers/oceanCurrentsPayload";
 import { isCityLabelsPayload } from "../layers/cityLabelsPayload";
 import { isRoutesPayload } from "../layers/routesPayload";
 import { isOppositesPayload } from "../layers/oppositesPayload";
+import { isVolcanoesPayload } from "../layers/volcanoesPayload";
 import { isShippingLanesPayload } from "../layers/shippingLanesPayload";
 import { isFlightRoutesPayload } from "../layers/flightRoutesPayload";
 import { isTimeZonesPayload } from "../layers/timeZonesPayload";
@@ -60,6 +61,7 @@ import { buildOceanCurrentsRenderPlan } from "./renderPlan/oceanCurrentsPlan";
 import { buildCityLabelsRenderPlan } from "./renderPlan/cityLabelsPlan";
 import { buildRoutesRenderPlan } from "./renderPlan/routesPlan";
 import { buildOppositesRenderPlan } from "./renderPlan/oppositesPlan";
+import { buildVolcanoesRenderPlan } from "./renderPlan/volcanoesPlan";
 import { buildShippingLanesRenderPlan } from "./renderPlan/shippingLanesPlan";
 import { buildFlightRoutesRenderPlan } from "./renderPlan/flightRoutesPlan";
 import { buildTimeZonesRenderPlan } from "./renderPlan/timeZonesPlan";
@@ -619,6 +621,16 @@ export class CanvasRenderBackend implements RenderBackend {
     }
     if (isRoutesPayload(layer.data)) {
       return buildRoutesRenderPlan({
+        viewportWidthPx: w,
+        viewportHeightPx: h,
+        camera,
+        frame,
+        layerOpacity: layer.opacity,
+        payload: layer.data,
+      });
+    }
+    if (isVolcanoesPayload(layer.data)) {
+      return buildVolcanoesRenderPlan({
         viewportWidthPx: w,
         viewportHeightPx: h,
         camera,

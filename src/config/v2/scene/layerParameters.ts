@@ -37,6 +37,7 @@ import { normalizeOceanCurrentsPresentation } from "../../../core/oceanCurrentsP
 import { normalizeCityLabelsPresentation } from "../../../core/cityLabelsPresentation";
 import { normalizeRoutesPresentation } from "../../../core/routesPresentation";
 import { normalizeOppositesPresentation } from "../../../core/oppositesPresentation";
+import { normalizeVolcanoesPresentation } from "../../../core/volcanoesPresentation";
 import { normalizeShippingLanesPresentation } from "../../../core/shippingLanesPresentation";
 import { normalizeFlightRoutesPresentation } from "../../../core/flightRoutesPresentation";
 import { normalizeTimeZonesPresentation } from "../../../core/timeZonesPresentation";
@@ -176,6 +177,12 @@ export function normalizeLayerSourceParameters(source: LayerSourceConfig): Layer
       return normalize ? { ...source, parameters: normalize(source.parameters ?? {}) } : source;
     }
     case "dynamicPointFeatures":
+      if (source.sourceId === "nasa-eonet-volcanoes-v1") {
+        return {
+          ...source,
+          parameters: { ...source.parameters, ...normalizeVolcanoesPresentation(source.parameters) },
+        };
+      }
       return source.sourceId === "usgs-earthquakes-v1"
         ? {
             ...source,

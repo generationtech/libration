@@ -45,6 +45,7 @@ import {
 import {
   USGS_EARTHQUAKES_DEFAULT_REFRESH_INTERVAL_MS,
   USGS_EARTHQUAKES_SOURCE_ID,
+  VOLCANOES_SOURCE_ID,
 } from "./dynamicPointFeaturesSourceCatalog";
 import {
   AURORA_FORECAST_REFRESH_INTERVAL_MS,
@@ -77,6 +78,7 @@ import { earthquakeArchiveSource } from "./earthquakeArchive";
 import { cloudsArchiveSource } from "./cloudsArchive";
 import { issArchiveSource } from "./issArchive";
 import { precipitationArchiveSource } from "./precipitationArchive";
+import { volcanoArchiveSource } from "./volcanoArchive";
 import {
   createProductTimeArchive,
   type ArchiveStatus,
@@ -89,7 +91,10 @@ const CLOUDS_SNAPSHOT_RETENTION = 4;
 const AURORA_SNAPSHOT_RETENTION = 8;
 
 /** Sources with no live feed: their archive serves the present too. */
-const ALWAYS_FROM_ARCHIVE: ReadonlySet<DynamicSourceId> = new Set([PRECIPITATION_SOURCE_ID]);
+const ALWAYS_FROM_ARCHIVE: ReadonlySet<DynamicSourceId> = new Set([
+  PRECIPITATION_SOURCE_ID,
+  VOLCANOES_SOURCE_ID,
+]);
 
 /** The live feed holds a day of earthquakes. */
 const LIVE_EARTHQUAKES_REACH_MS = 24 * 60 * 60 * 1000;
@@ -146,8 +151,13 @@ export function createDynamicDataLifecycleHost(
     precipitationArchiveSource({ nowMs: deps.nowMs, fetchFn: deps.precipitationFetchFn }),
     deps,
   );
+  const volcanoArchive = createProductTimeArchive(
+    volcanoArchiveSource({ nowMs: deps.nowMs, fetchFn: deps.volcanoesFetchFn }),
+    deps,
+  );
   const archives = new Map<DynamicSourceId, ProductTimeArchive<unknown>>([
     [PRECIPITATION_SOURCE_ID, precipitationArchive],
+    [VOLCANOES_SOURCE_ID, volcanoArchive],
     [USGS_EARTHQUAKES_SOURCE_ID, earthquakeArchive],
     [ISS_ORBITAL_TRACK_SOURCE_ID, issArchive],
     [GLOBAL_CLOUDS_IR_SOURCE_ID, cloudsArchive],
@@ -301,6 +311,11 @@ export function createDynamicDataLifecycleHost(
         return cloudOpacityMaterializer.selectForProductInstant(sourceId, instant);
       },
       getPreparedPointFeatures(sourceId) {
+        if (sourceId === VOLCANOES_SOURCE_ID) {
+          return archiveInUse(sourceId) === null
+            ? null
+            : volcanoArchive.viewAt(instant, wallClockUtcMs ?? instant);
+        }
         const live = () => pointFeaturesMaterializer.selectForProductInstant(sourceId, instant);
         if (sourceId === USGS_EARTHQUAKES_SOURCE_ID && archiveInUse(sourceId) !== null) {
           const wallMs = wallClockUtcMs ?? instant;
@@ -648,6 +663,7 @@ export function armDynamicLifecycleConsumers(
       [
         ...(liveEnough ? [] : past),
         ...(flags.precipitation ? [PRECIPITATION_SOURCE_ID] : []),
+        ...(flags.volcanoes ? [VOLCANOES_SOURCE_ID] : []),
       ],
       followedTime,
     );

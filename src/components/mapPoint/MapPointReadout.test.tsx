@@ -23,7 +23,7 @@ const pin = { label: "Limoges", lonDeg: 1.25, latDeg: 45.83 };
 const show = (clocks: { time: string; zone: string }[], city: string | null = null, onAddPin = vi.fn()) =>
   render(
     <MapPointReadout
-      text={{ position: "46.0° N, 2.5° E", solarTime: "12:09 PM", clocks, city, pin }}
+      text={{ position: "46.0° N, 2.5° E", solarTime: "12:09 PM", clocks, city, volcano: null, pin }}
       onAddPin={onAddPin}
       onClose={() => {}}
       elementRef={{ current: null }}
@@ -60,5 +60,18 @@ describe("MapPointReadout", () => {
     expect(screen.getByText("60 km east of Limoges")).toBeTruthy();
     fireEvent.click(screen.getByText("Add pin"));
     expect(onAddPin).toHaveBeenCalledWith(pin);
+  });
+
+  it("puts an erupting volcano before the city near it", () => {
+    const volcano = "Etna, listed as erupting since 25 Oct 2026";
+    render(
+      <MapPointReadout
+        text={{ position: "37.7° N, 15.0° E", solarTime: "3:00 PM", clocks: [], city: "Catania", volcano, pin }}
+        onAddPin={() => {}}
+        onClose={() => {}}
+        elementRef={{ current: null }}
+      />,
+    );
+    expect(screen.getByText(volcano).nextElementSibling?.textContent).toBe("Catania");
   });
 });

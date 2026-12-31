@@ -61,8 +61,24 @@ const USGS_EARTHQUAKES_ENTRY: DynamicPointFeaturesSourceCatalogEntry = {
   timePolicy: "wallClockCurrent",
 };
 
+/** Volcanoes erupting at the time shown, from NASA's list of natural events. */
+export const VOLCANOES_SOURCE_ID: DynamicSourceId = "nasa-eonet-volcanoes-v1";
+
+const VOLCANOES_ENTRY: DynamicPointFeaturesSourceCatalogEntry = {
+  sourceId: VOLCANOES_SOURCE_ID,
+  label: "Volcanoes",
+  kind: "pointFeatures",
+  attribution:
+    "NASA Earth Observatory Natural Event Tracker (EONET), which follows the Smithsonian Institution's Global Volcanism Program",
+  licenseNote:
+    "U.S. Government work. NASA offers it for visualization and general information only: places and days are approximate, and an event may have ended on another day.",
+  defaultRefreshIntervalMs: 60 * 60 * 1000,
+  spatialNote: "One point for each event, or the middle of the box around it.",
+};
+
 const BY_ID = new Map<DynamicSourceId, DynamicPointFeaturesSourceCatalogEntry>([
   [USGS_EARTHQUAKES_SOURCE_ID, USGS_EARTHQUAKES_ENTRY],
+  [VOLCANOES_SOURCE_ID, VOLCANOES_ENTRY],
 ]);
 
 export function listDynamicPointFeaturesSourceCatalog(): readonly DynamicPointFeaturesSourceCatalogEntry[] {

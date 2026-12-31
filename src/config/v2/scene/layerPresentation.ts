@@ -77,6 +77,10 @@ import {
   normalizeOppositesPresentation,
 } from "../../../core/oppositesPresentation";
 import {
+  type VolcanoesPresentation,
+  normalizeVolcanoesPresentation,
+} from "../../../core/volcanoesPresentation";
+import {
   type ShippingLanesPresentation,
   normalizeShippingLanesPresentation,
 } from "../../../core/shippingLanesPresentation";
@@ -526,6 +530,21 @@ export function applyRoutesPresentationToScene(
     ...patch,
   });
   return mergeLayerParameters(scene, "routes", "derived", { ...next });
+}
+
+export function volcanoesPresentationFromScene(scene: SceneConfig): VolcanoesPresentation {
+  return normalizeVolcanoesPresentation(layerParameters(scene, "volcanoes", "dynamicPointFeatures"));
+}
+
+export function applyVolcanoesPresentationToScene(
+  scene: SceneConfig,
+  patch: { [K in keyof VolcanoesPresentation]?: unknown },
+): SceneConfig {
+  const next = normalizeVolcanoesPresentation({
+    ...volcanoesPresentationFromScene(scene),
+    ...patch,
+  });
+  return mergeLayerParameters(scene, "volcanoes", "dynamicPointFeatures", { ...next });
 }
 
 export function oppositesPresentationFromScene(scene: SceneConfig): OppositesPresentation {
