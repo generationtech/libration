@@ -36,7 +36,7 @@ function fontNamed(name: string): Uint8Array<ArrayBuffer> {
   return bytes;
 }
 
-function setup(kept = new Map<string, Uint8Array<ArrayBuffer>>(), overrides: Partial<UserFontStore> = {}) {
+function setup(kept = new Map<string, Uint8Array<ArrayBuffer>>(), overrides: Partial<UserFontStore> = {}, extras: string[] = []) {
   const store: UserFontStore = {
     readAll: async () => new Map(kept),
     write: async (id, font) => void kept.set(id, font),
@@ -44,7 +44,8 @@ function setup(kept = new Map<string, Uint8Array<ArrayBuffer>>(), overrides: Par
     ...overrides,
   };
   const swap = vi.fn(async () => undefined);
-  return { kept, swap, fonts: createUserFonts(store, swap) };
+  const folder = { ids: () => extras, read: async () => fontNamed("From the folder") };
+  return { kept, swap, fonts: createUserFonts(store, swap, folder) };
 }
 
 describe("the names in a font", () => {
@@ -111,6 +112,25 @@ describe("the user's own fonts", () => {
     expect(added).toHaveLength(1);
     expect(isKept).toBe(false);
     expect(fonts.inUse().has("kremlin")).toBe(true);
+  });
+
+  it("uses the extras folder for what the browser does not have", async () => {
+    const { fonts, swap } = setup(new Map([["kremlin", fontNamed("Kremlin")]]), {}, ["computer", "kremlin"]);
+    await fonts.restore();
+    expect(swap.mock.calls).toEqual([
+      ["computer", fontNamed("From the folder")],
+      ["kremlin", fontNamed("Kremlin")],
+    ]);
+    expect([...fonts.fromExtras()]).toEqual(["computer"]);
+    await fonts.remove("kremlin");
+    expect(swap).toHaveBeenLastCalledWith("kremlin", fontNamed("From the folder"));
+    expect([...fonts.fromExtras()]).toEqual(["computer", "kremlin"]);
+  });
+
+  it("uses the extras folder where the browser keeps nothing", async () => {
+    const { fonts } = setup(undefined, { readAll: () => Promise.reject(new Error("private")) }, ["computer"]);
+    await fonts.restore();
+    expect([...fonts.inUse()]).toEqual(["computer"]);
   });
 
   it("does not take a file that the browser cannot draw with", async () => {

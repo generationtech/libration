@@ -103,6 +103,6 @@ The time zone boundaries in [`src/assets/timezones/`](src/assets/timezones/READM
 
 **Everything in the repository or the app that others made** is listed in one register, [`src/licensing/register.ts`](src/licensing/register.ts): maps, data, fonts, and live sources, each with its author, license, source, and what we changed. The app shows it under Config → About (the ⓘ button), and each build holds the full license texts in `THIRD_PARTY_NOTICES.txt`. `./dev check` fails when a file, font, package, or live source is missing from it or has a license that does not let us pass it on. Why: [ADR 0059](docs/decisions/0059-every-third-party-thing-is-in-one-register.md).
 
-**What we may not pass on, you can add yourself** under Config → Extras: the original Computer, Flip Clock, and Kremlin fonts, for which open fonts stand in, and keys or accounts with data providers.
+**What we may not pass on, you can add yourself** under Config → Extras: the original Computer, Flip Clock, and Kremlin fonts, for which open fonts stand in, and keys or accounts with data providers. If you run your own copy, put the fonts in [`extras/`](extras/README.md) instead, and every browser that opens it has them; `./dev extras` says what is missing and where to get it.
 
 Libration is independently developed and is not affiliated with any existing commercial time-map product.

@@ -147,6 +147,7 @@ Servers (reachable from the LAN)
   status             What is running, and its URLs
   preview            Build, then serve the production build on port ${PREVIEW_PORT}
   preview-down       Stop the production preview
+  extras             Which original fonts are in extras/, and where to get the others
   site               Build the public image and try it on this computer, on port ${SITE_PORT}
                      (how to put it online: docs/HOSTING.md)
   site-down          Stop it
@@ -240,6 +241,11 @@ case "$cmd" in
     if [[ "${1:-}" == "--online" ]]; then shift; else offline; fi
     [[ $# -gt 0 ]] || die "visual-run: missing script path"
     run npx tsx "$@"
+    ;;
+
+  extras)
+    needs_modules
+    run npx tsx tools/extras/status.ts
     ;;
 
   up)

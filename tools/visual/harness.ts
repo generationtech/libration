@@ -29,6 +29,7 @@ import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium, type Browser, type Page } from "playwright";
 import { createServer, type ViteDevServer } from "vite";
+import { NO_EXTRAS_VARIABLE } from "../extras/extrasPlugin";
 
 export const CANONICAL_VIEWPORT = { width: 1920, height: 1080 } as const;
 
@@ -70,6 +71,7 @@ export async function startAppServer(options: {
   const appRoot = path.resolve(options.appRoot);
   const repoRoot = path.resolve(options.repoRoot ?? appRoot);
   const port = await findFreePort();
+  process.env[NO_EXTRAS_VARIABLE] = "1";
   const server: ViteDevServer = await createServer({
     root: appRoot,
     configFile: path.join(appRoot, "vite.config.ts"),

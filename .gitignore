@@ -37,3 +37,7 @@ tools/eclipse/source/5MKLEcatalog.txt
 
 # Vitest reports and artifacts
 .vitest/
+
+# The original fonts of whoever runs this copy (extras/README.md). We may not pass them on.
+/extras/*
+!/extras/README.md

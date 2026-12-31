@@ -20,6 +20,7 @@ import { ExternalLink } from "./ExternalLink";
 
 export function UserFontsSection({ fonts = userFonts }: { fonts?: UserFonts }): ReactElement {
   const inUse = useSyncExternalStore(fonts.subscribe, fonts.inUse);
+  const fromExtras = useSyncExternalStore(fonts.subscribe, fonts.fromExtras);
   const picker = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [isDropTarget, setIsDropTarget] = useState(false);
@@ -49,13 +50,16 @@ export function UserFontsSection({ fonts = userFonts }: { fonts?: UserFonts }): 
         Original fonts
       </h2>
       <p className="config-section__hint">
-        We may not pass these three on, so an open font stands in for each. Download an original from its author, then
-        add the file here just as you got it. It takes the place of its stand-in at once.
+        {inUse.size === USER_FONT_SLOTS.length
+          ? "All three are in use."
+          : `${inUse.size} of ${USER_FONT_SLOTS.length} in use. We may not pass these on, so an open font stands in for each. Download an original from its author, then add the file here just as you got it. It takes the place of its stand-in at once.`}
       </p>
       {USER_FONT_SLOTS.map(({ id, original, author, terms, source }) => (
         <div key={id} className="config-extra">
           <ConfigControlRow label={original}>
-            {inUse.has(id) ? (
+            {fromExtras.has(id) ? (
+              <span>In use</span>
+            ) : inUse.has(id) ? (
               <button
                 type="button"
                 className="config-button"
@@ -74,7 +78,7 @@ export function UserFontsSection({ fonts = userFonts }: { fonts?: UserFonts }): 
             )}
           </ConfigControlRow>
           <p className="config-section__hint">
-            {inUse.has(id) ? "Yours is in use. " : null}By {author}. {terms}{" "}
+            {fromExtras.has(id) ? "From the extras folder of this copy. " : inUse.has(id) ? "Yours is in use. " : null}By {author}. {terms}{" "}
             {source ? <ExternalLink href={source.url}>{source.label}</ExternalLink> : null}
           </p>
         </div>

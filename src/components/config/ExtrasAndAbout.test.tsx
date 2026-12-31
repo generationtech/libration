@@ -41,9 +41,10 @@ describe("AboutTab", () => {
 });
 
 describe("UserFontsSection", () => {
-  const show = (inUse: ReadonlySet<string> = new Set()) => {
+  const show = (inUse: ReadonlySet<string> = new Set(), fromExtras: ReadonlySet<string> = new Set()) => {
     const fonts = {
       inUse: () => inUse,
+      fromExtras: () => fromExtras,
       subscribe: () => () => undefined,
       restore: async () => undefined,
       add: vi.fn(async () => ({ added: [USER_FONT_SLOTS[2]!], unknown: ["notes.zip"], isKept: false })),
@@ -71,6 +72,15 @@ describe("UserFontsSection", () => {
       await screen.findByText(/In use now: Kremlin\. None of these fonts found in: notes\.zip\. .*again after a reload/),
     ).toBeInTheDocument();
     expect(add).toHaveBeenCalledWith([file]);
+  });
+
+  it("says which come from the extras folder, and does not offer to remove them", () => {
+    const all = new Set(USER_FONT_SLOTS.map(({ id }) => id));
+    show(all, new Set(["computer"]));
+    expect(screen.getByText("All three are in use.")).toBeInTheDocument();
+    expect(screen.getByText(/From the extras folder of this copy\. By Miles Inc/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Remove Computer" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Remove Kremlin" })).toBeInTheDocument();
   });
 
   it("removes one that is in use", async () => {
