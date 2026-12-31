@@ -46,6 +46,7 @@ import {
 import { isPlanetaryBodyId, type PlanetaryBodyId } from "./planetaryBodies";
 import {
   cityTrackableMapObjectId,
+  flightTrackableMapObjectId,
   isMilkyWayPointId,
   isNamedTrackableMapObjectId,
   milkyWayPointTrackableMapObjectId,
@@ -79,7 +80,7 @@ export const DEFAULT_TRACKING_SELECTION: TrackingSelectionState = {
 
 /**
  * Named targets are unavailable only when explicitly `false`. City, planet,
- * and Milky Way point targets are available only when present in the
+ * Milky Way point, and flight targets are available only when present in the
  * corresponding set (planet-style omit: not listed when not rendered).
  */
 export type TrackableTargetAvailability = {
@@ -89,6 +90,7 @@ export type TrackableTargetAvailability = {
   readonly cities?: ReadonlySet<string>;
   readonly planets?: ReadonlySet<PlanetaryBodyId>;
   readonly milkyWayPoints?: ReadonlySet<MilkyWayPointId>;
+  readonly flights?: ReadonlySet<string>;
 };
 
 export type TrackingSelectionTransition = {
@@ -125,6 +127,7 @@ export type TrackingTargetSelectCatalog = {
     readonly id: MilkyWayPointId;
     readonly label: string;
   }[];
+  readonly flights?: readonly { readonly id: string; readonly label: string }[];
 };
 
 export type TrackingTargetSelectParseResult =
@@ -149,6 +152,9 @@ export function isTrackableTargetAvailable(
   }
   if (target.kind === "planet") {
     return available.planets?.has(target.id) === true;
+  }
+  if (target.kind === "flight") {
+    return available.flights?.has(target.id) === true;
   }
   return available.milkyWayPoints?.has(target.id) === true;
 }
@@ -277,6 +283,9 @@ export function trackingTargetSelectValue(target: TrackableMapObjectId | null): 
   if (target.kind === "planet") {
     return `planet:${target.id}`;
   }
+  if (target.kind === "flight") {
+    return `flight:${target.id}`;
+  }
   return `milkyway:${target.id}`;
 }
 
@@ -314,6 +323,10 @@ export function tryParseTrackingTargetSelectValue(
       return { ok: false };
     }
     return { ok: true, target: milkyWayPointTrackableMapObjectId(id) };
+  }
+  if (value.startsWith("flight:")) {
+    const id = value.slice("flight:".length);
+    return id.length > 0 ? { ok: true, target: flightTrackableMapObjectId(id) } : { ok: false };
   }
   return { ok: false };
 }
@@ -363,6 +376,15 @@ export function trackingTargetSelectModel(
     { label: "Celestial", options: celestial },
     { label: "Spacecraft", options: spacecraft },
   ];
+  if (catalog.flights && catalog.flights.length > 0) {
+    groups.push({
+      label: "Aircraft",
+      options: catalog.flights.map(({ id, label }) => ({
+        value: trackingTargetSelectValue(flightTrackableMapObjectId(id)),
+        label,
+      })),
+    });
+  }
   if (catalog.cities.length > 0) {
     groups.push({
       label: "Cities",

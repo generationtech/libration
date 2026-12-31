@@ -12,6 +12,7 @@
  */
 
 import { AURORA_SCENARIO_UTC, buildAuroraScenarioView } from "./auroraScenario";
+import { LIVE_FLIGHT_SCENARIO_UTC, buildLiveFlightScenario } from "./liveFlightScenario";
 import { VOLCANOES_SCENARIO_UTC, buildVolcanoesScenarioView } from "./volcanoesScenario";
 import {
   PRECIPITATION_SCENARIO_UTC,
@@ -58,6 +59,7 @@ import {
   setVisualScenarioPreparedEquirect,
   setVisualScenarioPreparedPointFeatures,
   setVisualScenarioPreparedScalarGrid,
+  setVisualScenarioWatchedFlight,
   setVisualScenarioPreparedTracks,
   setVisualScenarioRuntime,
   type VisualScenarioRuntime,
@@ -111,6 +113,7 @@ export const VISUAL_SCENARIO_IDS = [
   "precipitation",
   "aurora",
   "volcanoes",
+  "live-flight",
   "planetary-objects",
   "milky-way",
   "solar-eclipse-total",
@@ -162,6 +165,7 @@ export const VISUAL_SCENARIO_UTC = {
   precipitation: PRECIPITATION_SCENARIO_UTC,
   aurora: AURORA_SCENARIO_UTC,
   volcanoes: VOLCANOES_SCENARIO_UTC,
+  "live-flight": LIVE_FLIGHT_SCENARIO_UTC,
   "planetary-objects": "2026-08-19T15:30:00.000Z",
   "milky-way": "2026-08-19T06:00:00.000Z",
   "solar-eclipse-total": "2024-04-08T18:17:15.000Z",
@@ -729,6 +733,16 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
           volcanoes: true,
           cityPins: false,
         });
+      }),
+  },
+  "live-flight": {
+    id: "live-flight",
+    startIsoUtc: VISUAL_SCENARIO_UTC["live-flight"],
+    purpose:
+      "A recorded flight from New York, south of Ireland, with a dashed way over the ocean where no receiver heard it.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC["live-flight"], (draft) => {
+        draft.scene = applyLayerEnablementToScene(draft.scene, { liveFlight: true, grid: false });
       }),
   },
   aurora: {
@@ -1449,6 +1463,9 @@ export function applyVisualScenarioFromLocation(search: string): VisualScenarioR
   );
   setVisualScenarioPreparedScalarGrid(
     session.kind === "applied" && session.id === "aurora" ? buildAuroraScenarioView() : null,
+  );
+  setVisualScenarioWatchedFlight(
+    session.kind === "applied" && session.id === "live-flight" ? buildLiveFlightScenario() : null,
   );
   const curveId = parseNightVeilTransferId(parseSearchParams(search).get("nightVeilCurve"));
   setDevNightVeilTransferOverride(curveId);

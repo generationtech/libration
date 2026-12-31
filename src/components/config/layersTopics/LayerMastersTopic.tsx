@@ -76,7 +76,7 @@ const LAYER_GROUPS: readonly { title: string; keys: readonly SceneContentId[] }[
   { title: "Places and routes", keys: ["cityPins", "cityLabels", "routes", "opposites", "shippingLanes", "flightRoutes"] },
   { title: "Earth", keys: ["climateBands", "oceanCurrents", "tectonicPlates", "countryBorders"] },
   { title: "Time", keys: ["timeZones", "civilDates", "solarMeridians"] },
-  { title: "Live data", keys: ["globalCloudsIr", "precipitation", "aurora", "earthquakes", "volcanoes", "orbitalTracks"] },
+  { title: "Live data", keys: ["globalCloudsIr", "precipitation", "aurora", "earthquakes", "volcanoes", "orbitalTracks", "liveFlight"] },
 ];
 
 const LAYER_LABELS: Record<SceneContentId, string> = {
@@ -89,6 +89,7 @@ const LAYER_LABELS: Record<SceneContentId, string> = {
   aurora: "Aurora",
   earthquakes: "Earthquakes",
   volcanoes: "Volcanoes",
+  liveFlight: "Live flight",
   orbitalTracks: "ISS orbital track",
   planetaryObjects: "Planets",
   milkyWay: "Milky Way",
@@ -156,6 +157,8 @@ const LAYER_TITLES: Partial<Record<SceneContentId, string>> = {
     "Clouds from weather satellites. Neighboring areas can be from different times, and the poles are not covered. Its look is set under Weather.",
   precipitation:
     "Where it rains and snows, measured by satellites. The newest image is a few hours old. Its colors are explained under Weather.",
+  liveFlight:
+    "The flight you looked up under Flights, and the way it came. Dashed where nobody received its signal.",
   volcanoes:
     "Volcanoes that are erupting at the time shown, now or since 1980. Click one to see how long. Its look is set under Earthquakes and volcanoes.",
   aurora:

@@ -33,14 +33,17 @@ const EARTH_MAP_LOADERS: Readonly<Record<EarthMapId, () => Promise<EarthMap>>> =
 };
 
 /** Puts a map in the session's maps, if it is not there yet. */
-export function loadEarthMap(session: { earthMaps: EarthMaps }, id: EarthMapId): void {
+export async function loadEarthMap(
+  session: { earthMaps: EarthMaps },
+  id: EarthMapId,
+): Promise<void> {
   if (session.earthMaps[id]) {
     return;
   }
-  EARTH_MAP_LOADERS[id]().then(
-    (map) => {
-      session.earthMaps = { ...session.earthMaps, [id]: map };
-    },
-    (error: unknown) => console.warn(`No ${id} on the map:`, error),
-  );
+  try {
+    const map = await EARTH_MAP_LOADERS[id]();
+    session.earthMaps = { ...session.earthMaps, [id]: map };
+  } catch (error) {
+    console.warn(`No ${id} on the map:`, error);
+  }
 }

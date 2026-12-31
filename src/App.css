@@ -266,6 +266,79 @@ body {
   outline-offset: 1px;
 }
 
+.side-panel__button {
+  margin: 0;
+  padding: 0.125rem 0.5rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.side-panel__button:hover:not(:disabled) {
+  background: rgba(206, 216, 230, 0.09);
+}
+
+.side-panel__button:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: -1px;
+}
+
+.side-panel__button:disabled {
+  color: var(--ivory-faint);
+  cursor: default;
+}
+
+.side-panel__action {
+  margin-right: 0.375rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--hairline);
+}
+
+.side-panel__action:not(:disabled) {
+  color: var(--brass);
+}
+
+/* For choosing what to watch: it leaves with the controls, and the sky moves over for it. */
+.side-panel--passing {
+  transition: opacity 0.6s ease;
+}
+
+.app-shell--idle .side-panel--passing {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.app-shell:has(.side-panel--passing) .sky-panel {
+  left: 24.375rem;
+}
+
+@media (max-width: 64rem) {
+  .app-shell:has(.side-panel--passing) .sky-panel {
+    display: none;
+  }
+}
+
+/* Here the toolbar is at the top of the map, and the eclipse panel would be under this. */
+@media (max-width: 48rem) {
+  .side-panel--passing {
+    max-height: calc(var(--readout-top) - var(--map-top) - var(--controls-height) - 2rem);
+  }
+
+  .app-shell:has(.side-panel--passing) .eclipse-info-overlay,
+  .app-shell--config-open .side-panel--passing {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .side-panel--passing {
+    transition: none;
+  }
+}
+
 .config-overlay-host {
   position: fixed;
   inset: 0;

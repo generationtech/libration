@@ -14,6 +14,7 @@
 import type { OverlayReadabilityFrame } from "../core/overlayReadabilityFrame";
 import type { EclipseFrame } from "../core/eclipse/solarEclipseTypes";
 import type { EarthMaps } from "../core/earthMap";
+import type { WatchedFlight } from "../core/watchedFlight";
 import type { TimeZoneMap } from "../core/timeZoneMap";
 import type { DynamicDataLifecycleAttachment } from "../lifecycle/dynamicDataLifecycleHostTypes";
 
@@ -53,6 +54,8 @@ export interface TimeContext {
   timeZoneMap?: TimeZoneMap;
   /** Likewise. */
   earthMaps?: EarthMaps;
+  /** The flight the user looked up, if any. */
+  watchedFlight?: WatchedFlight;
 }
 
 export interface LayerState {

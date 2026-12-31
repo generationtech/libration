@@ -490,6 +490,16 @@ const FLIGHT_ROUTES: SceneLayerInstance = {
   },
 };
 
+/** On from the start: it shows only what the user looks up in the Flights panel. */
+const LIVE_FLIGHT: SceneLayerInstance = {
+  id: "liveFlight",
+  family: "annotation",
+  type: "annotationPoints",
+  enabled: true,
+  order: 3.6,
+  source: { kind: "derived", product: "liveFlight" },
+};
+
 const LUNAR_HORIZON: SceneLayerInstance = {
   id: "lunarHorizon",
   family: "astronomy",
@@ -593,6 +603,7 @@ const DEFAULT_STACK: readonly SceneLayerInstance[] = [
   LUNAR_ECLIPSE_ROW,
   CITY,
   VOLCANOES,
+  LIVE_FLIGHT,
   EARTHQUAKES,
   ORBITAL_TRACKS,
   PLANETARY_OBJECTS,

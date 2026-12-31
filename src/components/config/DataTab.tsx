@@ -21,6 +21,7 @@ import type { LibrationConfigV2 } from "../../config/v2/librationConfig";
 import { resolveReferenceFrameCivilTimeZone } from "../../core/displayTimeReference";
 import { ConfigControlRow } from "./ConfigControlRow";
 import { ConfigStickyTopicNav } from "./ConfigStickyTopicNav";
+import { DataProvidersSection } from "./DataProvidersSection";
 import { DataTopicSelector } from "./DataTopicSelector";
 import { DEFAULT_DATA_TOPIC, descriptionForDataTopic, type DataTopicId } from "./dataTopicTypes";
 import { DemoTimeStartFields } from "./DemoTimeStartFields";
@@ -242,6 +243,8 @@ export function DataTab({ initialTopic = DEFAULT_DATA_TOPIC, config, updateConfi
           </div>
         </ConfigControlRow>
           </>
+        ) : dataTopic === "providers" ? (
+          <DataProvidersSection />
         ) : (
           <>
             <p className="config-section__hint">{descriptionForDataTopic("eventPlayback")}</p>

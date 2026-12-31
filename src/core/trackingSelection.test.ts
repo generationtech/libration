@@ -219,6 +219,16 @@ describe("tracking selection model", () => {
     ).toBe("off");
   });
 
+  it("follows a flight while it is watched, and goes back to the Earth when it is not", () => {
+    const flight = selection({ kind: "flight", id: "3c6704" }, "longitude");
+    const value = trackingTargetSelectValue(flight.target);
+    expect(parseTrackingTargetSelectValue(value)).toEqual(flight.target);
+    expect(parseTrackingTargetSelectValue("flight:")).toBeNull();
+    const watched = { ...ALWAYS_AVAILABLE, flights: new Set(["3c6704"]) };
+    expect(applyTrackingTargetAvailability(flight, watched)).toEqual(flight);
+    expect(applyTrackingTargetAvailability(flight, ALWAYS_AVAILABLE).target).toBeNull();
+  });
+
   it("does not treat Reset as a target or mode change", () => {
     const current = selection("sun", "position");
     expect(trackingSelectionEquals(current, current)).toBe(true);

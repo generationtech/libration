@@ -403,6 +403,7 @@ const PLAN_TEST_LAYER_FLAGS = {
   solarEclipse: false,
   lunarEclipse: false,
   solarAnalemma: false,
+  liveFlight: false,
 } as const;
 
 function issOrbitalParams(scene: { layers: readonly { id: string; source: { kind: string; parameters?: Record<string, unknown> } }[] }) {
@@ -686,7 +687,10 @@ describe("credits on the map", () => {
     Object.fromEntries(
       planSceneLayers({
         ...DEFAULT_APP_CONFIG,
-        scene: applyLayerEnablementToScene(DEFAULT_APP_CONFIG.scene, enabled),
+        scene: applyLayerEnablementToScene(DEFAULT_APP_CONFIG.scene, {
+          liveFlight: false,
+          ...enabled,
+        }),
       }).flatMap(({ kind, input }) =>
         "creditRow" in input ? [[kind, input.creditRow]] : [],
       ),

@@ -47,6 +47,7 @@ describe("createLayerRegistryFromConfig", () => {
       [
         "layer.baseMap.world",
         "layer.grid.latLon",
+        "layer.liveFlight",
         "layer.lunarEclipse.visibility",
         "layer.points.referenceCities",
         "layer.points.sublunar",

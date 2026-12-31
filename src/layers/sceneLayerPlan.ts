@@ -221,6 +221,7 @@ const CREDIT_ROWS: readonly (readonly SceneContentId[])[] = [
   ["tectonicPlates"],
   ["oceanCurrents"],
   ["flightRoutes"],
+  ["liveFlight"],
 ];
 
 /** How many credits stand above that of a layer. */
@@ -555,6 +556,16 @@ function resolveDerivedOverlaySpec(
         },
       };
     }
+    case "liveFlight":
+      return {
+        kind: "liveFlight",
+        input: {
+          zIndex,
+          opacity,
+          pinNames: drawnPinNames(config),
+          creditRow: creditRowOf(config.scene, "liveFlight"),
+        },
+      };
     case "lunarHorizon":
       return {
         kind: "lunarHorizon",

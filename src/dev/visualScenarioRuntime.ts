@@ -12,6 +12,7 @@
  */
 
 import type { LibrationConfigV2 } from "../config/v2/librationConfig";
+import type { WatchedFlight } from "../core/watchedFlight";
 import type { DynamicDataLifecycleAttachment } from "../lifecycle/dynamicDataLifecycleHostTypes";
 import type { PreparedEquirectRasterView } from "../lifecycle/dynamicEquirectMaterializer";
 import type { PreparedPointFeaturesView } from "../lifecycle/dynamicPointFeaturesMaterializer";
@@ -71,6 +72,7 @@ let preparedTracksOverride: PreparedTracksView | null = null;
 let preparedPointFeaturesOverride: PreparedPointFeaturesView | null = null;
 let preparedEquirectOverride: PreparedEquirectRasterView | null = null;
 let preparedScalarGridOverride: PreparedScalarGridView | null = null;
+let watchedFlight: WatchedFlight | null = null;
 let cloudsSectorDebugTint: DevCloudsSectorDebugTintFn | null = null;
 
 export function getVisualScenarioRuntime(): VisualScenarioRuntime {
@@ -109,6 +111,15 @@ export function setVisualScenarioPreparedScalarGrid(view: PreparedScalarGridView
   preparedScalarGridOverride = view;
 }
 
+/** The recorded flight that a visual scenario starts with. */
+export function getVisualScenarioWatchedFlight(): WatchedFlight | null {
+  return watchedFlight;
+}
+
+export function setVisualScenarioWatchedFlight(flight: WatchedFlight | null): void {
+  watchedFlight = flight;
+}
+
 export function setDevCloudsSectorDebugTint(
   fn: DevCloudsSectorDebugTintFn | null,
 ): void {
@@ -126,6 +137,7 @@ export function resetVisualScenarioRuntime(): void {
   preparedPointFeaturesOverride = null;
   preparedEquirectOverride = null;
   preparedScalarGridOverride = null;
+  watchedFlight = null;
   cloudsSectorDebugTint = null;
 }
 

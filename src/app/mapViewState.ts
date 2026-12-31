@@ -17,6 +17,7 @@
  * `track` is the tracked object, `lock` how the map is held to it, `zoom` the scale, and `at` the
  * middle of the map as `latitude,longitude`: a place on Earth, or an offset from the tracked
  * object. Whatever is at its default is left out, so the ordinary view is an empty string.
+ * A followed flight is left out with the view around it: it is there only while it is watched (ADR 0057).
  */
 
 import {
@@ -34,6 +35,7 @@ import {
   tryParseTrackingTargetSelectValue,
   type TrackingSelectionState,
 } from "../core/trackingSelection";
+import type { TrackableMapObjectId } from "../core/trackableMapObject";
 
 export const MAP_VIEW_LOCAL_STORAGE_KEY = "libration.mapView.v1";
 
@@ -53,7 +55,13 @@ export const DEFAULT_MAP_VIEW_STATE: MapViewState = {
 
 const rounded = (value: number): number => Number(value.toFixed(3));
 
-export function formatMapViewState({ selection, camera, coverPolicy }: MapViewState): string {
+const isFlight = (target: TrackableMapObjectId | null): boolean =>
+  typeof target === "object" && target?.kind === "flight";
+
+export function formatMapViewState(view: MapViewState): string {
+  const { selection, camera, coverPolicy } = isFlight(view.selection.target)
+    ? { ...DEFAULT_MAP_VIEW_STATE, selection: { ...view.selection, target: null } }
+    : view;
   const params: string[] = [];
   if (selection.target !== null) {
     const target = encodeURIComponent(trackingTargetSelectValue(selection.target));
@@ -86,11 +94,11 @@ export function parseMapViewState(search: string): MapViewState | null {
     parseTrackingModeSelectValue(params.get("lock") ?? "") ?? DEFAULT_TRACKING_LOCK_MODE;
   const track = params.get("track");
   const parsed = track === null ? null : tryParseTrackingTargetSelectValue(track);
-  if (parsed?.ok === false) {
+  if (parsed?.ok === false || isFlight(parsed?.target ?? null)) {
     // The rest was framed around an object that cannot be identified.
     return { ...DEFAULT_MAP_VIEW_STATE, selection: { target: null, rememberedMode } };
   }
-  const selection = { target: parsed?.target ?? null, rememberedMode };
+  const selection = { target: parsed?.ok ? parsed.target : null, rememberedMode };
   const zoom = finiteNumber(params.get("zoom"));
   const [latDeg, lonDeg] = parseCenter(params.get("at"));
   const camera = {

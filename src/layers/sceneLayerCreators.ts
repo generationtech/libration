@@ -43,6 +43,7 @@ import { createStaticEquirectRasterOverlayLayer } from "./staticEquirectRasterOv
 import { createSublunarMarkerLayer } from "./sublunarMarkerLayer";
 import { createSubsolarMarkerLayer } from "./subsolarMarkerLayer";
 import type { Layer } from "./types";
+import { createLiveFlightLayer } from "./liveFlightLayer";
 import { createVolcanoesLayer } from "./volcanoesLayer";
 
 type CityPinsArgs = Parameters<typeof createCityPinsLayer>;
@@ -71,6 +72,7 @@ const SCENE_LAYER_CREATORS = {
   dynamicPointFeatures: createDynamicPointFeaturesOverlayLayer,
   aurora: createAuroraLayer,
   volcanoes: createVolcanoesLayer,
+  liveFlight: createLiveFlightLayer,
   dynamicTracks: createDynamicTracksOverlayLayer,
   solarShading: createSolarShadingLayer,
   latLonGrid: createLatLonGridLayer,

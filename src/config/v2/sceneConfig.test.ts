@@ -153,7 +153,7 @@ describe("SceneConfig (Phase 1)", () => {
     } as LibrationConfigV2);
     expect(v2.scene?.orderingMode).toBe("user");
     expect(v2.scene?.baseMap.opacity).toBe(1);
-    expect(v2.scene?.layers).toHaveLength(32);
+    expect(v2.scene?.layers).toHaveLength(33);
     expect(v2.scene?.layers.some((l) => l.id === "lunarEclipse")).toBe(true);
     expect(v2.scene?.layers.some((l) => l.id === "planetaryObjects")).toBe(true);
     expect(v2.scene?.layers.some((l) => l.id === "milkyWay")).toBe(true);
@@ -755,10 +755,17 @@ describe("SceneConfig (Phase 1)", () => {
       "grid",
       "solarEclipse",
       "lunarEclipse",
+      "liveFlight",
       "cityPins",
       "subsolarMarker",
       "sublunarMarker",
     ]);
+  });
+
+  it("settings from before there were live flights show them, as they only appear when looked up", () => {
+    const before = buildDefaultSceneConfig();
+    const layers = before.layers.filter(({ id }) => id !== "liveFlight");
+    expect(isSceneLayerEnabled(normalizeSceneConfig({ ...before, layers }), "liveFlight")).toBe(true);
   });
 
   it("normalization preserves additional non-default scene rows", () => {

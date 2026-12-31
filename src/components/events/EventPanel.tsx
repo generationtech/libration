@@ -119,13 +119,13 @@ export function EventPanel(props: EventPanelProps): ReactElement {
   };
 
   return (
-    <section className="side-panel event-panel" data-testid="event-panel" aria-label="Events in the sky">
+    <section className="side-panel side-panel--passing event-panel" data-testid="event-panel" aria-label="Events in the sky">
       <header className="side-panel__header">
         <h2 className="side-panel__title">Events</h2>
         <div className="event-panel__year">
           <button
             type="button"
-            className="event-panel__button"
+            className="side-panel__button"
             aria-label="The year before"
             disabled={year <= SKY_EVENTS_FIRST_YEAR}
             onClick={() => setChosenYear(year - 1)}
@@ -135,7 +135,7 @@ export function EventPanel(props: EventPanelProps): ReactElement {
           <span aria-live="polite">{year}</span>
           <button
             type="button"
-            className="event-panel__button"
+            className="side-panel__button"
             aria-label="The year after"
             disabled={year >= SKY_EVENTS_LAST_YEAR}
             onClick={() => setChosenYear(year + 1)}
@@ -157,7 +157,7 @@ export function EventPanel(props: EventPanelProps): ReactElement {
           <button
             key={name}
             type="button"
-            className="event-panel__button event-panel__filter"
+            className="side-panel__button event-panel__filter"
             aria-pressed={!hidden.includes(name)}
             onClick={() =>
               setHidden((names) =>
@@ -204,7 +204,7 @@ export function EventPanel(props: EventPanelProps): ReactElement {
                   </p>
                   <button
                     type="button"
-                    className="event-panel__button event-panel__action"
+                    className="side-panel__button side-panel__action"
                     aria-label={`Play ${event.title}`}
                     onClick={() => props.onPlay(event)}
                   >
@@ -213,7 +213,7 @@ export function EventPanel(props: EventPanelProps): ReactElement {
                   {isSkyEventOnMap(scene, event) ? null : (
                     <button
                       type="button"
-                      className="event-panel__button event-panel__action"
+                      className="side-panel__button side-panel__action"
                       onClick={() => props.onShowOnMap(event)}
                     >
                       Show on the map
@@ -228,7 +228,7 @@ export function EventPanel(props: EventPanelProps): ReactElement {
       {props.isLive ? null : (
         <button
           type="button"
-          className="event-panel__button event-panel__action event-panel__live"
+          className="side-panel__button side-panel__action event-panel__live"
           onClick={() => {
             setSelectedId(null);
             setChosenYear(null);

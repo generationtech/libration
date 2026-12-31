@@ -28,9 +28,10 @@ import { DEFAULT_SUBLUNAR_MARKER_APPEARANCE, sublunarMarkerRadiusPx } from "../c
 import { isDynamicTracksPayload } from "../layers/dynamicTracksPayload";
 import { isSubsolarMarkerPayload } from "../layers/subsolarMarkerPayload";
 import { isSublunarMarkerPayload } from "../layers/sublunarMarkerPayload";
-import { cityTrackableMapObjectId, milkyWayPointTrackableMapObjectId, planetTrackableMapObjectId } from "../core/trackableMapObject";
+import { cityTrackableMapObjectId, flightTrackableMapObjectId, milkyWayPointTrackableMapObjectId, planetTrackableMapObjectId } from "../core/trackableMapObject";
 import { cityPinDiscRadiusPx } from "../layers/cityPinsPayload";
 import { isCityPinsPayload } from "../layers/cityPinsPayload";
+import { isLiveFlightPayload } from "../layers/liveFlightPayload";
 import { isMilkyWayPayload } from "../layers/milkyWayPayload";
 import { isPlanetaryObjectsPayload } from "../layers/planetaryObjectsPayload";
 import { planetaryCurrentGlyphRadiusPx } from "../core/planetaryObjectsPresentation";
@@ -38,6 +39,7 @@ import type { RenderableLayerState } from "./types";
 import {
   collectIssCurrentGlyphCopies,
 } from "./renderPlan/sceneDynamicTracksPlan";
+import { flightGlyphRadiusPx } from "./renderPlan/liveFlightPlan";
 import { milkyWayPointGlyphRadiusPx } from "./renderPlan/milkyWayPlan";
 import { subsolarMarkerRadiusPx } from "./renderPlan/sceneSubsolarSublunarMarkersPlan";
 
@@ -174,6 +176,26 @@ export function collectTrackableMapObjectHitTargets(options: {
           ),
         );
       }
+      continue;
+    }
+    if (isLiveFlightPayload(data)) {
+      hits.push(
+        ...hitTargetsFromGlyphCopies(
+          flightTrackableMapObjectId(data.aircraft),
+          collectWrappedPointGlyphCopies({
+            lonDeg: data.position.lonDeg,
+            latDeg: data.position.latDeg,
+            viewportWidthPx: w,
+            viewportHeightPx: h,
+            camera: options.camera,
+            frame: options.frame,
+            renderedRadiusPx: flightGlyphRadiusPx(w),
+            xClipRadiusMultiple: 4,
+          }),
+          w,
+          h,
+        ),
+      );
       continue;
     }
     if (!isMilkyWayPayload(data) || !data.supported || data.geometry === null) {

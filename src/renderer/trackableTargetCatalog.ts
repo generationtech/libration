@@ -13,7 +13,7 @@
 
 /**
  * Per-frame tracking catalog from the same layer payloads used to paint
- * city pins, current-planet glyphs, and Milky Way tagged points. Coordinates
+ * city pins, current-planet glyphs, Milky Way tagged points, and the watched flight. Coordinates
  * here are the authoritative mapped positions for resolution and UI; they
  * are not a second geography or ephemeris path.
  */
@@ -26,6 +26,7 @@ import {
 } from "../core/trackableMapObject";
 import type { TrackableTargetAvailability } from "../core/trackingSelection";
 import { isCityPinsPayload } from "../layers/cityPinsPayload";
+import { isLiveFlightPayload } from "../layers/liveFlightPayload";
 import { isMilkyWayPayload } from "../layers/milkyWayPayload";
 import { isPlanetaryObjectsPayload } from "../layers/planetaryObjectsPayload";
 import type { RenderableLayerState } from "./types";
@@ -51,10 +52,18 @@ export type TrackableMilkyWayPointCatalogEntry = {
   readonly latDeg: number;
 };
 
+export type TrackableFlightCatalogEntry = {
+  readonly id: string;
+  readonly label: string;
+  readonly lonDeg: number;
+  readonly latDeg: number;
+};
+
 export type TrackableTargetCatalog = {
   readonly cities: readonly TrackableCityCatalogEntry[];
   readonly planets: readonly TrackablePlanetCatalogEntry[];
   readonly milkyWayPoints: readonly TrackableMilkyWayPointCatalogEntry[];
+  readonly flights: readonly TrackableFlightCatalogEntry[];
 };
 
 function finiteLonLat(lonDeg: number, latDeg: number): boolean {
@@ -67,6 +76,7 @@ export function collectTrackableTargetCatalog(
   const cities: TrackableCityCatalogEntry[] = [];
   const planets: TrackablePlanetCatalogEntry[] = [];
   const milkyWayPoints: TrackableMilkyWayPointCatalogEntry[] = [];
+  const flights: TrackableFlightCatalogEntry[] = [];
   for (const layer of layers) {
     if (layer.visible === false) {
       continue;
@@ -103,6 +113,11 @@ export function collectTrackableTargetCatalog(
       }
       continue;
     }
+    if (isLiveFlightPayload(data)) {
+      const { aircraft: id, label, position } = data;
+      flights.push({ id, label, lonDeg: position.lonDeg, latDeg: position.latDeg });
+      continue;
+    }
     if (!isMilkyWayPayload(data) || !data.supported || data.geometry === null) {
       continue;
     }
@@ -133,7 +148,7 @@ export function collectTrackableTargetCatalog(
       });
     }
   }
-  return { cities, planets, milkyWayPoints };
+  return { cities, planets, milkyWayPoints, flights };
 }
 
 export function trackableTargetAvailabilityFromCatalog(
@@ -147,6 +162,7 @@ export function trackableTargetAvailabilityFromCatalog(
     cities: new Set(catalog.cities.map((city) => city.id)),
     planets: new Set(catalog.planets.map((planet) => planet.id)),
     milkyWayPoints: new Set(catalog.milkyWayPoints.map((point) => point.id)),
+    flights: new Set(catalog.flights.map((flight) => flight.id)),
   };
 }
 
@@ -154,6 +170,7 @@ export function trackableAuthoritativeMapsFromCatalog(catalog: TrackableTargetCa
   readonly cities: ReadonlyMap<string, TrackableMapObjectCanonicalPosition>;
   readonly planets: ReadonlyMap<PlanetaryBodyId, TrackableMapObjectCanonicalPosition>;
   readonly milkyWayPoints: ReadonlyMap<MilkyWayPointId, TrackableMapObjectCanonicalPosition>;
+  readonly flights: ReadonlyMap<string, TrackableMapObjectCanonicalPosition>;
 } {
   const cities = new Map<string, TrackableMapObjectCanonicalPosition>();
   const planets = new Map<PlanetaryBodyId, TrackableMapObjectCanonicalPosition>();
@@ -167,7 +184,10 @@ export function trackableAuthoritativeMapsFromCatalog(catalog: TrackableTargetCa
   for (const point of catalog.milkyWayPoints) {
     milkyWayPoints.set(point.id, { lonDeg: point.lonDeg, latDeg: point.latDeg });
   }
-  return { cities, planets, milkyWayPoints };
+  const flights = new Map(
+    catalog.flights.map(({ id, lonDeg, latDeg }) => [id, { lonDeg, latDeg }] as const),
+  );
+  return { cities, planets, milkyWayPoints, flights };
 }
 
 export function trackingTargetUiCatalogKey(catalog: TrackableTargetCatalog): string {
@@ -178,5 +198,6 @@ export function trackingTargetUiCatalogKey(catalog: TrackableTargetCatalog): str
   const milkyWayPoints = catalog.milkyWayPoints
     .map((point) => `${point.id}\t${point.label}`)
     .join("\n");
-  return `${cities}\n--\n${planets}\n--\n${milkyWayPoints}`;
+  const flights = catalog.flights.map((flight) => `${flight.id}\t${flight.label}`).join("\n");
+  return `${cities}\n--\n${planets}\n--\n${milkyWayPoints}\n--\n${flights}`;
 }

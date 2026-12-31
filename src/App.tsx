@@ -20,6 +20,7 @@ import {
   useReducer,
   useRef,
   useState,
+  useSyncExternalStore,
   type CSSProperties,
 } from "react";
 import { flushSync } from "react-dom";
@@ -32,6 +33,7 @@ import {
   undoConfigChange,
 } from "./app/configHistory";
 import { followPresentationScale } from "./app/documentScale";
+import { FlightWatch } from "./app/flightWatch";
 import { NO_LIVE_DATA_STATUS } from "./app/liveDataStatus";
 import { keepMapView } from "./app/keepMapView";
 import { MapView } from "./app/mapView";
@@ -49,6 +51,7 @@ import { ConfigShell } from "./components/config/ConfigShell";
 import { SETTINGS_SEARCH_DOM_ID } from "./components/config/SettingsSearch";
 import { ALLOW_PHASE3_MUTATIONS } from "./components/config/phase3Flags";
 import { EventPanel } from "./components/events/EventPanel";
+import { FlightPanel } from "./components/flights/FlightPanel";
 import { Welcome } from "./components/welcome/Welcome";
 import { SkyPanel } from "./components/sky/SkyPanel";
 import { EclipseInfoPanel } from "./components/eclipse/EclipseInfoPanel";
@@ -59,15 +62,16 @@ import { calendarMonthUtc1To12FromUnixMs } from "./config/baseMapMonthResolve";
 import { deviceHabits, suitDevice } from "./config/startingPlace";
 import { factoryAppConfig, appConfigToV2, type LibrationConfigV2 } from "./config/v2/librationConfig";
 import { addPinAt } from "./config/v2/pins";
-import { isSceneLayerEnabled } from "./config/v2/sceneConfig";
+import { applyLayerEnablementToScene, isSceneLayerEnabled } from "./config/v2/sceneConfig";
 import { showSkyEventOnMap } from "./config/v2/skyEventLayers";
 import {
   getLocalStorageIfAvailable,
   resolveStartupWorkingV2,
 } from "./config/v2/workingV2Persistence";
 import { resolveReferenceFrameCivilTimeZone } from "./core/displayTimeReference";
-import { EARTH_MAP_IDS } from "./core/earthMap";
+import { EARTH_MAP_IDS, type MapPlace } from "./core/earthMap";
 import { skyEventPlayback } from "./core/skyEvents/skyEvents";
+import { flightTrackableMapObjectId } from "./core/trackableMapObject";
 import { isSameMapPointText, type MapPointText } from "./core/mapPoint";
 import { isIdentitySceneCamera } from "./core/sceneCamera";
 import {
@@ -82,6 +86,7 @@ import {
 import {
   getDevCloudsSectorDebugTint,
   getVisualScenarioRuntime,
+  getVisualScenarioWatchedFlight,
   INACTIVE_VISUAL_SCENARIO_RUNTIME,
 } from "./dev/visualScenarioRuntime";
 import {
@@ -89,6 +94,7 @@ import {
   createDynamicDataLifecycleHost,
   reviveDisposedDynamicLifecycleHost,
 } from "./lifecycle";
+import { createRelayClient } from "./relay/relayClient";
 import {
   trackableTargetAvailabilityFromCatalog,
   type TrackableTargetCatalog,
@@ -142,7 +148,7 @@ function hasItsOwnUndo(target: EventTarget | null): boolean {
   return isTextEntryElement(target) && !(target instanceof HTMLSelectElement);
 }
 
-const NO_TARGETS: TrackableTargetCatalog = { cities: [], planets: [], milkyWayPoints: [] };
+const NO_TARGETS: TrackableTargetCatalog = { cities: [], planets: [], milkyWayPoints: [], flights: [] };
 
 export default function App() {
   const scenarioRuntime = import.meta.env.DEV
@@ -171,6 +177,10 @@ export default function App() {
           : suitDevice(appConfigToV2(factoryAppConfig()), deviceHabits(), Date.now()),
       ),
       lifecycleHost: createDynamicDataLifecycleHost(devCloudsSectorDebugHostDeps()),
+      flightWatch: new FlightWatch(
+        createRelayClient(),
+        scenario ? getVisualScenarioWatchedFlight() : null,
+      ),
       view: new MapView(
         { onSelection: setTrackingSelection, onCameraAtDefault: setCameraIsAtDefault },
         startView,
@@ -186,13 +196,20 @@ export default function App() {
         : {}),
     }),
   );
-  const { workingV2Ref, derivedAppConfigRef, registryRef, lifecycleHostRef, clock, view } = session;
+  const { workingV2Ref, derivedAppConfigRef, registryRef, lifecycleHostRef, clock, view, flightWatch } = session;
 
   const [configViewTick, bumpConfigView] = useReducer((n: number) => n + 1, 0);
   const [isConfigOpen, setIsConfigOpen] = useState(false);
   const isConfigOpenRef = useRef(false);
   const [isTimelineOpen, setIsTimelineOpen] = useState(false);
-  const [isEventsOpen, setIsEventsOpen] = useState(false);
+  /** One at a time: they share a place on the screen. */
+  const [sidePanel, setSidePanel] = useState<"events" | "flights" | null>(null);
+  const isEventsOpen = sidePanel === "events";
+  const isFlightsOpen = sidePanel === "flights";
+  const togglePanel = useCallback(
+    (panel: "events" | "flights") => setSidePanel((open) => (open === panel ? null : panel)),
+    [],
+  );
   const [isWelcomeOpen, setIsWelcomeOpen] = useState(
     () => scenario === null && isFirstVisit(getLocalStorageIfAvailable()),
   );
@@ -214,7 +231,7 @@ export default function App() {
   const isPlaceClicked = clickedPlace !== null;
   useEffect(() => {
     if (isPlaceClicked) {
-      loadEarthMap(session, "cityLabels");
+      void loadEarthMap(session, "cityLabels");
     }
     if (isPlaceClicked && view.timeZones === null) {
       loadTimeZoneGrid().then(
@@ -225,6 +242,25 @@ export default function App() {
       );
     }
   }, [isPlaceClicked, session, view]);
+  const [places, setPlaces] = useState<readonly MapPlace[]>([]);
+  const flightWatchState = useSyncExternalStore(flightWatch.subscribe, flightWatch.getState);
+  useEffect(() => {
+    if (isFlightsOpen) {
+      void loadEarthMap(session, "cityLabels").then(() =>
+        setPlaces(session.earthMaps.cityLabels?.places ?? []),
+      );
+    }
+  }, [isFlightsOpen, session]);
+  // Without anyone looking at the present, nothing is asked of a provider.
+  useEffect(() => {
+    const update = (): void => flightWatch.setActive(liveEnough && !document.hidden);
+    update();
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      document.removeEventListener("visibilitychange", update);
+      flightWatch.setActive(false);
+    };
+  }, [flightWatch, liveEnough]);
   const controlsRef = useRef<HTMLDivElement | null>(null);
   const [controlsHeightPx, setControlsHeightPx] = useState(0);
 
@@ -271,7 +307,7 @@ export default function App() {
     }
     for (const id of EARTH_MAP_IDS) {
       if (isSceneLayerEnabled(scene, id)) {
-        loadEarthMap(session, id);
+        void loadEarthMap(session, id);
       }
     }
   }, [clock, derivedAppConfigRef, lifecycleHostRef, scenario, session, workingV2Ref]);
@@ -385,7 +421,7 @@ export default function App() {
         document.getElementById(SETTINGS_SEARCH_DOM_ID)?.focus();
         return;
       }
-      if (key !== "c" && key !== "p" && key !== "t" && key !== "e") {
+      if (key !== "c" && key !== "p" && key !== "t" && key !== "e" && key !== "f") {
         return;
       }
       if (e.repeat) {
@@ -403,7 +439,9 @@ export default function App() {
       } else if (key === "t") {
         setIsTimelineOpen((open) => !open);
       } else if (key === "e") {
-        setIsEventsOpen((open) => !open);
+        togglePanel("events");
+      } else if (key === "f") {
+        togglePanel("flights");
       } else {
         setIsConfigOpen((open) => !open);
       }
@@ -412,7 +450,7 @@ export default function App() {
     return () => {
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [closeWelcome, isConfigOpen, isWelcomeOpen, redo, undo, view]);
+  }, [closeWelcome, isConfigOpen, isWelcomeOpen, redo, togglePanel, undo, view]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -476,12 +514,32 @@ export default function App() {
       draft.chrome.layout.skyPanelVisible = !isSkyShown;
     });
 
+  const watched = flightWatchState.flight;
+  const watchedTarget = watched && flightTrackableMapObjectId(watched.aircraft);
+  const isFollowingFlight =
+    watchedTarget !== null &&
+    trackingTargetSelectValue(trackingSelection.target) === trackingTargetSelectValue(watchedTarget);
+  const followFlight = (isFollowed: boolean): void =>
+    view.select(
+      setTrackingTarget(view.selection, isFollowed ? watchedTarget : null, view.availability),
+    );
+  const leaveFlight = (): void => {
+    if (isFollowingFlight) {
+      followFlight(false);
+    }
+  };
+
   const turnOffDemoTime = (): void => {
     if (derivedAppConfigRef.current.data.demoTime.enabled) {
       updateConfig((draft) => {
         draft.data.demoTime.enabled = false;
       });
     }
+  };
+
+  const returnToNow = (): void => {
+    endNavigation(clock);
+    turnOffDemoTime();
   };
 
   const shellClass = [
@@ -575,14 +633,39 @@ export default function App() {
               draft.scene = showSkyEventOnMap(draft.scene, event);
             })
           }
-          onLive={() => {
-            endNavigation(clock);
-            turnOffDemoTime();
-          }}
-          onClose={() => setIsEventsOpen(false)}
+          onLive={returnToNow}
+          onClose={() => setSidePanel(null)}
         />
       ) : null}
-      {isWelcomeOpen && !isSkyShown && !isEventsOpen ? (
+      {isFlightsOpen ? (
+        <FlightPanel
+          displayTime={displayTime}
+          state={flightWatchState}
+          places={places}
+          productInstantMs={eclipsePanelInstantMs}
+          isLive={liveEnough}
+          isLayerOn={isSceneLayerEnabled(derivedAppConfigRef.current.scene, "liveFlight")}
+          isOnMap={targetCatalog.flights.some(({ id }) => id === watched?.aircraft)}
+          isFollowing={isFollowingFlight}
+          onFind={(query) => {
+            leaveFlight();
+            void flightWatch.find(query);
+          }}
+          onFollow={followFlight}
+          onStop={() => {
+            leaveFlight();
+            flightWatch.stop();
+          }}
+          onShowOnMap={() =>
+            updateConfig((draft) => {
+              draft.scene = applyLayerEnablementToScene(draft.scene, { liveFlight: true });
+            })
+          }
+          onLive={returnToNow}
+          onClose={() => setSidePanel(null)}
+        />
+      ) : null}
+      {isWelcomeOpen && !isSkyShown && sidePanel === null ? (
         <Welcome
           config={workingV2Ref.current}
           updateConfig={updateConfig}
@@ -667,9 +750,18 @@ export default function App() {
             className="scene-toolbar__button"
             aria-label={isEventsOpen ? "Hide the events" : "Show events in the sky"}
             aria-expanded={isEventsOpen}
-            onClick={() => setIsEventsOpen((open) => !open)}
+            onClick={() => togglePanel("events")}
           >
             Events
+          </button>
+          <button
+            type="button"
+            className="scene-toolbar__button"
+            aria-label={isFlightsOpen ? "Hide the flights" : "Find a flight"}
+            aria-expanded={isFlightsOpen}
+            onClick={() => togglePanel("flights")}
+          >
+            Flights
           </button>
           <button
             type="button"
@@ -719,7 +811,7 @@ export default function App() {
             onClose={() => setIsConfigOpen(false)}
             onShowWelcome={() => {
               setIsConfigOpen(false);
-              setIsEventsOpen(false);
+              setSidePanel(null);
               if (isSkyShown) {
                 toggleSky();
               }

@@ -1,0 +1,92 @@
+/*
+ * Libration
+ * Copyright (C) 2026 Ken McDonald
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published
+ * by the Free Software Foundation, version 3.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
+.flight-panel__search {
+  display: flex;
+  gap: 0.375rem;
+  margin-top: 0.5rem;
+}
+
+.flight-panel__search .side-panel__action {
+  margin-right: 0;
+}
+
+.flight-panel__entry {
+  flex: 1;
+  min-width: 0;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 0.4rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.flight-panel__entry::placeholder {
+  color: var(--ivory-faint);
+}
+
+.flight-panel__entry:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: -1px;
+}
+
+.flight-panel__note,
+.flight-panel__status {
+  margin: 0.5rem 0 0;
+  color: var(--ivory-soft);
+}
+
+.flight-panel__name {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  font-family: var(--display-font);
+  font-size: 1.125rem;
+  font-weight: 400;
+}
+
+.flight-panel__name span {
+  color: var(--ivory-soft);
+  font-size: 0.9375rem;
+}
+
+.flight-panel__status {
+  margin-top: 0.125rem;
+}
+
+.flight-panel__facts {
+  margin: 0.5rem 0 0.75rem;
+}
+
+.flight-panel__facts div {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.125rem 0;
+}
+
+.flight-panel__facts dt {
+  flex: none;
+  width: 5rem;
+  color: var(--ivory-soft);
+}
+
+.flight-panel__facts dd {
+  margin: 0;
+}
+
+.flight-panel__source {
+  margin: 0.75rem 0 0;
+  color: var(--ivory-faint);
+  font-size: 0.75rem;
+}

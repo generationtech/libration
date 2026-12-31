@@ -14,7 +14,7 @@
 /** @vitest-environment happy-dom */
 import { useCallback, useReducer } from "react";
 import type { MutableRefObject, RefObject } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import App from "./App";
@@ -90,6 +90,11 @@ function ConfigShellWithCommitRerender({
   );
   return <ConfigShell workingV2Ref={workingV2Ref} updateConfig={updateConfig} />;
 }
+
+/** The Config panel asks the relay which keys it has; there is none here. */
+beforeAll(() => {
+  vi.stubGlobal("fetch", async () => new Response(null, { status: 404 }));
+});
 
 describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
   afterEach(() => {

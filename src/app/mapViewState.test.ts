@@ -55,6 +55,12 @@ describe("map view text", () => {
     expect(formatMapViewState(turned)).toBe(formatMapViewState(earthView));
   });
 
+  it("forgets a followed flight with the view around it, for it is watched only until the page closes", () => {
+    const selection = { target: { kind: "flight", id: "3c6704" }, rememberedMode: "longitude" } as const;
+    expect(formatMapViewState({ ...earthView, selection })).toBe("lock=longitude");
+    expect(parseMapViewState("track=flight:3c6704&zoom=4")?.selection.target ?? null).toBeNull();
+  });
+
   it("keeps an automatic scale automatic and a chosen one chosen", () => {
     const camera = { scale: 1.35, centerU: 0.5, centerV: 0.5 };
     const selection = { target: "moon", rememberedMode: "position" } as const;

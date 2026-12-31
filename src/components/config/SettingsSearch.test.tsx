@@ -22,6 +22,11 @@ import {
 import { ConfigShell } from "./ConfigShell";
 import { SETTINGS_VIEWS, searchSettings, type SettingsEntry } from "./settingsSearch";
 
+/** The Config panel asks the relay which keys it has; there is none here. */
+beforeAll(() => {
+  vi.stubGlobal("fetch", async () => new Response(null, { status: 404 }));
+});
+
 const onClose = vi.fn();
 const updateConfig = vi.fn();
 

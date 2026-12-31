@@ -87,6 +87,7 @@ import {
   sameLiveDataStatus,
   type LiveDataStatus,
 } from "./liveDataStatus";
+import type { FlightWatch } from "./flightWatch";
 import type { MapView } from "./mapView";
 import {
   advanceProductClock,
@@ -115,6 +116,7 @@ export type AppSession = {
   /** Null until a layer has needed it and it has loaded. */
   timeZoneMap: TimeZoneMap | null;
   earthMaps: EarthMaps;
+  flightWatch: FlightWatch;
   profiler: FrameProfiler;
   /** The latest values given to the listener, so it hears only about changes. */
   reported: {
@@ -130,6 +132,7 @@ export function createAppSession(options: {
   workingV2: LibrationConfigV2;
   lifecycleHost: DynamicDataLifecycleHost;
   view: MapView;
+  flightWatch: FlightWatch;
   /** Starts the clock stopped at a Demo instant instead of live. */
   pausedDemo?: { startIsoUtc: string; speedMultiplier: number };
 }): AppSession {
@@ -143,6 +146,7 @@ export function createAppSession(options: {
     view: options.view,
     timeZoneMap: null,
     earthMaps: {},
+    flightWatch: options.flightWatch,
     profiler: new FrameProfiler(),
     reported: {
       status: NO_LIVE_DATA_STATUS,
@@ -325,8 +329,9 @@ function buildFrameTime(
   scene: SceneConfig,
   { realNowMs, nowMs, deltaMs, simulated }: ProductClockFrame,
   eclipseFrame: EclipseFrame,
-  { lifecycleHostRef, timeZoneMap, earthMaps }: AppSession,
+  { lifecycleHostRef, timeZoneMap, earthMaps, flightWatch }: AppSession,
 ): TimeContext {
+  const { flight } = flightWatch.getState();
   const emissive = scene.illumination.emissiveNightLights;
   const baseMap = getEquirectBaseMapCatalogEntry(scene.baseMap.id);
   const { brightness, contrast, gamma, saturation } = resolveEffectiveBaseMapPresentation(
@@ -350,6 +355,7 @@ function buildFrameTime(
     eclipseFrame,
     ...(timeZoneMap ? { timeZoneMap } : {}),
     earthMaps,
+    ...(flight ? { watchedFlight: flight } : {}),
     dynamicDataLifecycle: attachVisualScenarioPreparedEquirect(
       attachVisualScenarioPreparedPointFeatures(
         attachVisualScenarioPreparedTracks(

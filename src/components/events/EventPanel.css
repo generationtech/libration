@@ -17,13 +17,6 @@
   flex-direction: column;
   height: 32rem;
   overflow: hidden;
-  transition: opacity 0.6s ease;
-}
-
-/* It is for choosing what to watch, so it leaves with the controls. */
-.app-shell--idle .event-panel {
-  opacity: 0;
-  pointer-events: none;
 }
 
 .event-panel__year {
@@ -35,31 +28,6 @@
   font-size: 1.125rem;
 }
 
-.event-panel__button {
-  margin: 0;
-  padding: 0.125rem 0.5rem;
-  border: 0;
-  border-radius: 0.4rem;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
-.event-panel button:hover:not(:disabled) {
-  background: rgba(206, 216, 230, 0.09);
-}
-
-.event-panel button:focus-visible {
-  outline: 2px solid var(--brass);
-  outline-offset: -1px;
-}
-
-.event-panel__button:disabled {
-  color: var(--ivory-faint);
-  cursor: default;
-}
-
 .event-panel__filters {
   display: flex;
   flex-wrap: wrap;
@@ -67,12 +35,8 @@
   margin-top: 0.5rem;
 }
 
-.event-panel__filter,
-.event-panel__action {
-  border: 1px solid var(--hairline);
-}
-
 .event-panel__filter {
+  border: 1px solid var(--hairline);
   font-size: 0.75rem;
 }
 
@@ -117,6 +81,15 @@
   cursor: pointer;
 }
 
+.event-panel__event:hover {
+  background: rgba(206, 216, 230, 0.09);
+}
+
+.event-panel__event:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: -1px;
+}
+
 .event-panel__date {
   flex: none;
   width: 3.25rem;
@@ -151,42 +124,7 @@
   color: var(--ivory-soft);
 }
 
-.event-panel__action {
-  margin-right: 0.375rem;
-  padding: 0.25rem 0.75rem;
-  color: var(--brass);
-}
-
 .event-panel__live {
   align-self: flex-start;
   margin-top: 0.5rem;
-}
-
-/* The sky moves over for it where there is room for both. */
-.app-shell:has(.event-panel) .sky-panel {
-  left: 24.375rem;
-}
-
-@media (max-width: 64rem) {
-  .app-shell:has(.event-panel) .sky-panel {
-    display: none;
-  }
-}
-
-/* Here the toolbar is at the top of the map, and the eclipse panel would be under this. */
-@media (max-width: 48rem) {
-  .event-panel {
-    max-height: calc(var(--readout-top) - var(--map-top) - var(--controls-height) - 2rem);
-  }
-
-  .app-shell:has(.event-panel) .eclipse-info-overlay,
-  .app-shell--config-open .event-panel {
-    display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .event-panel {
-    transition: none;
-  }
 }

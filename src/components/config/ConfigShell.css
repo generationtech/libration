@@ -893,3 +893,7 @@ button.config-input:disabled {
   color: var(--brass);
   text-underline-offset: 0.2em;
 }
+
+.config-section__hint a {
+  color: var(--brass);
+}

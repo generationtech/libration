@@ -42,7 +42,14 @@ export function createMapInk(css: string, opacity: number): MapInk {
   return (alpha) => `rgba(${r}, ${g}, ${b}, ${alpha * opacity})`;
 }
 
-type StrokeStyle = { ink: MapInk; alpha: number; widthPx: number; opacity: number };
+type StrokeStyle = {
+  ink: MapInk;
+  alpha: number;
+  widthPx: number;
+  opacity: number;
+  /** Of the dark edge, against the line itself. */
+  casingAlpha?: number;
+};
 
 export function mapLineItems(
   lines: readonly MapLine[],
@@ -67,7 +74,7 @@ export function casedStrokeItems(
   return [
     createDescriptorPathItem({
       pathDescriptor,
-      stroke: `rgba(8, 12, 20, ${style.alpha * CASING_ALPHA * style.opacity})`,
+      stroke: `rgba(8, 12, 20, ${style.alpha * (style.casingAlpha ?? CASING_ALPHA) * style.opacity})`,
       strokeWidthPx: style.widthPx + CASING_WIDTH_PX,
     }),
     createDescriptorPathItem({
