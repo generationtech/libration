@@ -25,11 +25,13 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-155](work/LIB-155-licence-certainty.md) — Licence certainty: one checked register, replacements for what we may not pass on, credits and licence texts in the app, and Extras for what people add themselves.
+[LIB-156](work/LIB-156-extras-folder.md) — The full original look for whoever runs a copy: original fonts in a private extras folder are used in every browser, and ./dev extras says what is missing.
 
-Previous: [LIB-154](work/LIB-154-public-server.md) — A server fit for the public: keys stay in each visitor’s browser, limits per visitor, a production server and its container image, and a hosting guide.
+Previous: [LIB-155](work/LIB-155-licence-certainty.md) — Licence certainty: one checked register, replacements for what we may not pass on, credits and licence texts in the app, and Extras for what people add themselves.
 
-Before that: [LIB-153](work/LIB-153-live-flight.md) — One live flight by its number: a relay on the user's computer, adsb.lol without an account, a Flights panel, the track on the map, and following it.
+Before that: [LIB-154](work/LIB-154-public-server.md) — A server fit for the public: keys stay in each visitor’s browser, limits per visitor, a production server and its container image, and a hosting guide.
+
+Then: [LIB-153](work/LIB-153-live-flight.md) — One live flight by its number: a relay on the user's computer, adsb.lol without an account, a Flights panel, the track on the map, and following it.
 
 Then: [LIB-152](work/LIB-152-volcanoes.md) — volcanoes: those NASA lists as erupting, now and back to 1980, off by default
 
@@ -42,8 +44,6 @@ Then: [LIB-149](work/LIB-149-flight-routes.md) — flight routes of 2019 between
 Then: [LIB-148](work/LIB-148-shipping-lanes.md) — shipping lanes: shortest ways by sea between 42 ports, computed from public-domain coasts
 
 Then: [LIB-147](work/LIB-147-opposite-points.md) — Opposite points: an optional layer with a ring at the place straight through the Earth from each pin.
-
-Then: [LIB-146](work/LIB-146-own-routes.md) — Own routes: Config → Pins → Routes joins pins by the shortest way, drawn with their names and lengths.
 
 ## Blockers
 

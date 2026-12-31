@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | ID | LIB-156 |
-| Status | active |
+| Status | complete |
 | Created | 2026-12-31 |
 
 ## Objective
@@ -25,3 +25,24 @@ The owner wants their own installation to have everything at its best, by itself
 ## Completion record
 
 _Not yet complete._
+
+## Completion record
+
+**Delivered**
+
+- `extras/`: fonts, or the zip files they come in, are known by the name inside and used by `./dev up` and `./dev preview` in every browser. `./dev extras` says which are in place, where to get the others, and what their authors allow. Config → Extras shows how many are in use and which come from the folder.
+- The owner's copies of the three originals are in that folder on their computer.
+
+**Verified**
+
+- In a fresh headless browser, on the running dev server and on the production build in the preview: all three in use without a click, console clean.
+- The public image: the page names no extras, `/extras/fonts/kremlin` is 404, and its files have no trace of the originals. Git ignores the files.
+- Whole gate: type-check, build, 3727 tests, 46/46 baselines, frame budget 5/5.
+
+**Not verified**
+
+- `./dev preview` from another device: port 4173 did not answer over the network address from a container, probably because of the firewall.
+
+**Found, not done**
+
+- None.
