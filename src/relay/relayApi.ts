@@ -11,7 +11,7 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 /**
- * What the page and the relay say to each other (ADR 0056). Nothing here names what one provider
+ * What the page and the relay say to each other (ADR 0056, ADR 0058). Nothing here names what one provider
  * calls things, and nothing here can carry a key back to the page.
  */
 
@@ -29,7 +29,11 @@ export type RelayProviderStatus = {
   readonly hasKey: boolean;
 };
 
-export type RelayStatus = { readonly providers: readonly RelayProviderStatus[] };
+export type RelayStatus = {
+  readonly providers: readonly RelayProviderStatus[];
+  /** What a public site lets each visitor without a key ask for in a day; null where only the provider limits it. */
+  readonly lookupsWithoutKey: number | null;
+};
 
 /** Where an aircraft was when it was heard. */
 export type FlightPoint = {
@@ -57,7 +61,7 @@ export type RelayFlight = {
   readonly fix: FlightFix | null;
 };
 
-/** What is left of the provider's daily allowance. */
+/** What is left of the day's allowance: the provider's, or the visitor's share of it. */
 export type RelayQuota = {
   readonly left: number;
   readonly limit: number;
@@ -85,10 +89,12 @@ export type RelayProblemCode =
   | "notFound"
   /** The day's allowance is used up. */
   | "quota"
+  /** This site answers only visitors who have a key of their own. */
+  | "keyNeeded"
   | "keyRefused"
   | "unreachable"
-  /** The keys could not be read or written. */
-  | "storage";
+  /** Too many requests at once, from this visitor or from all of them. */
+  | "tooMany";
 
 export type RelayProblem = {
   readonly code: RelayProblemCode;

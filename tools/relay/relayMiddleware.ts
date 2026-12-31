@@ -10,12 +10,11 @@
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
-/** Connects the relay to a Node HTTP server; as a Vite plugin, to the dev server and the preview. */
+/** Connects the relay to a Node HTTP server; as a Vite plugin, to the dev server and the preview, which are for one household. */
 
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Plugin } from "vite";
 import { RELAY_PATH } from "../../src/relay/relayApi";
-import { createKeyStore } from "./keyStore";
 import { createRelay, type Relay } from "./relay";
 
 const MAX_BODY_BYTES = 10_000;
@@ -23,7 +22,7 @@ const MAX_BODY_BYTES = 10_000;
 export function relayPlugin(): Plugin {
   let middleware: ReturnType<typeof relayMiddleware> | undefined;
   const connect = (server: { middlewares: { use(handler: RelayMiddleware): unknown } }) => {
-    middleware ??= relayMiddleware(createRelay({ keys: createKeyStore(), fetch }));
+    middleware ??= relayMiddleware(createRelay({ fetch }));
     server.middlewares.use(middleware);
   };
   return { name: "libration-relay", configureServer: connect, configurePreviewServer: connect };
@@ -35,7 +34,10 @@ export type RelayMiddleware = (
   next: () => void,
 ) => void;
 
-export function relayMiddleware(relay: Relay): RelayMiddleware {
+export function relayMiddleware(
+  relay: Relay,
+  visitorOf: (request: IncomingMessage) => string = () => "",
+): RelayMiddleware {
   return (request, response, next) => {
     const url = request.url ?? "";
     if (!url.startsWith(`${RELAY_PATH}/`)) {
@@ -43,11 +45,20 @@ export function relayMiddleware(relay: Relay): RelayMiddleware {
       return;
     }
     void readBody(request)
-      .then((body) => relay({ method: request.method ?? "GET", url, headers: request.headers, body }))
+      .then((body) =>
+        relay({
+          method: request.method ?? "GET",
+          url,
+          headers: request.headers,
+          body,
+          visitor: visitorOf(request),
+        }),
+      )
       .then((answer) => {
         response.writeHead(answer.status, {
           "content-type": "application/json; charset=utf-8",
           "cache-control": "no-store",
+          ...(answer.cookie === undefined ? {} : { "set-cookie": answer.cookie }),
         });
         response.end(JSON.stringify(answer.body));
       })

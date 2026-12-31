@@ -16,7 +16,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { RelayFailure } from "../../relay/relayClient";
 import { DataProvidersSection } from "./DataProvidersSection";
 
-const answer = (hasKey: boolean) => ({ providers: [{ id: "adsbLol" as const, hasKey }] });
+const answer = (hasKey: boolean, lookupsWithoutKey: number | null = null) => ({
+  providers: [{ id: "adsbLol" as const, hasKey }],
+  lookupsWithoutKey,
+});
 const KEY = "a-key-of-my-own";
 
 function show(hasKey = false) {
@@ -38,11 +41,11 @@ const save = (key: string): void => {
 describe("DataProvidersSection", () => {
   afterEach(cleanup);
 
-  it("hands a key to the helper program and forgets it", async () => {
+  it("hands a key to the server and forgets it", async () => {
     const { setKey } = show();
     await vi.waitFor(() => expect(field()).toBeEnabled());
     save(` ${KEY} `);
-    expect(await screen.findByText("The key is saved on this computer.")).toBeInTheDocument();
+    expect(await screen.findByText("The key is saved in this browser.")).toBeInTheDocument();
     expect(setKey).toHaveBeenCalledWith("adsbLol", KEY);
     expect(field().value).toBe("");
     expect(field().placeholder).toBe("A key is set");
@@ -65,11 +68,22 @@ describe("DataProvidersSection", () => {
     expect(screen.queryByRole("button", { name: "Remove key" })).toBeNull();
   });
 
-  it("says so when there is no helper program", async () => {
+  it("says so when there is no server for it", async () => {
     const status = vi.fn(async () => {
       throw new RelayFailure({ code: "noRelay" });
     });
     render(<DataProvidersSection client={{ ...show(), status }} />);
-    expect(await screen.findByText(/this copy runs without it/)).toBeInTheDocument();
+    expect(await screen.findByText(/this copy is served without it/)).toBeInTheDocument();
+  });
+
+  it.each([
+    [null, /Up to 500 lookups a day/],
+    [25, /up to 25 lookups a day each/],
+    [0, /you need a key/],
+  ])("says what a visitor without a key gets (%s)", async (lookups, text) => {
+    render(
+      <DataProvidersSection client={{ ...show(), status: async () => answer(false, lookups) }} />,
+    );
+    expect((await screen.findAllByText(text)).length).toBeGreaterThan(0);
   });
 });

@@ -44,6 +44,7 @@ export function DataProvidersSection({
     void run(client.status(), null);
   }, [client]);
 
+  const withoutKey = status?.lookupsWithoutKey ?? null;
   const hasKey = status?.providers.some(({ id, hasKey }) => id === "adsbLol" && hasKey) ?? false;
   return (
     <>
@@ -51,9 +52,11 @@ export function DataProvidersSection({
       <h3 className="config-section__title config-section__title--sub">adsb.lol: no account</h3>
       <p className="config-section__hint">
         In use. Finds one flight by its number: where it is, its altitude, speed and aircraft, and the
-        way it came. Up to 500 lookups a day without a key; a flight you watch takes about 30 an hour.
-        With a <Link href="https://www.adsb.lol/docs/open-data/api/">key from adsb.lol</Link> you may
-        have more.
+        way it came. {allowanceText(withoutKey)}
+      </p>
+      <p className="config-section__hint">
+        With a <Link href="https://www.adsb.lol/mmb">free key from adsb.lol</Link> you have an allowance
+        of your own. The simplest kind needs no account and lasts a month.
       </p>
       <ConfigControlRow label="Your key">
         <form
@@ -62,7 +65,7 @@ export function DataProvidersSection({
             e.preventDefault();
             const key = entry.trim();
             if (API_KEY_PATTERN.test(key)) {
-              void run(client.setKey("adsbLol", key), "The key is saved on this computer.");
+              void run(client.setKey("adsbLol", key), "The key is saved in this browser.");
             } else {
               setMessage("This does not look like a key.");
             }
@@ -96,8 +99,9 @@ export function DataProvidersSection({
         {message}
       </p>
       <p className="config-section__hint">
-        A key stays with the helper program on your own computer. It is sent to its provider only, and
-        is not part of your settings or of the files you save.
+        A key is kept in this browser, where the app itself cannot read it. The server passes it on to
+        its provider with each lookup and keeps no copy. It is not part of your settings or of the files
+        you save.
       </p>
       <h3 className="config-section__title config-section__title--sub">OpenSky: free account</h3>
       <p className="config-section__hint">
@@ -114,6 +118,17 @@ export function DataProvidersSection({
       </p>
     </>
   );
+}
+
+function allowanceText(withoutKey: number | null): string {
+  switch (withoutKey) {
+    case null:
+      return "Up to 500 lookups a day without a key; a flight you watch takes about 30 an hour.";
+    case 0:
+      return "On this site you need a key.";
+    default:
+      return `Visitors without a key share this site’s allowance: up to ${withoutKey} lookups a day each.`;
+  }
 }
 
 function Link({ href, children }: { href: string; children: string }): ReactElement {

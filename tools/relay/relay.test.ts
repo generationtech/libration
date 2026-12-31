@@ -10,11 +10,7 @@
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
-import { mkdtemp, readFile, stat, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createKeyStore, type KeyStore } from "./keyStore";
 import { createRelay, type Relay, type RelayRequest, type RelayResponse } from "./relay";
 
 const KEY = "a-secret-key-1234";
@@ -39,18 +35,10 @@ const FLIGHT = {
   ],
 };
 
-function memoryKeys(initial: string | null = null): KeyStore {
-  let key = initial;
-  return {
-    apiKey: () => Promise.resolve(key),
-    setApiKey: (_provider, next) => {
-      key = next;
-      return Promise.resolve();
-    },
-  };
-}
-
 const json = (body: unknown, init?: ResponseInit) => new Response(JSON.stringify(body), init);
+
+/** What the browser sends back of a cookie it was given. */
+const sent = (answer: RelayResponse): string => answer.cookie!.split(";")[0]!;
 
 describe("relay", () => {
   let nowMs = NOW;
@@ -63,6 +51,7 @@ describe("relay", () => {
       url,
       headers: { host: "wall:1420", "x-libration": "1" },
       body: "",
+      visitor: "",
       ...change,
     });
   }
@@ -70,7 +59,7 @@ describe("relay", () => {
   beforeEach(() => {
     nowMs = NOW;
     fetch.mockReset().mockImplementation(() => Promise.resolve(json(FLIGHT)));
-    relay = createRelay({ keys: memoryKeys(), fetch, now: () => nowMs });
+    relay = createRelay({ fetch, now: () => nowMs });
   });
 
   it("answers where a flight is, without the provider's own words", async () => {
@@ -180,26 +169,53 @@ describe("relay", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("uses a key for its provider only and never gives it back", async () => {
+  it("leaves a key with the browser that gave it, and uses it for its provider only", async () => {
+    const own = { host: "wall:1420", "x-libration": "1" };
+    const saved = await ask("/relay/providers/adsbLol/key", {
+      method: "PUT",
+      body: JSON.stringify({ apiKey: KEY }),
+    });
+    expect(saved.cookie).toBe(
+      `libration-key-adsbLol=${encodeURIComponent(KEY)}; Max-Age=34560000; Path=/relay; HttpOnly; SameSite=Strict`,
+    );
+    const headers = { ...own, cookie: `other=1; ${sent(saved)}` };
     const answers = [
-      await ask("/relay/providers/adsbLol/key", {
-        method: "PUT",
-        body: JSON.stringify({ apiKey: KEY }),
-      }),
-      await ask("/relay/status"),
-      await ask("/relay/flights/DLH401"),
-    ];
-    expect(answers[1]!.body).toEqual({ relay: 1, providers: [{ id: "adsbLol", hasKey: true }] });
+      saved,
+      await ask("/relay/status", { headers }),
+      await ask("/relay/flights/DLH401", { headers }),
+    ].map(({ body }) => body);
+    expect(answers.slice(0, 2)).toEqual(
+      Array(2).fill({ relay: 1, providers: [{ id: "adsbLol", hasKey: true }], lookupsWithoutKey: null }),
+    );
     expect(JSON.stringify(answers)).not.toContain(KEY);
     expect(fetch.mock.calls[0]![1]).toMatchObject({
       headers: { "x-api-key": KEY },
       redirect: "error",
     });
 
-    await ask("/relay/providers/adsbLol/key", { method: "DELETE" });
-    expect((await ask("/relay/status")).body).toMatchObject({
+    await ask("/relay/flights/DLH401");
+    expect(fetch.mock.calls[1]![1].headers).not.toHaveProperty("x-api-key");
+    const removed = await ask("/relay/providers/adsbLol/key", { method: "DELETE", headers });
+    expect(removed.cookie).toMatch(/^libration-key-adsbLol=; Max-Age=0; Path=\/relay;/);
+    expect(removed.body).toMatchObject({ providers: [{ hasKey: false }] });
+  });
+
+  it("has a key sent over a safe connection only, once it came over one", async () => {
+    const saved = await ask("/relay/providers/adsbLol/key", {
+      method: "PUT",
+      headers: { host: "wall", "x-libration": "1", origin: "https://wall" },
+      body: JSON.stringify({ apiKey: KEY }),
+    });
+    expect(saved.cookie).toMatch(/; Secure$/);
+  });
+
+  it.each(["%", "two%0D%0Alines-of-text", "", "short"])("passes on no key from the cookie %s", async (value) => {
+    const headers = { "x-libration": "1", cookie: `libration-key-adsbLol=${value}` };
+    expect((await ask("/relay/status", { headers })).body).toMatchObject({
       providers: [{ hasKey: false }],
     });
+    await ask("/relay/flights/DLH401", { headers });
+    expect(fetch.mock.calls[0]![1].headers).not.toHaveProperty("x-api-key");
   });
 
   it.each([
@@ -209,8 +225,9 @@ describe("relay", () => {
     ["adsbLol", "{", 400],
     ["__proto__", JSON.stringify({ apiKey: KEY }), 404],
   ])("does not keep a wrong key", async (id, body, status) => {
-    expect((await ask(`/relay/providers/${id}/key`, { method: "PUT", body })).status).toBe(status);
-    expect((await ask("/relay/status")).body).toMatchObject({ providers: [{ hasKey: false }] });
+    const answer = await ask(`/relay/providers/${id}/key`, { method: "PUT", body });
+    expect(answer.status).toBe(status);
+    expect(answer.cookie).toBeUndefined();
   });
 });
 
@@ -219,7 +236,6 @@ describe("relay track", () => {
 
   async function track(trace: readonly unknown[]) {
     const relay = createRelay({
-      keys: memoryKeys(),
       fetch: () => Promise.resolve(json({ desc: "AIRBUS A-350-900", timestamp: START, trace })),
     });
     const answer = await relay({
@@ -227,6 +243,7 @@ describe("relay track", () => {
       url: "/relay/aircraft/3c6704/track",
       headers: { "x-libration": "1" },
       body: "",
+      visitor: "",
     });
     return answer.body as { typeName: string; points: { atMs: number; onGround: boolean }[] };
   }
@@ -283,26 +300,120 @@ describe("relay track", () => {
   });
 });
 
-describe("key store", () => {
-  it("keeps keys in a file only the user can read, and leaves other keys alone", async () => {
-    const path = join(await mkdtemp(join(tmpdir(), "libration-keys-")), "config", "keys.json");
-    const store = createKeyStore(path);
-    expect(await store.apiKey("adsbLol")).toBeNull();
-    await store.setApiKey("adsbLol", KEY);
-    expect(await createKeyStore(path).apiKey("adsbLol")).toBe(KEY);
-    expect((await stat(path)).mode & 0o777).toBe(0o600);
+describe("relay of a public site", () => {
+  const ORIGIN = "https://map.example";
+  let nowMs = NOW;
+  const fetch = vi.fn<(url: string, init: RequestInit) => Promise<Response>>();
 
-    await writeFile(path, JSON.stringify({ adsbLol: { apiKey: KEY }, later: { id: "me" } }));
-    await store.setApiKey("adsbLol", null);
-    expect(JSON.parse(await readFile(path, "utf8"))).toEqual({ later: { id: "me" } });
+  function site(lookupsWithoutKey: number) {
+    const relay = createRelay({ fetch, now: () => nowMs, site: { origin: ORIGIN, lookupsWithoutKey } });
+    return (visitor: string, url: string, key?: string, change: Partial<RelayRequest> = {}) =>
+      relay({
+        method: "GET",
+        url,
+        headers: {
+          "x-libration": "1",
+          ...(key === undefined ? {} : { cookie: `libration-key-adsbLol=${key}` }),
+        },
+        body: "",
+        visitor,
+        ...change,
+      });
+  }
+  const headers = { "x-ratelimit-limit": "500", "x-ratelimit-remaining": "400" };
+  const TOMORROW = Date.parse("2026-12-31T00:00:00Z");
+
+  beforeEach(() => {
+    nowMs = NOW;
+    fetch.mockReset().mockImplementation(() => Promise.resolve(json(FLIGHT, { headers })));
   });
 
-  it("does not write over a file it cannot read", async () => {
-    const path = join(await mkdtemp(join(tmpdir(), "libration-keys-")), "keys.json");
-    await writeFile(path, "not json");
-    await expect(createKeyStore(path).setApiKey("adsbLol", KEY)).rejects.toMatchObject({
-      code: "storage",
+  it("gives each visitor without a key a share for the day", async () => {
+    const ask = site(2);
+    expect((await ask("ann", "/relay/status")).body).toMatchObject({ lookupsWithoutKey: 2 });
+    expect((await ask("ann", "/relay/flights/DLH401")).body).toMatchObject({
+      quota: { left: 1, limit: 2, resetsAtMs: TOMORROW },
     });
-    expect(await readFile(path, "utf8")).toBe("not json");
+    expect((await ask("ann", "/relay/flights/DLH402")).body).toMatchObject({ quota: { left: 0 } });
+    expect(await ask("ann", "/relay/flights/DLH403")).toMatchObject({
+      status: 429,
+      body: { problem: { code: "quota", retryAtMs: TOMORROW } },
+    });
+    expect((await ask("bob", "/relay/flights/DLH403")).status).toBe(200);
+    nowMs = TOMORROW;
+    expect((await ask("ann", "/relay/flights/DLH403")).status).toBe(200);
+  });
+
+  it("asks once in a minute for all who watch one flight, and takes it from one share", async () => {
+    const ask = site(2);
+    await ask("ann", "/relay/flights/DLH401");
+    nowMs += 59_000;
+    expect((await ask("bob", "/relay/flights/DLH401")).body).toMatchObject({ quota: { left: 2 } });
+    expect(fetch).toHaveBeenCalledTimes(1);
+    nowMs += 2000;
+    await ask("bob", "/relay/flights/DLH401");
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps visitors with keys apart from each other and from the shares", async () => {
+    const ask = site(1);
+    const quotaOf = async (visitor: string, key?: string) =>
+      (await ask(visitor, "/relay/flights/DLH401", key)).body;
+    expect(await quotaOf("ann", "key-of-ann")).toMatchObject({ quota: { left: 400, limit: 500 } });
+    await quotaOf("bob", "key-of-bob");
+    await quotaOf("cat");
+    expect(fetch.mock.calls.map(([, init]) => (init.headers as Record<string, string>)["x-api-key"])).toEqual([
+      "key-of-ann",
+      "key-of-bob",
+      undefined,
+    ]);
+    // One whose allowance is used up stops nobody else.
+    fetch.mockResolvedValueOnce(json({}, { status: 429, headers: { "retry-after": "3600" } }));
+    expect((await ask("ann", "/relay/flights/DLH1", "key-of-ann")).status).toBe(429);
+    expect((await ask("ann", "/relay/flights/DLH2", "key-of-ann")).status).toBe(429);
+    expect((await ask("bob", "/relay/flights/DLH2", "key-of-bob")).status).toBe(200);
+  });
+
+  it("can be for visitors with keys only", async () => {
+    const ask = site(0);
+    expect((await ask("ann", "/relay/flights/DLH401")).body).toMatchObject({
+      problem: { code: "keyNeeded" },
+    });
+    expect((await ask("ann", "/relay/flights/DLH401", "key-of-ann")).status).toBe(200);
+  });
+
+  it("refuses a flood from one visitor, and from all of them", async () => {
+    const ask = site(100);
+    for (let i = 0; i < 60; i++) {
+      await ask("ann", "/relay/status");
+    }
+    expect((await ask("ann", "/relay/status")).body).toMatchObject({ problem: { code: "tooMany" } });
+    expect((await ask("bob", "/relay/status")).status).toBe(200);
+    nowMs += 60_000;
+    expect((await ask("ann", "/relay/status")).status).toBe(200);
+
+    const waiting: (() => void)[] = [];
+    fetch.mockImplementation(() => new Promise((done) => waiting.push(() => done(json(FLIGHT)))));
+    const answers = Array.from({ length: 20 }, (_, i) => ask(`v${i}`, `/relay/flights/DLH${i}`));
+    expect((await ask("bob", "/relay/flights/DLH99")).body).toMatchObject({
+      problem: { code: "tooMany" },
+    });
+    waiting.forEach((done) => done());
+    expect((await Promise.all(answers)).every(({ status }) => status === 200)).toBe(true);
+    fetch.mockResolvedValue(json(FLIGHT));
+    expect((await ask("bob", "/relay/flights/DLH99")).status).toBe(200);
+  });
+
+  it("answers the page of the site and no other, whatever the host is said to be", async () => {
+    const ask = site(5);
+    const from = async (origin: string) =>
+      (
+        await ask("ann", "/relay/status", undefined, {
+          headers: { "x-libration": "1", host: "elsewhere.example", origin },
+        })
+      ).status;
+    expect(await from(ORIGIN)).toBe(200);
+    expect(await from("https://elsewhere.example")).toBe(403);
+    expect(await from("http://map.example")).toBe(403);
   });
 });

@@ -29,16 +29,18 @@ export function flightProblemText(
       const { retryAtMs } = problem;
       return `Today’s lookups are used up.${retryAtMs === undefined ? "" : ` There are more from ${clock(retryAtMs)}.`} A key of your own can give you more: Config → Data → Data providers.`;
     }
+    case "keyNeeded":
+      return "On this site you need a key of your own to look up flights. It is free: Config → Data → Data providers.";
     case "keyRefused":
       return `${name} refused your key. Check it under Config → Data → Data providers.`;
     case "unreachable":
       return `${name} cannot be reached at the moment.`;
     case "noRelay":
-      return "Flights need the helper program that runs with this app on your own computer, and this copy runs without it.";
-    case "storage":
-      return "The helper program could not read or save its keys.";
+      return "Flights need the server that belongs to this app, and this copy is served without it.";
+    case "tooMany":
+      return "Too many requests at once. Try again in a minute.";
     case "badRequest":
     case "forbidden":
-      return "The helper program did not accept the request.";
+      return "The server did not accept the request.";
   }
 }

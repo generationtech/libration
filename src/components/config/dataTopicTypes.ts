@@ -43,7 +43,7 @@ export function descriptionForDataTopic(id: DataTopicId): string {
     case "eventPlayback":
       return "Step through eclipses, seasons, supermoons, conjunctions, and Milky Way viewing windows.";
     case "providers":
-      return "Who the flights come from. Each provider answers you directly, on your own terms with them.";
+      return "Who the flights come from. A key or an account is between you and the provider.";
     default: {
       const _exhaustive: never = id;
       return _exhaustive;
