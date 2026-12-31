@@ -11,6 +11,7 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
+import type { AuroraStatus } from "../../lifecycle/auroraStatus";
 import type { ArchiveStatuses } from "../../app/archiveStatus";
 import type { UserPresetsUi } from "../../app/useUserPresets";
 import { Fragment, useEffect, useMemo, useState } from "react";
@@ -85,6 +86,7 @@ export type ConfigShellProps = {
   earthquakeProvenance?: EarthquakeProvenance | null;
   cloudsConfigStatusHint?: CloudsConfigStatusHint | null;
   cloudsProvenance?: CloudsProvenance | null;
+  auroraStatus?: AuroraStatus | null;
   archiveStatuses?: ArchiveStatuses;
   /** Saved presets; optional when the panel is read-only. */
   userPresetsUi?: UserPresetsUi;
@@ -118,6 +120,7 @@ function renderTab(
           earthquakeProvenance={props.earthquakeProvenance}
           cloudsConfigStatusHint={props.cloudsConfigStatusHint}
           cloudsProvenance={props.cloudsProvenance}
+          auroraStatus={props.auroraStatus}
           archiveStatuses={props.archiveStatuses}
         />
       );

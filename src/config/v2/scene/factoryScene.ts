@@ -160,6 +160,19 @@ const GLOBAL_CLOUDS_IR: SceneLayerInstance = {
   },
 };
 
+export const DEFAULT_AURORA_LAYER_OPACITY = 0.85;
+
+/** Where the aurora may be seen, from the forecast of NOAA. Fetched only while it is on. */
+const AURORA: SceneLayerInstance = {
+  id: "aurora",
+  family: "environment",
+  type: "environmentRaster",
+  enabled: false,
+  order: 2.51,
+  opacity: DEFAULT_AURORA_LAYER_OPACITY,
+  source: { kind: "dynamicScalarGrid", sourceId: "noaa-aurora-forecast-v1" },
+};
+
 /**
  * Offline Milky Way zenith ribbon (LIB-049). Extended celestial structure, not a point object.
  * Presentation lives on derived source.parameters.
@@ -533,6 +546,7 @@ const DEFAULT_STACK: readonly SceneLayerInstance[] = [
   GRID,
   STATIC_EQUIRECT,
   GLOBAL_CLOUDS_IR,
+  AURORA,
   MILKY_WAY,
   TIME_ZONES,
   CITY_LABELS,
@@ -560,10 +574,13 @@ const DEFAULT_STACK: readonly SceneLayerInstance[] = [
   SOLAR_ANALEMMA_ROW,
 ];
 
+/** Rows whose opacity is a setting, with a default of its own. */
+const OWN_OPACITY: ReadonlySet<string> = new Set<SceneLayerInstance["id"]>(["globalCloudsIr", "aurora"]);
+
 /** The factory row for a known stack id. */
 export function defaultRowForLayerId(id: string): SceneLayerInstance | undefined {
   const row = DEFAULT_STACK.find((d) => d.id === id);
-  return row && { ...row, opacity: id === "globalCloudsIr" ? row.opacity : 1 };
+  return row && { ...row, opacity: OWN_OPACITY.has(id) ? row.opacity : 1 };
 }
 
 /** A fresh copy of the scene a new installation starts from. */

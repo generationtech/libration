@@ -38,11 +38,13 @@ import {
   issConfigStatusHintCopy,
   type IssConfigStatusHint,
 } from "../../../lifecycle/issTrackProvenance";
+import { auroraStatusCopy, type AuroraStatus } from "../../../lifecycle/auroraStatus";
 import { ConfigCheckboxRow } from "../ConfigFieldRows";
 import type { EditScene } from "../sceneEdit";
 
 const LIVE_LAYER_KEYS = new Set<SceneContentId>([
   "globalCloudsIr",
+  "aurora",
   "earthquakes",
   "orbitalTracks",
 ]);
@@ -69,7 +71,7 @@ const LAYER_GROUPS: readonly { title: string; keys: readonly SceneContentId[] }[
   { title: "Places and routes", keys: ["cityPins", "cityLabels", "routes", "opposites", "shippingLanes", "flightRoutes"] },
   { title: "Earth", keys: ["climateBands", "oceanCurrents", "tectonicPlates", "countryBorders"] },
   { title: "Time", keys: ["timeZones", "civilDates", "solarMeridians"] },
-  { title: "Live data", keys: ["globalCloudsIr", "earthquakes", "orbitalTracks"] },
+  { title: "Live data", keys: ["globalCloudsIr", "aurora", "earthquakes", "orbitalTracks"] },
 ];
 
 const LAYER_LABELS: Record<SceneContentId, string> = {
@@ -78,6 +80,7 @@ const LAYER_LABELS: Record<SceneContentId, string> = {
   grid: "Grid",
   staticEquirectOverlay: "Map image overlay",
   globalCloudsIr: "Clouds",
+  aurora: "Aurora",
   earthquakes: "Earthquakes",
   orbitalTracks: "ISS orbital track",
   planetaryObjects: "Planets",
@@ -144,6 +147,8 @@ const LAYER_TITLES: Partial<Record<SceneContentId, string>> = {
     "Earth's shadow on the Moon, and where the eclipse can be seen. Nothing is drawn unless an eclipse is near.",
   globalCloudsIr:
     "Clouds from weather satellites. Neighboring areas can be from different times, and the poles are not covered. Its look is set under Weather.",
+  aurora:
+    "Where the aurora may be overhead in the next hour, where the sky is dark. Its brightness is set under Weather.",
 };
 
 const ARCHIVED_LAYERS: readonly ArchivedLayer[] = ["iss", "earthquakes", "clouds"];
@@ -158,6 +163,7 @@ export type LayerMastersTopicProps = {
   earthquakeProvenance?: EarthquakeProvenance | null;
   cloudsConfigStatusHint?: CloudsConfigStatusHint | null;
   cloudsProvenance?: CloudsProvenance | null;
+  auroraStatus?: AuroraStatus | null;
 };
 
 export function LayerMastersTopic({
@@ -170,6 +176,7 @@ export function LayerMastersTopic({
   earthquakeProvenance,
   cloudsConfigStatusHint,
   cloudsProvenance,
+  auroraStatus,
 }: LayerMastersTopicProps): ReactElement {
   const pastLayers = ARCHIVED_LAYERS.filter((layer) => archiveStatuses[layer] !== null);
   const liveHidden = productTimeLiveEnough === false && pastLayers.length === 0;
@@ -236,6 +243,11 @@ export function LayerMastersTopic({
             cloudsConfigStatusHint,
             cloudsProvenance ?? null,
           )}
+        </p>
+      ) : null}
+      {auroraStatus ? (
+        <p className="config-section__hint" data-testid="aurora-status-hint">
+          {auroraStatusCopy(auroraStatus)}
         </p>
       ) : null}
     </>

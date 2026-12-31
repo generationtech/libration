@@ -18,6 +18,8 @@
  * @see docs/specs/scene/dynamic-data-lifecycle-plan.md
  */
 
+import type { WorldGrid } from "../core/worldGrid";
+
 /** Durable semantic source id (not a raw CDN URL). Persist this, not fetch paths. */
 export type DynamicSourceId = string;
 
@@ -28,6 +30,7 @@ export const DYNAMIC_SNAPSHOT_KINDS = [
   "equirectRaster",
   "pointFeatures",
   "tracks",
+  "scalarGrid",
 ] as const;
 
 export type DynamicSnapshotKind = (typeof DYNAMIC_SNAPSHOT_KINDS)[number];
@@ -165,10 +168,16 @@ export type TracksSnapshotBody = Readonly<{
   tracks: readonly DynamicTrack[];
 }>;
 
+export type ScalarGridSnapshotBody = Readonly<{
+  kind: "scalarGrid";
+  grid: WorldGrid;
+}>;
+
 export type DynamicSnapshotBody =
   | EquirectRasterSnapshotBody
   | PointFeaturesSnapshotBody
-  | TracksSnapshotBody;
+  | TracksSnapshotBody
+  | ScalarGridSnapshotBody;
 
 /** Typed snapshot record: temporal meta + kind-discriminated body. */
 export type DynamicSnapshotRecord = Readonly<{

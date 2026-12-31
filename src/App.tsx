@@ -243,6 +243,7 @@ export default function App() {
       cloudParticipationOn: false,
       earthquakes: isSceneLayerEnabled(scene, "earthquakes"),
       orbitalTracks: isSceneLayerEnabled(scene, "orbitalTracks"),
+      aurora: isSceneLayerEnabled(scene, "aurora"),
       productTimeLiveEnough: clock.liveEnough,
       // A scenario must look the same every time, so it never reads the archives.
       ...(scenario === null
@@ -737,6 +738,7 @@ export default function App() {
             earthquakeProvenance={liveDataStatus.earthquakeProvenance}
             cloudsConfigStatusHint={liveDataStatus.cloudsHint}
             cloudsProvenance={liveDataStatus.cloudsProvenance}
+            auroraStatus={liveDataStatus.aurora}
             archiveStatuses={liveDataStatus.archive}
             userPresetsUi={ALLOW_PHASE3_MUTATIONS ? userPresetsUi : undefined}
             demoTransport={{

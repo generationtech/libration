@@ -15,6 +15,7 @@ import type { LibrationConfigV2 } from "../config/v2/librationConfig";
 import type { DynamicDataLifecycleAttachment } from "../lifecycle/dynamicDataLifecycleHostTypes";
 import type { PreparedEquirectRasterView } from "../lifecycle/dynamicEquirectMaterializer";
 import type { PreparedPointFeaturesView } from "../lifecycle/dynamicPointFeaturesMaterializer";
+import type { PreparedScalarGridView } from "../lifecycle/dynamicScalarGridMaterializer";
 import type { PreparedTracksView } from "../lifecycle/dynamicTracksMaterializer";
 import type { RenderPlan } from "../renderer/renderPlan/renderPlanTypes";
 import { RESOLVED_RENDER_PLAN_KIND } from "../renderer/renderPlan/resolvedRenderPlanPayload";
@@ -69,6 +70,7 @@ let extraOverlayBuilder: VisualScenarioExtraOverlayBuilder | null = null;
 let preparedTracksOverride: PreparedTracksView | null = null;
 let preparedPointFeaturesOverride: PreparedPointFeaturesView | null = null;
 let preparedEquirectOverride: PreparedEquirectRasterView | null = null;
+let preparedScalarGridOverride: PreparedScalarGridView | null = null;
 let cloudsSectorDebugTint: DevCloudsSectorDebugTintFn | null = null;
 
 export function getVisualScenarioRuntime(): VisualScenarioRuntime {
@@ -103,6 +105,10 @@ export function setVisualScenarioPreparedEquirect(
   preparedEquirectOverride = view;
 }
 
+export function setVisualScenarioPreparedScalarGrid(view: PreparedScalarGridView | null): void {
+  preparedScalarGridOverride = view;
+}
+
 export function setDevCloudsSectorDebugTint(
   fn: DevCloudsSectorDebugTintFn | null,
 ): void {
@@ -119,6 +125,7 @@ export function resetVisualScenarioRuntime(): void {
   preparedTracksOverride = null;
   preparedPointFeaturesOverride = null;
   preparedEquirectOverride = null;
+  preparedScalarGridOverride = null;
   cloudsSectorDebugTint = null;
 }
 
@@ -185,6 +192,21 @@ export function attachVisualScenarioPreparedEquirect(
       }
       return attachment.getPreparedEquirectRaster(sourceId);
     },
+  };
+}
+
+/** DEV hatch: the recorded aurora forecast of a visual scenario. Does nothing in production. */
+export function attachVisualScenarioPreparedScalarGrid(
+  attachment: DynamicDataLifecycleAttachment,
+): DynamicDataLifecycleAttachment {
+  const override = preparedScalarGridOverride;
+  if (override === null) {
+    return attachment;
+  }
+  return {
+    ...attachment,
+    getPreparedScalarGrid: (sourceId) =>
+      sourceId === override.sourceId ? override : attachment.getPreparedScalarGrid(sourceId),
   };
 }
 

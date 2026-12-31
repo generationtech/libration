@@ -119,7 +119,7 @@ import {
   setBaseMapPresentationForMapId,
   type BaseMapPresentationConfig,
 } from "../../baseMapPresentation";
-import { DEFAULT_CLOUDS_LAYER_OPACITY } from "./factoryScene";
+import { DEFAULT_AURORA_LAYER_OPACITY, DEFAULT_CLOUDS_LAYER_OPACITY } from "./factoryScene";
 import {
   type AstronomyPathStroke,
   layerParameters,
@@ -217,28 +217,34 @@ export function applyEarthquakePresentationToScene(
   return mergeLayerParameters(scene, "earthquakes", "dynamicPointFeatures", next);
 }
 
-export function cloudsLayerOpacityFromScene(scene: SceneConfig): number {
-  const row = scene.layers.find((l) => l.id === "globalCloudsIr");
-  const opacity = row?.opacity;
-  return typeof opacity === "number" && Number.isFinite(opacity)
-    ? Math.min(1, Math.max(0, opacity))
-    : DEFAULT_CLOUDS_LAYER_OPACITY;
+const LAYER_OPACITY_DEFAULTS: Readonly<Record<AdjustableOpacityLayerId, number>> = {
+  globalCloudsIr: DEFAULT_CLOUDS_LAYER_OPACITY,
+  aurora: DEFAULT_AURORA_LAYER_OPACITY,
+};
+
+/** Layers whose opacity is a setting of its own. */
+export type AdjustableOpacityLayerId = "globalCloudsIr" | "aurora";
+
+export function layerOpacityFromScene(scene: SceneConfig, id: AdjustableOpacityLayerId): number {
+  return clampLayerOpacity(id, scene.layers.find((row) => row.id === id)?.opacity);
 }
 
-export function applyCloudsLayerOpacityToScene(
+export function applyLayerOpacityToScene(
   scene: SceneConfig,
+  id: AdjustableOpacityLayerId,
   opacity: number,
 ): SceneConfig {
-  const next =
-    typeof opacity === "number" && Number.isFinite(opacity)
-      ? Math.min(1, Math.max(0, opacity))
-      : DEFAULT_CLOUDS_LAYER_OPACITY;
+  const next = clampLayerOpacity(id, opacity);
   return {
     ...scene,
-    layers: scene.layers.map((row) =>
-      row.id === "globalCloudsIr" ? { ...row, opacity: next } : row,
-    ),
+    layers: scene.layers.map((row) => (row.id === id ? { ...row, opacity: next } : row)),
   };
+}
+
+function clampLayerOpacity(id: AdjustableOpacityLayerId, opacity: number | undefined): number {
+  return typeof opacity === "number" && Number.isFinite(opacity)
+    ? Math.min(1, Math.max(0, opacity))
+    : LAYER_OPACITY_DEFAULTS[id];
 }
 
 export function issOrbitalPresentationFromScene(scene: SceneConfig): IssOrbitalPresentation {

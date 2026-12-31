@@ -88,6 +88,12 @@ export type LayerSourceConfig =
       parameters?: Record<string, unknown>;
       metadata?: Record<string, unknown>;
     }
+  | {
+      /** A grid of numbers over the world, by durable lifecycle source id. */
+      kind: "dynamicScalarGrid";
+      sourceId: string;
+      metadata?: Record<string, unknown>;
+    }
   | { kind: "custom"; config: Record<string, unknown> };
 
 export type SceneLayerFamily =
@@ -156,6 +162,7 @@ export const SCENE_STACK_LAYER_IDS = [
   "grid",
   "staticEquirectOverlay",
   "globalCloudsIr",
+  "aurora",
   "milkyWay",
   "timeZones",
   "cityLabels",

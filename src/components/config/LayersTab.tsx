@@ -11,6 +11,7 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
+import type { AuroraStatus } from "../../lifecycle/auroraStatus";
 import type { ArchiveStatuses } from "../../app/archiveStatus";
 import { useState, type ReactElement } from "react";
 import type { LibrationConfigV2 } from "../../config/v2/librationConfig";
@@ -70,6 +71,7 @@ export type LayersTabProps = {
   earthquakeProvenance?: EarthquakeProvenance | null;
   cloudsConfigStatusHint?: CloudsConfigStatusHint | null;
   cloudsProvenance?: CloudsProvenance | null;
+  auroraStatus?: AuroraStatus | null;
   /** For the layers read from an archive because another time is shown. */
   archiveStatuses?: ArchiveStatuses;
 };
@@ -113,6 +115,7 @@ function LayersTopicBody(props: LayersTabProps & { topic: LayersTopicId }): Reac
           earthquakeProvenance={props.earthquakeProvenance}
           cloudsConfigStatusHint={props.cloudsConfigStatusHint}
           cloudsProvenance={props.cloudsProvenance}
+          auroraStatus={props.auroraStatus}
         />
       );
     case "eclipse":
@@ -159,6 +162,7 @@ function LayersTopicBody(props: LayersTabProps & { topic: LayersTopicId }): Reac
           updateConfig={updateConfig}
           cloudsConfigStatusHint={props.cloudsConfigStatusHint}
           cloudsProvenance={props.cloudsProvenance}
+          auroraStatus={props.auroraStatus}
           productTimeLiveEnough={productTimeLiveEnough}
           archiveStatuses={props.archiveStatuses}
         />

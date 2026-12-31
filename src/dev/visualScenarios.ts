@@ -11,6 +11,7 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
+import { AURORA_SCENARIO_UTC, buildAuroraScenarioView } from "./auroraScenario";
 import {
   applyEclipseAlignmentPresentationToScene,
   applyEclipseInfoPresentationToScene,
@@ -51,6 +52,7 @@ import {
   setVisualScenarioExtraOverlayBuilder,
   setVisualScenarioPreparedEquirect,
   setVisualScenarioPreparedPointFeatures,
+  setVisualScenarioPreparedScalarGrid,
   setVisualScenarioPreparedTracks,
   setVisualScenarioRuntime,
   type VisualScenarioRuntime,
@@ -101,6 +103,7 @@ export const VISUAL_SCENARIO_IDS = [
   "iss-presentation",
   "earthquake-presentation",
   "clouds",
+  "aurora",
   "planetary-objects",
   "milky-way",
   "solar-eclipse-total",
@@ -149,6 +152,7 @@ export const VISUAL_SCENARIO_UTC = {
   "iss-presentation": ISS_PRESENTATION_SCENARIO_UTC,
   "earthquake-presentation": EARTHQUAKE_PRESENTATION_SCENARIO_UTC,
   clouds: CLOUDS_PRESENTATION_SCENARIO_UTC,
+  aurora: AURORA_SCENARIO_UTC,
   "planetary-objects": "2026-08-19T15:30:00.000Z",
   "milky-way": "2026-08-19T06:00:00.000Z",
   "solar-eclipse-total": "2024-04-08T18:17:15.000Z",
@@ -685,6 +689,21 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
     purpose:
       "DEV-only Clouds overlay from a recorded IR-derived PNG at a frozen mosaic TIME so Layers → Weather can be exercised without GIBS. Fixture origin; never labeled live.",
     buildConfig: () => withDemoAt(VISUAL_SCENARIO_UTC.clouds, applyCloudsPresentationScene),
+  },
+  aurora: {
+    id: "aurora",
+    startIsoUtc: VISUAL_SCENARIO_UTC.aurora,
+    purpose:
+      "A recorded aurora forecast: the northern oval glows, the southern one lies in the polar day and does not.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC.aurora, (draft) => {
+        draft.scene = applyLayerEnablementToScene(draft.scene, {
+          solarShading: true,
+          grid: false,
+          aurora: true,
+          cityPins: false,
+        });
+      }),
   },
   "planetary-objects": {
     id: "planetary-objects",
@@ -1382,6 +1401,9 @@ export function applyVisualScenarioFromLocation(search: string): VisualScenarioR
     session.kind === "applied" && session.id === "clouds"
       ? buildCloudsPresentationPreparedEquirectView()
       : null,
+  );
+  setVisualScenarioPreparedScalarGrid(
+    session.kind === "applied" && session.id === "aurora" ? buildAuroraScenarioView() : null,
   );
   const curveId = parseNightVeilTransferId(parseSearchParams(search).get("nightVeilCurve"));
   setDevNightVeilTransferOverride(curveId);

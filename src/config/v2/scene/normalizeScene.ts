@@ -30,7 +30,7 @@ import {
   setBaseMapPresentationForMapId,
 } from "../../baseMapPresentation";
 import { factoryBaseMapPresentationForMapId } from "../../baseMapAssetResolve";
-import { DEFAULT_CLOUDS_LAYER_OPACITY, defaultRowForLayerId, factoryScene } from "./factoryScene";
+import { defaultRowForLayerId, factoryScene } from "./factoryScene";
 import { normalizeSceneIlluminationInput } from "./illumination";
 import { normalizeLayerSourceParameters } from "./layerParameters";
 import {
@@ -160,6 +160,7 @@ const DEFAULT_DYNAMIC_SOURCE_ID = {
   dynamicEquirectRaster: "global-clouds-ir-v1",
   dynamicPointFeatures: "usgs-earthquakes-v1",
   dynamicTracks: "iss-orbital-track-v1",
+  dynamicScalarGrid: "noaa-aurora-forecast-v1",
 } as const;
 
 /** Reads a stored source; undefined when it is missing or malformed. */
@@ -179,12 +180,13 @@ function parseLayerSource(raw: unknown): LayerSourceConfig | undefined {
         : undefined;
     case "dynamicEquirectRaster":
     case "dynamicPointFeatures":
-    case "dynamicTracks": {
+    case "dynamicTracks":
+    case "dynamicScalarGrid": {
       if (typeof raw.sourceId !== "string") {
         return undefined;
       }
       const sourceId = raw.sourceId.trim().toLowerCase() || DEFAULT_DYNAMIC_SOURCE_ID[raw.kind];
-      return raw.kind === "dynamicEquirectRaster"
+      return raw.kind === "dynamicEquirectRaster" || raw.kind === "dynamicScalarGrid"
         ? { kind: raw.kind, sourceId }
         : { kind: raw.kind, sourceId, ...parameters };
     }
@@ -243,7 +245,7 @@ function parseLayerInstance(raw: unknown): SceneLayerInstance | null {
     enabled: en,
     ...(opacity !== undefined
       ? { opacity }
-      : { opacity: idNorm === "globalCloudsIr" ? DEFAULT_CLOUDS_LAYER_OPACITY : 1 }),
+      : { opacity: defaultRow?.opacity ?? 1 }),
     order,
     source,
   };

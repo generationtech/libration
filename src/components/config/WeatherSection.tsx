@@ -15,10 +15,12 @@ import { archiveStatusCopy, type ArchiveStatuses } from "../../app/archiveStatus
 import type { ReactElement } from "react";
 import type { LibrationConfigV2 } from "../../config/v2/librationConfig";
 import {
-  applyCloudsLayerOpacityToScene,
-  cloudsLayerOpacityFromScene,
+  applyLayerOpacityToScene,
+  DEFAULT_AURORA_LAYER_OPACITY,
   DEFAULT_CLOUDS_LAYER_OPACITY,
   isSceneLayerEnabled,
+  layerOpacityFromScene,
+  type AdjustableOpacityLayerId,
 } from "../../config/v2/sceneConfig";
 import {
   cloudsConfigStatusHintCopy,
@@ -26,6 +28,7 @@ import {
   type CloudsConfigStatusHint,
   type CloudsProvenance,
 } from "../../lifecycle/cloudProvenance";
+import { auroraStatusCopy, type AuroraStatus } from "../../lifecycle/auroraStatus";
 import { ConfigControlRow } from "./ConfigControlRow";
 import { patchScene, type UpdateConfig } from "./sceneEdit";
 
@@ -35,6 +38,7 @@ export function WeatherSection(props: {
   cloudsConfigStatusHint?: CloudsConfigStatusHint | null;
   cloudsProvenance?: CloudsProvenance | null;
   productTimeLiveEnough?: boolean;
+  auroraStatus?: AuroraStatus | null;
   archiveStatuses?: ArchiveStatuses;
 }): ReactElement {
   const {
@@ -43,12 +47,10 @@ export function WeatherSection(props: {
     cloudsConfigStatusHint,
     cloudsProvenance,
     productTimeLiveEnough,
+    auroraStatus,
     archiveStatuses,
   } = props;
   const pastStatus = archiveStatuses?.clouds ?? null;
-  const mutable = Boolean(updateConfig);
-  const scene = config.scene;
-  const opacity = cloudsLayerOpacityFromScene(scene);
 
   const statusText =
     cloudsConfigStatusHint !== undefined && cloudsConfigStatusHint !== null
@@ -60,52 +62,13 @@ export function WeatherSection(props: {
   return (
     <>
       <h3 className="config-section__title config-section__title--sub">Clouds</h3>
-      <ConfigControlRow label="Cloud opacity">
-        <div className="config-slider">
-          <div className="config-slider__line">
-            <input
-              type="range"
-              className="config-input"
-              min={0}
-              max={1}
-              step={0.05}
-              disabled={!mutable}
-              aria-label="Cloud opacity"
-              title="How solid the clouds look."
-              value={opacity}
-              onChange={
-                mutable
-                  ? (e) => {
-                      patchScene(updateConfig, (base) =>
-                        applyCloudsLayerOpacityToScene(base, Number(e.currentTarget.value)),
-                      );
-                    }
-                  : undefined
-              }
-            />
-            <span className="config-unit">
-              {opacity.toFixed(2)}
-            </span>
-          </div>
-          <button
-            type="button"
-            className="config-input"
-            disabled={!mutable}
-            title="Return cloud opacity to its default."
-            onClick={
-              mutable
-                ? () => {
-                    patchScene(updateConfig, (base) =>
-                      applyCloudsLayerOpacityToScene(base, DEFAULT_CLOUDS_LAYER_OPACITY),
-                    );
-                  }
-                : undefined
-            }
-          >
-            Reset cloud opacity
-          </button>
-        </div>
-      </ConfigControlRow>
+      <LayerOpacityRow
+        layerId="globalCloudsIr"
+        label="Cloud opacity"
+        title="How solid the clouds look."
+        config={config}
+        updateConfig={updateConfig}
+      />
       <h3 className="config-section__title config-section__title--sub">Status</h3>
       {statusText !== null ? (
         <p className="config-section__hint" data-testid="clouds-topic-status">
@@ -137,6 +100,80 @@ export function WeatherSection(props: {
         Contains modified EUMETSAT Meteosat FES IR 10.8 µm and Geostationary Ring
         IR 10.8 µm data. NASA GIBS GOES-East, GOES-West, and Himawari Band 13.
       </p>
+      <h3 className="config-section__title config-section__title--sub">Aurora</h3>
+      <LayerOpacityRow
+        layerId="aurora"
+        label="Aurora brightness"
+        title="How bright the aurora looks."
+        config={config}
+        updateConfig={updateConfig}
+      />
+      <p className="config-section__hint" data-testid="aurora-topic-status">
+        {auroraStatus
+          ? auroraStatusCopy(auroraStatus)
+          : isSceneLayerEnabled(config.scene, "aurora") && productTimeLiveEnough === false
+            ? "The forecast is for the next hour only, so none is shown at another time."
+            : "Turn on Aurora under Show or hide to load the latest forecast."}
+      </p>
+      <p className="config-section__hint">
+        The brighter the glow, the likelier an aurora is overhead. It is left out where the sky is
+        not dark. Forecast from the NOAA Space Weather Prediction Center.
+      </p>
     </>
+  );
+}
+
+const DEFAULT_OPACITIES: Readonly<Record<AdjustableOpacityLayerId, number>> = {
+  globalCloudsIr: DEFAULT_CLOUDS_LAYER_OPACITY,
+  aurora: DEFAULT_AURORA_LAYER_OPACITY,
+};
+
+function LayerOpacityRow({
+  layerId,
+  label,
+  title,
+  config,
+  updateConfig,
+}: {
+  layerId: AdjustableOpacityLayerId;
+  label: string;
+  title: string;
+  config: LibrationConfigV2;
+  updateConfig?: UpdateConfig;
+}): ReactElement {
+  const opacity = layerOpacityFromScene(config.scene, layerId);
+  const set =
+    updateConfig &&
+    ((next: number) =>
+      patchScene(updateConfig, (base) => applyLayerOpacityToScene(base, layerId, next)));
+  return (
+    <ConfigControlRow label={label}>
+      <div className="config-slider">
+        <div className="config-slider__line">
+          <input
+            type="range"
+            className="config-input"
+            min={0}
+            max={1}
+            step={0.05}
+            disabled={!set}
+            aria-label={label}
+            title={title}
+            value={opacity}
+            onChange={set && ((e) => set(Number(e.currentTarget.value)))}
+          />
+          <span className="config-unit">{opacity.toFixed(2)}</span>
+        </div>
+        <button
+          type="button"
+          className="config-input"
+          disabled={!set}
+          title={`Return ${label.toLowerCase()} to its default.`}
+          onClick={set && (() => set(DEFAULT_OPACITIES[layerId]))}
+        >
+          Reset {label.toLowerCase()}
+        </button>
+      </div>
+    </ConfigControlRow>
   );
 }

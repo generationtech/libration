@@ -19,6 +19,7 @@
 
 import { getDynamicEquirectSourceCatalogEntry } from "./dynamicEquirectSourceCatalog";
 import { getDynamicPointFeaturesSourceCatalogEntry } from "./dynamicPointFeaturesSourceCatalog";
+import { getDynamicScalarGridSourceCatalogEntry } from "./dynamicScalarGridSourceCatalog";
 import { getDynamicTracksSourceCatalogEntry } from "./dynamicTracksSourceCatalog";
 import type { DynamicSourceId } from "./dynamicSnapshotTypes";
 
@@ -45,7 +46,7 @@ export function getDynamicSourceTimePolicy(
   if (tracks?.timePolicy !== undefined) {
     return tracks.timePolicy;
   }
-  return null;
+  return getDynamicScalarGridSourceCatalogEntry(sourceId)?.timePolicy ?? null;
 }
 
 export function isWallClockCurrentSource(sourceId: DynamicSourceId): boolean {

@@ -50,6 +50,7 @@ import { REFERENCE_CITIES } from "../data/referenceCities";
 import {
   attachVisualScenarioPreparedEquirect,
   attachVisualScenarioPreparedPointFeatures,
+  attachVisualScenarioPreparedScalarGrid,
   attachVisualScenarioPreparedTracks,
   getVisualScenarioExtraOverlayLayer,
 } from "../dev/visualScenarioRuntime";
@@ -349,7 +350,9 @@ function buildFrameTime(
     dynamicDataLifecycle: attachVisualScenarioPreparedEquirect(
       attachVisualScenarioPreparedPointFeatures(
         attachVisualScenarioPreparedTracks(
-          lifecycleHostRef.current.attachForProductInstant(nowMs, { wallClockUtcMs: realNowMs }),
+          attachVisualScenarioPreparedScalarGrid(
+            lifecycleHostRef.current.attachForProductInstant(nowMs, { wallClockUtcMs: realNowMs }),
+          ),
         ),
       ),
     ),

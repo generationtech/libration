@@ -37,6 +37,10 @@ import type {
   PreparedPointFeaturesView,
 } from "./dynamicPointFeaturesMaterializer";
 import type {
+  DynamicScalarGridMaterializer,
+  PreparedScalarGridView,
+} from "./dynamicScalarGridMaterializer";
+import type {
   DynamicTracksMaterializer,
   PreparedTracksView,
 } from "./dynamicTracksMaterializer";
@@ -95,6 +99,8 @@ export type DynamicDataLifecycleAttachment = Readonly<{
    * Returns null when no materialized version is available — never fetches.
    */
   getPreparedTracks(sourceId: DynamicSourceId): PreparedTracksView | null;
+  /** The grid nearest this instant, or null when there is none. Never fetches. */
+  getPreparedScalarGrid(sourceId: DynamicSourceId): PreparedScalarGridView | null;
   /** How a source's archive stands at this instant; null while live data is in use. */
   getArchiveStatus?(sourceId: DynamicSourceId): ArchiveStatus | null;
 }>;
@@ -112,6 +118,7 @@ export interface DynamicDataLifecycleHost {
   readonly cloudOpacityMaterializer: DynamicCloudOpacityMaterializer;
   readonly pointFeaturesMaterializer: DynamicPointFeaturesMaterializer;
   readonly tracksMaterializer: DynamicTracksMaterializer;
+  readonly scalarGridMaterializer: DynamicScalarGridMaterializer;
 
   /**
    * Build a TimeContext-attachable view bound to `productInstantMs`.
@@ -162,6 +169,12 @@ export interface DynamicDataLifecycleHost {
   /** Stop periodic refresh for the ISS orbital tracks source (keeps cache). */
   stopOrbitalTracksConsumer(): void;
 
+  /** Fetches the aurora forecast at once and from time to time. Idempotent; never from a frame. */
+  ensureAuroraConsumer(): void;
+
+  /** Stops fetching the aurora forecast, and keeps what there is. */
+  stopAuroraConsumer(): void;
+
   /**
    * Follows the shown time through the archives of these sources, and stops the others.
    * An empty list stops them all. Idempotent; from config and effect paths, never from a frame.
@@ -187,7 +200,7 @@ export type DynamicDataLifecycleAttachOptions = Readonly<{
 }>;
 
 /**
- * Config-derived arming flags for the three live consumers.
+ * Config-derived arming flags for the live consumers.
  * `cloudParticipationOn` is retained for load compatibility and is ignored:
  * Clouds v1 does not arm acquisition from illumination participation.
  */
@@ -196,6 +209,7 @@ export type DynamicLifecycleConsumerFlags = Readonly<{
   cloudParticipationOn: boolean;
   earthquakes: boolean;
   orbitalTracks: boolean;
+  aurora?: boolean;
   /**
    * When false, current-only consumers are not periodically acquired even if
    * the matching SceneConfig enable flag is on. Defaults to true when omitted.
@@ -231,6 +245,8 @@ export type DynamicDataLifecycleHostDeps = Readonly<{
    * Production omits this and uses global `fetch`.
    */
   orbitalTracksLiveFetchFn?: LiveHttpFetchFn;
+  /** Likewise for the aurora forecast. */
+  auroraLiveFetchFn?: LiveHttpFetchFn;
   /**
    * DEV-only Clouds sector-footprint tint. Production omits this.
    */

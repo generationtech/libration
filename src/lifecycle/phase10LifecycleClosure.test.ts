@@ -83,10 +83,11 @@ describe("Phase 10 lifecycle closure (P10-7)", () => {
     timers.length = 0;
   });
 
-  it("exports the three snapshot kinds and lifecycle states on the public barrel", () => {
+  it("exports the snapshot kinds and lifecycle states on the public barrel", () => {
     expect([...DYNAMIC_SNAPSHOT_KINDS].sort()).toEqual([
       "equirectRaster",
       "pointFeatures",
+      "scalarGrid",
       "tracks",
     ]);
     expect([...DYNAMIC_SOURCE_LIFECYCLE_STATES].sort()).toEqual([

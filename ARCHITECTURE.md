@@ -175,7 +175,7 @@ See [ADR 0001](docs/decisions/0001-renderplan-as-the-renderer-boundary.md).
 
 **Rationale.** A general compositor would be a second, weaker place to express product meaning, and it would push physically-motivated decisions into a layer that cannot reason about them.
 
-**Consequence.** Planetary illumination — solar geometry, twilight, moonlight, emissive night lights, optional cloud participation — resolves to **one** `rasterPatch`. The backend decodes images and blits pixels; it has no illumination concepts at all.
+**Consequence.** Planetary illumination — solar geometry, twilight, moonlight, emissive night lights, optional cloud participation — resolves to **one** `rasterPatch`. The backend decodes images and blits pixels; it has no illumination concepts at all. The aurora is not illumination but something in the sky, so it is a layer of its own; its patch names the `screen` blend, chosen upstream ([ADR 0054](docs/decisions/0054-aurora-is-light-over-the-shaded-map.md)).
 
 See [ADR 0002](docs/decisions/0002-single-upstream-planetary-illumination-rasterpatch.md). Lunar-eclipse suppression of ordinary moonlight is part of that same raster: a coverage-derived transmission scalar multiplies phase moonlight independently of informational eclipse overlays ([ADR 0011](docs/decisions/0011-lunar-eclipse-moonlight-attenuation-is-physical-illumination.md)). Active solar-eclipse local obscuration likewise attenuates remaining daylight in that raster, independently of informational solar eclipse overlays ([ADR 0012](docs/decisions/0012-active-solar-eclipse-obscuration-is-physical-illumination.md)).
 

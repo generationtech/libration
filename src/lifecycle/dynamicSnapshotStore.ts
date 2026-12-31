@@ -106,6 +106,9 @@ function cloneSnapshotBody(
       })),
     };
   }
+  if (body.kind === "scalarGrid") {
+    return { kind: "scalarGrid", grid: { values: body.grid.values.slice() } };
+  }
   return {
     kind: "tracks",
     tracks: body.tracks.map((t) => ({

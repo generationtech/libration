@@ -29,8 +29,8 @@ import {
   DEFAULT_SCENE_MOONLIGHT_PRESENTATION_MODE,
   EQUIRECT_BASE_MAP_OPTIONS,
   buildDefaultSceneConfig,
-  applyCloudsLayerOpacityToScene,
-  cloudsLayerOpacityFromScene,
+  applyLayerOpacityToScene,
+  layerOpacityFromScene,
   DEFAULT_CLOUDS_LAYER_OPACITY,
   applyLunarGroundTrackColorToScene,
   applyLunarLocusPresentationToScene,
@@ -153,7 +153,7 @@ describe("SceneConfig (Phase 1)", () => {
     } as LibrationConfigV2);
     expect(v2.scene?.orderingMode).toBe("user");
     expect(v2.scene?.baseMap.opacity).toBe(1);
-    expect(v2.scene?.layers).toHaveLength(29);
+    expect(v2.scene?.layers).toHaveLength(30);
     expect(v2.scene?.layers.some((l) => l.id === "lunarEclipse")).toBe(true);
     expect(v2.scene?.layers.some((l) => l.id === "planetaryObjects")).toBe(true);
     expect(v2.scene?.layers.some((l) => l.id === "milkyWay")).toBe(true);
@@ -282,13 +282,13 @@ describe("SceneConfig (Phase 1)", () => {
 
   it("persists Clouds overlay opacity independently of enablement", () => {
     const green = defaultLibrationConfigV2().scene!;
-    expect(cloudsLayerOpacityFromScene(green)).toBe(DEFAULT_CLOUDS_LAYER_OPACITY);
-    const bumped = applyCloudsLayerOpacityToScene(green, 0.7);
-    expect(cloudsLayerOpacityFromScene(bumped)).toBe(0.7);
+    expect(layerOpacityFromScene(green, "globalCloudsIr")).toBe(DEFAULT_CLOUDS_LAYER_OPACITY);
+    const bumped = applyLayerOpacityToScene(green, "globalCloudsIr", 0.7);
+    expect(layerOpacityFromScene(bumped, "globalCloudsIr")).toBe(0.7);
     expect(bumped.layers.find((l) => l.id === "earthquakes")?.opacity).toBe(
       green.layers.find((l) => l.id === "earthquakes")?.opacity,
     );
-    expect(cloudsLayerOpacityFromScene(applyCloudsLayerOpacityToScene(green, 9))).toBe(1);
+    expect(layerOpacityFromScene(applyLayerOpacityToScene(green, "globalCloudsIr", 9), "globalCloudsIr")).toBe(1);
   });
 
   it("normalizes overlay readability presentation and clamps out-of-range values", () => {

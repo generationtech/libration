@@ -1,12 +1,12 @@
-# Clouds, earthquakes, and ISS
+# Clouds, aurora, earthquakes, and ISS
 
 Feature checklist for [visual verification](../VISUAL_VERIFICATION.md). Scenario ids are defined in [`scenarios.md`](scenarios.md); `http://localhost:1420/?scenario=<id>` below is `./dev shot <id>` in the harness.
 
 ## Ordinary-mode live dynamic layers
 
-DEV `?scenario=` fixtures force Clouds, Earthquakes, ISS orbital track, and cloud participation **off**, except the named presentation scenarios that turn their own overlay on (`clouds`, `earthquake-presentation`, `iss-presentation`). That isolation is intentional and applies only when a scenario is applied.
+DEV `?scenario=` fixtures force Clouds, Aurora, Earthquakes, ISS orbital track, and cloud participation **off**, except the named presentation scenarios that turn their own overlay on (`clouds`, `aurora`, `earthquake-presentation`, `iss-presentation`). That isolation is intentional and applies only when a scenario is applied.
 
-To verify those three overlays live, use **ordinary non-scenario** current-time mode with the network enabled (`./dev shot --online`, no scenario, enabling the overlay through `--do` steps or a `visual-run --online` script). Enable one Show or hide checkbox at a time, wait for acquisition, then confirm a visible map change without toggling unrelated controls. Classify each source as live-provider success, stale live, or unavailable. Production must never look live when the data is a fixture. Clouds status must use an observation-age range (for example `Clouds · observations 5–17 min old`), not “live · now”. Disable must remove the presentation; re-enable must show it again.
+To verify those overlays live, use **ordinary non-scenario** current-time mode with the network enabled (`./dev shot --online`, no scenario, enabling the overlay through `--do` steps or a `visual-run --online` script). Enable one Show or hide checkbox at a time, wait for acquisition, then confirm a visible map change without toggling unrelated controls. Classify each source as live-provider success, stale live, or unavailable. Production must never look live when the data is a fixture. Clouds status must use an observation-age range (for example `Clouds · observations 5–17 min old`), not “live · now”. Disable must remove the presentation; re-enable must show it again.
 
 Do not treat a DEV scenario session as evidence that live layers work.
 
@@ -42,6 +42,17 @@ Ordinary non-scenario current time, **new process** (`http://localhost:1420/` wi
 6. Historical Demo (for example 2017-08-21) with ISS still checked: “The ISS at the time shown, from archived orbital data.”, and the ISS off Brazil at 22:00 UTC. 1990 and 2031 show none and say why. A tracked ISS stays the target throughout. Return to current: acquisition/reuse starts without re-checking the box.
 
 Every harness run is a fresh process and a fresh page load, so React StrictMode remount is always included.
+
+## Aurora
+
+Scenario `aurora` has a recorded forecast. Live, in ordinary current time with the network on:
+
+1. Config → Layers → Show or hide → Aurora. "Loading the aurora forecast." gives way to "Aurora forecast for HH:MM UTC.", a time within about an hour from now, and the glow appears without another click.
+2. The glow lies in a ring around each magnetic pole, on the night side only. In December and January the south has little or none; in June the north.
+3. Layers → Weather → Aurora brightness changes the glow at once, and does not fetch again.
+4. Show another day: the glow goes, and the Weather topic says the forecast is for the next hour only.
+5. Zoom in: the glow stays smooth, without squares or a seam at 180°.
+6. Offline from the start: "The aurora forecast cannot be reached, so none is shown."
 
 ## Earthquake live provenance and filters
 

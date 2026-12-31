@@ -20,7 +20,7 @@ export * from "./scene/enablement";
 export * from "./scene/illumination";
 export * from "./scene/layerPresentation";
 export * from "./scene/sceneTypes";
-export { DEFAULT_CLOUDS_LAYER_OPACITY } from "./scene/factoryScene";
+export { DEFAULT_AURORA_LAYER_OPACITY, DEFAULT_CLOUDS_LAYER_OPACITY } from "./scene/factoryScene";
 export { cloneSceneConfig, normalizeSceneConfig } from "./scene/normalizeScene";
 export {
   type SceneOverlayReadabilityPresentationConfig,

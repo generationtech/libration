@@ -33,6 +33,7 @@ import { createDynamicDataLifecycleManager } from "./dynamicLifecycleManager";
 import { createDynamicEquirectMaterializer } from "./dynamicEquirectMaterializer";
 import { createDynamicCloudOpacityMaterializer } from "./dynamicCloudOpacityMaterializer";
 import { createDynamicPointFeaturesMaterializer } from "./dynamicPointFeaturesMaterializer";
+import { createDynamicScalarGridMaterializer } from "./dynamicScalarGridMaterializer";
 import { createDynamicTracksMaterializer } from "./dynamicTracksMaterializer";
 import { createDynamicSnapshotResolver } from "./dynamicSnapshotResolver";
 import { createMemoryDynamicSnapshotStore } from "./memoryDynamicSnapshotStore";
@@ -44,6 +45,11 @@ import {
   USGS_EARTHQUAKES_DEFAULT_REFRESH_INTERVAL_MS,
   USGS_EARTHQUAKES_SOURCE_ID,
 } from "./dynamicPointFeaturesSourceCatalog";
+import {
+  AURORA_FORECAST_REFRESH_INTERVAL_MS,
+  AURORA_FORECAST_SOURCE_ID,
+} from "./dynamicScalarGridSourceCatalog";
+import { createAuroraForecastAcquisitionAdapter } from "./auroraForecastAcquisition";
 import {
   ISS_ORBITAL_TRACK_DEFAULT_REFRESH_INTERVAL_MS,
   ISS_ORBITAL_TRACK_SOURCE_ID,
@@ -62,7 +68,7 @@ import type {
   DynamicDataLifecycleHostDeps,
   DynamicLifecycleConsumerFlags,
 } from "./dynamicDataLifecycleHostTypes";
-import type { DynamicSourceId } from "./dynamicSnapshotTypes";
+import type { DynamicSnapshotVersionId, DynamicSourceId } from "./dynamicSnapshotTypes";
 import type { TimeContext } from "../layers/types";
 import { isProductTimeLiveEnough } from "../core/liveProductTimePolicy";
 import { isWallClockCurrentSource } from "./dynamicSourceTimePolicy";
@@ -77,6 +83,8 @@ import {
 } from "./productTimeArchive";
 
 const CLOUDS_SNAPSHOT_RETENTION = 4;
+/** A forecast is for most of an hour ahead, so the one for now is several fetches old. */
+const AURORA_SNAPSHOT_RETENTION = 8;
 
 /** The live feed holds a day of earthquakes. */
 const LIVE_EARTHQUAKES_REACH_MS = 24 * 60 * 60 * 1000;
@@ -115,6 +123,8 @@ export function createDynamicDataLifecycleHost(
     deps.tracksMaterializer ??
     createDynamicTracksMaterializer({ lifecycle });
 
+  const scalarGridMaterializer = createDynamicScalarGridMaterializer();
+
   const earthquakeArchive = createProductTimeArchive(
     earthquakeArchiveSource({ nowMs: deps.nowMs, fetchFn: deps.earthquakesLiveFetchFn }),
     deps,
@@ -137,9 +147,11 @@ export function createDynamicDataLifecycleHost(
   let cloudsIrArmed = false;
   let earthquakesArmed = false;
   let orbitalTracksArmed = false;
+  let auroraArmed = false;
   let unsubCloudsIr: (() => void) | undefined;
   let unsubEarthquakes: (() => void) | undefined;
   let unsubOrbitalTracks: (() => void) | undefined;
+  let unsubAurora: (() => void) | undefined;
   let issFailureRetryHandle: ReturnType<typeof setTimeout> | undefined;
   const setTimeoutFn =
     deps.setTimeoutFn ??
@@ -167,16 +179,20 @@ export function createDynamicDataLifecycleHost(
     }, ISS_TLE_FAILURE_RETRY_MS) as ReturnType<typeof setTimeout>;
   }
 
-  async function trimCloudsSnapshotRetention(): Promise<void> {
-    const metas = await store.list(GLOBAL_CLOUDS_IR_SOURCE_ID);
-    if (metas.length <= CLOUDS_SNAPSHOT_RETENTION) return;
+  async function trimSnapshotRetention(
+    sourceId: DynamicSourceId,
+    keep: number,
+    from: { drop(versionId: DynamicSnapshotVersionId): void },
+  ): Promise<void> {
+    const metas = await store.list(sourceId);
+    if (metas.length <= keep) return;
     const drop = metas
       .slice()
       .sort((a, b) => b.validTimeMs - a.validTimeMs)
-      .slice(CLOUDS_SNAPSHOT_RETENTION);
+      .slice(keep);
     for (const meta of drop) {
-      await store.evict(GLOBAL_CLOUDS_IR_SOURCE_ID, meta.versionId);
-      materializer.dropIndexedVersion(GLOBAL_CLOUDS_IR_SOURCE_ID, meta.versionId);
+      await store.evict(sourceId, meta.versionId);
+      from.drop(meta.versionId);
     }
   }
 
@@ -286,6 +302,11 @@ export function createDynamicDataLifecycleHost(
         }
         return allowPreparedView(sourceId) ? live() : null;
       },
+      getPreparedScalarGrid(sourceId) {
+        return allowPreparedView(sourceId)
+          ? scalarGridMaterializer.selectForProductInstant(sourceId, instant)
+          : null;
+      },
     };
   }
 
@@ -325,7 +346,9 @@ export function createDynamicDataLifecycleHost(
           const highlighted = materializeCloudsHighlightStoreEntry(entry);
           if (highlighted === null) return;
           materializer.noteStoreEntry(highlighted);
-          void trimCloudsSnapshotRetention();
+          void trimSnapshotRetention(GLOBAL_CLOUDS_IR_SOURCE_ID, CLOUDS_SNAPSHOT_RETENTION, {
+            drop: (id) => materializer.dropIndexedVersion(GLOBAL_CLOUDS_IR_SOURCE_ID, id),
+          });
         },
         (u) => {
           unsubCloudsIr = u;
@@ -461,6 +484,41 @@ export function createDynamicDataLifecycleHost(
     acquisition.stopPeriodic(ISS_ORBITAL_TRACK_SOURCE_ID);
   }
 
+  function ensureAuroraConsumer(): void {
+    if (disposed) return;
+    if (!auroraArmed) {
+      acquisition.registerAdapter(
+        createAuroraForecastAcquisitionAdapter({
+          nowMs: deps.nowMs,
+          fetchFn: deps.auroraLiveFetchFn,
+        }),
+      );
+      wireMaterializeOnReady(
+        AURORA_FORECAST_SOURCE_ID,
+        (entry) => {
+          scalarGridMaterializer.noteStoreEntry(entry);
+          void trimSnapshotRetention(AURORA_FORECAST_SOURCE_ID, AURORA_SNAPSHOT_RETENTION, {
+            drop: (id) => scalarGridMaterializer.dropVersion(AURORA_FORECAST_SOURCE_ID, id),
+          });
+        },
+        (u) => {
+          unsubAurora = u;
+        },
+      );
+      auroraArmed = true;
+    }
+    if (!acquisition.isPeriodicActive(AURORA_FORECAST_SOURCE_ID)) {
+      acquisition.startPeriodic(AURORA_FORECAST_SOURCE_ID, {
+        intervalMs: AURORA_FORECAST_REFRESH_INTERVAL_MS,
+        runImmediately: true,
+      });
+    }
+  }
+
+  function stopAuroraConsumer(): void {
+    acquisition.stopPeriodic(AURORA_FORECAST_SOURCE_ID);
+  }
+
   function followArchives(
     sourceIds: readonly DynamicSourceId[],
     readTime: () => FollowedTime,
@@ -481,15 +539,19 @@ export function createDynamicDataLifecycleHost(
     unsubEarthquakes = undefined;
     unsubOrbitalTracks?.();
     unsubOrbitalTracks = undefined;
+    unsubAurora?.();
+    unsubAurora = undefined;
     clearIssFailureRetry();
     acquisition.stopAll();
     materializer.revokeAll();
     cloudOpacityMaterializer.clearAll();
     pointFeaturesMaterializer.clearAll();
     tracksMaterializer.clearAll();
+    scalarGridMaterializer.clearAll();
     cloudsIrArmed = false;
     earthquakesArmed = false;
     orbitalTracksArmed = false;
+    auroraArmed = false;
   }
 
   return {
@@ -501,6 +563,7 @@ export function createDynamicDataLifecycleHost(
     cloudOpacityMaterializer,
     pointFeaturesMaterializer,
     tracksMaterializer,
+    scalarGridMaterializer,
     attachForProductInstant,
     ensureGlobalCloudsIrConsumer,
     stopGlobalCloudsIrConsumer,
@@ -508,6 +571,8 @@ export function createDynamicDataLifecycleHost(
     stopEarthquakesConsumer,
     ensureOrbitalTracksConsumer,
     stopOrbitalTracksConsumer,
+    ensureAuroraConsumer,
+    stopAuroraConsumer,
     followArchives,
     isDisposed() {
       return disposed;
@@ -529,7 +594,7 @@ export function reviveDisposedDynamicLifecycleHost(
 }
 
 /**
- * Arm or stop the three live consumers from config flags.
+ * Arm or stop the live consumers from config flags.
  * Idempotent. Safe from config/effect paths — never from rAF paint.
  */
 export function armDynamicLifecycleConsumers(
@@ -551,6 +616,11 @@ export function armDynamicLifecycleConsumers(
     host.ensureOrbitalTracksConsumer({ runImmediately: true });
   } else {
     host.stopOrbitalTracksConsumer();
+  }
+  if (flags.aurora && liveEnough) {
+    host.ensureAuroraConsumer();
+  } else {
+    host.stopAuroraConsumer();
   }
   const { followedTime } = flags;
   if (followedTime !== undefined) {

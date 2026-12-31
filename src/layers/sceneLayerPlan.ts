@@ -187,6 +187,9 @@ export function resolveSceneOverlaySpec(
       },
     };
   }
+  if (s.kind === "dynamicScalarGrid") {
+    return { kind: "aurora", input: { sourceId: s.sourceId, zIndex, opacity } };
+  }
   if (s.kind === "derived") {
     return resolveDerivedOverlaySpec(s, { zIndex, opacity }, config);
   }

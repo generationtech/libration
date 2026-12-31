@@ -59,6 +59,7 @@ An ADR belongs here when a future developer could plausibly reconsider the decis
 | [0051](0051-presets-hold-parts-of-the-settings.md) | Presets hold parts of the settings | Accepted |
 | [0052](0052-clocks-at-sea-follow-the-date-line.md) | Clocks at sea follow the date line | Accepted |
 | [0053](0053-bundled-maps-of-earth.md) | Fixed maps of Earth are bundled as lines | Accepted |
+| [0054](0054-aurora-is-light-over-the-shaded-map.md) | Aurora is light over the shaded map, from a grid of numbers | Accepted |
 
 Format: `NNNN-short-title.md`, with Context, Decision, Consequences, and Status.
 

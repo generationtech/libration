@@ -63,7 +63,7 @@ export function DataTab({ initialTopic = DEFAULT_DATA_TOPIC, config, updateConfi
           Data
         </h2>
         <p className="config-section__hint">
-          Live clouds, earthquakes, and the ISS are turned on under Layers and are off by default. Each
+          Live clouds, the aurora, earthquakes, and the ISS are turned on under Layers and are off by default. Each
           is hidden when its source cannot be reached.
         </p>
         <ConfigStickyTopicNav topic={dataTopic} testId="data-topic-nav">

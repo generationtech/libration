@@ -237,6 +237,10 @@ export interface RenderRasterPatchItem {
   heightPx: number;
   /** Never written to once emitted: the executor keeps its canvas for as long as the array lives. */
   rgba: Uint8ClampedArray;
+  /** Opaque when left out. It replaces the opacity of the layer, so give both as one number. */
+  alpha?: number;
+  /** `screen` adds light to what is drawn already. Drawn over it when left out. */
+  blend?: "screen";
 }
 
 /**

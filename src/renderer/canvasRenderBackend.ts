@@ -38,6 +38,8 @@ import { isPlanetaryObjectsPayload } from "../layers/planetaryObjectsPayload";
 import { isMilkyWayPayload } from "../layers/milkyWayPayload";
 import { isEquirectRegionOverlayPayload } from "../layers/equirectRegionPayload";
 import { DEFAULT_BASE_MAP_PRESENTATION } from "../config/baseMapPresentation";
+import { isAuroraPayload } from "../layers/auroraPayload";
+import { buildAuroraRenderPlan } from "./renderPlan/auroraPlan";
 import { isEquirectangularRasterPayload } from "../layers/rasterPayload";
 import { resolveEmissiveCompositionAsset } from "../config/emissiveCompositionAssetResolve";
 import { getMoonlightPolicy } from "../core/moonlightPolicy";
@@ -332,10 +334,20 @@ export class CanvasRenderBackend implements RenderBackend {
     camera: SceneCamera,
     frame: SceneReferenceFrame,
   ): RenderPlan | null {
+    const { width: w, height: h } = viewport;
+    if (isAuroraPayload(layer.data)) {
+      return buildAuroraRenderPlan({
+        viewportWidthPx: w,
+        viewportHeightPx: h,
+        camera,
+        frame,
+        layerOpacity: layer.opacity,
+        payload: layer.data,
+      });
+    }
     if (!isEquirectangularRasterPayload(layer.data)) {
       return null;
     }
-    const { width: w, height: h } = viewport;
     return buildBaseRasterMapRenderPlan({
       src: this.generatedRasters.srcToDraw(layer.id, layer.data.src),
       // Tiles are drawn over the whole image, so on a see-through layer both would show.

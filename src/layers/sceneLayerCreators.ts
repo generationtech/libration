@@ -11,6 +11,7 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
+import { createAuroraLayer } from "./auroraLayer";
 import { createBaseMapLayer } from "./baseMapLayer";
 import { createCityPinsLayer } from "./cityPinsLayer";
 import { createDynamicEquirectRasterOverlayLayer } from "./dynamicEquirectRasterOverlayLayer";
@@ -67,6 +68,7 @@ const SCENE_LAYER_CREATORS = {
   staticEquirectRaster: createStaticEquirectRasterOverlayLayer,
   dynamicEquirectRaster: createDynamicEquirectRasterOverlayLayer,
   dynamicPointFeatures: createDynamicPointFeaturesOverlayLayer,
+  aurora: createAuroraLayer,
   dynamicTracks: createDynamicTracksOverlayLayer,
   solarShading: createSolarShadingLayer,
   latLonGrid: createLatLonGridLayer,

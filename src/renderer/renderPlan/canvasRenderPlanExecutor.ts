@@ -217,6 +217,12 @@ function drawRasterPatch(ctx: CanvasRenderingContext2D, item: RenderRasterPatchI
   ctx.save();
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
+  if (item.alpha !== undefined) {
+    ctx.globalAlpha = item.alpha;
+  }
+  if (item.blend !== undefined) {
+    ctx.globalCompositeOperation = item.blend;
+  }
   ctx.drawImage(canvas, 0, 0, w, h, x, y, destWidth, destHeight);
   ctx.restore();
 }

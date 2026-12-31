@@ -32,6 +32,8 @@ import {
   type EarthquakeProvenance,
   type IssConfigStatusHint,
 } from "../lifecycle";
+import { resolveAuroraStatus, type AuroraStatus } from "../lifecycle/auroraStatus";
+import { AURORA_FORECAST_SOURCE_ID } from "../lifecycle/dynamicScalarGridSourceCatalog";
 import type { TimeContext } from "../layers/types";
 import { NO_ARCHIVE_STATUSES, type ArchiveStatuses } from "./archiveStatus";
 
@@ -41,6 +43,8 @@ export type LiveDataStatus = {
   earthquakeProvenance: EarthquakeProvenance | null;
   cloudsHint: CloudsConfigStatusHint | null;
   cloudsProvenance: CloudsProvenance | null;
+  /** Null while the layer is off, and while another time is shown than the forecast is for. */
+  aurora: AuroraStatus | null;
   /** For the layers read from an archive because another time is shown. */
   archive: ArchiveStatuses;
 };
@@ -51,6 +55,7 @@ export const NO_LIVE_DATA_STATUS: LiveDataStatus = {
   earthquakeProvenance: null,
   cloudsHint: null,
   cloudsProvenance: null,
+  aurora: null,
   archive: NO_ARCHIVE_STATUSES,
 };
 
@@ -119,6 +124,14 @@ export function resolveLiveDataStatus(
     provenance: cloudsProvenance,
   });
 
+  const aurora = isSceneLayerEnabled(scene, "aurora")
+    ? resolveAuroraStatus(
+        data?.getPreparedScalarGrid(AURORA_FORECAST_SOURCE_ID) ?? null,
+        time.now,
+        lifecycleState(AURORA_FORECAST_SOURCE_ID),
+      )
+    : null;
+
   const archiveStatus = (sourceId: string) => data?.getArchiveStatus?.(sourceId) ?? null;
   const archive: ArchiveStatuses = {
     iss: archiveStatus(ISS_ORBITAL_TRACK_SOURCE_ID),
@@ -132,6 +145,7 @@ export function resolveLiveDataStatus(
     earthquakeProvenance,
     cloudsHint,
     cloudsProvenance,
+    aurora: liveEnough || aurora?.forecastTimeMs != null ? aurora : null,
     archive,
   };
 }
@@ -142,6 +156,7 @@ export function sameLiveDataStatus(a: LiveDataStatus, b: LiveDataStatus): boolea
     a.issHint === b.issHint &&
     a.earthquakeHint === b.earthquakeHint &&
     a.cloudsHint === b.cloudsHint &&
+    sameFields(a.aurora, b.aurora, ["hint", "forecastTimeMs"]) &&
     sameFields(a.archive, b.archive, ["iss", "earthquakes", "clouds"]) &&
     sameFields(a.earthquakeProvenance, b.earthquakeProvenance, [
       "origin",

@@ -88,7 +88,7 @@ There are **nine** primitive kinds:
 | `path2d` | Descriptor-backed or backend-native path |
 | `linearGradientRect` | Linear gradient fill in a rect |
 | `radialGradientFill` | Radial gradient fill |
-| `rasterPatch` | Direct RGBA pixel data (used by planetary illumination); uploaded once per `rgba` object, which must not be written to after it is emitted |
+| `rasterPatch` | Direct RGBA pixel data (used by planetary illumination); uploaded once per `rgba` object, which must not be written to after it is emitted. Optional `alpha` replaces the layer's opacity, and `blend: "screen"` adds light to what is under it |
 | `imageBlit` | A decoded image drawn into a destination rect, optionally with a CSS filter string |
 
 Draw order is **array order**. There is no z-sorting inside the executor and no compositor. Anything that needs to be beneath something else must be emitted earlier. Layer ordering is resolved upstream by the scene composition planner, which is why the executor can be this simple.

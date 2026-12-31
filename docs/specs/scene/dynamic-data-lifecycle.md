@@ -19,13 +19,14 @@ It is deliberately **source-agnostic and product-agnostic**. Weather is one cons
 
 ## Snapshot kinds
 
-A snapshot is an immutable, versioned unit of acquired data. Three kinds are defined and all three are accepted by the store, manager, and resolver (`src/lifecycle/dynamicSnapshotTypes.ts`, `dynamicSnapshotContracts.ts`):
+A snapshot is an immutable, versioned unit of acquired data. Four kinds are defined, and all are accepted by the store, manager, and resolver (`src/lifecycle/dynamicSnapshotTypes.ts`, `dynamicSnapshotContracts.ts`):
 
 | Kind | Payload | Spatial contract | Example consumers |
 |------|---------|------------------|-------------------|
 | `equirectRaster` | Full-world (or documented regional) equirectangular raster bytes | Prefer −180…+180° longitude, −90…+90° latitude; document any deviation | Cloud/IR mosaics, radar, smoke, AQI rasters |
 | `pointFeatures` | Time-valid point or small-geometry feature collection | Geographic coordinates in the feature payload | Earthquakes, volcanoes, lightning |
 | `tracks` | Time-tagged positions or trajectories | Geographic coordinates per sample | Satellites, aircraft, vessels |
+| `scalarGrid` | One byte for every whole degree | Rows from the north pole, each from 180° W eastward | Aurora forecast |
 
 ### Shared temporal metadata
 
@@ -85,7 +86,7 @@ Fixture bytes are application-local test and demo content and are described as s
 
 ## Materialization
 
-Acquired bytes are not consumed directly by layers. A **materializer** converts a snapshot into a prepared, synchronously readable view (`dynamicEquirectMaterializer.ts`, `dynamicPointFeaturesMaterializer.ts`, `dynamicTracksMaterializer.ts`, `dynamicCloudOpacityMaterializer.ts`). Clouds decodes PNG and applies provider display interpretation plus the shared cloud-confidence transfer during acquisition/materialization, outside the frame. The unused Model A cloud-opacity materializer is not armed in production.
+Acquired bytes are not consumed directly by layers. A **materializer** converts a snapshot into a prepared, synchronously readable view (`dynamicEquirectMaterializer.ts`, `dynamicPointFeaturesMaterializer.ts`, `dynamicTracksMaterializer.ts`, `dynamicScalarGridMaterializer.ts`, `dynamicCloudOpacityMaterializer.ts`). Clouds decodes PNG and applies provider display interpretation plus the shared cloud-confidence transfer during acquisition/materialization, outside the frame. The unused Model A cloud-opacity materializer is not armed in production.
 
 Layers read prepared views. If no prepared view exists for the current product instant, the layer contributes nothing.
 
@@ -101,11 +102,12 @@ Layers read prepared views. If no prepared view exists for the current product i
 
 ## Current consumers
 
-Four consumers are wired today. Clouds use a best-current GEO IR composition (GIBS GOES-East/West and Himawari Band13 independently, EUMETView Meteosat FES, EUMET geostationary ring as coverage backstop) with no production fixture fallback: first-ever failure is unavailable; a later failure may keep prior live sector rasters as stale while each component’s observation age is within its source-local stale band (GIBS GEO ≤ 4 h, MSG FES ≤ 2 h, EUMET ring ≤ 8 h). Earthquakes use live USGS `all_day.geojson` with no production fixture fallback: first-ever failure is unavailable; a later failure may keep a prior live snapshot as stale while snapshot age is ≤ 60 min. Local magnitude/age/label/type filters are presentation over that snapshot. ISS uses live CelesTrak TLE with no production fixture fallback: CelesTrak failure with no usable live TLE hides the overlay.
+Four layers are wired today. Clouds use a best-current GEO IR composition (GIBS GOES-East/West and Himawari Band13 independently, EUMETView Meteosat FES, EUMET geostationary ring as coverage backstop) with no production fixture fallback: first-ever failure is unavailable; a later failure may keep prior live sector rasters as stale while each component’s observation age is within its source-local stale band (GIBS GEO ≤ 4 h, MSG FES ≤ 2 h, EUMET ring ≤ 8 h). Earthquakes use live USGS `all_day.geojson` with no production fixture fallback: first-ever failure is unavailable; a later failure may keep a prior live snapshot as stale while snapshot age is ≤ 60 min. Local magnitude/age/label/type filters are presentation over that snapshot. ISS uses live CelesTrak TLE with no production fixture fallback: CelesTrak failure with no usable live TLE hides the overlay.
 
 | Scene / config surface | Durable `sourceId` | Kind | Live feed | Default refresh |
 |------------------------|--------------------|------|-----------|-----------------|
 | Layer `globalCloudsIr` (user-facing **Clouds**) | `global-clouds-ir-v1` | `equirectRaster` | Best-current GEO IR composite: GIBS GOES-East/West + Himawari Band13, EUMETView `msg_fes:ir108`, ring `mumi:worldcloudmap_ir108` backstop; explicit per-sector `TIME` | 8 min |
+| Layer `aurora` | `noaa-aurora-forecast-v1` | `scalarGrid` | NOAA SWPC `ovation_aurora_latest.json` | 10 min |
 | Layer `earthquakes` | `usgs-earthquakes-v1` | `pointFeatures` | USGS `all_day.geojson` | 5 min |
 | Layer `orbitalTracks` | `iss-orbital-track-v1` | `tracks` | CelesTrak GP TLE for CATNR 25544, propagated to a ground track via SGP4 | 2 h |
 

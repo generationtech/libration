@@ -462,6 +462,38 @@ describe("executeRenderPlanOnCanvas", () => {
     vi.unstubAllGlobals();
   });
 
+  it("draws a rasterPatch with its own opacity and blend, and as before without them", () => {
+    vi.stubGlobal("document", {
+      createElement: () => ({
+        getContext: () => ({
+          createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+          putImageData: vi.fn(),
+        }),
+      }),
+    });
+    const ctx = createMockCanvas2DContext();
+    ctx.globalAlpha = 0.9;
+    ctx.globalCompositeOperation = "source-over";
+    const drawn: unknown[] = [];
+    ctx.drawImage = vi.fn(() => drawn.push([ctx.globalAlpha, ctx.globalCompositeOperation]));
+    const patch = {
+      kind: "rasterPatch" as const,
+      x: 0,
+      y: 0,
+      destWidth: 8,
+      destHeight: 4,
+      widthPx: 2,
+      heightPx: 1,
+      rgba: new Uint8ClampedArray(8),
+    };
+    executeRenderPlanOnCanvas(ctx, { items: [patch, { ...patch, alpha: 0.5, blend: "screen" }] });
+    expect(drawn).toEqual([
+      [0.9, "source-over"],
+      [0.5, "screen"],
+    ]);
+    vi.unstubAllGlobals();
+  });
+
   it("draws rasterPatch via offscreen canvas putImageData and drawImage upscale", () => {
     const putImageData = vi.fn();
     const drawImage = vi.fn();

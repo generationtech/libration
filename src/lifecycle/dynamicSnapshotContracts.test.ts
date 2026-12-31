@@ -37,15 +37,17 @@ const BASE_META: DynamicSnapshotTemporalMeta = {
 };
 
 describe("dynamic snapshot kind / freshness enums", () => {
-  it("exposes all three Phase 10 snapshot kinds", () => {
+  it("exposes every snapshot kind", () => {
     expect([...DYNAMIC_SNAPSHOT_KINDS]).toEqual([
       "equirectRaster",
       "pointFeatures",
       "tracks",
+      "scalarGrid",
     ]);
     expect(isDynamicSnapshotKind("equirectRaster")).toBe(true);
     expect(isDynamicSnapshotKind("pointFeatures")).toBe(true);
     expect(isDynamicSnapshotKind("tracks")).toBe(true);
+    expect(isDynamicSnapshotKind("scalarGrid")).toBe(true);
     expect(isDynamicSnapshotKind("weather")).toBe(false);
     expect(isDynamicSnapshotKind(null)).toBe(false);
   });
