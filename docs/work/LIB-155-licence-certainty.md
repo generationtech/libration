@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | ID | LIB-155 |
-| Status | active |
+| Status | complete |
 | Created | 2026-12-31 |
 
 ## Objective
@@ -47,3 +47,32 @@ The owner wants Libration to comply fully with every licence it depends on, and 
 ## Completion record
 
 _Not yet complete._
+
+## Completion record
+
+**Delivered**
+
+- `src/licensing/register.ts` with author, licence, source, and changes for every asset file, dataset, font, and live source by others; tests that compare it with the files, the fonts' own data, and the live hosts; a build that stops at a package without an allowed licence and writes `THIRD_PARTY_NOTICES.txt` and `LICENSE.txt`.
+- Replaced: five fonts, the fallback map, and the desktop icons.
+- Config → Extras: the original Computer, Flip Clock, and Kremlin fonts in one step (also from a zip file), and the data providers, moved from Data. Config → About (ⓘ): licence, source code, notices, and all credits. The welcome names the main sources and opens it.
+- CelesTrak is asked at most once in two hours, also across reloads.
+- ADR 0059, the terms of the live sources in `HOSTING.md`, `VITE_SOURCE_URL` for changed versions, new README pictures, and a credit for the old ones.
+
+**Verified**
+
+- Whole gate on the final code: type-check, build, 3720 tests, 46/46 baselines (all updated earlier in this item: the new Zeroes One digits are a pixel shorter, which moves the map by a pixel), frame budget 5/5. Only documents, pictures, and a build argument in the container recipe changed after it.
+- In headless Chromium on the public server with the three real original fonts: they replace the stand-ins at once, survive a reload, can be removed, and are not in the settings; the credits open from the welcome; the console is clean. With the ISS on, CelesTrak was asked once, and not again after a reload.
+- The container image serves the notices and the licence. Built with `VITE_SOURCE_URL`, it links to that address and no longer to ours.
+- `npm audit --omit=dev`: no vulnerabilities.
+
+**Not verified**
+
+- The wording of the Smithsonian's terms for volcano data (the site refuses automated reading), and any terms of wheretheiss.at (none found).
+- That the old map is the one by Daniel R. Strebe: the match is by comparison.
+- The desktop shell was not built. Dropping a file with a mouse was not tried; choosing files was.
+- Nothing here is a lawyer's opinion.
+
+**Found, not done**
+
+- The git history, `main`, and `cursor-era` still hold the replaced files. Removing them rewrites published history: the owner's decision.
+- A desktop release also needs the notices of its Rust packages.

@@ -1,18 +1,18 @@
 # Development state
 
-Updated: 2026-12-30
-Status: ACTIVE
+Updated: 2026-12-31
+Status: IDLE
 
 ## Active work item
 
-[LIB-155](work/LIB-155-licence-certainty.md) — Licence certainty: a checked register, replacements, licence texts, and one page for extras.
+None.
 
 ## Queue
 
 Candidates, not yet written up:
 
-- Before a public site: replace the five hour marker fonts without a clear licence, once the owner has decided, and add an About page with sources, licences, and a link to the source code (LIB-154, [`HOSTING.md`](HOSTING.md#before-you-open-it)).
-- Read the terms of every live source with a mass audience in mind (LIB-154).
+- Notices for the Rust packages of the desktop shell, before any desktop release (LIB-155).
+- Live world view of aircraft with the user's own free OpenSky account, once the owner has agreed to it (LIB-153).
 - Keep the names of different map layers clear of each other when several are on (LIB-143); straits and cities, and volcanoes and earthquakes, are the worst now (LIB-149, LIB-152).
 - Say "tomorrow" by local date in eclipse and Milky Way lines (LIB-131).
 - Show some planets when the Planets layer is switched on and none is chosen (LIB-133).
@@ -25,11 +25,13 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-154](work/LIB-154-public-server.md) — A server fit for the public: keys stay in each visitor’s browser, limits per visitor, a production server and its container image, and a hosting guide.
+[LIB-155](work/LIB-155-licence-certainty.md) — Licence certainty: one checked register, replacements for what we may not pass on, credits and licence texts in the app, and Extras for what people add themselves.
 
-Previous: [LIB-153](work/LIB-153-live-flight.md) — One live flight by its number: a relay on the user's computer, adsb.lol without an account, a Flights panel, the track on the map, and following it.
+Previous: [LIB-154](work/LIB-154-public-server.md) — A server fit for the public: keys stay in each visitor’s browser, limits per visitor, a production server and its container image, and a hosting guide.
 
-Before that: [LIB-152](work/LIB-152-volcanoes.md) — volcanoes: those NASA lists as erupting, now and back to 1980, off by default
+Before that: [LIB-153](work/LIB-153-live-flight.md) — One live flight by its number: a relay on the user's computer, adsb.lol without an account, a Flights panel, the track on the map, and following it.
+
+Then: [LIB-152](work/LIB-152-volcanoes.md) — volcanoes: those NASA lists as erupting, now and back to 1980, off by default
 
 Then: [LIB-151](work/LIB-151-rain-and-snow.md) — rain and snow: NASA half-hourly satellite images in this map’s own colors, now and back to 1998, off by default
 
@@ -43,8 +45,6 @@ Then: [LIB-147](work/LIB-147-opposite-points.md) — Opposite points: an optiona
 
 Then: [LIB-146](work/LIB-146-own-routes.md) — Own routes: Config → Pins → Routes joins pins by the shortest way, drawn with their names and lengths.
 
-Then: [LIB-145](work/LIB-145-pins-from-the-map.md) — Pins from the map. The card of a clicked place names the city there, or how far away the nearest is, and its Add pin button puts a pin there.
-
 ## Blockers
 
 None.
@@ -55,6 +55,7 @@ None.
 
 ## Waiting on the human
 
-- **Going public** ([`HOSTING.md`](HOSTING.md)). Whether to replace five fonts whose licence is missing or says all rights reserved; they are also in the public repository. Where to host, under what domain. Writing to adsb.lol.
+- **Going public** ([`HOSTING.md`](HOSTING.md)). Where to host, under what domain. Writing to adsb.lol.
+- **Old files in the published history.** The git history, `main`, and `cursor-era` still hold the replaced fonts, map, and icons (LIB-155). Taking them out means rewriting published history.
 - **Firewall.** `ufw` is active on the development host; if the LAN URL does not load, opening ports 1420 and 4173 needs root.
 - **2.0.0 release.** Tag `v2.0.0` is on the remote (checked 2026-12-29); `main` is 15 commits ahead of it. Whether a GitHub Release was published was not checked.
