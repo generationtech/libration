@@ -42,6 +42,7 @@ Then, for implementation, [`ARCHITECTURE.md`](ARCHITECTURE.md) and [`docs/IMPLEM
 | Configuration, persistence, Config panel | `impl/configuration-and-ui.md` |
 | Time or display modes | `impl/time.md`; ADRs 0004, 0013 |
 | Dynamic data | `impl/dynamic-data.md`; `docs/specs/scene/dynamic-data-lifecycle.md`; ADRs 0005, 0013 |
+| Adding anything others made: asset, font, package, live source | ADR 0059; its entry in `src/licensing/register.ts` goes in the same change |
 | Anything that can change pixels | [`docs/VISUAL_VERIFICATION.md`](docs/VISUAL_VERIFICATION.md), then the one checklist it lists for the feature |
 
 Read the source before editing it. Documentation describes the system; the source is the system. When they disagree, the source is right and the document gets fixed in the same change.

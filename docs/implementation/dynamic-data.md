@@ -22,7 +22,7 @@ Four live feeds are wired, each classified `timePolicy: "wallClockCurrent"` unde
 |--------------------|------|--------------------------------------|
 | `global-clouds-ir-v1` | Best-current GEO IR composite: GIBS GOES-East/West + Himawari Band13, EUMETView `msg_fes:ir108`, EUMET ring `mumi:worldcloudmap_ir108` backstop (explicit per-sector `TIME`) | The same servers asked for an earlier `TIME`; see [Other times](#other-times) |
 | `usgs-earthquakes-v1` | USGS `all_day.geojson` | Read from the USGS catalogue (`fdsnws/event/1/query`); see [Other times](#other-times) |
-| `iss-orbital-track-v1` | CelesTrak GP TLE (CATNR 25544) primary, Where the ISS at TLE secondary; SGP4 via `satellite.js` | Elements of that time from Where the ISS at (`tles?timestamp=`); see [Other times](#other-times) |
+| `iss-orbital-track-v1` | CelesTrak GP TLE (CATNR 25544) primary, Where the ISS at TLE secondary; SGP4 via `satellite.js`. `celestrakFetch.ts` asks CelesTrak at most once in two hours, also across reloads and after a failure, as its usage policy wants | Elements of that time from Where the ISS at (`tles?timestamp=`); see [Other times](#other-times) |
 
 Physical cloud illumination participation is **off** for Clouds v3. Enabling the Clouds overlay arms acquisition; a stored `cloudParticipation` mode does not. The overlay factory forces `cloudParticipationMode: "off"`.
 

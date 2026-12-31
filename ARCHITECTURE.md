@@ -343,6 +343,8 @@ Libration's application architecture is currently **browser-first**: React, Type
 
 One feature needs more than a page: live flights are asked for by a **relay** that runs wherever the app is served from, at home or in public (`tools/relay/`, [ADR 0056](docs/decisions/0056-a-relay-on-the-users-computer.md), [ADR 0058](docs/decisions/0058-the-public-server-keeps-nothing.md)). It offers named questions rather than a proxy, stores nothing, and shares a format with the page that names no provider. A user's key stays in their browser, where the page cannot read it. Nothing else may depend on the relay: without one the app only lacks flights.
 
+Everything made by others is in one register that the gate checks, and what may not be passed on is added by each person in their own browser ([ADR 0059](docs/decisions/0059-every-third-party-thing-is-in-one-register.md)).
+
 This is a description of the current architecture, not a commitment about the future. Whether the shell becomes load-bearing is an open product question. Nothing in this document should be read as deprecating desktop packaging.
 
 See [ADR 0006](docs/decisions/0006-browser-first-spa-with-non-load-bearing-tauri-shell.md) and [`docs/implementation/platform-and-startup.md`](docs/implementation/platform-and-startup.md#application-and-platform-model).

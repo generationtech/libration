@@ -84,7 +84,7 @@ Scenario `live-flight` has a recorded track. Live, with `./dev up` or `./dev pre
 3. Follow keeps it in the middle, and Target names it. Stop following, or Remove, gives the map back.
 4. Enter `XX 9999`: "Nobody hears this flight now." Enter `???`: "This is not a flight number."
 5. Hide the page, or show another day: no more requests to `/relay/`.
-6. Config → Data → Data providers: save a key, and it says so; the field is empty and shows "A key is set". The key is in neither `localStorage`, `document.cookie`, nor an exported settings file. Remove key takes it away.
+6. Config → Extras: save a key, and it says so; the field is empty and shows "A key is set". The key is in neither `localStorage`, `document.cookie`, nor an exported settings file. Remove key takes it away.
 7. Serve `dist/` with a plain file server: the panel says that flights need the app's own server.
 8. `./dev site`, then http://localhost:8080: the panel counts from 25 lookups, not 500. With every live layer on, the browser console has no message about the content security policy.
 

@@ -52,9 +52,22 @@ To update, build again and replace the container. There is nothing to back up.
 
 ## Before you open it
 
-- **Five fonts for the hour markers may not be ours to hand out**: Computer ("© 1994 Miles Inc. All rights reserved"), Flip Clock ("All Rights Reserved"), Kremlin (Vic Fieger, no licence in the file), Zeroes One, and Zeroes Two (Typodermic, whose licence is not included). Replace or remove them, or get permission. The others are under the SIL Open Font License.
-- **The app has no page that names its sources and licences** or links to its source code. The README does; visitors of a website do not see it.
+- **If you changed the code, say where yours is.** The AGPL gives every visitor a right to the source code of what they use. The app links to it under About; build with `--build-arg VITE_SOURCE_URL=https://…` to make that your copy. Unchanged, it links to ours, and that is enough.
 - Ask adsb.lol, as below, and write a privacy notice.
+- If you give the container image itself to others, it also holds Node.js and parts of Debian, whose licences are inside it under `/usr/local/LICENSE` and `/usr/share/doc`. Running it for visitors is not giving it to them.
+
+## The terms of the live sources
+
+Checked on 2026-12-31. Careful reading, not legal advice; the app credits each under About.
+
+| Source | What it allows | What we do about it |
+|--------|----------------|---------------------|
+| NASA (clouds, rain), NOAA (aurora, clouds), USGS (earthquakes) | Free use, with credit asked for | Credited |
+| EUMETSAT (clouds) | CC BY 4.0. Its world picture also has images from NOAA and Japan's JMA | Credited |
+| NASA EONET (volcanoes) | NASA's list is free. It gathers from the Smithsonian's Global Volcanism Program, whose own site seems to limit use to what is not commercial; we could not confirm the exact wording | Credited. A site that earns money should ask them |
+| CelesTrak (space station) | Free, but not more than one request in two hours | The app keeps to it |
+| wheretheiss.at (space station, second choice) | No terms found | Asked rarely. The space station's orbit is itself public |
+| adsb.lol (flights) | ODbL: free, with credit and the same licence for databases made from it | Credited where flights show. See below |
 
 ## Flights
 

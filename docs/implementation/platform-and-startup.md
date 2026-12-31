@@ -58,6 +58,10 @@ The npm package name is `libration`. `index.html` and `tauri.conf.json` (`produc
 
 The application is usable with no network. All base-map rasters, and the emissive night-lights raster are bundled and served from `public/`; the typefaces are bundled from `src/assets/fonts/`. Clouds, earthquakes, and ISS hide when their live sources are unavailable; they never present fixture data as live. DEV `?scenario=clouds` may paint a labeled fixture. Nothing in the render path requires the network.
 
+## Licences in the build
+
+`tools/licensing/noticesPlugin.ts` runs in every build. It looks at which packages the bundle really holds, stops the build when one has a licence off the allowed list or no licence text, and writes `THIRD_PARTY_NOTICES.txt` and `LICENSE.txt` beside `index.html`. The development server answers for both too. `register.test.ts` compares the register with the files, the fonts' own names and licences, and the live hosts in the code. `VITE_SOURCE_URL` at build time says where the source code of a changed version is.
+
 ## Startup
 
 `index.html` loads `src/main.tsx`, which mounts `<App />` into `#root`.
