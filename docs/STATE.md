@@ -1,11 +1,11 @@
 # Development state
 
 Updated: 2026-12-30
-Status: IDLE
+Status: ACTIVE
 
 ## Active work item
 
-None.
+[LIB-153](work/LIB-153-live-flight.md) — one live flight by its number, without an account. Next: the relay (`tools/relay/`), then the panel, the layer, and the provider list.
 
 ## Queue
 

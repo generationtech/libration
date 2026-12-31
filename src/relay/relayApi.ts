@@ -1,0 +1,106 @@
+/*
+ * Libration
+ * Copyright (C) 2026 Ken McDonald
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published
+ * by the Free Software Foundation, version 3.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
+/**
+ * What the page and the relay say to each other (ADR 0056). Nothing here names what one provider
+ * calls things, and nothing here can carry a key back to the page.
+ */
+
+export const RELAY_PATH = "/relay";
+/** Every request carries it. A page of another origin cannot add it without asking, and is refused. */
+export const RELAY_HEADER = "x-libration";
+/** In every answer, so that a server without a relay is not mistaken for one. */
+export const RELAY_VERSION = 1;
+
+export const FLIGHT_PROVIDER_IDS = ["adsbLol"] as const;
+export type FlightProviderId = (typeof FLIGHT_PROVIDER_IDS)[number];
+
+export type RelayProviderStatus = {
+  readonly id: FlightProviderId;
+  readonly hasKey: boolean;
+};
+
+export type RelayStatus = { readonly providers: readonly RelayProviderStatus[] };
+
+/** Where an aircraft was when it was heard. */
+export type FlightPoint = {
+  readonly atMs: number;
+  readonly lonDeg: number;
+  readonly latDeg: number;
+  readonly onGround: boolean;
+  readonly altitudeFt: number | null;
+};
+
+export type FlightFix = FlightPoint & {
+  readonly speedKt: number | null;
+  /** The way it moves over the ground, clockwise from north. */
+  readonly headingDeg: number | null;
+  readonly climbFtMin: number | null;
+};
+
+export type RelayFlight = {
+  /** The aircraft's own address: six hex digits, the same for its whole life. */
+  readonly aircraft: string;
+  readonly callSign: string;
+  readonly registration: string | null;
+  readonly typeCode: string | null;
+  /** Null when the aircraft is heard but does not say where it is. */
+  readonly fix: FlightFix | null;
+};
+
+/** What is left of the provider's daily allowance. */
+export type RelayQuota = {
+  readonly left: number;
+  readonly limit: number;
+  readonly resetsAtMs: number | null;
+};
+
+export type RelayFlightAnswer = {
+  readonly provider: FlightProviderId;
+  /** Null when no receiver hears a flight with this call sign. */
+  readonly flight: RelayFlight | null;
+  readonly quota: RelayQuota | null;
+};
+
+export type RelayTrackAnswer = {
+  readonly provider: FlightProviderId;
+  readonly typeName: string | null;
+  /** The current leg, oldest first; from the runway when the take-off was heard. */
+  readonly points: readonly FlightPoint[];
+  readonly quota: RelayQuota | null;
+};
+
+export type RelayProblemCode =
+  | "badRequest"
+  | "forbidden"
+  | "notFound"
+  /** The day's allowance is used up. */
+  | "quota"
+  | "keyRefused"
+  | "unreachable"
+  /** The keys could not be read or written. */
+  | "storage";
+
+export type RelayProblem = {
+  readonly code: RelayProblemCode;
+  readonly provider?: FlightProviderId;
+  readonly retryAtMs?: number;
+};
+
+export const CALL_SIGN_PATTERN = /^[A-Z0-9]{2,8}$/;
+export const AIRCRAFT_PATTERN = /^[0-9a-f]{6}$/;
+/** Printable, without spaces: anything else is a slip of the clipboard, or an attempt at a second header. */
+export const API_KEY_PATTERN = /^[\x21-\x7e]{8,256}$/;
+
+export function isFlightProviderId(value: unknown): value is FlightProviderId {
+  return (FLIGHT_PROVIDER_IDS as readonly unknown[]).includes(value);
+}

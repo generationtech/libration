@@ -91,7 +91,13 @@ serve() {
   local tag; tag="$(ensure_image)"
   local -a args; mapfile -t args < <(common_args)
   podman rm -f "$name" >/dev/null 2>&1 || true
+  # The keys a user has with data providers. Only the servers get them, never a test or a capture.
+  local config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/libration"
+  mkdir -p "$config_dir"
+  chmod 700 "$config_dir"
   podman run -d --name "$name" "${args[@]}" \
+    -v "$config_dir:/config" \
+    -e LIBRATION_CONFIG_DIR=/config \
     -p "${BIND_ADDR}:${port}:${port}" \
     -e "__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=$(hostname)" \
     "$tag" "$@" >/dev/null
