@@ -212,6 +212,7 @@ Checked on 2026-12-30; waits for the owner's word on the source and the relay.
 - **Flight numbers** are not sent, only call signs. BA117 is BAW117, but some call signs end in letters and have no flight number in them: 7% of airline flights at that moment, 31% in Europe.
 - **From and to:** adsb.lol's route service did not answer. adsbdb answers browsers, but its route data may not be copied or published without permission. The start of the track gives the departure airport.
 - **Past times:** adsb.lol has whole days as downloads; nothing suited to this map.
+- **Accounts** (owner, 2026-12-30: the app is meant for a mass audience one day; the public must never use the owner's account, but their own, or paid premium access). An account does not lift the browser rule: OpenSky answers other sites' sign-in, but not their data requests, so the relay is needed either way. A user's key belongs to the relay on that user's machine, never in the saved configuration, the settings file, or the web build. For a public website, the relay would be a hosted service with one feed for all users, whose license must allow passing it on.
 
 ### Fixed overlays
 
