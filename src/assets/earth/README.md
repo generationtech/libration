@@ -73,3 +73,17 @@ A strait that the grid closes sends a lane the long way round. After a change of
 ```bash
 ./dev npm run earth:lanes -- path/to/ne_10m_land.geojson
 ```
+
+## `flight-routes.bin`
+
+| | |
+|---|---|
+| Source | The file of origin-destination pairs of R. Teoh, Z. Engberg, M. Shapiro, L. Dray, and M. Stettler, "The high-resolution Global Aviation emissions Inventory based on ADS-B (GAIA) for 2019 - 2021: Origin-destination statistics", version 1.0.0, 2023, [doi:10.5281/zenodo.8369564](https://doi.org/10.5281/zenodo.8369564). Places and cities of airports from `airports.csv` of [OurAirports](https://ourairports.com/data/), December 2026 |
+| SHA-256 | Pairs `824ec12140bf2a26edcd03cfc78c5747743c7e9308e9410888b8c9fc6356f169`, airports `23576b3d9fd9b5de36615d2e9f59ffeeeadf98846a4f3a6327134a654c9c391f` |
+| Licence | Pairs [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): credit the authors; the layer draws it on the map. Airports are in the public domain |
+
+The source has the pairs of airports with 50 flights or more in 2019, and not how many each had. So the file has 180 airports, those with the most routes to others, where an airport near a better one counts for less, and one within 80 km of a better one is left out. Without that, nearly all would be in Europe, North America, and China. It has every pair among them as its two ends, of the kind `few`, `normal`, or `many` by the lower placed of the two. The lines on the map are the shortest ways, not the tracks flown, and some routes have since begun or ended. Names are of the city that an airport serves, some of them ours (`tools/earth/flightRoutesCities.ts`).
+
+```bash
+./dev npm run earth:flights -- path/to/pairs.csv path/to/airports.csv
+```

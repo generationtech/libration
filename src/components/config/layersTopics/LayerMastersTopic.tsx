@@ -66,7 +66,7 @@ const LAYER_GROUPS: readonly { title: string; keys: readonly SceneContentId[] }[
     ],
   },
   { title: "Planets and stars", keys: ["planetaryObjects", "milkyWay"] },
-  { title: "Places and routes", keys: ["cityPins", "cityLabels", "routes", "opposites", "shippingLanes"] },
+  { title: "Places and routes", keys: ["cityPins", "cityLabels", "routes", "opposites", "shippingLanes", "flightRoutes"] },
   { title: "Earth", keys: ["climateBands", "oceanCurrents", "tectonicPlates", "countryBorders"] },
   { title: "Time", keys: ["timeZones", "civilDates", "solarMeridians"] },
   { title: "Live data", keys: ["globalCloudsIr", "earthquakes", "orbitalTracks"] },
@@ -95,6 +95,7 @@ const LAYER_LABELS: Record<SceneContentId, string> = {
   routes: "Your routes",
   opposites: "Opposite points",
   shippingLanes: "Shipping lanes",
+  flightRoutes: "Flight routes",
   timeZones: "Time zones",
   civilDates: "Dates",
   solarMeridians: "Solar noon and midnight",
@@ -125,6 +126,8 @@ const LAYER_TITLES: Partial<Record<SceneContentId, string>> = {
     "The places straight through the Earth from your pins.",
   shippingLanes:
     "The shortest ways by sea between large ports, wider where more of them meet. Not where ships are now.",
+  flightRoutes:
+    "The shortest ways between cities that had flights between them in 2019. Not where aircraft are now.",
   timeZones: "Lines where clocks change at the time shown, and what they are set to.",
   civilDates: "The date line, where it is midnight by the clock, and the date on each side.",
   solarMeridians:

@@ -1,20 +1,20 @@
 # Development state
 
 Updated: 2026-12-30
-Status: ACTIVE
+Status: IDLE
 
 ## Active work item
 
-[LIB-149](work/LIB-149-flight-routes.md) — flight routes. Status: ACTIVE. Next action: write the tool that packs the GAIA pairs of 2019 with airport positions.
+None.
 
 ## Queue
 
 Candidates, not yet written up:
 
-- Keep the names of different map layers clear of each other when several are on (LIB-143).
+- Keep the names of different map layers clear of each other when several are on (LIB-143); straits and cities are the worst now (LIB-149).
 - Say "tomorrow" by local date in eclipse and Milky Way lines (LIB-131).
 - Show some planets when the Planets layer is switched on and none is chosen (LIB-133).
-- A test in `lunarEclipseVisibilityFootprint.test.ts` limits wall time to 200 ms and can fail on a busy machine (LIB-135).
+- A test in `lunarEclipseVisibilityFootprint.test.ts` limits wall time to 200 ms and can fail on a busy machine (LIB-135). So can the cache test in `milkyWayEventLabel.test.ts`, which compares two times of a few milliseconds (LIB-149).
 - Make the hour marker size setting even across its range (LIB-126).
 - Smoother accelerated playback: about 27 ms of work a frame, 53 during a solar eclipse (LIB-106).
 - happy-dom 21, to clear the one remaining dev-toolchain audit advisory.
@@ -23,11 +23,13 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-148](work/LIB-148-shipping-lanes.md) — shipping lanes: shortest ways by sea between 42 ports, computed from public-domain coasts
+[LIB-149](work/LIB-149-flight-routes.md) — flight routes of 2019 between up to 180 airports, from GAIA (CC BY 4.0)
 
-Previous: [LIB-147](work/LIB-147-opposite-points.md) — Opposite points: an optional layer with a ring at the place straight through the Earth from each pin.
+Previous: [LIB-148](work/LIB-148-shipping-lanes.md) — shipping lanes: shortest ways by sea between 42 ports, computed from public-domain coasts
 
-Before that: [LIB-146](work/LIB-146-own-routes.md) — Own routes: Config → Pins → Routes joins pins by the shortest way, drawn with their names and lengths.
+Before that: [LIB-147](work/LIB-147-opposite-points.md) — Opposite points: an optional layer with a ring at the place straight through the Earth from each pin.
+
+Then: [LIB-146](work/LIB-146-own-routes.md) — Own routes: Config → Pins → Routes joins pins by the shortest way, drawn with their names and lengths.
 
 Then: [LIB-145](work/LIB-145-pins-from-the-map.md) — Pins from the map. The card of a clicked place names the city there, or how far away the nearest is, and its Add pin button puts a pin there.
 
@@ -40,8 +42,6 @@ Then: [LIB-142](work/LIB-142-tectonic-plates.md) — the map can show the tecton
 Then: [LIB-141](work/LIB-141-climate-bands.md) — the map can show the tropical, temperate, and polar bands
 
 Then: [LIB-140](work/LIB-140-country-borders.md) — the map can show country borders, dashed where they are disputed
-
-Then: [LIB-139](work/LIB-139-solar-noon-and-midnight.md) — the map can show where it is noon and midnight by the Sun; the Time layers are complete
 
 ## Blockers
 

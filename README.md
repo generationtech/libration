@@ -60,6 +60,7 @@ Tests are colocated with the modules they cover. Because rendering intent is a d
 ./dev npm run timezones:prep -- <release> <file>  # rebuild the time zone grid
 ./dev npm run earth:borders -- <file>  # rebuild the country borders
 ./dev npm run earth:cities -- <file>  # rebuild the city names
+./dev npm run earth:flights -- <pairs> <airports>  # rebuild the flight routes
 ./dev npm run earth:lanes -- <file>  # rebuild the shipping lanes
 ./dev npm run earth:plates -- <steps> <plates>  # rebuild the tectonic plates
 ./dev npm run earth:currents -- <folder>  # rebuild the ocean currents
@@ -93,6 +94,6 @@ Libration is licensed under the **GNU Affero General Public License v3.0**.
 
 The AGPL preserves the freedom to inspect, study, modify, share, and benefit from improvements to the software, including when the software is used over a network.
 
-The time zone boundaries in [`src/assets/timezones/`](src/assets/timezones/README.md) are © OpenStreetMap contributors, under the Open Database License (ODbL). The tectonic plates are by Hugo Ahlenius, Nordpil, and Peter Bird, under the Open Data Commons Attribution License (ODC-By). The ocean currents are made from the drifter climatology of the NOAA Global Drifter Program, under the Creative Commons Attribution 4.0 License (CC BY). Sources and licences of the other maps of Earth are in [`src/assets/earth/`](src/assets/earth/README.md).
+The time zone boundaries in [`src/assets/timezones/`](src/assets/timezones/README.md) are © OpenStreetMap contributors, under the Open Database License (ODbL). The tectonic plates are by Hugo Ahlenius, Nordpil, and Peter Bird, under the Open Data Commons Attribution License (ODC-By). The ocean currents are made from the drifter climatology of the NOAA Global Drifter Program, under the Creative Commons Attribution 4.0 License (CC BY). The flight routes are made from the origin-destination statistics of the GAIA aviation inventory by Roger Teoh, Zebediah Engberg, Marc Shapiro, Lynnette Dray, and Marc Stettler, under the same license. Sources and licences of the other maps of Earth are in [`src/assets/earth/`](src/assets/earth/README.md).
 
 Libration is independently developed and is not affiliated with any existing commercial time-map product.

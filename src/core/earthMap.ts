@@ -30,6 +30,7 @@ export const EARTH_MAP_IDS = [
   "countryBorders",
   "cityLabels",
   "shippingLanes",
+  "flightRoutes",
 ] as const;
 export type EarthMapId = (typeof EARTH_MAP_IDS)[number];
 

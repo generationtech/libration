@@ -146,6 +146,15 @@ Scenario `shipping-lanes`; switch it on under Config → Layers → Show or hide
 - Ports have names from closer in, and names keep clear of each other and of pins.
 - Check the Strait of Gibraltar, the Aegean, Sunda, and the River Plate up close.
 
+## Flight routes (LIB-149)
+
+Scenario `flight-routes`; switch it on under Config → Layers → Show or hide.
+
+- Coasts and names can be read under the routes, over Europe too, and with "How many flight routes" at Many.
+- The credit is at the top right, under those of other maps when they are on, and stays when names are off.
+- Routes between Asia and America leave one edge of the map and come in at the other at the same latitude.
+- More cities have names from closer in. With city labels on, no city is named twice.
+
 ## Climate bands (LIB-141)
 
 Scenario `climate-bands`; switch it on under Config → Layers → Show or hide.

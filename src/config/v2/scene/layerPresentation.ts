@@ -81,6 +81,10 @@ import {
   normalizeShippingLanesPresentation,
 } from "../../../core/shippingLanesPresentation";
 import {
+  type FlightRoutesPresentation,
+  normalizeFlightRoutesPresentation,
+} from "../../../core/flightRoutesPresentation";
+import {
   type TimeZonesPresentation,
   normalizeTimeZonesPresentation,
 } from "../../../core/timeZonesPresentation";
@@ -541,6 +545,21 @@ export function applyShippingLanesPresentationToScene(
     ...patch,
   });
   return mergeLayerParameters(scene, "shippingLanes", "derived", { ...next });
+}
+
+export function flightRoutesPresentationFromScene(scene: SceneConfig): FlightRoutesPresentation {
+  return normalizeFlightRoutesPresentation(layerParameters(scene, "flightRoutes", "derived"));
+}
+
+export function applyFlightRoutesPresentationToScene(
+  scene: SceneConfig,
+  patch: { [K in keyof FlightRoutesPresentation]?: unknown },
+): SceneConfig {
+  const next = normalizeFlightRoutesPresentation({
+    ...flightRoutesPresentationFromScene(scene),
+    ...patch,
+  });
+  return mergeLayerParameters(scene, "flightRoutes", "derived", { ...next });
 }
 
 export function lunarHorizonPresentationFromScene(scene: SceneConfig): LunarHorizonPresentation {

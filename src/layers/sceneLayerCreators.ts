@@ -30,6 +30,7 @@ import { createCityLabelsLayer } from "./cityLabelsLayer";
 import { createRoutesLayer } from "./routesLayer";
 import { createOppositesLayer } from "./oppositesLayer";
 import { createShippingLanesLayer } from "./shippingLanesLayer";
+import { createFlightRoutesLayer } from "./flightRoutesLayer";
 import { createTimeZonesLayer } from "./timeZonesLayer";
 import { createLunarLocusLayer } from "./lunarLocusLayer";
 import { createMilkyWayLayer } from "./milkyWayLayer";
@@ -89,6 +90,7 @@ const SCENE_LAYER_CREATORS = {
   routes: createRoutesLayer,
   opposites: createOppositesLayer,
   shippingLanes: createShippingLanesLayer,
+  flightRoutes: createFlightRoutesLayer,
   timeZones: createTimeZonesLayer,
   civilDates: createCivilDatesLayer,
   solarMeridians: createSolarMeridiansLayer,

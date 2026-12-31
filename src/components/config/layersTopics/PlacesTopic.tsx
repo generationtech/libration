@@ -14,10 +14,12 @@
 import type { ReactElement } from "react";
 import {
   applyCityLabelsPresentationToScene,
+  applyFlightRoutesPresentationToScene,
   applyOppositesPresentationToScene,
   applyRoutesPresentationToScene,
   applyShippingLanesPresentationToScene,
   cityLabelsPresentationFromScene,
+  flightRoutesPresentationFromScene,
   oppositesPresentationFromScene,
   routesPresentationFromScene,
   shippingLanesPresentationFromScene,
@@ -28,6 +30,7 @@ import {
   CITY_LABELS_DENSITY_IDS,
   CITY_LABELS_SIZE_IDS,
 } from "../../../core/cityLabelsPresentation";
+import { FLIGHT_ROUTES_DENSITY_IDS } from "../../../core/flightRoutes";
 import {
   ConfigCheckboxRow,
   ConfigColorRow,
@@ -41,6 +44,7 @@ export function PlacesTopic(props: { scene: SceneConfig; edit?: EditScene }): Re
   const routes = routesPresentationFromScene(scene);
   const opposites = oppositesPresentationFromScene(scene);
   const lanes = shippingLanesPresentationFromScene(scene);
+  const flights = flightRoutesPresentationFromScene(scene);
   const cities = cityLabelsPresentationFromScene(scene);
   return (
     <>
@@ -132,6 +136,41 @@ export function PlacesTopic(props: { scene: SceneConfig; edit?: EditScene }): Re
         onChange={
           edit &&
           ((showNames) => edit((s) => applyShippingLanesPresentationToScene(s, { showNames })))
+        }
+      />
+      <ConfigColorRow
+        label="Flight route color"
+        value={flights.strokeColor}
+        onChange={
+          edit &&
+          ((strokeColor) => edit((s) => applyFlightRoutesPresentationToScene(s, { strokeColor })))
+        }
+      />
+      <ConfigSelectRow
+        label="Flight route thickness"
+        value={flights.strokeThickness}
+        options={capitalizedOptions(ASTRONOMY_PATH_THICKNESS_IDS)}
+        onChange={
+          edit &&
+          ((strokeThickness) =>
+            edit((s) => applyFlightRoutesPresentationToScene(s, { strokeThickness })))
+        }
+      />
+      <ConfigSelectRow
+        label="How many flight routes"
+        value={flights.density}
+        options={capitalizedOptions(FLIGHT_ROUTES_DENSITY_IDS)}
+        onChange={
+          edit && ((density) => edit((s) => applyFlightRoutesPresentationToScene(s, { density })))
+        }
+      />
+      <ConfigCheckboxRow
+        label="Airport city names"
+        title="Left to the city labels while those are on."
+        checked={flights.showNames}
+        onChange={
+          edit &&
+          ((showNames) => edit((s) => applyFlightRoutesPresentationToScene(s, { showNames })))
         }
       />
     </>

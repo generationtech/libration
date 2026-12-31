@@ -667,6 +667,20 @@ describe("names of pins given to the city labels", () => {
   });
 });
 
+describe("names of cities on flight routes", () => {
+  it("are left to the city labels while those are on", () => {
+    const showNames = (cityLabels: boolean) => {
+      const spec = planSceneLayers({
+        ...DEFAULT_APP_CONFIG,
+        scene: applyLayerEnablementToScene(DEFAULT_APP_CONFIG.scene, { flightRoutes: true, cityLabels }),
+      }).find(({ kind }) => kind === "flightRoutes");
+      return spec?.kind === "flightRoutes" && spec.input.presentation?.showNames;
+    };
+    expect(showNames(false)).toBe(true);
+    expect(showNames(true)).toBe(false);
+  });
+});
+
 describe("credits on the map", () => {
   const rowsWith = (enabled: Parameters<typeof applyLayerEnablementToScene>[1]) =>
     Object.fromEntries(
@@ -687,6 +701,10 @@ describe("credits on the map", () => {
     expect(rowsWith({ oceanCurrents: true, tectonicPlates: true, civilDates: true })).toEqual({
       tectonicPlates: 1,
       oceanCurrents: 2,
+    });
+    expect(rowsWith({ oceanCurrents: true, flightRoutes: true })).toEqual({
+      oceanCurrents: 0,
+      flightRoutes: 1,
     });
   });
 });

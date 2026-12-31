@@ -43,6 +43,7 @@ import {
   routesPresentationFromScene,
   oppositesPresentationFromScene,
   shippingLanesPresentationFromScene,
+  flightRoutesPresentationFromScene,
   timeZonesPresentationFromScene,
   civilDatesPresentationFromScene,
   solarMeridiansPresentationFromScene,
@@ -197,6 +198,7 @@ const CREDIT_ROWS: readonly (readonly SceneContentId[])[] = [
   ["timeZones", "civilDates"],
   ["tectonicPlates"],
   ["oceanCurrents"],
+  ["flightRoutes"],
 ];
 
 /** How many credits stand above that of a layer. */
@@ -514,6 +516,23 @@ function resolveDerivedOverlaySpec(
           pinNames: drawnPinNames(config),
         },
       };
+    case "flightRoutes": {
+      const presentation = flightRoutesPresentationFromScene(config.scene);
+      return {
+        kind: "flightRoutes",
+        input: {
+          zIndex,
+          opacity,
+          // City labels name nearly all the same cities.
+          presentation: {
+            ...presentation,
+            showNames: presentation.showNames && !isSceneLayerEnabled(config.scene, "cityLabels"),
+          },
+          pinNames: drawnPinNames(config),
+          creditRow: creditRowOf(config.scene, "flightRoutes"),
+        },
+      };
+    }
     case "lunarHorizon":
       return {
         kind: "lunarHorizon",
