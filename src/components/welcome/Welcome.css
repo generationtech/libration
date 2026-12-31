@@ -149,3 +149,16 @@
     transition: none;
   }
 }
+
+.welcome__link {
+  padding: 0;
+  border: 0;
+  font: inherit;
+  color: var(--brass);
+  background: none;
+  cursor: pointer;
+}
+
+.welcome__link:hover {
+  text-decoration: underline;
+}

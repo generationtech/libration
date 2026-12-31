@@ -55,6 +55,7 @@ export function Welcome(props: {
   updateConfig: (updater: (draft: LibrationConfigV2) => void) => void;
   isIdle: boolean;
   onClose: () => void;
+  onShowCredits: () => void;
 }): ReactElement {
   const { config, updateConfig, onClose } = props;
   const [timeZone] = useState(deviceTimeZone);
@@ -135,6 +136,13 @@ export function Welcome(props: {
             <kbd>{key}</kbd> {does}
           </span>
         ))}
+      </p>
+      <p className="welcome__intro">
+        Made with data from OpenStreetMap, NASA, NOAA, and{" "}
+        <button type="button" className="welcome__link" onClick={props.onShowCredits}>
+          many others
+        </button>
+        .
       </p>
     </section>
   );

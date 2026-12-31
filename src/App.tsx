@@ -48,6 +48,7 @@ import { useUserPresets } from "./app/useUserPresets";
 import { isFirstVisit, rememberWelcome } from "./app/welcomeState";
 import { commitWorkingV2Update } from "./app/workingV2Commit";
 import { ConfigShell } from "./components/config/ConfigShell";
+import type { ConfigTabId } from "./components/config/configTabs";
 import { SETTINGS_SEARCH_DOM_ID } from "./components/config/SettingsSearch";
 import { ALLOW_PHASE3_MUTATIONS } from "./components/config/phase3Flags";
 import { EventPanel } from "./components/events/EventPanel";
@@ -200,6 +201,7 @@ export default function App() {
 
   const [configViewTick, bumpConfigView] = useReducer((n: number) => n + 1, 0);
   const [isConfigOpen, setIsConfigOpen] = useState(false);
+  const [firstConfigTab, setFirstConfigTab] = useState<ConfigTabId | undefined>(undefined);
   const isConfigOpenRef = useRef(false);
   const [isTimelineOpen, setIsTimelineOpen] = useState(false);
   /** One at a time: they share a place on the screen. */
@@ -361,6 +363,8 @@ export default function App() {
     isConfigOpenRef.current = isConfigOpen;
     if (isConfigOpen) {
       setConfigPanelInstantMs(clock.productInstantMs);
+    } else {
+      setFirstConfigTab(undefined);
     }
   }, [clock, isConfigOpen]);
 
@@ -671,6 +675,11 @@ export default function App() {
           updateConfig={updateConfig}
           isIdle={isWelcomeIdle}
           onClose={closeWelcome}
+          onShowCredits={() => {
+            closeWelcome();
+            setFirstConfigTab("about");
+            setIsConfigOpen(true);
+          }}
         />
       ) : null}
       <div ref={controlsRef} className="scene-controls">
@@ -809,6 +818,7 @@ export default function App() {
           <ConfigShell
             panelDomId={CONFIG_PANEL_DOM_ID}
             onClose={() => setIsConfigOpen(false)}
+            initialTabId={firstConfigTab}
             onShowWelcome={() => {
               setIsConfigOpen(false);
               setSidePanel(null);
