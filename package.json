@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "build:server": "vite build -c vite.server.config.ts",
     "test": "vitest run",
     "fonts:prep": "tsx tools/fonts/prepareFonts.ts",
     "maps:prep": "tsx tools/maps/prepareBaseMapFamily.ts",

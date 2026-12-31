@@ -13,6 +13,7 @@ node_modules
 .staging/
 dist
 dist-ssr
+dist-server
 *.local
 
 # Editor directories and files

@@ -16,6 +16,9 @@ PREVIEW_PORT="${LIBRATION_PREVIEW_PORT:-4173}"
 BIND_ADDR="${LIBRATION_DEV_BIND:-0.0.0.0}"
 DEV_NAME="libration-dev"
 PREVIEW_NAME="libration-preview"
+SITE_PORT="${LIBRATION_SITE_PORT:-8080}"
+SITE_NAME="libration-site"
+SITE_IMAGE="localhost/libration:latest"
 
 # A `su`/`sudo -u` shell does not inherit the logind runtime dir. Without it
 # Podman falls back to /tmp and the cgroupfs manager.
@@ -91,17 +94,16 @@ serve() {
   local tag; tag="$(ensure_image)"
   local -a args; mapfile -t args < <(common_args)
   podman rm -f "$name" >/dev/null 2>&1 || true
-  # The keys a user has with data providers. Only the servers get them, never a test or a capture.
-  local config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/libration"
-  mkdir -p "$config_dir"
-  chmod 700 "$config_dir"
   podman run -d --name "$name" "${args[@]}" \
-    -v "$config_dir:/config" \
-    -e LIBRATION_CONFIG_DIR=/config \
     -p "${BIND_ADDR}:${port}:${port}" \
     -e "__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=$(hostname)" \
     "$tag" "$@" >/dev/null
-  local i
+  await_server "$name" "$port"
+}
+
+# Wait until a server container answers, and say where. $1 name, $2 port.
+await_server() {
+  local name="$1" port="$2" i
   for i in $(seq 1 60); do
     if curl -fsS -o /dev/null "http://127.0.0.1:${port}/" 2>/dev/null; then
       echo "dev: $name is serving on port ${port}:"
@@ -145,8 +147,11 @@ Servers (reachable from the LAN)
   status             What is running, and its URLs
   preview            Build, then serve the production build on port ${PREVIEW_PORT}
   preview-down       Stop the production preview
+  site               Build the public image and try it on this computer, on port ${SITE_PORT}
+                     (how to put it online: docs/HOSTING.md)
+  site-down          Stop it
 
-Overrides: LIBRATION_DEV_PORT, LIBRATION_PREVIEW_PORT, LIBRATION_DEV_BIND (default 0.0.0.0),
+Overrides: LIBRATION_DEV_PORT, LIBRATION_PREVIEW_PORT, LIBRATION_SITE_PORT, LIBRATION_DEV_BIND (default 0.0.0.0),
 LIBRATION_DEV_CACHE (default ~/.cache/libration-dev).
 EOF
 }
@@ -260,6 +265,23 @@ case "$cmd" in
   preview-down)
     podman rm -f "$PREVIEW_NAME" >/dev/null 2>&1 || true
     echo "dev: $PREVIEW_NAME stopped"
+    ;;
+
+  site)
+    podman build -t "$SITE_IMAGE" -f "$REPO/deploy/Containerfile" "$REPO"
+    podman rm -f "$SITE_NAME" >/dev/null 2>&1 || true
+    # As it should run in public, but reachable from this computer only.
+    podman run -d --name "$SITE_NAME" --read-only --cap-drop=all --security-opt=no-new-privileges \
+      -p "127.0.0.1:${SITE_PORT}:8080" \
+      -e "LIBRATION_ORIGIN=http://localhost:${SITE_PORT}" \
+      "$SITE_IMAGE" >/dev/null
+    await_server "$SITE_NAME" "$SITE_PORT" >/dev/null
+    echo "dev: $SITE_NAME is at http://localhost:${SITE_PORT}/"
+    ;;
+
+  site-down)
+    podman rm -f "$SITE_NAME" >/dev/null 2>&1 || true
+    echo "dev: $SITE_NAME stopped"
     ;;
 
   status)

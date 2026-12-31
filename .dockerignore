@@ -1,0 +1,13 @@
+# What the public image is built from (deploy/Containerfile; Podman reads this file too), and nothing else.
+*
+!LICENSE
+!index.html
+!package.json
+!package-lock.json
+!public
+!src
+!tools
+!tsconfig.json
+!tsconfig.tools.json
+!vite.config.ts
+!vite.server.config.ts
