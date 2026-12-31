@@ -101,6 +101,7 @@ One kind of truth, one owner.
 | [`docs/STATE.md`](docs/STATE.md) | Current development state |
 | [`docs/WORKFLOW.md`](docs/WORKFLOW.md) | How work is defined, verified, and closed |
 | [`docs/VISUAL_VERIFICATION.md`](docs/VISUAL_VERIFICATION.md) | Visual verification procedure; catalog and checklists in [`docs/verification/`](docs/verification/) |
+| [`docs/HOSTING.md`](docs/HOSTING.md) | How to run it as a public website |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Direction the human has set |
 | [`docs/FUTURE_FEATURES.md`](docs/FUTURE_FEATURES.md) | Ideas not yet chosen |
 | [`docs/PROJECT_STRATEGY.md`](docs/PROJECT_STRATEGY.md) | Product thesis and design principles |

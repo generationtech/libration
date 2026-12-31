@@ -1,6 +1,6 @@
 # ADR 0056 — Flight data comes through a relay on the user's own computer
 
-Status: accepted (2026-12-30). Extends [ADR 0006](0006-browser-first-spa-with-non-load-bearing-tauri-shell.md).
+Status: accepted (2026-12-30); how keys are stored, and that the relay must stay off the open internet, superseded by [ADR 0058](0058-the-public-server-keeps-nothing.md). Extends [ADR 0006](0006-browser-first-spa-with-non-load-bearing-tauri-shell.md).
 
 ## Context
 

@@ -30,9 +30,19 @@ The plain npm scripts in `package.json` still work on a host with a suitable Nod
 
 ### The relay
 
-`tools/relay/` asks the providers of flight data on the page's behalf ([ADR 0056](../decisions/0056-a-relay-on-the-users-computer.md)). `relayMiddleware.ts` puts it under `/relay/` in both Vite servers; `relay.ts` decides what is asked and has no dependency on Vite; `adsbLol.ts` is the adapter for adsb.lol; `keyStore.ts` keeps the keys in `provider-keys.json` in the directory that `LIBRATION_CONFIG_DIR` names, else `~/.config/libration`. `./dev up` and `./dev preview` mount that directory of the host; every other command runs without it.
+`tools/relay/` asks the providers of flight data on the page's behalf ([ADR 0056](../decisions/0056-a-relay-on-the-users-computer.md), [ADR 0058](../decisions/0058-the-public-server-keeps-nothing.md)). `relayMiddleware.ts` puts it under `/relay/` in both Vite servers and in [the public server](#the-public-server); `relay.ts` decides what is asked and has no dependency on Vite; `adsbLol.ts` is the adapter for adsb.lol; `visitorKeys.ts` reads a user's key from the cookie it came in and writes that cookie when the key is saved; no key is stored. Given a `site`, the relay is for the public: it answers only that origin and limits each visitor (`visitorLimit.ts`). Without one it serves a household and limits nobody.
 
 The format is `src/relay/relayApi.ts`, and `src/relay/relayClient.ts` is the only thing in `src/` that speaks it. An answer that is not the relay's, as from a server of plain files, becomes the problem `noRelay`.
+
+### The public server
+
+`tools/server/` serves `dist/` and the relay with Node alone. `./dev npm run build:server` bundles it to `dist-server/server.mjs`, `deploy/Containerfile` puts both into an image, and `./dev site` builds that image and runs it on port 8080 of this computer.
+
+- `settings.ts` reads the environment; `visitorOf.ts` tells visitors apart.
+- `siteFiles.ts` lists the files once at the start and compresses text and fonts then. A path not in the list is not found, whatever is on the disk. Files under `/assets/` have a hash in their names and are cached for good.
+- `securityHeaders.ts` holds the content security policy. **A live source on a new host must be added to `LIVE_DATA_ORIGINS`**, or it works everywhere but in public; `server.test.ts` compares the list with `src/lifecycle/`.
+
+How to run it in public: [`docs/HOSTING.md`](../HOSTING.md).
 
 ### The Tauri shell
 

@@ -11,6 +11,8 @@ None.
 
 Candidates, not yet written up:
 
+- Before a public site: replace the five hour marker fonts without a clear licence, once the owner has decided, and add an About page with sources, licences, and a link to the source code (LIB-154, [`HOSTING.md`](HOSTING.md#before-you-open-it)).
+- Read the terms of every live source with a mass audience in mind (LIB-154).
 - Keep the names of different map layers clear of each other when several are on (LIB-143); straits and cities, and volcanoes and earthquakes, are the worst now (LIB-149, LIB-152).
 - Say "tomorrow" by local date in eclipse and Milky Way lines (LIB-131).
 - Show some planets when the Planets layer is switched on and none is chosen (LIB-133).
@@ -23,11 +25,13 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-153](work/LIB-153-live-flight.md) — One live flight by its number: a relay on the user's computer, adsb.lol without an account, a Flights panel, the track on the map, and following it.
+[LIB-154](work/LIB-154-public-server.md) — A server fit for the public: keys stay in each visitor’s browser, limits per visitor, a production server and its container image, and a hosting guide.
 
-Previous: [LIB-152](work/LIB-152-volcanoes.md) — volcanoes: those NASA lists as erupting, now and back to 1980, off by default
+Previous: [LIB-153](work/LIB-153-live-flight.md) — One live flight by its number: a relay on the user's computer, adsb.lol without an account, a Flights panel, the track on the map, and following it.
 
-Before that: [LIB-151](work/LIB-151-rain-and-snow.md) — rain and snow: NASA half-hourly satellite images in this map’s own colors, now and back to 1998, off by default
+Before that: [LIB-152](work/LIB-152-volcanoes.md) — volcanoes: those NASA lists as erupting, now and back to 1980, off by default
+
+Then: [LIB-151](work/LIB-151-rain-and-snow.md) — rain and snow: NASA half-hourly satellite images in this map’s own colors, now and back to 1998, off by default
 
 Then: [LIB-150](work/LIB-150-aurora-forecast.md) — aurora forecast: a glow on the night side from the live NOAA forecast, off by default
 
@@ -41,8 +45,6 @@ Then: [LIB-146](work/LIB-146-own-routes.md) — Own routes: Config → Pins → 
 
 Then: [LIB-145](work/LIB-145-pins-from-the-map.md) — Pins from the map. The card of a clicked place names the city there, or how far away the nearest is, and its Add pin button puts a pin there.
 
-Then: [LIB-144](work/LIB-144-city-labels.md) — City labels: an optional layer with the names of the cities of the world, more of them the closer the camera is.
-
 ## Blockers
 
 None.
@@ -53,5 +55,6 @@ None.
 
 ## Waiting on the human
 
+- **Going public** ([`HOSTING.md`](HOSTING.md)). Whether to replace five fonts whose licence is missing or says all rights reserved; they are also in the public repository. Where to host, under what domain. Writing to adsb.lol.
 - **Firewall.** `ufw` is active on the development host; if the LAN URL does not load, opening ports 1420 and 4173 needs root.
 - **2.0.0 release.** Tag `v2.0.0` is on the remote (checked 2026-12-29); `main` is 15 commits ahead of it. Whether a GitHub Release was published was not checked.

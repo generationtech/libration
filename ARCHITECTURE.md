@@ -341,7 +341,7 @@ See [ADR 0007](docs/decisions/0007-overlay-readability-derived-not-sampled.md).
 
 Libration's application architecture is currently **browser-first**: React, TypeScript, Vite, Canvas 2D, and browser `localStorage`. A configured Tauri shell exists in the repository for desktop packaging and integration, but the application does not depend on Tauri APIs for any behaviour.
 
-One feature needs more than a page: live flights are asked for by a **relay** that runs wherever the app is served from, on the user's own computer (`tools/relay/`, [ADR 0056](docs/decisions/0056-a-relay-on-the-users-computer.md)). It offers named questions rather than a proxy, holds the user's keys and never hands them to the page, and shares a format with the page that names no provider. Nothing else may depend on it: without a relay the app only lacks flights.
+One feature needs more than a page: live flights are asked for by a **relay** that runs wherever the app is served from, at home or in public (`tools/relay/`, [ADR 0056](docs/decisions/0056-a-relay-on-the-users-computer.md), [ADR 0058](docs/decisions/0058-the-public-server-keeps-nothing.md)). It offers named questions rather than a proxy, stores nothing, and shares a format with the page that names no provider. A user's key stays in their browser, where the page cannot read it. Nothing else may depend on the relay: without one the app only lacks flights.
 
 This is a description of the current architecture, not a commitment about the future. Whether the shell becomes load-bearing is an open product question. Nothing in this document should be read as deprecating desktop packaging.
 
