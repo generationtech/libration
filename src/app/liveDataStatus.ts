@@ -34,6 +34,11 @@ import {
 } from "../lifecycle";
 import { resolveAuroraStatus, type AuroraStatus } from "../lifecycle/auroraStatus";
 import { AURORA_FORECAST_SOURCE_ID } from "../lifecycle/dynamicScalarGridSourceCatalog";
+import { PRECIPITATION_SOURCE_ID } from "../lifecycle/dynamicEquirectSourceCatalog";
+import {
+  resolvePrecipitationStatus,
+  type PrecipitationStatus,
+} from "../lifecycle/precipitationStatus";
 import type { TimeContext } from "../layers/types";
 import { NO_ARCHIVE_STATUSES, type ArchiveStatuses } from "./archiveStatus";
 
@@ -45,6 +50,8 @@ export type LiveDataStatus = {
   cloudsProvenance: CloudsProvenance | null;
   /** Null while the layer is off, and while another time is shown than the forecast is for. */
   aurora: AuroraStatus | null;
+  /** Null while the layer is off. */
+  precipitation: PrecipitationStatus | null;
   /** For the layers read from an archive because another time is shown. */
   archive: ArchiveStatuses;
 };
@@ -56,6 +63,7 @@ export const NO_LIVE_DATA_STATUS: LiveDataStatus = {
   cloudsHint: null,
   cloudsProvenance: null,
   aurora: null,
+  precipitation: null,
   archive: NO_ARCHIVE_STATUSES,
 };
 
@@ -133,6 +141,13 @@ export function resolveLiveDataStatus(
     : null;
 
   const archiveStatus = (sourceId: string) => data?.getArchiveStatus?.(sourceId) ?? null;
+  const precipitation = isSceneLayerEnabled(scene, "precipitation")
+    ? resolvePrecipitationStatus(
+        data?.getPreparedEquirectRaster(PRECIPITATION_SOURCE_ID) ?? null,
+        archiveStatus(PRECIPITATION_SOURCE_ID),
+        time.now,
+      )
+    : null;
   const archive: ArchiveStatuses = {
     iss: archiveStatus(ISS_ORBITAL_TRACK_SOURCE_ID),
     earthquakes: archiveStatus(USGS_EARTHQUAKES_SOURCE_ID),
@@ -146,6 +161,7 @@ export function resolveLiveDataStatus(
     cloudsHint,
     cloudsProvenance,
     aurora: liveEnough || aurora?.forecastTimeMs != null ? aurora : null,
+    precipitation,
     archive,
   };
 }
@@ -157,6 +173,7 @@ export function sameLiveDataStatus(a: LiveDataStatus, b: LiveDataStatus): boolea
     a.earthquakeHint === b.earthquakeHint &&
     a.cloudsHint === b.cloudsHint &&
     sameFields(a.aurora, b.aurora, ["hint", "forecastTimeMs"]) &&
+    sameFields(a.precipitation, b.precipitation, ["hint", "imageTimeMs", "hoursBehind", "newest"]) &&
     sameFields(a.archive, b.archive, ["iss", "earthquakes", "clouds"]) &&
     sameFields(a.earthquakeProvenance, b.earthquakeProvenance, [
       "origin",

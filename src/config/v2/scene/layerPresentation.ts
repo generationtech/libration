@@ -119,7 +119,11 @@ import {
   setBaseMapPresentationForMapId,
   type BaseMapPresentationConfig,
 } from "../../baseMapPresentation";
-import { DEFAULT_AURORA_LAYER_OPACITY, DEFAULT_CLOUDS_LAYER_OPACITY } from "./factoryScene";
+import {
+  DEFAULT_AURORA_LAYER_OPACITY,
+  DEFAULT_CLOUDS_LAYER_OPACITY,
+  DEFAULT_PRECIPITATION_LAYER_OPACITY,
+} from "./factoryScene";
 import {
   type AstronomyPathStroke,
   layerParameters,
@@ -219,11 +223,12 @@ export function applyEarthquakePresentationToScene(
 
 const LAYER_OPACITY_DEFAULTS: Readonly<Record<AdjustableOpacityLayerId, number>> = {
   globalCloudsIr: DEFAULT_CLOUDS_LAYER_OPACITY,
+  precipitation: DEFAULT_PRECIPITATION_LAYER_OPACITY,
   aurora: DEFAULT_AURORA_LAYER_OPACITY,
 };
 
 /** Layers whose opacity is a setting of its own. */
-export type AdjustableOpacityLayerId = "globalCloudsIr" | "aurora";
+export type AdjustableOpacityLayerId = "globalCloudsIr" | "precipitation" | "aurora";
 
 export function layerOpacityFromScene(scene: SceneConfig, id: AdjustableOpacityLayerId): number {
   return clampLayerOpacity(id, scene.layers.find((row) => row.id === id)?.opacity);

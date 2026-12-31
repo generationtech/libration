@@ -18,6 +18,7 @@ import {
   applyLayerOpacityToScene,
   DEFAULT_AURORA_LAYER_OPACITY,
   DEFAULT_CLOUDS_LAYER_OPACITY,
+  DEFAULT_PRECIPITATION_LAYER_OPACITY,
   isSceneLayerEnabled,
   layerOpacityFromScene,
   type AdjustableOpacityLayerId,
@@ -29,7 +30,9 @@ import {
   type CloudsProvenance,
 } from "../../lifecycle/cloudProvenance";
 import { auroraStatusCopy, type AuroraStatus } from "../../lifecycle/auroraStatus";
+import { precipitationStatusCopy, type PrecipitationStatus } from "../../lifecycle/precipitationStatus";
 import { ConfigControlRow } from "./ConfigControlRow";
+import { PrecipitationKey } from "./PrecipitationKey";
 import { patchScene, type UpdateConfig } from "./sceneEdit";
 
 export function WeatherSection(props: {
@@ -39,6 +42,7 @@ export function WeatherSection(props: {
   cloudsProvenance?: CloudsProvenance | null;
   productTimeLiveEnough?: boolean;
   auroraStatus?: AuroraStatus | null;
+  precipitationStatus?: PrecipitationStatus | null;
   archiveStatuses?: ArchiveStatuses;
 }): ReactElement {
   const {
@@ -48,6 +52,7 @@ export function WeatherSection(props: {
     cloudsProvenance,
     productTimeLiveEnough,
     auroraStatus,
+    precipitationStatus,
     archiveStatuses,
   } = props;
   const pastStatus = archiveStatuses?.clouds ?? null;
@@ -100,6 +105,24 @@ export function WeatherSection(props: {
         Contains modified EUMETSAT Meteosat FES IR 10.8 µm and Geostationary Ring
         IR 10.8 µm data. NASA GIBS GOES-East, GOES-West, and Himawari Band 13.
       </p>
+      <h3 className="config-section__title config-section__title--sub">Rain and snow</h3>
+      <LayerOpacityRow
+        layerId="precipitation"
+        label="Rain and snow opacity"
+        title="How solid rain and snow look."
+        config={config}
+        updateConfig={updateConfig}
+      />
+      <PrecipitationKey />
+      <p className="config-section__hint" data-testid="precipitation-topic-status">
+        {precipitationStatus
+          ? precipitationStatusCopy(precipitationStatus)
+          : "Turn on Rain and snow under Show or hide to load the newest image."}
+      </p>
+      <p className="config-section__hint">
+        Measured by satellites every half hour, and ready about five to eight hours later. Past times
+        reach back to 1998. Little is known near the poles. Data from NASA GPM IMERG, through NASA GIBS.
+      </p>
       <h3 className="config-section__title config-section__title--sub">Aurora</h3>
       <LayerOpacityRow
         layerId="aurora"
@@ -125,6 +148,7 @@ export function WeatherSection(props: {
 
 const DEFAULT_OPACITIES: Readonly<Record<AdjustableOpacityLayerId, number>> = {
   globalCloudsIr: DEFAULT_CLOUDS_LAYER_OPACITY,
+  precipitation: DEFAULT_PRECIPITATION_LAYER_OPACITY,
   aurora: DEFAULT_AURORA_LAYER_OPACITY,
 };
 

@@ -1,10 +1,10 @@
-# Clouds, aurora, earthquakes, and ISS
+# Clouds, rain and snow, aurora, earthquakes, and ISS
 
 Feature checklist for [visual verification](../VISUAL_VERIFICATION.md). Scenario ids are defined in [`scenarios.md`](scenarios.md); `http://localhost:1420/?scenario=<id>` below is `./dev shot <id>` in the harness.
 
 ## Ordinary-mode live dynamic layers
 
-DEV `?scenario=` fixtures force Clouds, Aurora, Earthquakes, ISS orbital track, and cloud participation **off**, except the named presentation scenarios that turn their own overlay on (`clouds`, `aurora`, `earthquake-presentation`, `iss-presentation`). That isolation is intentional and applies only when a scenario is applied.
+DEV `?scenario=` fixtures force Clouds, Rain and snow, Aurora, Earthquakes, ISS orbital track, and cloud participation **off**, except the named presentation scenarios that turn their own overlay on (`clouds`, `precipitation`, `aurora`, `earthquake-presentation`, `iss-presentation`). That isolation is intentional and applies only when a scenario is applied.
 
 To verify those overlays live, use **ordinary non-scenario** current-time mode with the network enabled (`./dev shot --online`, no scenario, enabling the overlay through `--do` steps or a `visual-run --online` script). Enable one Show or hide checkbox at a time, wait for acquisition, then confirm a visible map change without toggling unrelated controls. Classify each source as live-provider success, stale live, or unavailable. Production must never look live when the data is a fixture. Clouds status must use an observation-age range (for example `Clouds · observations 5–17 min old`), not “live · now”. Disable must remove the presentation; re-enable must show it again.
 
@@ -42,6 +42,16 @@ Ordinary non-scenario current time, **new process** (`http://localhost:1420/` wi
 6. Historical Demo (for example 2017-08-21) with ISS still checked: “The ISS at the time shown, from archived orbital data.”, and the ISS off Brazil at 22:00 UTC. 1990 and 2031 show none and say why. A tracked ISS stays the target throughout. Return to current: acquisition/reuse starts without re-checking the box.
 
 Every harness run is a fresh process and a fresh page load, so React StrictMode remount is always included.
+
+## Rain and snow
+
+Scenario `precipitation` has a recorded image. Live, in ordinary current time with the network on:
+
+1. Config → Layers → Show or hide → Rain and snow. "Loading rain and snow…" gives way within a few seconds to "Rain and snow at HH:MM UTC, N hours before the time shown. NASA has none closer yet.", N from 5 to 8. The image sharpens once, a few seconds later.
+2. Layers → Weather has the opacity, the color key, and the same status.
+3. Demo time 2005-08-28: Hurricane Katrina is a ring in the Gulf of Mexico. At 3600× the images follow each other every 3 hours without a blank between them, and the storm moves to the coast.
+4. 1995 and 2030 show none and say why.
+5. Turn it off: no more requests to `gibs.earthdata.nasa.gov` for `IMERG`.
 
 ## Aurora
 

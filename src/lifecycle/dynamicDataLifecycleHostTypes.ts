@@ -101,7 +101,7 @@ export type DynamicDataLifecycleAttachment = Readonly<{
   getPreparedTracks(sourceId: DynamicSourceId): PreparedTracksView | null;
   /** The grid nearest this instant, or null when there is none. Never fetches. */
   getPreparedScalarGrid(sourceId: DynamicSourceId): PreparedScalarGridView | null;
-  /** How a source's archive stands at this instant; null while live data is in use. */
+  /** How a source's archive stands at this instant; null while a live feed is in use. */
   getArchiveStatus?(sourceId: DynamicSourceId): ArchiveStatus | null;
 }>;
 
@@ -210,6 +210,7 @@ export type DynamicLifecycleConsumerFlags = Readonly<{
   earthquakes: boolean;
   orbitalTracks: boolean;
   aurora?: boolean;
+  precipitation?: boolean;
   /**
    * When false, current-only consumers are not periodically acquired even if
    * the matching SceneConfig enable flag is on. Defaults to true when omitted.
@@ -217,7 +218,7 @@ export type DynamicLifecycleConsumerFlags = Readonly<{
   productTimeLiveEnough?: boolean;
   /**
    * Reads the shown time. When given, sources with an archive follow it while product time is
-   * not live-enough. Without it nothing is loaded for other times.
+   * not live-enough, and rain and snow always. Without it nothing is loaded from an archive.
    */
   followedTime?: () => FollowedTime;
 }>;
@@ -247,6 +248,8 @@ export type DynamicDataLifecycleHostDeps = Readonly<{
   orbitalTracksLiveFetchFn?: LiveHttpFetchFn;
   /** Likewise for the aurora forecast. */
   auroraLiveFetchFn?: LiveHttpFetchFn;
+  /** Likewise for rain and snow. */
+  precipitationFetchFn?: LiveHttpFetchFn;
   /**
    * DEV-only Clouds sector-footprint tint. Production omits this.
    */

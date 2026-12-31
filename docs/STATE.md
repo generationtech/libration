@@ -23,11 +23,13 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-150](work/LIB-150-aurora-forecast.md) — aurora forecast: a glow on the night side from the live NOAA forecast, off by default
+[LIB-151](work/LIB-151-rain-and-snow.md) — rain and snow: NASA half-hourly satellite images in this map’s own colors, now and back to 1998, off by default
 
-Previous: [LIB-149](work/LIB-149-flight-routes.md) — flight routes of 2019 between up to 180 airports, from GAIA (CC BY 4.0)
+Previous: [LIB-150](work/LIB-150-aurora-forecast.md) — aurora forecast: a glow on the night side from the live NOAA forecast, off by default
 
-Before that: [LIB-148](work/LIB-148-shipping-lanes.md) — shipping lanes: shortest ways by sea between 42 ports, computed from public-domain coasts
+Before that: [LIB-149](work/LIB-149-flight-routes.md) — flight routes of 2019 between up to 180 airports, from GAIA (CC BY 4.0)
+
+Then: [LIB-148](work/LIB-148-shipping-lanes.md) — shipping lanes: shortest ways by sea between 42 ports, computed from public-domain coasts
 
 Then: [LIB-147](work/LIB-147-opposite-points.md) — Opposite points: an optional layer with a ring at the place straight through the Earth from each pin.
 
@@ -40,8 +42,6 @@ Then: [LIB-144](work/LIB-144-city-labels.md) — City labels: an optional layer 
 Then: [LIB-143](work/LIB-143-ocean-currents.md) — the map can show the currents of the sea, and whether their water is warm or cold
 
 Then: [LIB-142](work/LIB-142-tectonic-plates.md) — the map can show the tectonic plates, what happens at each boundary, and which plate stays up
-
-Then: [LIB-141](work/LIB-141-climate-bands.md) — the map can show the tropical, temperate, and polar bands
 
 ## Blockers
 

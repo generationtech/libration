@@ -40,6 +40,7 @@ import { createMemoryDynamicSnapshotStore } from "./memoryDynamicSnapshotStore";
 import {
   GLOBAL_CLOUDS_IR_DEFAULT_REFRESH_INTERVAL_MS,
   GLOBAL_CLOUDS_IR_SOURCE_ID,
+  PRECIPITATION_SOURCE_ID,
 } from "./dynamicEquirectSourceCatalog";
 import {
   USGS_EARTHQUAKES_DEFAULT_REFRESH_INTERVAL_MS,
@@ -75,6 +76,7 @@ import { isWallClockCurrentSource } from "./dynamicSourceTimePolicy";
 import { earthquakeArchiveSource } from "./earthquakeArchive";
 import { cloudsArchiveSource } from "./cloudsArchive";
 import { issArchiveSource } from "./issArchive";
+import { precipitationArchiveSource } from "./precipitationArchive";
 import {
   createProductTimeArchive,
   type ArchiveStatus,
@@ -85,6 +87,9 @@ import {
 const CLOUDS_SNAPSHOT_RETENTION = 4;
 /** A forecast is for most of an hour ahead, so the one for now is several fetches old. */
 const AURORA_SNAPSHOT_RETENTION = 8;
+
+/** Sources with no live feed: their archive serves the present too. */
+const ALWAYS_FROM_ARCHIVE: ReadonlySet<DynamicSourceId> = new Set([PRECIPITATION_SOURCE_ID]);
 
 /** The live feed holds a day of earthquakes. */
 const LIVE_EARTHQUAKES_REACH_MS = 24 * 60 * 60 * 1000;
@@ -137,7 +142,12 @@ export function createDynamicDataLifecycleHost(
     cloudsArchiveSource({ nowMs: deps.nowMs, fetchFn: deps.cloudsIrLiveFetchFn }),
     deps,
   );
+  const precipitationArchive = createProductTimeArchive(
+    precipitationArchiveSource({ nowMs: deps.nowMs, fetchFn: deps.precipitationFetchFn }),
+    deps,
+  );
   const archives = new Map<DynamicSourceId, ProductTimeArchive<unknown>>([
+    [PRECIPITATION_SOURCE_ID, precipitationArchive],
     [USGS_EARTHQUAKES_SOURCE_ID, earthquakeArchive],
     [ISS_ORBITAL_TRACK_SOURCE_ID, issArchive],
     [GLOBAL_CLOUDS_IR_SOURCE_ID, cloudsArchive],
@@ -238,7 +248,7 @@ export function createDynamicDataLifecycleHost(
 
     /** The source's archive, when this instant is to be read from it. */
     function archiveInUse(sourceId: DynamicSourceId): ProductTimeArchive<unknown> | null {
-      if (allowCurrentOnly) return null;
+      if (allowCurrentOnly && !ALWAYS_FROM_ARCHIVE.has(sourceId)) return null;
       const archive = archives.get(sourceId);
       return archive?.isFollowing() === true ? archive : null;
     }
@@ -273,6 +283,11 @@ export function createDynamicDataLifecycleHost(
       },
       getArchiveStatus: archiveStatus,
       getPreparedEquirectRaster(sourceId) {
+        if (sourceId === PRECIPITATION_SOURCE_ID) {
+          return archiveInUse(sourceId) === null
+            ? null
+            : precipitationArchive.viewAt(instant, wallClockUtcMs ?? instant);
+        }
         const live = () => materializer.selectForProductInstant(sourceId, instant);
         if (sourceId === GLOBAL_CLOUDS_IR_SOURCE_ID && archiveInUse(sourceId) !== null) {
           const wallMs = wallClockUtcMs ?? instant;
@@ -624,12 +639,18 @@ export function armDynamicLifecycleConsumers(
   }
   const { followedTime } = flags;
   if (followedTime !== undefined) {
-    const shown: DynamicSourceId[] = [
+    const past: DynamicSourceId[] = [
       ...(flags.cloudsIrOverlay ? [GLOBAL_CLOUDS_IR_SOURCE_ID] : []),
       ...(flags.earthquakes ? [USGS_EARTHQUAKES_SOURCE_ID] : []),
       ...(flags.orbitalTracks ? [ISS_ORBITAL_TRACK_SOURCE_ID] : []),
     ];
-    host.followArchives(liveEnough ? [] : shown, followedTime);
+    host.followArchives(
+      [
+        ...(liveEnough ? [] : past),
+        ...(flags.precipitation ? [PRECIPITATION_SOURCE_ID] : []),
+      ],
+      followedTime,
+    );
   }
 }
 

@@ -162,6 +162,7 @@ export const SCENE_STACK_LAYER_IDS = [
   "grid",
   "staticEquirectOverlay",
   "globalCloudsIr",
+  "precipitation",
   "aurora",
   "milkyWay",
   "timeZones",

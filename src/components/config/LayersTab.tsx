@@ -12,6 +12,7 @@
  */
 
 import type { AuroraStatus } from "../../lifecycle/auroraStatus";
+import type { PrecipitationStatus } from "../../lifecycle/precipitationStatus";
 import type { ArchiveStatuses } from "../../app/archiveStatus";
 import { useState, type ReactElement } from "react";
 import type { LibrationConfigV2 } from "../../config/v2/librationConfig";
@@ -72,6 +73,7 @@ export type LayersTabProps = {
   cloudsConfigStatusHint?: CloudsConfigStatusHint | null;
   cloudsProvenance?: CloudsProvenance | null;
   auroraStatus?: AuroraStatus | null;
+  precipitationStatus?: PrecipitationStatus | null;
   /** For the layers read from an archive because another time is shown. */
   archiveStatuses?: ArchiveStatuses;
 };
@@ -116,6 +118,7 @@ function LayersTopicBody(props: LayersTabProps & { topic: LayersTopicId }): Reac
           cloudsConfigStatusHint={props.cloudsConfigStatusHint}
           cloudsProvenance={props.cloudsProvenance}
           auroraStatus={props.auroraStatus}
+          precipitationStatus={props.precipitationStatus}
         />
       );
     case "eclipse":
@@ -163,6 +166,7 @@ function LayersTopicBody(props: LayersTabProps & { topic: LayersTopicId }): Reac
           cloudsConfigStatusHint={props.cloudsConfigStatusHint}
           cloudsProvenance={props.cloudsProvenance}
           auroraStatus={props.auroraStatus}
+          precipitationStatus={props.precipitationStatus}
           productTimeLiveEnough={productTimeLiveEnough}
           archiveStatuses={props.archiveStatuses}
         />

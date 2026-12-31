@@ -57,3 +57,22 @@ describe("the aurora in the Weather topic", () => {
     expect(statusText()).toBe("Aurora forecast for 00:58 UTC.");
   });
 });
+
+describe("rain and snow in the Weather topic", () => {
+  it("has a key, an opacity of its own, and the time of the image", () => {
+    const config = defaultLibrationConfigV2();
+    const { rerender } = render(<WeatherSection config={config} />);
+    expect(screen.getByRole("img", { name: /Color key/ })).toBeTruthy();
+    expect(screen.getByLabelText("Rain and snow opacity")).toBeTruthy();
+    const text = () => screen.getByTestId("precipitation-topic-status").textContent;
+    expect(text()).toMatch(/Turn on Rain and snow/);
+    const precipitationStatus = {
+      hint: "shown" as const,
+      imageTimeMs: Date.UTC(2026, 11, 30, 19, 30),
+      hoursBehind: 0,
+      newest: true,
+    };
+    rerender(<WeatherSection config={config} precipitationStatus={precipitationStatus} />);
+    expect(text()).toBe("Rain and snow at 19:30 UTC.");
+  });
+});

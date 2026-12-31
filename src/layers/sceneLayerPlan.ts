@@ -151,7 +151,12 @@ export function resolveSceneOverlaySpec(
         sourceId: s.sourceId,
         zIndex,
         opacity,
-        name: inst.id === "globalCloudsIr" ? "Clouds" : undefined,
+        name:
+          inst.id === "globalCloudsIr"
+            ? "Clouds"
+            : inst.id === "precipitation"
+              ? "Rain and snow"
+              : undefined,
       },
     };
   }

@@ -37,7 +37,7 @@ The plan the owner approved in December 2026. The owner starts each phase; the a
 | 9 | Presets and configuration: composable named presets, export and import, settings search, undo and redo, a first-run path | Complete |
 | 10 | Distribution and display: the Tauri decision, a kiosk mode, a packaged release | |
 
-Not in the plan: a GPU backend, globe, or other projections; weather beyond clouds; more base-map families.
+Not in the plan: a GPU backend, globe, or other projections; weather beyond clouds, except rain and snow, which the owner approved on 2026-12-30 ([LIB-151](work/LIB-151-rain-and-snow.md)); more base-map families.
 
 ### Scene camera and reference frame
 

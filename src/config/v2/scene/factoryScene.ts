@@ -160,6 +160,19 @@ const GLOBAL_CLOUDS_IR: SceneLayerInstance = {
   },
 };
 
+export const DEFAULT_PRECIPITATION_LAYER_OPACITY = 0.85;
+
+/** Where it rains and snows, from the satellites of NASA. Fetched only while it is on. */
+const PRECIPITATION: SceneLayerInstance = {
+  id: "precipitation",
+  family: "environment",
+  type: "environmentRaster",
+  enabled: false,
+  order: 2.505,
+  opacity: DEFAULT_PRECIPITATION_LAYER_OPACITY,
+  source: { kind: "dynamicEquirectRaster", sourceId: "nasa-imerg-precipitation-v1" },
+};
+
 export const DEFAULT_AURORA_LAYER_OPACITY = 0.85;
 
 /** Where the aurora may be seen, from the forecast of NOAA. Fetched only while it is on. */
@@ -546,6 +559,7 @@ const DEFAULT_STACK: readonly SceneLayerInstance[] = [
   GRID,
   STATIC_EQUIRECT,
   GLOBAL_CLOUDS_IR,
+  PRECIPITATION,
   AURORA,
   MILKY_WAY,
   TIME_ZONES,
@@ -575,7 +589,11 @@ const DEFAULT_STACK: readonly SceneLayerInstance[] = [
 ];
 
 /** Rows whose opacity is a setting, with a default of its own. */
-const OWN_OPACITY: ReadonlySet<string> = new Set<SceneLayerInstance["id"]>(["globalCloudsIr", "aurora"]);
+const OWN_OPACITY: ReadonlySet<string> = new Set<SceneLayerInstance["id"]>([
+  "globalCloudsIr",
+  "precipitation",
+  "aurora",
+]);
 
 /** The factory row for a known stack id. */
 export function defaultRowForLayerId(id: string): SceneLayerInstance | undefined {

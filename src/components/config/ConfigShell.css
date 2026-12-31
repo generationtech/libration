@@ -564,6 +564,36 @@ input[type="range"].config-input:disabled {
   min-width: 0;
 }
 
+.config-precipitation-key {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.5rem 0 0.75rem;
+  font-size: 0.75rem;
+}
+
+.config-precipitation-key__row {
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr);
+  align-items: center;
+  margin-right: 0.5rem;
+}
+
+.config-precipitation-key__bar {
+  height: 0.625rem;
+  border-radius: 2px;
+  background-color: #10243c;
+}
+
+.config-precipitation-key__marks {
+  position: relative;
+  height: 1rem;
+}
+
+.config-precipitation-key__marks > span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
 .config-slider > button {
   justify-self: start;
 }

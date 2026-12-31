@@ -176,7 +176,7 @@ Do not settle the preference name, schema, or complete consequences now.
 
 1. **Aurora** (**shipped** 2026-12-30). It glows on the night side and moves with the Sun, so it suits a wall screen best.
 2. **Volcanoes**, to go with the plate boundaries (**shipped**). They explain the earthquakes already on the map.
-3. **Rain and snow.** It goes with the clouds. The [roadmap](ROADMAP.md) excludes weather beyond clouds, so rain, storms, and wind each wait for the owner's word.
+3. **Rain and snow** (**shipped** 2026-12-30). It goes with the clouds. The [roadmap](ROADMAP.md) excludes other weather beyond clouds, so storms and wind each wait for the owner's word.
 4. **Time lines:** time zone boundaries, the date line and civil date, noon and midnight. The owner chose this one to be built first; **shipped** 2026-12-30.
 
 ### Live layers
@@ -186,7 +186,7 @@ Sources were called on 2026-12-30. "Open" means it answered without a key and al
 | Layer | Source | Finding |
 |---|---|---|
 | **Aurora forecast** | NOAA SWPC `services.swpc.noaa.gov/json/ovation_aurora_latest.json` | Open; [public domain](https://www.weather.gov/disclaimer). A 1° world grid, about 0.9 MB, forecast 30 to 90 minutes ahead. **Shipped** ([LIB-150](work/LIB-150-aurora-forecast.md)). Past auroras are not covered: the feed keeps none, and they would need a model run on the past Kp index |
-| **Rain and snow** | NASA GIBS WMS, `IMERG_Precipitation_Rate_30min` | Open. Half-hourly; the latest was about 7 hours old. Not the far north or south |
+| **Rain and snow** | NASA GIBS WMS, `IMERG_Precipitation_Rate_30min` | Open. Half-hourly since 1998; the newest is 5 to 8 hours old. Sparse near the poles. **Shipped** ([LIB-151](work/LIB-151-rain-and-snow.md)) |
 | **Volcanoes** | [NASA EONET](https://eonet.gsfc.nasa.gov/what-is-eonet) v3, `category=volcanoes&status=open` | Open; 36 active. Reuses the earthquake kind (`pointFeatures`). NASA offers it for general information, with approximate positions. USGS lists only US volcanoes; the Smithsonian service sends no browser access header, and its terms could not be read |
 | **Tropical storms** | EONET `severeStorms`; GDACS `EVENTS4APP` | Both open; the NHC feed sends no browser access header. EONET had five tracks in 30 days, none active. GDACS states no licence. Needs tracks and, for forecasts, areas |
 | **Wildfires** | GIBS `VIIRS_NOAA20_Thermal_Anomalies_375m_All`; EONET | Open, daily. Very dense; needs thinning. EONET mixes in planned burns |
@@ -297,7 +297,7 @@ ISS **current-position** (SGP4 at the product instant, not the future track tip)
 - API-key / proxy / desktop `fetchFn`
 - a fade between past cloud images during playback
 
-Weather beyond the current-observation IR Clouds foundation remains unapproved. Future radar, lightning, wind analysis, and tropical/severe products inherit the same doctrine ([ADR 0023](decisions/0023-observational-composites-heterogeneous-observation-times.md)): most recent valid observation beats artificial timestamp synchronization; domains must not wait on one another; each keeps its own observation time and freshness. Do not implement them here. Do not start another IR Clouds corrective item from this list.
+Weather beyond Clouds, and beyond rain and snow ([LIB-151](work/LIB-151-rain-and-snow.md)), remains unapproved. Future radar, lightning, wind analysis, and tropical/severe products inherit the same doctrine ([ADR 0023](decisions/0023-observational-composites-heterogeneous-observation-times.md)): most recent valid observation beats artificial timestamp synchronization; domains must not wait on one another; each keeps its own observation time and freshness. Do not implement them here. Do not start another IR Clouds corrective item from this list.
 
 - polar LEO gap-fill (the geostationary ring leaves polar holes; do not treat holes as clear sky)
 - Clouds overlap feathering in dual-coverage **q>0** interiors (not at coverage/no-data limbs, not at q=0 GEO skirts). [LIB-075](work/LIB-075-weather-5-3-1-ring-component-geometry-quality.md) refined ring-vs-q0 using component geometry. Remaining NATL East/MSG and Pacific West/Himawari handoffs are usable-quality crossovers; do not start a blend LIB automatically. Dual q>0 MSG∩Himawari over India remains empty after LIB-079; do not start q>0 blending as the next step.

@@ -107,6 +107,7 @@ Four layers are wired today. Clouds use a best-current GEO IR composition (GIBS 
 | Scene / config surface | Durable `sourceId` | Kind | Live feed | Default refresh |
 |------------------------|--------------------|------|-----------|-----------------|
 | Layer `globalCloudsIr` (user-facing **Clouds**) | `global-clouds-ir-v1` | `equirectRaster` | Best-current GEO IR composite: GIBS GOES-East/West + Himawari Band13, EUMETView `msg_fes:ir108`, ring `mumi:worldcloudmap_ir108` backstop; explicit per-sector `TIME` | 8 min |
+| Layer `precipitation` (**Rain and snow**) | `nasa-imerg-precipitation-v1` | `equirectRaster` | None. Archive only, also for the present: GIBS `IMERG_Precipitation_Rate_30min` | 10 min |
 | Layer `aurora` | `noaa-aurora-forecast-v1` | `scalarGrid` | NOAA SWPC `ovation_aurora_latest.json` | 10 min |
 | Layer `earthquakes` | `usgs-earthquakes-v1` | `pointFeatures` | USGS `all_day.geojson` | 5 min |
 | Layer `orbitalTracks` | `iss-orbital-track-v1` | `tracks` | CelesTrak GP TLE for CATNR 25544, propagated to a ground track via SGP4 | 2 h |

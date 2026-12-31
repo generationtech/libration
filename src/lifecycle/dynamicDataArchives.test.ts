@@ -14,7 +14,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { encodeRgbaPng } from "./cloudsPng";
-import { GLOBAL_CLOUDS_IR_SOURCE_ID } from "./dynamicEquirectSourceCatalog";
+import { GLOBAL_CLOUDS_IR_SOURCE_ID, PRECIPITATION_SOURCE_ID } from "./dynamicEquirectSourceCatalog";
 import {
   armDynamicLifecycleConsumers,
   createDynamicDataLifecycleHost,
@@ -106,6 +106,49 @@ describe("live data and the archive", () => {
     expect(at(NOW - 3 * HOUR)).toEqual({ ids: ["live"], status: "loading" });
     expect(at(NOW - 30 * HOUR)).toEqual({ ids: undefined, status: "loading" });
     host.dispose();
+  });
+
+  it("reads rain and snow from the archive in the present too, and only while it is on", async () => {
+    const createObjectURL = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:rain");
+    const urls: string[] = [];
+    const png = encodeRgbaPng(2, 2, Uint8Array.from(Array.from({ length: 4 }, () => [0, 118, 78, 255]).flat()));
+    const host = createDynamicDataLifecycleHost({
+      precipitationFetchFn: (url) => {
+        urls.push(url);
+        return Promise.resolve(
+          url.endsWith(".xml")
+            ? new Response(`<Domain>${new Date(NOW - 6 * HOUR).toISOString().slice(0, 19)}Z</Domain>`, {
+                headers: { "content-type": "text/xml" },
+              })
+            : new Response(png as Uint8Array<ArrayBuffer>, { headers: { "content-type": "image/png" } }),
+        );
+      },
+    });
+    const arm = (precipitation: boolean) =>
+      armDynamicLifecycleConsumers(host, {
+        cloudsIrOverlay: false,
+        cloudParticipationOn: false,
+        earthquakes: false,
+        orbitalTracks: false,
+        precipitation,
+        productTimeLiveEnough: true,
+        followedTime: () => ({ utcMs: NOW, speed: 1 }),
+      });
+    const view = () => host.attachForProductInstant(NOW, { wallClockUtcMs: Date.now() });
+    arm(false);
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(urls).toEqual([]);
+    arm(true);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(view().getPreparedEquirectRaster(PRECIPITATION_SOURCE_ID)).toMatchObject({
+      src: "blob:rain",
+      validTimeMs: NOW - 6 * HOUR,
+    });
+    expect(view().getArchiveStatus?.(PRECIPITATION_SOURCE_ID)).toBe("shown");
+    arm(false);
+    expect(view().getPreparedEquirectRaster(PRECIPITATION_SOURCE_ID)).toBeNull();
+    host.dispose();
+    createObjectURL.mockRestore();
   });
 
   it("asks for nothing while the layer is off", async () => {

@@ -83,8 +83,24 @@ const GLOBAL_CLOUDS_IR_ENTRY: DynamicEquirectSourceCatalogEntry = {
   coverageKind: "global",
 };
 
+export const PRECIPITATION_SOURCE_ID: DynamicSourceId = "nasa-imerg-precipitation-v1";
+
+/** Read through its archive at every time, the present too (`precipitationArchive.ts`). */
+const PRECIPITATION_ENTRY: DynamicEquirectSourceCatalogEntry = {
+  sourceId: PRECIPITATION_SOURCE_ID,
+  label: "Rain and snow",
+  kind: "equirectRaster",
+  attribution: "NASA GPM IMERG, through NASA GIBS",
+  defaultRefreshIntervalMs: 10 * 60 * 1000,
+  spatialNote:
+    "Full-world equirectangular −180…+180° longitude, −90…+90° latitude, from measurements 0.1° apart. Sparse near the poles.",
+  nominalCadenceMs: 30 * 60 * 1000,
+  coverageKind: "global",
+};
+
 const BY_ID = new Map<DynamicSourceId, DynamicEquirectSourceCatalogEntry>([
   [GLOBAL_CLOUDS_IR_SOURCE_ID, GLOBAL_CLOUDS_IR_ENTRY],
+  [PRECIPITATION_SOURCE_ID, PRECIPITATION_ENTRY],
 ]);
 
 export function listDynamicEquirectSourceCatalog(): readonly DynamicEquirectSourceCatalogEntry[] {
