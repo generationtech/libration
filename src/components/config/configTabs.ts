@@ -17,7 +17,9 @@ export type ConfigTabId =
   | "chrome"
   | "geography"
   | "data"
-  | "general";
+  | "general"
+  | "extras"
+  | "about";
 
 export type ConfigTabDef = {
   id: ConfigTabId;
@@ -32,4 +34,6 @@ export const CONFIG_TAB_DEFS: readonly ConfigTabDef[] = [
   { id: "geography", label: "Geography" },
   { id: "data", label: "Data" },
   { id: "general", label: "General" },
+  { id: "extras", label: "Extras" },
+  { id: "about", label: "About" },
 ] as const;

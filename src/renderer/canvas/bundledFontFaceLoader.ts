@@ -16,7 +16,7 @@
  * Planning stays identity-based (`fontAssetId`); this module is backend-only realization.
  */
 
-import type { FontAssetManifest } from "../../typography/fontAssetTypes.ts";
+import type { FontAssetId, FontAssetManifest } from "../../typography/fontAssetTypes.ts";
 import {
   defaultFontAssetRegistry,
   type FontAssetRegistry,
@@ -42,6 +42,10 @@ export function buildBundledFontSourceUrlByRelativePath(): Map<string, string> {
 }
 
 let loadPromise: Promise<void> | undefined;
+
+/** The face that each bundled font has now: its own, or the user's in its place. */
+const faceInUse = new Map<string, FontFace>();
+const bundledFace = new Map<string, FontFace>();
 
 /**
  * Registers every font from the bundled manifest with `document.fonts` using the same primary family names
@@ -79,9 +83,11 @@ export async function loadBundledFontFaces(
     }
     const family = canvasCssPrimaryFamilyForBundledRecord(record);
     const face = new FontFace(family, `url(${JSON.stringify(url)})`);
+    bundledFace.set(record.id, face);
     tasks.push(
       face.load().then(() => {
         document.fonts.add(face);
+        faceInUse.set(record.id, face);
       }),
     );
   }
@@ -90,9 +96,30 @@ export async function loadBundledFontFaces(
   return loadPromise;
 }
 
+/**
+ * Draws a bundled font with another font file from now on, or with its own again for `null`. Its id and family stay, so
+ * settings and layout know nothing of it. Rejects, and changes nothing, when the browser cannot read the file.
+ */
+export async function swapFontFace(id: FontAssetId, font: Uint8Array<ArrayBuffer> | null): Promise<void> {
+  const own = bundledFace.get(id);
+  if (own === undefined) {
+    throw new Error(`No bundled font has the id ${id}.`);
+  }
+  const face = font === null ? own : new FontFace(own.family, font);
+  await face.load();
+  const before = faceInUse.get(id);
+  if (before !== undefined) {
+    document.fonts.delete(before);
+  }
+  document.fonts.add(face);
+  faceInUse.set(id, face);
+}
+
 /** Test hook: reset module singleton between tests. */
 export function resetBundledFontFaceLoaderForTests(): void {
   loadPromise = undefined;
+  faceInUse.clear();
+  bundledFace.clear();
 }
 
 /** Test hook: manifest-driven assertion that every shipped font has a Vite URL. */

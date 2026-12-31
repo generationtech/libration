@@ -16,13 +16,12 @@ import {
   PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID,
   PRODUCT_TEXT_RENDERER_DEFAULT_SELECT_LABEL,
   resolvedBottomTimeStackSizeMultiplier,
-  TOP_BAND_HOUR_MARKER_SELECTABLE_FONT_IDS,
   TOP_BAND_HOUR_MARKER_SIZE_MULT_MAX,
   TOP_BAND_HOUR_MARKER_SIZE_MULT_MIN,
 } from "../../config/appConfig";
 import type { FontAssetId } from "../../typography/fontAssetTypes";
-import { defaultFontAssetRegistry } from "../../typography/fontAssetRegistry";
 import { ConfigControlRow } from "./ConfigControlRow";
+import { FontOptions } from "./FontOptions";
 
 export type BottomHudEditorProps = {
   config: LibrationConfigV2;
@@ -205,14 +204,7 @@ export function BottomHudEditor({ config, updateConfig }: BottomHudEditorProps) 
           <option value={PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID}>
             {PRODUCT_TEXT_RENDERER_DEFAULT_SELECT_LABEL}
           </option>
-          {TOP_BAND_HOUR_MARKER_SELECTABLE_FONT_IDS.map((id) => {
-            const rec = defaultFontAssetRegistry.getById(id);
-            return rec ? (
-              <option key={id} value={id}>
-                {rec.displayName}
-              </option>
-            ) : null;
-          })}
+          <FontOptions />
         </select>
       </ConfigControlRow>
     </div>

@@ -164,7 +164,7 @@
   flex-shrink: 0;
   display: flex;
   justify-content: space-between;
-  padding: 0 0.875rem;
+  padding: 0 1.125rem;
   overflow-x: auto;
   scrollbar-width: none;
   border-bottom: 1px solid var(--hairline);
@@ -173,7 +173,7 @@
 .config-tab-strip__tab {
   flex-shrink: 0;
   margin: 0;
-  padding: 0.5rem 0.5rem 0.625rem;
+  padding: 0.5rem 0.25rem 0.625rem;
   border: 0;
   border-bottom: 2px solid transparent;
   font: inherit;
@@ -894,6 +894,38 @@ button.config-input:disabled {
   text-underline-offset: 0.2em;
 }
 
-.config-section__hint a {
+.config-tab-panel a {
+  color: var(--brass);
+}
+
+/* --- Extras and About --- */
+
+.config-extra + .config-extra {
+  border-top: 1px solid var(--hairline);
+}
+
+.config-drop--over {
+  outline: 1px dashed var(--brass);
+  outline-offset: 0.5rem;
+}
+
+.config-links,
+.config-credits {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+}
+
+.config-links li {
+  padding: 0.125rem 0;
+}
+
+.config-credits li {
+  margin-top: 0.5rem;
+}
+
+/* A button that shows a panel of its own. */
+.config-shell__header-button[aria-pressed="true"] {
   color: var(--brass);
 }

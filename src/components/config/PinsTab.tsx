@@ -15,7 +15,6 @@ import {
   PIN_DATE_TIME_DISPLAY_MODES,
   PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID,
   PRODUCT_TEXT_RENDERER_DEFAULT_SELECT_LABEL,
-  TOP_BAND_HOUR_MARKER_SELECTABLE_FONT_IDS,
   type CustomPinConfig,
   type PinDateTimeDisplayMode,
   type PinLabelMode,
@@ -24,10 +23,10 @@ import {
 import type { LibrationConfigV2 } from "../../config/v2/librationConfig";
 import { REFERENCE_CITIES } from "../../data/referenceCities";
 import type { FontAssetId } from "../../typography/fontAssetTypes";
-import { defaultFontAssetRegistry } from "../../typography/fontAssetRegistry";
 import { addCustomPin, showReferenceCity } from "../../config/v2/pins";
 import { PinRoutesSection } from "./PinRoutesSection";
 import { ConfigControlRow } from "./ConfigControlRow";
+import { FontOptions } from "./FontOptions";
 
 const PIN_LABEL_MODES: readonly PinLabelMode[] = ["city", "cityAndTime"];
 const PIN_SCALES: readonly PinScale[] = ["small", "medium", "large"];
@@ -379,14 +378,7 @@ export function PinsTab({ config, updateConfig }: PinsTabProps) {
             <option value={PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID}>
               {PRODUCT_TEXT_RENDERER_DEFAULT_SELECT_LABEL}
             </option>
-            {TOP_BAND_HOUR_MARKER_SELECTABLE_FONT_IDS.map((id) => {
-              const rec = defaultFontAssetRegistry.getById(id);
-              return rec ? (
-                <option key={id} value={id}>
-                  {rec.displayName}
-                </option>
-              ) : null;
-            })}
+            <FontOptions />
           </select>
         </ConfigControlRow>
         <ConfigControlRow label="Date/time font">
@@ -416,14 +408,7 @@ export function PinsTab({ config, updateConfig }: PinsTabProps) {
             <option value={PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID}>
               {PRODUCT_TEXT_RENDERER_DEFAULT_SELECT_LABEL}
             </option>
-            {TOP_BAND_HOUR_MARKER_SELECTABLE_FONT_IDS.map((id) => {
-              const rec = defaultFontAssetRegistry.getById(id);
-              return rec ? (
-                <option key={id} value={id}>
-                  {rec.displayName}
-                </option>
-              ) : null;
-            })}
+            <FontOptions />
           </select>
         </ConfigControlRow>
         <ConfigControlRow label="Date/time display">

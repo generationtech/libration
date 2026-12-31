@@ -36,9 +36,11 @@ import type {
 import { CONFIG_TAB_DEFS, type ConfigTabId } from "./configTabs";
 import { ConfigTabPanel } from "./ConfigTabPanel";
 import { ConfigTabStrip } from "./ConfigTabStrip";
+import { AboutTab } from "./AboutTab";
 import { ChromeTab } from "./ChromeTab";
 import { DataTab, type DemoTransportUiProps } from "./DataTab";
 import type { EventPlaybackSessionUi } from "./EventPlaybackPanel";
+import { ExtrasTab } from "./ExtrasTab";
 import { GeneralTab } from "./GeneralTab";
 import { GeographyTab } from "./GeographyTab";
 import { LayersTab } from "./LayersTab";
@@ -70,6 +72,8 @@ export type ConfigShellProps = {
   panelDomId?: string;
   /** Adds a Close button to the header. */
   onClose?: () => void;
+  /** The tab shown at first. */
+  initialTabId?: ConfigTabId;
   /** Single source of truth for displayed configuration (read via `.current` each render). */
   workingV2Ref: RefObject<LibrationConfigV2 | null>;
   /** Optional guarded updater; inactive while {@link ALLOW_PHASE3_MUTATIONS} is false in App. */
@@ -108,6 +112,7 @@ function renderTab(
   config: LibrationConfigV2,
   props: ConfigShellProps,
   view?: SettingsView,
+  isShown = false,
 ): ReactNode {
   const { updateConfig, productInstantMs } = props;
   switch (tabId) {
@@ -161,6 +166,10 @@ function renderTab(
           onShowWelcome={props.onShowWelcome}
         />
       );
+    case "extras":
+      return <ExtrasTab isShown={isShown} />;
+    case "about":
+      return <AboutTab />;
   }
 }
 
@@ -169,11 +178,12 @@ function renderVisitedTab(
   config: LibrationConfigV2,
   props: ConfigShellProps,
   visits: readonly SettingsEntry[],
+  isShown: boolean,
 ): ReactNode {
   const own = visits.filter(({ view }) => view.tab === tabId);
   return (
     <Fragment key={own.length}>
-      {renderTab(tabId, config, props, own[own.length - 1]?.view)}
+      {renderTab(tabId, config, props, own[own.length - 1]?.view, isShown)}
     </Fragment>
   );
 }
@@ -197,6 +207,9 @@ function readAllSettings(
   return entries;
 }
 
+/** About has its button in the header. */
+const TABS_IN_STRIP = CONFIG_TAB_DEFS.filter(({ id }) => id !== "about");
+
 const NOTHING_FOUND: readonly SettingsMatch[] = [];
 const FOUND_CLASS = "config-found";
 const FOUND_MS = 2400;
@@ -217,22 +230,28 @@ function showSetting(panel: Element, entry: SettingsEntry): void {
 }
 
 function HeaderButton({
+  id,
   label,
   title,
   path,
   disabled,
+  isPressed,
   onClick,
 }: {
+  id?: string;
   label: string;
   title?: string;
   path: string;
   disabled?: boolean;
+  isPressed?: boolean;
   onClick: () => void;
 }): ReactNode {
   return (
     <button
       type="button"
+      id={id}
       className="config-shell__header-button"
+      aria-pressed={isPressed}
       aria-label={label}
       title={title}
       disabled={disabled}
@@ -255,11 +274,12 @@ export function ConfigShell(props: ConfigShellProps) {
   const {
     panelDomId = "libration-config-shell",
     onClose,
+    initialTabId = "layers",
     workingV2Ref,
     updateConfig,
     historyUi,
   } = props;
-  const [activeTabId, setActiveTabId] = useState<ConfigTabId>("layers");
+  const [activeTabId, setActiveTabId] = useState<ConfigTabId>(initialTabId);
   const [query, setQuery] = useState("");
   const [entries, setEntries] = useState<readonly SettingsEntry[]>([]);
   /** The search results gone to, last one last. A tab starts again on the topic of its own last one. */
@@ -337,6 +357,17 @@ export function ConfigShell(props: ConfigShellProps) {
             />
           </>
         ) : null}
+        <HeaderButton
+          id="config-tab-about"
+          label="About and credits"
+          title="About and credits"
+          path="M7 1.5a5.5 5.5 0 1 0 0 11a5.5 5.5 0 1 0 0-11M7 6.5v3.2M7 4.3v.01"
+          isPressed={activeTabId === "about"}
+          onClick={() => {
+            setQuery("");
+            setActiveTabId("about");
+          }}
+        />
         {onClose ? (
           <HeaderButton label="Close" path="M2 2l10 10M12 2L2 12" onClick={onClose} />
         ) : null}
@@ -354,7 +385,7 @@ export function ConfigShell(props: ConfigShellProps) {
       />
       {isSearching ? null : (
         <ConfigTabStrip
-          tabs={CONFIG_TAB_DEFS}
+          tabs={TABS_IN_STRIP}
           activeTabId={activeTabId}
           onSelect={setActiveTabId}
         />
@@ -366,7 +397,7 @@ export function ConfigShell(props: ConfigShellProps) {
           labelledBy={`config-tab-${tab.id}`}
           hidden={isSearching || tab.id !== activeTabId}
         >
-          {renderVisitedTab(tab.id, config, props, visits)}
+          {renderVisitedTab(tab.id, config, props, visits, !isSearching && tab.id === activeTabId)}
         </ConfigTabPanel>
       ))}
     </aside>

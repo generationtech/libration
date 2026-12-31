@@ -38,6 +38,7 @@ import {
 } from "../../config/topBandHourMarkerContentRowVerticalMetrics";
 import { hourMarkersRealizationConfigForKind } from "../../config/topBandUtcRealizationCoercion";
 import { ConfigControlRow } from "./ConfigControlRow";
+import { useFontLabel } from "./FontOptions";
 
 const HOUR_MARKER_REALIZATION_KINDS = [
   "text",
@@ -1045,10 +1046,11 @@ export function HourMarkersEditor({ config, updateConfig }: HourMarkersEditorPro
   const topBandMode = config.chrome.displayTime.topBandMode;
   const wired = Boolean(updateConfig);
   const entriesAreaEnabled = hourMarkers.indicatorEntriesAreaVisible !== false;
+  const fontLabel = useFontLabel();
   const hourMarkerFontOptions: readonly { id: FontAssetId; label: string }[] =
     TOP_BAND_HOUR_MARKER_SELECTABLE_FONT_IDS.map((id) => {
       const rec = defaultFontAssetRegistry.getById(id);
-      return rec ? { id: rec.id as FontAssetId, label: rec.displayName } : null;
+      return rec ? { id: rec.id as FontAssetId, label: fontLabel(rec) } : null;
     }).filter((x): x is { id: FontAssetId; label: string } => x !== null);
 
   const baseProps: HourMarkerEditorBaseProps = {

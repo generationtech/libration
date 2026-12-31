@@ -17,14 +17,13 @@ import {
   DEFAULT_TIMEZONE_LETTER_ROW_LETTER_FOREGROUND_COLOR,
   PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID,
   PRODUCT_TEXT_RENDERER_DEFAULT_SELECT_LABEL,
-  TOP_BAND_HOUR_MARKER_SELECTABLE_FONT_IDS,
 } from "../../config/appConfig";
 import type { FontAssetId } from "../../typography/fontAssetTypes";
-import { defaultFontAssetRegistry } from "../../typography/fontAssetRegistry";
 import { resolveEffectiveTimezoneLetterRowArea } from "../../config/topBandTimezoneLetterRowResolver";
 import type { LibrationConfigV2 } from "../../config/v2/librationConfig";
 import { descriptionForChromeTopic } from "./chromeTopicTypes";
 import { ConfigControlRow } from "./ConfigControlRow";
+import { FontOptions } from "./FontOptions";
 import { FullTopBandOnly } from "./FullTopBandOnly";
 
 export type NatoTimezoneEditorProps = {
@@ -95,14 +94,7 @@ export function NatoTimezoneEditor({ config, updateConfig }: NatoTimezoneEditorP
             <option value={PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID}>
               {PRODUCT_TEXT_RENDERER_DEFAULT_SELECT_LABEL}
             </option>
-            {TOP_BAND_HOUR_MARKER_SELECTABLE_FONT_IDS.map((id) => {
-              const rec = defaultFontAssetRegistry.getById(id);
-              return rec ? (
-                <option key={id} value={id}>
-                  {rec.displayName}
-                </option>
-              ) : null;
-            })}
+            <FontOptions />
           </select>
         </ConfigControlRow>
         <ConfigControlRow label="Background, even columns">

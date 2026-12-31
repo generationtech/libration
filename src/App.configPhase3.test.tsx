@@ -112,11 +112,14 @@ describe("LibrationConfig v2 Phase 3 (config UI shell)", () => {
     const ref: { current: LibrationConfigV2 | null } = { current: working };
     render(<ConfigShell workingV2Ref={ref} updateConfig={() => {}} />);
 
-    for (const tab of CONFIG_TAB_DEFS) {
+    for (const tab of CONFIG_TAB_DEFS.filter(({ id }) => id !== "about")) {
       expect(
         screen.getByRole("tab", { name: tab.label }),
       ).toBeInTheDocument();
     }
+    fireEvent.click(screen.getByRole("button", { name: "About and credits" }));
+    expect(screen.getByRole("heading", { name: "Made with the work of others" })).toBeVisible();
+    fireEvent.click(screen.getByRole("tab", { name: "Layers" }));
 
     expect(screen.getByRole("heading", { name: "Scene layers" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Configuration" })).toBeInTheDocument();

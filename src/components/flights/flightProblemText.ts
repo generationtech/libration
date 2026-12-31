@@ -27,12 +27,12 @@ export function flightProblemText(
       return "This flight is in the air, but it does not say where.";
     case "quota": {
       const { retryAtMs } = problem;
-      return `Today’s lookups are used up.${retryAtMs === undefined ? "" : ` There are more from ${clock(retryAtMs)}.`} A key of your own can give you more: Config → Data → Data providers.`;
+      return `Today’s lookups are used up.${retryAtMs === undefined ? "" : ` There are more from ${clock(retryAtMs)}.`} A key of your own can give you more: Config → Extras.`;
     }
     case "keyNeeded":
-      return "On this site you need a key of your own to look up flights. It is free: Config → Data → Data providers.";
+      return "On this site you need a key of your own to look up flights. It is free: Config → Extras.";
     case "keyRefused":
-      return `${name} refused your key. Check it under Config → Data → Data providers.`;
+      return `${name} refused your key. Check it under Config → Extras.`;
     case "unreachable":
       return `${name} cannot be reached at the moment.`;
     case "noRelay":

@@ -15,6 +15,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
 import { loadBundledFontFaces } from "./renderer/canvas/bundledFontFaceLoader";
+import { userFonts } from "./userFonts/userFonts";
 
 async function bootstrap(): Promise<void> {
   if (import.meta.env.DEV) {
@@ -26,6 +27,14 @@ async function bootstrap(): Promise<void> {
     if (import.meta.env.DEV) {
       // eslint-disable-next-line no-console -- startup diagnostic only
       console.warn("[libration] Bundled font load failed; Canvas text may fall back to system UI.", err);
+    }
+  });
+
+  // Not waited for: the open fonts stand in until then, and also where the browser keeps nothing.
+  userFonts.restore().catch((err: unknown) => {
+    if (import.meta.env.DEV) {
+      // eslint-disable-next-line no-console -- startup diagnostic only
+      console.warn("[libration] The user's own fonts could not be brought back.", err);
     }
   });
 

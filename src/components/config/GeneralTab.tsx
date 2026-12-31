@@ -14,13 +14,12 @@
 import {
   PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID,
   PRODUCT_TEXT_RENDERER_DEFAULT_SELECT_LABEL,
-  TOP_BAND_HOUR_MARKER_SELECTABLE_FONT_IDS,
 } from "../../config/appConfig";
 import type { UserPresetsUi } from "../../app/useUserPresets";
 import type { LibrationConfigV2 } from "../../config/v2/librationConfig";
 import type { FontAssetId } from "../../typography/fontAssetTypes";
-import { defaultFontAssetRegistry } from "../../typography/fontAssetRegistry";
 import { ConfigControlRow } from "./ConfigControlRow";
+import { FontOptions } from "./FontOptions";
 import { PresetsSection } from "./PresetsSection";
 import { SettingsFileSection } from "./SettingsFileSection";
 
@@ -31,11 +30,6 @@ export type GeneralTabProps = {
   userPresetsUi?: UserPresetsUi;
   onShowWelcome?: () => void;
 };
-
-const FONT_OPTIONS = TOP_BAND_HOUR_MARKER_SELECTABLE_FONT_IDS.flatMap((id) => {
-  const font = defaultFontAssetRegistry.getById(id);
-  return font ? [{ id, label: font.displayName }] : [];
-});
 
 export function GeneralTab({ config, updateConfig, userPresetsUi, onShowWelcome }: GeneralTabProps) {
   const { layout } = config.chrome;
@@ -72,11 +66,7 @@ export function GeneralTab({ config, updateConfig, userPresetsUi, onShowWelcome 
             <option value={PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID}>
               {PRODUCT_TEXT_RENDERER_DEFAULT_SELECT_LABEL}
             </option>
-            {FONT_OPTIONS.map(({ id, label }) => (
-              <option key={id} value={id}>
-                {label}
-              </option>
-            ))}
+            <FontOptions />
           </select>
         </ConfigControlRow>
         <ConfigControlRow label="Font of this panel">
@@ -104,11 +94,7 @@ export function GeneralTab({ config, updateConfig, userPresetsUi, onShowWelcome 
             <option value={PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID}>
               {PRODUCT_TEXT_RENDERER_DEFAULT_SELECT_LABEL}
             </option>
-            {FONT_OPTIONS.map(({ id, label }) => (
-              <option key={id} value={id}>
-                {label}
-              </option>
-            ))}
+            <FontOptions />
           </select>
         </ConfigControlRow>
       </section>
