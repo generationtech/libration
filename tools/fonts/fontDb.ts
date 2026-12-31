@@ -25,8 +25,12 @@ export type MergeFontInput = {
   extractedMetadata: FontAssetDbEntry["extractedMetadata"];
 };
 
+export function fontFormat(path: string): "ttf" | "otf" {
+  return /\.otf$/i.test(path) ? "otf" : "ttf";
+}
+
 export function slugifyFontId(relativeSourcePath: string): string {
-  const withoutExt = relativeSourcePath.replace(/\.ttf$/i, "");
+  const withoutExt = relativeSourcePath.replace(/\.(?:ttf|otf)$/i, "");
   const normalized = withoutExt.replace(/\\/g, "/").toLowerCase();
   const slug = normalized
     .replace(/[^a-z0-9/]+/g, "-")
@@ -106,7 +110,7 @@ export function mergeFontDatabase(
 
     const id = allocateFontId(input.relativeSourcePath, usedIds);
     usedIds.add(id);
-    const stem = basename(input.relativeSourcePath).replace(/\.ttf$/i, "");
+    const stem = basename(input.relativeSourcePath).replace(/\.(?:ttf|otf)$/i, "");
     const displayName = defaultDisplayNameFromStem(stem);
 
     nextFonts.push({
@@ -126,7 +130,7 @@ export function mergeFontDatabase(
         status: "active",
       },
       extractedMetadata: { ...input.extractedMetadata },
-      classification: { format: "ttf" },
+      classification: { format: fontFormat(input.relativeSourcePath) },
     });
   }
 
@@ -177,7 +181,7 @@ function entryForChangedFile(opts: {
       status: "active",
     },
     extractedMetadata: { ...input.extractedMetadata },
-    classification: { format: "ttf" },
+    classification: { format: fontFormat(input.relativeSourcePath) },
   };
 }
 

@@ -56,7 +56,7 @@ describe("resolveTextStyle", () => {
   it("resolveTypographyRole uses default bundled registry", () => {
     const primary = resolveTypographyRole("chromeHourPrimary");
     expect(primary.fontAssetId).toBe("zeroes-one");
-    expect(primary.displayName).toBe("zeroes one");
+    expect(primary.displayName).toBe("Zeroes One");
   });
 });
 

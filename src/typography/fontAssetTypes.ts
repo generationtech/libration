@@ -24,7 +24,7 @@ export type FontAssetRecord = {
   id: FontAssetId;
   displayName: string;
   relativeSourcePath: string;
-  format: "ttf";
+  format: "ttf" | "otf";
   sourceNames: {
     familyName?: string;
     subfamilyName?: string;

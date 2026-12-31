@@ -12,7 +12,7 @@
  */
 
 /**
- * Browser/Tauri WebView: loads bundled `.ttf` files via {@link FontFace} so Canvas 2D text uses real faces.
+ * Browser/Tauri WebView: loads bundled font files via {@link FontFace} so Canvas 2D text uses real faces.
  * Planning stays identity-based (`fontAssetId`); this module is backend-only realization.
  */
 
@@ -24,21 +24,13 @@ import {
 import { canvasCssPrimaryFamilyForBundledRecord } from "./bundledFontCanvasFamily.ts";
 import { createProductTextFontFace } from "./productTextFontFace.ts";
 
-/** Linux/Vite: `*.ttf` does not match `COMPUTER.TTF`; include uppercase extension. */
-const FONT_GLOB = {
-  ...import.meta.glob("../../assets/fonts/source/*.ttf", {
-    eager: true,
-    query: "?url",
-    import: "default",
-  }),
-  ...import.meta.glob("../../assets/fonts/source/*.TTF", {
-    eager: true,
-    query: "?url",
-    import: "default",
-  }),
-} as Record<string, string>;
+const FONT_GLOB = import.meta.glob("../../assets/fonts/source/*.{ttf,otf}", {
+  eager: true,
+  query: "?url",
+  import: "default",
+}) as Record<string, string>;
 
-/** Maps manifest `relativeSourcePath` (e.g. `COMPUTER.TTF`) to Vite-resolved asset URL. Keys are lowercased — Vite glob basenames may differ in case from the manifest on disk. */
+/** Maps manifest `relativeSourcePath` (e.g. `Bungee-Regular.ttf`) to Vite-resolved asset URL. Keys are lowercased — Vite glob basenames may differ in case from the manifest on disk. */
 export function buildBundledFontSourceUrlByRelativePath(): Map<string, string> {
   const m = new Map<string, string>();
   for (const [viteKey, url] of Object.entries(FONT_GLOB)) {

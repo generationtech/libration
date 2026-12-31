@@ -28,12 +28,12 @@ describe("bundledFontCanvasFamily", () => {
     expect(formatCssFontFamilyStack("Zeroes One")).toBe(`"Zeroes One", system-ui, sans-serif`);
   });
 
-  it("uses familyName from manifest for computer (displayName differs in casing)", () => {
+  it("uses familyName from manifest for a face whose id names the one it replaced", () => {
     const rec = bundled.requireById("computer");
-    expect(rec.displayName).toBe("COMPUTER");
-    expect(canvasCssPrimaryFamilyForBundledRecord(rec)).toBe("Computer");
+    expect(rec.displayName).toBe("Wallpoet");
+    expect(canvasCssPrimaryFamilyForBundledRecord(rec)).toBe("Wallpoet");
     expect(canvasCssFontFamilyStackForBundledAssetId("computer", bundled)).toBe(
-      `Computer, system-ui, sans-serif`,
+      `Wallpoet, system-ui, sans-serif`,
     );
   });
 

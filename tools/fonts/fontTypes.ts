@@ -52,7 +52,7 @@ export type FontAssetDbEntry = {
   };
 
   classification: {
-    format: "ttf";
+    format: "ttf" | "otf";
   };
 
   /** Reserved for future manual annotations; copied forward by merge. */
@@ -70,7 +70,7 @@ export type FontAssetManifestEntry = {
   id: string;
   displayName: string;
   relativeSourcePath: string;
-  format: "ttf";
+  format: "ttf" | "otf";
 
   sourceNames: {
     familyName?: string;

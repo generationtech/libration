@@ -36,7 +36,7 @@ function manifestEntryFromDb(e: FontAssetDbEntry): FontAssetManifestEntry {
     id: e.id,
     displayName: e.displayName,
     relativeSourcePath: e.relativeSourcePath,
-    format: "ttf",
+    format: e.classification.format,
     sourceNames: {
       familyName: m.familyName,
       subfamilyName: m.subfamilyName,

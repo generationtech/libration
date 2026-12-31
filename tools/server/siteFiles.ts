@@ -28,6 +28,8 @@ const TYPES: Readonly<Record<string, { readonly type: string; readonly shrinks?:
   ".svg": { type: "image/svg+xml", shrinks: true },
   ".bin": { type: "application/octet-stream", shrinks: true },
   ".ttf": { type: "font/ttf", shrinks: true },
+  ".otf": { type: "font/otf", shrinks: true },
+  ".txt": { type: "text/plain; charset=utf-8", shrinks: true },
   ".jpg": { type: "image/jpeg" },
   ".webp": { type: "image/webp" },
 };

@@ -15,7 +15,7 @@ import { readdir } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 
 /**
- * Recursively collect `.ttf` paths under `rootDir`, as POSIX-style paths relative to `rootDir`.
+ * Recursively collect `.ttf` and `.otf` paths under `rootDir`, as POSIX-style paths relative to `rootDir`.
  * Deterministic: directories and files sorted by `localeCompare` at each level.
  */
 export async function scanTtfFiles(rootDir: string): Promise<string[]> {
@@ -39,7 +39,7 @@ export async function scanTtfFiles(rootDir: string): Promise<string[]> {
       const abs = join(current, ent.name);
       if (ent.isDirectory()) {
         await walk(abs);
-      } else if (ent.isFile() && ent.name.toLowerCase().endsWith(".ttf")) {
+      } else if (ent.isFile() && /\.(?:ttf|otf)$/i.test(ent.name)) {
         const rel = relative(rootDir, abs);
         out.push(toPosixPath(rel));
       }

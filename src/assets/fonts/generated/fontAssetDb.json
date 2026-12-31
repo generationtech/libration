@@ -1,30 +1,30 @@
 {
   "version": 1,
-  "updatedAtIso": "2026-04-09T16:48:20.004Z",
+  "updatedAtIso": "2026-12-31T05:34:27.802Z",
   "fonts": [
     {
-      "id": "computer",
-      "relativeSourcePath": "COMPUTER.TTF",
-      "sourceFileName": "COMPUTER.TTF",
-      "displayName": "COMPUTER",
+      "id": "kremlin",
+      "relativeSourcePath": "Bungee-Regular.ttf",
+      "sourceFileName": "Bungee-Regular.ttf",
+      "displayName": "Bungee",
       "fileInfo": {
-        "sizeBytes": 46624,
-        "modifiedTimeIso": "2026-04-09T16:33:15.260Z",
-        "contentHashSha256": "ed67adf7e443913df86364877e675b5ce1b33eca1613781b21ac284e3dd57611"
+        "sizeBytes": 118996,
+        "modifiedTimeIso": "2026-12-31T05:34:16.556Z",
+        "contentHashSha256": "c4f5361ce120af3e6b9156d0bf379fa19cda2ea0cd18ac01fd99596c6bf66e3f"
       },
       "processingInfo": {
         "firstSeenIso": "2026-04-09T16:48:20.004Z",
-        "lastSeenIso": "2026-04-09T16:48:20.004Z",
-        "lastProcessedIso": "2026-04-09T16:48:20.004Z",
+        "lastSeenIso": "2026-12-31T05:34:27.802Z",
+        "lastProcessedIso": "2026-12-31T05:34:27.802Z",
         "status": "active"
       },
       "extractedMetadata": {
-        "familyName": "Computer",
+        "familyName": "Bungee",
         "subfamilyName": "Regular",
-        "postscriptName": "Computer",
-        "unitsPerEm": 2048,
-        "ascender": 1741,
-        "descender": -514,
+        "postscriptName": "Bungee-Regular",
+        "unitsPerEm": 1000,
+        "ascender": 1020,
+        "descender": -300,
         "lineGap": 0
       },
       "classification": {
@@ -91,57 +91,57 @@
     },
     {
       "id": "flip-clock",
-      "relativeSourcePath": "flip-clock.ttf",
-      "sourceFileName": "flip-clock.ttf",
-      "displayName": "flip clock",
+      "relativeSourcePath": "LibrationFlip-Regular.otf",
+      "sourceFileName": "LibrationFlip-Regular.otf",
+      "displayName": "Libration Flip",
       "fileInfo": {
-        "sizeBytes": 52973,
-        "modifiedTimeIso": "2026-04-09T16:33:15.314Z",
-        "contentHashSha256": "81454c5223b392a4fb0344d9463d19037e6674af227b61bfe2bf85c1d4a9ffd9"
+        "sizeBytes": 38580,
+        "modifiedTimeIso": "2026-12-31T05:33:50.407Z",
+        "contentHashSha256": "a78169b9cf0338c545839acea0658fc17fb0a2d0686610748da7d6550f716021"
       },
       "processingInfo": {
         "firstSeenIso": "2026-04-09T16:48:20.004Z",
-        "lastSeenIso": "2026-04-09T16:48:20.004Z",
-        "lastProcessedIso": "2026-04-09T16:48:20.004Z",
+        "lastSeenIso": "2026-12-31T05:34:27.802Z",
+        "lastProcessedIso": "2026-12-31T05:34:27.802Z",
         "status": "active"
       },
       "extractedMetadata": {
-        "familyName": "FLIPclockBlack",
+        "familyName": "Libration Flip",
         "subfamilyName": "Regular",
-        "postscriptName": "FLIPclockBlack",
-        "unitsPerEm": 2048,
-        "ascender": 1579,
-        "descender": -1020,
-        "lineGap": 137
+        "postscriptName": "LibrationFlipRegular",
+        "unitsPerEm": 1000,
+        "ascender": 950,
+        "descender": -210,
+        "lineGap": 0
       },
       "classification": {
-        "format": "ttf"
+        "format": "otf"
       }
     },
     {
-      "id": "kremlin",
-      "relativeSourcePath": "kremlin.ttf",
-      "sourceFileName": "kremlin.ttf",
-      "displayName": "kremlin",
+      "id": "computer",
+      "relativeSourcePath": "Wallpoet-Regular.ttf",
+      "sourceFileName": "Wallpoet-Regular.ttf",
+      "displayName": "Wallpoet",
       "fileInfo": {
-        "sizeBytes": 7316,
-        "modifiedTimeIso": "2026-04-09T16:33:15.334Z",
-        "contentHashSha256": "d395aa0908746b6c124189eddcaff800ff11b8d39fb8d6ebe9a184a4222d09c1"
+        "sizeBytes": 39904,
+        "modifiedTimeIso": "2026-12-31T05:34:16.551Z",
+        "contentHashSha256": "0d8dc36abe195fa455a5a9f60a29f0aa29c7404bf880a67ec71f047dabefb02b"
       },
       "processingInfo": {
         "firstSeenIso": "2026-04-09T16:48:20.004Z",
-        "lastSeenIso": "2026-04-09T16:48:20.004Z",
-        "lastProcessedIso": "2026-04-09T16:48:20.004Z",
+        "lastSeenIso": "2026-12-31T05:34:27.802Z",
+        "lastProcessedIso": "2026-12-31T05:34:27.802Z",
         "status": "active"
       },
       "extractedMetadata": {
-        "familyName": "Kremlin",
+        "familyName": "Wallpoet",
         "subfamilyName": "Regular",
-        "postscriptName": "Kremlin",
-        "unitsPerEm": 2048,
-        "ascender": 1854,
-        "descender": -434,
-        "lineGap": 67
+        "postscriptName": "Wallpoet",
+        "unitsPerEm": 1000,
+        "ascender": 806,
+        "descender": -196,
+        "lineGap": 0
       },
       "classification": {
         "format": "ttf"
@@ -149,18 +149,18 @@
     },
     {
       "id": "zeroes-one",
-      "relativeSourcePath": "zeroes one.ttf",
-      "sourceFileName": "zeroes one.ttf",
-      "displayName": "zeroes one",
+      "relativeSourcePath": "ZeroesOne-Regular.otf",
+      "sourceFileName": "ZeroesOne-Regular.otf",
+      "displayName": "Zeroes One",
       "fileInfo": {
-        "sizeBytes": 65496,
-        "modifiedTimeIso": "2026-04-09T16:33:15.355Z",
-        "contentHashSha256": "02ba3a0f757acf09b37f944a0b54af51cd021981fa3785f175499ab3bc162be4"
+        "sizeBytes": 27304,
+        "modifiedTimeIso": "2026-12-31T05:34:16.556Z",
+        "contentHashSha256": "005441e0bc75182d9f2da51840d84064ac5f38440140e16a2b4ad1dbbf4a7fd3"
       },
       "processingInfo": {
         "firstSeenIso": "2026-04-09T16:48:20.004Z",
-        "lastSeenIso": "2026-04-09T16:48:20.004Z",
-        "lastProcessedIso": "2026-04-09T16:48:20.004Z",
+        "lastSeenIso": "2026-12-31T05:34:27.802Z",
+        "lastProcessedIso": "2026-12-31T05:34:27.802Z",
         "status": "active"
       },
       "extractedMetadata": {
@@ -173,23 +173,23 @@
         "lineGap": 0
       },
       "classification": {
-        "format": "ttf"
+        "format": "otf"
       }
     },
     {
       "id": "zeroes-two",
-      "relativeSourcePath": "zeroes two.ttf",
-      "sourceFileName": "zeroes two.ttf",
-      "displayName": "zeroes two",
+      "relativeSourcePath": "ZeroesTwo-Regular.otf",
+      "sourceFileName": "ZeroesTwo-Regular.otf",
+      "displayName": "Zeroes Two",
       "fileInfo": {
-        "sizeBytes": 65188,
-        "modifiedTimeIso": "2026-04-09T16:33:15.378Z",
-        "contentHashSha256": "7c90448e071c22e7aef3b13826b804d3534464ddd42a239e6d54d8f469723fa8"
+        "sizeBytes": 28040,
+        "modifiedTimeIso": "2026-12-31T05:34:16.556Z",
+        "contentHashSha256": "7dc702122150de32f608d4a82f087c931734550aeda4e4ef10abb1ce2951b6dc"
       },
       "processingInfo": {
         "firstSeenIso": "2026-04-09T16:48:20.004Z",
-        "lastSeenIso": "2026-04-09T16:48:20.004Z",
-        "lastProcessedIso": "2026-04-09T16:48:20.004Z",
+        "lastSeenIso": "2026-12-31T05:34:27.802Z",
+        "lastProcessedIso": "2026-12-31T05:34:27.802Z",
         "status": "active"
       },
       "extractedMetadata": {
@@ -202,7 +202,7 @@
         "lineGap": 0
       },
       "classification": {
-        "format": "ttf"
+        "format": "otf"
       }
     }
   ]

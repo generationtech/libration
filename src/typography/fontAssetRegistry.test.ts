@@ -67,7 +67,7 @@ describe("loadBundledFontAssetRegistry", () => {
     const a = loadBundledFontAssetRegistry();
     const b = loadBundledFontAssetRegistry();
     expect(JSON.stringify(a.getAll())).toEqual(JSON.stringify(b.getAll()));
-    expect(a.getById("zeroes-one")?.displayName).toBe("zeroes one");
+    expect(a.getById("zeroes-one")?.displayName).toBe("Zeroes One");
     expect(a.has("computer")).toBe(true);
   });
 });
