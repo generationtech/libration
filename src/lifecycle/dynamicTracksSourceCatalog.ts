@@ -45,9 +45,10 @@ export const ISS_ORBITAL_TRACK_SOURCE_ID: DynamicSourceId = "iss-orbital-track-v
  * Default TLE refresh while ISS is enabled (~2 hours).
  * CelesTrak GP updates once per 2 hours and asks clients to download once per
  * update. Marker motion is local SGP4(product UTC); the TLE itself does not
- * need a 1-minute poll.
+ * need a 1-minute poll. The extra minute keeps each refresh clear of the pause
+ * in `celestrakFetch.ts`.
  */
-export const ISS_ORBITAL_TRACK_DEFAULT_REFRESH_INTERVAL_MS = 2 * 60 * 60 * 1000;
+export const ISS_ORBITAL_TRACK_DEFAULT_REFRESH_INTERVAL_MS = 121 * 60 * 1000;
 
 const ISS_ORBITAL_TRACK_ENTRY: DynamicTracksSourceCatalogEntry = {
   sourceId: ISS_ORBITAL_TRACK_SOURCE_ID,

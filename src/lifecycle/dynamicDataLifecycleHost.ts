@@ -28,6 +28,7 @@
  * @see docs/specs/scene/dynamic-data-lifecycle-plan.md
  */
 
+import { createCelestrakFetch } from "./celestrakFetch";
 import { createDynamicAcquisitionController } from "./dynamicAcquisition";
 import { createDynamicDataLifecycleManager } from "./dynamicLifecycleManager";
 import { createDynamicEquirectMaterializer } from "./dynamicEquirectMaterializer";
@@ -135,12 +136,13 @@ export function createDynamicDataLifecycleHost(
 
   const scalarGridMaterializer = createDynamicScalarGridMaterializer();
 
+  const orbitalTracksFetch = deps.orbitalTracksLiveFetchFn ?? createCelestrakFetch();
   const earthquakeArchive = createProductTimeArchive(
     earthquakeArchiveSource({ nowMs: deps.nowMs, fetchFn: deps.earthquakesLiveFetchFn }),
     deps,
   );
   const issArchive = createProductTimeArchive(
-    issArchiveSource({ fetchFn: deps.orbitalTracksLiveFetchFn }),
+    issArchiveSource({ fetchFn: orbitalTracksFetch }),
     deps,
   );
   const cloudsArchive = createProductTimeArchive(
@@ -464,9 +466,7 @@ export function createDynamicDataLifecycleHost(
         createIssOrbitalTrackLiveHttpAcquisitionAdapter({
           useFixtureFallback: false,
           ...(deps.nowMs !== undefined ? { nowMs: deps.nowMs } : {}),
-          ...(deps.orbitalTracksLiveFetchFn !== undefined
-            ? { fetchFn: deps.orbitalTracksLiveFetchFn }
-            : {}),
+          fetchFn: orbitalTracksFetch,
         }),
       );
       unsubOrbitalTracks?.();

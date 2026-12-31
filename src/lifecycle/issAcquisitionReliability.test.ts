@@ -16,6 +16,7 @@
  * ordered live failover, in-session cache re-enable, no fixture-as-live.
  */
 
+import { CELESTRAK_PAUSE_MS } from "./celestrakFetch";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createTimeContext } from "../core/time";
 import { createDynamicTracksOverlayLayer } from "../layers/dynamicTracksOverlayLayer";
@@ -102,9 +103,9 @@ describe("LIB-040 ISS acquisition reliability", () => {
     vi.clearAllMocks();
   });
 
-  it("catalog TLE refresh is 2 hours, not 1 minute", () => {
+  it("catalog TLE refresh is just over 2 hours, not 1 minute", () => {
     expect(ISS_ORBITAL_TRACK_DEFAULT_REFRESH_INTERVAL_MS).toBe(
-      2 * 60 * 60 * 1000,
+      CELESTRAK_PAUSE_MS + 60 * 1000,
     );
     expect(ISS_TLE_ACQUIRE_TIMEOUT_MS).toBe(8_000);
     expect(ISS_TLE_FAILURE_RETRY_MS).toBe(5 * 60 * 1000);
