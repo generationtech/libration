@@ -1,11 +1,11 @@
 # Development state
 
 Updated: 2026-12-30
-Status: IDLE
+Status: ACTIVE
 
 ## Active work item
 
-None.
+[LIB-155](work/LIB-155-licence-certainty.md) — Licence certainty: a checked register, replacements, licence texts, and one page for extras.
 
 ## Queue
 
