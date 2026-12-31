@@ -13,13 +13,14 @@
 
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { noticesPlugin } from "./tools/licensing/noticesPlugin";
 import { relayPlugin } from "./tools/relay/relayMiddleware";
 
 const host = process.env.TAURI_DEV_HOST;
 
 // https://vite.dev/config/
 export default defineConfig(async () => ({
-  plugins: [react(), relayPlugin()],
+  plugins: [react(), relayPlugin(), noticesPlugin()],
   test: {
     environment: "node",
     include: ["src/**/*.test.ts", "src/**/*.test.tsx", "tools/**/*.test.ts"],

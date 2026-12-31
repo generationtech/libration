@@ -60,7 +60,7 @@ describe("public server", () => {
     await writeFile(join(directory, "index.html"), "<!doctype html>app");
     await writeFile(join(directory, "assets", "zeroes one-1.ttf"), "font ".repeat(100));
     await writeFile(join(directory, "assets", "map-1.webp"), "picture");
-    await writeFile(join(directory, "notes.txt"), "not for the public");
+    await writeFile(join(directory, "notes.md"), "not for the public");
     server = createSiteServer({
       settings: { origin: "https://map.example", lookupsWithoutKey: 5, proxies: 0 },
       files: await readSiteFiles(directory),
@@ -105,7 +105,7 @@ describe("public server", () => {
     });
   });
 
-  it.each(["/../secret.js", "/%2e%2e/secret.js", "/assets/..%2f..%2fsecret.js", "/notes.txt", "/%", "/x"])(
+  it.each(["/../secret.js", "/%2e%2e/secret.js", "/assets/..%2f..%2fsecret.js", "/notes.md", "/%", "/x"])(
     "has nothing at %s",
     async (path) => {
       expect((await get(path)).status).toBe(404);
