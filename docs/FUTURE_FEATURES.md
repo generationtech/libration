@@ -198,7 +198,20 @@ Sources were called on 2026-12-30. "Open" means it answered without a key and al
 | **Wind, pressure, temperature** | GFS and similar; not checked | Wind needs a vector-grid kind that does not exist: the largest build |
 | **Lightning** | Not checked | Would reuse `pointFeatures` |
 | **Severe weather warnings** | Not checked | Needs a safety and provenance design first |
-| **Aircraft, ships** | OpenSky does not allow other sites' browsers; ships not checked | Last: volume, cadence, and licences |
+| **Live aircraft** | OpenSky (whole world), adsb.lol (one flight) | Possible, with a small relay beside the app. See [Live aircraft](#live-aircraft) |
+| **Ships** | Not checked | Last: volume, cadence, and licences |
+
+### Live aircraft
+
+Checked on 2026-12-30; waits for the owner's word on the source and the relay.
+
+- **Relay needed.** OpenSky allows only its own site's browsers, and adsb.lol and adsb.fi sent no browser access header. airplanes.live wants a key.
+- **Whole world:** OpenSky `states/all`, 0.96 MB, 7298 aircraft, 6338 of them flying. A call costs 4 credits: 100 calls a day without an account, 1000 with a free one. Its terms page refused to be read; a copy of its data license allows non-profit research and education, commercial evaluation, and government use, and nothing else. **Ask OpenSky before use.**
+- **One flight:** adsb.lol, ODbL 1.0, 500 calls a day without a key, 1000 with a free one. `v2/callsign/…` gives the aircraft, `1/trace/full/…` its track. `v2/type/B738` gives all aircraft of a type in the world, so some 25 calls (an estimate) would give most airliners without OpenSky, but seldom.
+- **Coverage** is by receivers on the ground: 3864 of those flying were over North America, 40 over Africa, 3 over the North Atlantic.
+- **Flight numbers** are not sent, only call signs. BA117 is BAW117, but some call signs end in letters and have no flight number in them: 7% of airline flights at that moment, 31% in Europe.
+- **From and to:** adsb.lol's route service did not answer. adsbdb answers browsers, but its route data may not be copied or published without permission. The start of the track gives the departure airport.
+- **Past times:** adsb.lol has whole days as downloads; nothing suited to this map.
 
 ### Fixed overlays
 
@@ -315,7 +328,6 @@ Weather beyond Clouds, and beyond rain and snow ([LIB-151](work/LIB-151-rain-and
 - lightning (likely a short recent-event window; do not couple freshness to Clouds)
 - severe weather watches/warnings
 - Weather Event Playback or lower-left weather alerts (do not reuse the astronomy event sequencer)
-- aircraft ADS-B feed
 - marine AIS feed
 - satellite live positions
 - spacecraft beyond the ISS
