@@ -4,9 +4,9 @@ Libration is a longitude-first world time instrument.
 
 It treats the world as a continuous 360° spatial structure rather than a set of political zones: one authoritative UTC instant is resolved per frame, the globe is presented as an equirectangular strip, and civil time is read against that strip through a selected reference frame. Political time zones are shown, but they are not the structural basis of the display.
 
-![Libration application screenshot](docs/images/libration-overview1.png)
-![Libration application screenshot](docs/images/libration-overview2.png)
-![Libration application screenshot](docs/images/libration-overview3.png)
+![The world in June, with the settings open](docs/images/world-and-config.webp)
+![The total solar eclipse of August 2017](docs/images/solar-eclipse.webp)
+![The Milky Way at night, seen from the reference city](docs/images/milky-way.webp)
 
 ## What it does
 
@@ -20,9 +20,9 @@ Over all of it sits **planetary illumination**: day and night, continuous twilig
 
 Four **live data feeds** can be enabled — cloud and infrared imagery, the aurora forecast, earthquakes, and the ISS ground track. At another time all but the aurora show what their provider’s archive holds: clouds since June 2021, the ISS since its launch, and earthquakes from the USGS catalogue. **Rain and snow** come from NASA’s satellite images, half-hourly since 1998; the newest is five to eight hours old, and the panel names its time. **Volcanoes** shows those that NASA’s EONET lists as erupting at the time shown, since 1980. A feed that cannot be reached shows nothing. None of them touch the render path.
 
-**Flights** (the `F` key) finds one flight by its number, such as LH 401, and shows where it is, how high and how fast, what aircraft, and the way it came; the map can follow it. It needs no account. The provider, adsb.lol, does not answer web pages directly, so the server that belongs to the app asks for it. Config → Data → Data providers has a place for a key of your own, which stays in your browser, and lists what other providers will add.
+**Flights** (the `F` key) finds one flight by its number, such as LH 401, and shows where it is, how high and how fast, what aircraft, and the way it came; the map can follow it. It needs no account. The provider, adsb.lol, does not answer web pages directly, so the server that belongs to the app asks for it. Config → Extras has a place for a key of your own, which stays in your browser, and lists what other providers will add.
 
-Configuration is a six-tab panel toggled with the `C` key, persisted to browser storage as you change it. The map view, meaning its zoom, position, and what it tracks, is remembered too, and the page address is a link to it. Click the map to read a place, or click an object on it to track it. The Sky button shows where the Sun and Moon stand over the reference city, and when they rise and set.
+Configuration is a seven-tab panel toggled with the `C` key, persisted to browser storage as you change it. The map view, meaning its zoom, position, and what it tracks, is remembered too, and the page address is a link to it. Click the map to read a place, or click an object on it to track it. The Sky button shows where the Sun and Moon stand over the reference city, and when they rise and set.
 
 ## Platform posture
 
@@ -100,5 +100,9 @@ Libration is licensed under the **GNU Affero General Public License v3.0**.
 The AGPL preserves the freedom to inspect, study, modify, share, and benefit from improvements to the software, including when the software is used over a network.
 
 The time zone boundaries in [`src/assets/timezones/`](src/assets/timezones/README.md) are © OpenStreetMap contributors, under the Open Database License (ODbL). The tectonic plates are by Hugo Ahlenius, Nordpil, and Peter Bird, under the Open Data Commons Attribution License (ODC-By). The ocean currents are made from the drifter climatology of the NOAA Global Drifter Program, under the Creative Commons Attribution 4.0 License (CC BY). The flight routes are made from the origin-destination statistics of the GAIA aviation inventory by Roger Teoh, Zebediah Engberg, Marc Shapiro, Lynnette Dray, and Marc Stettler, under the same license. Sources and licences of the other maps of Earth are in [`src/assets/earth/`](src/assets/earth/README.md).
+
+**Everything in the repository or the app that others made** is listed in one register, [`src/licensing/register.ts`](src/licensing/register.ts): maps, data, fonts, and live sources, each with its author, license, source, and what we changed. The app shows it under Config → About (the ⓘ button), and each build holds the full license texts in `THIRD_PARTY_NOTICES.txt`. `./dev check` fails when a file, font, package, or live source is missing from it or has a license that does not let us pass it on. Why: [ADR 0059](docs/decisions/0059-every-third-party-thing-is-in-one-register.md).
+
+**What we may not pass on, you can add yourself** under Config → Extras: the original Computer, Flip Clock, and Kremlin fonts, for which open fonts stand in, and keys or accounts with data providers.
 
 Libration is independently developed and is not affiliated with any existing commercial time-map product.
