@@ -20,6 +20,8 @@ Over all of it sits **planetary illumination**: day and night, continuous twilig
 
 Four **live data feeds** can be enabled — cloud and infrared imagery, the aurora forecast, earthquakes, and the ISS ground track. At another time all but the aurora show what their provider’s archive holds: clouds since June 2021, the ISS since its launch, and earthquakes from the USGS catalogue. **Rain and snow** come from NASA’s satellite images, half-hourly since 1998; the newest is five to eight hours old, and the panel names its time. **Volcanoes** shows those that NASA’s EONET lists as erupting at the time shown, since 1980. A feed that cannot be reached shows nothing. None of them touch the render path.
 
+**Flights** (the `F` key) finds one flight by its number, such as LH 401, and shows where it is, how high and how fast, what aircraft, and the way it came; the map can follow it. It needs no account. The provider, adsb.lol, does not answer web pages directly, so a small helper that runs with the app on your own computer asks for it. Config → Data → Data providers has a place for a key of your own, which stays with that helper, and lists what other providers will add.
+
 Configuration is a six-tab panel toggled with the `C` key, persisted to browser storage as you change it. The map view, meaning its zoom, position, and what it tracks, is remembered too, and the page address is a link to it. Click the map to read a place, or click an object on it to track it. The Sky button shows where the Sun and Moon stand over the reference city, and when they rise and set.
 
 ## Platform posture
@@ -27,6 +29,8 @@ Configuration is a six-tab panel toggled with the `C` key, persisted to browser 
 Libration currently runs as a **browser-first single-page application**: React, TypeScript, Vite, Canvas 2D, and browser `localStorage`.
 
 A configured **Tauri 2 shell is present** in `src-tauri/` for desktop packaging and integration, but it is **not currently load-bearing** — no application code imports Tauri APIs, and the application behaves identically in a plain browser. Whether the shell becomes load-bearing is an open question, not a settled one. See [ADR 0006](docs/decisions/0006-browser-first-spa-with-non-load-bearing-tauri-shell.md).
+
+The one part of the app with a server of its own is the helper for flights: it is in the development server and in `./dev preview`. Served as plain files, the app has everything but flights. See [ADR 0056](docs/decisions/0056-a-relay-on-the-users-computer.md).
 
 The application works fully offline. Maps, fonts, and fallback data are bundled.
 

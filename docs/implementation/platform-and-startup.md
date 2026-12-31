@@ -28,11 +28,17 @@ The toolchain runs in a rootless Podman container; the host needs Podman and not
 
 The plain npm scripts in `package.json` still work on a host with a suitable Node (20.19+ or 22.12+).
 
+### The relay
+
+`tools/relay/` asks the providers of flight data on the page's behalf ([ADR 0056](../decisions/0056-a-relay-on-the-users-computer.md)). `relayMiddleware.ts` puts it under `/relay/` in both Vite servers; `relay.ts` decides what is asked and has no dependency on Vite; `adsbLol.ts` is the adapter for adsb.lol; `keyStore.ts` keeps the keys in `provider-keys.json` in the directory that `LIBRATION_CONFIG_DIR` names, else `~/.config/libration`. `./dev up` and `./dev preview` mount that directory of the host; every other command runs without it.
+
+The format is `src/relay/relayApi.ts`, and `src/relay/relayClient.ts` is the only thing in `src/` that speaks it. An answer that is not the relay's, as from a server of plain files, becomes the problem `noRelay`.
+
 ### The Tauri shell
 
 The repository contains a configured Tauri 2 shell in `src-tauri/` (Cargo manifest, `tauri.conf.json`, capabilities, icons, build script), and `@tauri-apps/api` plus `@tauri-apps/plugin-opener` are declared as dependencies.
 
-**No file under `src/` imports anything from `@tauri-apps`.** The application does not call Tauri APIs, does not use a Tauri-provided filesystem or HTTP path, and stores its state in browser `localStorage`. Network acquisition uses `fetch`.
+**No file under `src/` imports anything from `@tauri-apps`.** The application does not call Tauri APIs, does not use a Tauri-provided filesystem or HTTP path, and stores its state in browser `localStorage`. Network acquisition uses `fetch`, for flights through [the relay](#the-relay).
 
 The accurate statement is therefore: the shell exists and is configured for desktop packaging, but it is **not load-bearing** in the current application architecture. The application behaves identically whether loaded through Vite in a browser or through the Tauri webview. Whether the shell should become load-bearing — for filesystem-backed caching, native menus, or packaged distribution — is an open product question, not a settled one. See [ADR 0006](../decisions/0006-browser-first-spa-with-non-load-bearing-tauri-shell.md).
 

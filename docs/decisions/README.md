@@ -61,6 +61,8 @@ An ADR belongs here when a future developer could plausibly reconsider the decis
 | [0053](0053-bundled-maps-of-earth.md) | Fixed maps of Earth are bundled as lines | Accepted |
 | [0054](0054-aurora-is-light-over-the-shaded-map.md) | Aurora is light over the shaded map, from a grid of numbers | Accepted |
 | [0055](0055-rain-and-snow-from-one-archive.md) | Rain and snow come from one archive, now and in the past | Accepted |
+| [0056](0056-a-relay-on-the-users-computer.md) | Flight data comes through a relay on the user's own computer | Accepted |
+| [0057](0057-a-watched-flight-can-be-followed.md) | A watched flight can be followed | Accepted |
 
 Format: `NNNN-short-title.md`, with Context, Decision, Consequences, and Status.
 

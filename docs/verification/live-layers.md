@@ -75,6 +75,18 @@ Scenario `volcanoes` has a recorded list. Live, in ordinary current time with th
 5. 1970 and 2030 show none and say why.
 6. Turn it off: no more requests to `eonet.gsfc.nasa.gov`.
 
+## Live flight
+
+Scenario `live-flight` has a recorded track. Live, with `./dev up` or `./dev preview` and the network on:
+
+1. Press `F` and enter a long flight that is in the air now. After a few seconds the panel has its place, altitude, speed, aircraft, and where its track begins, and "N of 500 lookups left today".
+2. The map has the aircraft on the way it came, pointing the way it flies. Where nobody heard it, over an ocean or a desert, the way is dashed.
+3. Follow keeps it in the middle, and Target names it. Stop following, or Remove, gives the map back.
+4. Enter `XX 9999`: "Nobody hears this flight now." Enter `???`: "This is not a flight number."
+5. Hide the page, or show another day: no more requests to `/relay/`.
+6. Config → Data → Data providers: save a key, and it says so; the field is empty and shows "A key is set". The key is in neither browser storage nor an exported settings file. Remove key takes it away.
+7. Serve `dist/` with a plain file server: the panel says that flights need the helper.
+
 ## Earthquake live provenance and filters
 
 Ordinary non-scenario current time (`http://localhost:1420/` with no `?scenario=`):

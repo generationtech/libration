@@ -63,6 +63,14 @@ An image shows the newest observations before the middle of its slot. `cloudsArc
 
 A cloud image is a `blob:` address. The canvas backend keeps drawing the one before until the next has loaded (`generatedRasterHold.ts`), so changing it never leaves a frame without clouds.
 
+## The watched flight
+
+A flight the user looks up is not one of the feeds above: it is asked for by name, and it is not in the snapshot store. `FlightWatch` (`src/app/flightWatch.ts`) holds it for the session and saves nothing. It asks [the relay](platform-and-startup.md#the-relay) for the aircraft and once for its track, then for the aircraft again every 2 minutes, every 5 while nobody hears it, and every 10 when fewer than 50 lookups are left for the day. A used-up quota waits until the provider's own time. It asks nothing before the first search, while the page is hidden, or while the map shows another time.
+
+Each frame gets the flight as `TimeContext.watchedFlight`, and `flightAt` (`src/core/watchedFlight.ts`) says where it is at the time shown. Between two places where it was heard it goes the shortest way; more than 10 minutes apart that is a guess, and is drawn dashed. After the last one it moves on along its heading for 5 minutes, then waits there as "last heard". A day later it is gone. The panel's words come from `src/core/flightText.ts`.
+
+A number people know (LH 401) is not what an aircraft sends (DLH401). `parseFlightQuery` (`src/core/flightNumber.ts`) turns one into the other with the airlines in `airlines.ts`, and tries each airline that shares the two letters. Some airlines fly under call signs without the number in them, and those cannot be found by number.
+
 ## Arming
 
 When every current-only consumer of a source is suppressed, `armDynamicLifecycleConsumers` **stops** periodic acquisition. Returning inside the live-enough window re-arms immediately (`runImmediately: true`) from a React effect driven by an eligibility flag — not from rAF.
