@@ -46,6 +46,7 @@ To update, build again and replace the container. There is nothing to back up.
 | `LIBRATION_ORIGIN` | The address in the visitors' address bar, without a path | The server does not start |
 | `LIBRATION_PROXIES` | How many proxies stand in front. Each must add the address it was called from to `X-Forwarded-For` | 0 |
 | `LIBRATION_LOOKUPS_WITHOUT_KEY` | Flight lookups a day for each visitor without a key. 0: a key is needed | 25 |
+| `LIBRATION_OPENSKY` | `on` lets visitors see all aircraft with their own OpenSky accounts. Ask OpenSky first, as below | `off` |
 | `PORT`, `HOST` | Where the server listens | 8080, every interface |
 
 `LIBRATION_PROXIES` has to be right. Too low, and all visitors count as one and share 25 lookups; the server warns once when it notices. Too high, and a visitor can pretend to be many.
@@ -67,6 +68,7 @@ Checked on 2026-12-31. Careful reading, not legal advice; the app credits each u
 | NASA EONET (volcanoes) | NASA's list is free. It gathers from the Smithsonian's Global Volcanism Program, whose own site seems to limit use to what is not commercial; we could not confirm the exact wording | Credited. A site that earns money should ask them |
 | CelesTrak (space station) | Free, but not more than one request in two hours | The app keeps to it |
 | wheretheiss.at (space station, second choice) | No terms found | Asked rarely. The space station's orbit is itself public |
+| OpenSky (all aircraft) | Research and non-commercial use, with each person's own account | Off on a public site; each person accepts OpenSky's terms. Credited on the map, and its paper under About. See below |
 | adsb.lol (flights) | ODbL: free, with credit and the same licence for databases made from it | Credited where flights show. See below |
 
 ## Flights
@@ -81,8 +83,16 @@ adsb.lol gives a server 500 lookups a day without a key. All visitors who have n
 
 A site that earns money needs a sponsorship with them.
 
+## All aircraft
+
+The layer with every aircraft in the world uses each visitor's own free account at OpenSky ([ADR 0060](decisions/0060-all-aircraft-with-the-users-own-account.md)). It is off on a public site.
+
+OpenSky gives its data for research and non-commercial use. Its pages do not say whether a public website may pass the data on to people who have accounts of their own. **Ask OpenSky before you turn this on**, at the contact address on [opensky-network.org](https://opensky-network.org), and tell them that your server asks for each visitor with that visitor's account. A site that earns money needs an agreement with them in any case. Then set `LIBRATION_OPENSKY=on`.
+
+OpenSky says that it may block servers at Amazon and other large cloud providers. Try it before you promise it.
+
 ## What is kept about visitors
 
-The server writes down nothing: no addresses, no flights asked for, no keys. It counts lookups by address in memory until midnight UTC. A visitor's key and settings are in their own browser. The proxy in front may keep logs of its own; that is set there.
+The server writes down nothing: no addresses, no flights asked for, no keys. It counts lookups by address in memory until midnight UTC, and holds the half-hour passes that OpenSky gives out for visitors' accounts. A visitor's key and settings are in their own browser. The proxy in front may keep logs of its own; that is set there.
 
 Visitors' browsers get clouds, rain, aurora, earthquakes, volcanoes, and the space station straight from NASA, NOAA, USGS, EUMETSAT, CelesTrak, and wheretheiss.at, which see their addresses. These layers are off until someone turns them on. A privacy notice should say so.

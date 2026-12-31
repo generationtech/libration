@@ -62,7 +62,7 @@ describe("public server", () => {
     await writeFile(join(directory, "assets", "map-1.webp"), "picture");
     await writeFile(join(directory, "notes.md"), "not for the public");
     server = createSiteServer({
-      settings: { origin: "https://map.example", lookupsWithoutKey: 5, proxies: 0 },
+      settings: { origin: "https://map.example", lookupsWithoutKey: 5, proxies: 0, offersOpenSky: true },
       files: await readSiteFiles(directory),
       fetch,
       warn,
@@ -120,6 +120,18 @@ describe("public server", () => {
     expect((await get("/", {}, "POST")).status).toBe(405);
   });
 
+  it("sends the world's aircraft small to a browser that can read that", async () => {
+    const row = ["3c6704", "DLH401", "", 1000, 1000, 5, 50, 9000, false, 200, 90, 0];
+    const world = { time: 1000, states: Array(200).fill(row), access_token: "token", expires_in: 1800 };
+    fetch.mockImplementation(() => Promise.resolve(new Response(JSON.stringify(world))));
+    const headers = { "x-libration": "1", cookie: "libration-key-openSky=ann%3Asecret" };
+    const whole = await get("/relay/aircraft", headers);
+    const small = await get("/relay/aircraft", { ...headers, "accept-encoding": "gzip" });
+    expect(small.headers["content-encoding"]).toBe("gzip");
+    expect(gunzipSync(small.body).toString()).toBe(whole.body.toString());
+    expect(JSON.parse(whole.body.toString()).aircraft).toHaveLength(200);
+  });
+
   it("says once when it is behind a proxy it was not told of", async () => {
     await get("/", { "x-forwarded-for": "203.0.113.9" });
     await get("/", { "x-forwarded-for": "203.0.113.9" });
@@ -155,6 +167,7 @@ describe("readSettings", () => {
       origin: "https://map.example",
       lookupsWithoutKey: 25,
       proxies: 0,
+      offersOpenSky: false,
     });
     for (const LIBRATION_ORIGIN of [undefined, "", "map.example", "ftp://a.b", "https://a.b/map"]) {
       expect(() => readSettings({ LIBRATION_ORIGIN })).toThrow("LIBRATION_ORIGIN");
@@ -166,6 +179,12 @@ describe("readSettings", () => {
     expect(() => readSettings({ ...env, LIBRATION_PROXIES: "-1" })).toThrow("LIBRATION_PROXIES");
     expect(() => readSettings({ ...env, PORT: "http" })).toThrow("PORT");
     expect(readSettings({ ...env, LIBRATION_LOOKUPS_WITHOUT_KEY: "0" }).lookupsWithoutKey).toBe(0);
+  });
+
+  it("offers OpenSky only when the host says so", () => {
+    const env = { LIBRATION_ORIGIN: "https://map.example" };
+    expect(readSettings({ ...env, LIBRATION_OPENSKY: "on" }).offersOpenSky).toBe(true);
+    expect(() => readSettings({ ...env, LIBRATION_OPENSKY: "yes" })).toThrow("LIBRATION_OPENSKY");
   });
 });
 

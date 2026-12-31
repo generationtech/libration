@@ -416,6 +416,16 @@ export const REGISTER: readonly RegisterEntry[] = [
     source: "https://www.adsb.lol/docs/open-data/api/",
     origins: ["https://api.adsb.lol"],
   },
+  {
+    id: "aircraft",
+    group: "live",
+    title: "All aircraft",
+    credit:
+      "The OpenSky Network, https://opensky-network.org. Matthias Schäfer, Martin Strohmeier, Vincent Lenders, Ivan Martinovic and Matthias Wilhelm. “Bringing Up OpenSky: A Large-scale ADS-B Sensor Network for Research”. IPSN 2014, pages 83–94",
+    licence: "provider-terms",
+    source: "https://opensky-network.org/about/terms-of-use",
+    origins: ["https://opensky-network.org", "https://auth.opensky-network.org"],
+  },
 ];
 
 /** Files that are Libration's own, in the folders where those of others also are. */

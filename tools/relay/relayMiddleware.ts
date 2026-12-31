@@ -13,11 +13,16 @@
 /** Connects the relay to a Node HTTP server; as a Vite plugin, to the dev server and the preview, which are for one household. */
 
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { promisify } from "node:util";
+import { gzip } from "node:zlib";
 import type { Plugin } from "vite";
 import { RELAY_PATH } from "../../src/relay/relayApi";
 import { createRelay, type Relay } from "./relay";
 
 const MAX_BODY_BYTES = 10_000;
+/** Smaller answers fit in a packet or two as they are. */
+const COMPRESSED_FROM_CHARS = 4000;
+const compress = promisify(gzip);
 
 export function relayPlugin(): Plugin {
   let middleware: ReturnType<typeof relayMiddleware> | undefined;
@@ -54,13 +59,18 @@ export function relayMiddleware(
           visitor: visitorOf(request),
         }),
       )
-      .then((answer) => {
+      .then(async (answer) => {
+        const text = JSON.stringify(answer.body);
+        const isCompressed =
+          text.length >= COMPRESSED_FROM_CHARS && /\bgzip\b/.test(String(request.headers["accept-encoding"]));
+        const body = isCompressed ? await compress(text) : text;
         response.writeHead(answer.status, {
           "content-type": "application/json; charset=utf-8",
           "cache-control": "no-store",
+          ...(isCompressed ? { "content-encoding": "gzip", vary: "accept-encoding" } : {}),
           ...(answer.cookie === undefined ? {} : { "set-cookie": answer.cookie }),
         });
-        response.end(JSON.stringify(answer.body));
+        response.end(body);
       })
       .catch(() => response.destroy());
   };

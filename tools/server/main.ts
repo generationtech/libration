@@ -21,9 +21,9 @@ async function main(): Promise<void> {
   const files = await readSiteFiles(process.argv[2] ?? "dist");
   const server = createSiteServer({ settings, files, fetch });
   server.listen(settings.port, settings.host, () => {
-    const { origin, port, lookupsWithoutKey, proxies } = settings;
+    const { origin, port, lookupsWithoutKey, proxies, offersOpenSky } = settings;
     console.log(
-      `Libration for ${origin} on port ${port}: ${lookupsWithoutKey} lookups a day without a key, ${proxies} proxies in front.`,
+      `Libration for ${origin} on port ${port}: ${lookupsWithoutKey} lookups a day without a key, ${proxies} proxies in front, OpenSky ${offersOpenSky ? "on" : "off"}.`,
     );
   });
   for (const signal of ["SIGINT", "SIGTERM"] as const) {

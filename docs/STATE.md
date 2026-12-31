@@ -1,18 +1,17 @@
 # Development state
 
 Updated: 2026-12-31
-Status: IDLE
+Status: ACTIVE
 
 ## Active work item
 
-None.
+[LIB-157](work/LIB-157-all-aircraft.md) — every aircraft in the world, with the user's own OpenSky account. Next: the relay, then Extras, then the layer.
 
 ## Queue
 
 Candidates, not yet written up:
 
 - Notices for the Rust packages of the desktop shell, before any desktop release (LIB-155).
-- Live world view of aircraft with the user's own free OpenSky account, once the owner has agreed to it (LIB-153).
 - Keep the names of different map layers clear of each other when several are on (LIB-143); straits and cities, and volcanoes and earthquakes, are the worst now (LIB-149, LIB-152).
 - Say "tomorrow" by local date in eclipse and Milky Way lines (LIB-131).
 - Show some planets when the Planets layer is switched on and none is chosen (LIB-133).

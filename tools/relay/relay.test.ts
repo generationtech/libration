@@ -185,7 +185,14 @@ describe("relay", () => {
       await ask("/relay/flights/DLH401", { headers }),
     ].map(({ body }) => body);
     expect(answers.slice(0, 2)).toEqual(
-      Array(2).fill({ relay: 1, providers: [{ id: "adsbLol", hasKey: true }], lookupsWithoutKey: null }),
+      Array(2).fill({
+        relay: 1,
+        providers: [
+          { id: "adsbLol", hasKey: true },
+          { id: "openSky", hasKey: false },
+        ],
+        lookupsWithoutKey: null,
+      }),
     );
     expect(JSON.stringify(answers)).not.toContain(KEY);
     expect(fetch.mock.calls[0]![1]).toMatchObject({
@@ -197,7 +204,7 @@ describe("relay", () => {
     expect(fetch.mock.calls[1]![1].headers).not.toHaveProperty("x-api-key");
     const removed = await ask("/relay/providers/adsbLol/key", { method: "DELETE", headers });
     expect(removed.cookie).toMatch(/^libration-key-adsbLol=; Max-Age=0; Path=\/relay;/);
-    expect(removed.body).toMatchObject({ providers: [{ hasKey: false }] });
+    expect(removed.body).toMatchObject({ providers: [{ hasKey: false }, { hasKey: false }] });
   });
 
   it("has a key sent over a safe connection only, once it came over one", async () => {
@@ -212,7 +219,7 @@ describe("relay", () => {
   it.each(["%", "two%0D%0Alines-of-text", "", "short"])("passes on no key from the cookie %s", async (value) => {
     const headers = { "x-libration": "1", cookie: `libration-key-adsbLol=${value}` };
     expect((await ask("/relay/status", { headers })).body).toMatchObject({
-      providers: [{ hasKey: false }],
+      providers: [{ hasKey: false }, { hasKey: false }],
     });
     await ask("/relay/flights/DLH401", { headers });
     expect(fetch.mock.calls[0]![1].headers).not.toHaveProperty("x-api-key");
@@ -306,7 +313,11 @@ describe("relay of a public site", () => {
   const fetch = vi.fn<(url: string, init: RequestInit) => Promise<Response>>();
 
   function site(lookupsWithoutKey: number) {
-    const relay = createRelay({ fetch, now: () => nowMs, site: { origin: ORIGIN, lookupsWithoutKey } });
+    const relay = createRelay({
+      fetch,
+      now: () => nowMs,
+      site: { origin: ORIGIN, lookupsWithoutKey, offersOpenSky: false },
+    });
     return (visitor: string, url: string, key?: string, change: Partial<RelayRequest> = {}) =>
       relay({
         method: "GET",

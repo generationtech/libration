@@ -27,16 +27,15 @@ import { visitorOf } from "./visitorOf";
 const REQUEST_TIMEOUT_MS = 30_000;
 
 export function createSiteServer(options: {
-  readonly settings: Pick<ServerSettings, "origin" | "lookupsWithoutKey" | "proxies">;
+  readonly settings: Pick<ServerSettings, "origin" | "lookupsWithoutKey" | "proxies" | "offersOpenSky">;
   readonly files: SiteFiles;
   readonly fetch: Fetch;
   readonly warn?: (message: string) => void;
 }): Server {
   const { settings, files, fetch, warn = console.warn } = options;
-  const { origin, lookupsWithoutKey, proxies } = settings;
-  const relay = relayMiddleware(createRelay({ fetch, site: { origin, lookupsWithoutKey } }), (request) =>
-    visitorOf(request, proxies),
-  );
+  const { origin, lookupsWithoutKey, proxies, offersOpenSky } = settings;
+  const site = { origin, lookupsWithoutKey, offersOpenSky };
+  const relay = relayMiddleware(createRelay({ fetch, site }), (request) => visitorOf(request, proxies));
   const safe = securityHeaders(origin);
   let hasWarned = proxies > 0;
 

@@ -20,6 +20,8 @@ export type ServerSettings = {
   readonly lookupsWithoutKey: number;
   /** How many proxies of the host's own are in front, each of which adds the address it was asked from. */
   readonly proxies: number;
+  /** Whether visitors may use their own OpenSky accounts, which OpenSky has to agree to first (ADR 0060). */
+  readonly offersOpenSky: boolean;
 };
 
 export function readSettings(env: Readonly<Record<string, string | undefined>>): ServerSettings {
@@ -29,6 +31,7 @@ export function readSettings(env: Readonly<Record<string, string | undefined>>):
     origin: readOrigin(env.LIBRATION_ORIGIN),
     lookupsWithoutKey: wholeNumber(env, "LIBRATION_LOOKUPS_WITHOUT_KEY", 25, 100_000),
     proxies: wholeNumber(env, "LIBRATION_PROXIES", 0, 10),
+    offersOpenSky: onOrOff(env, "LIBRATION_OPENSKY"),
   };
 }
 
@@ -59,4 +62,12 @@ function wholeNumber(
     throw new Error(`${name} must be a whole number from 0 to ${most}`);
   }
   return value;
+}
+
+function onOrOff(env: Readonly<Record<string, string | undefined>>, name: string): boolean {
+  const text = env[name] || "off";
+  if (text !== "on" && text !== "off") {
+    throw new Error(`${name} must be on or off`);
+  }
+  return text === "on";
 }

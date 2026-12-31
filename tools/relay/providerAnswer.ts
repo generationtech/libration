@@ -28,6 +28,7 @@ export type ProviderAnswer = {
   /** Null when the provider says there is no such thing. */
   readonly body: unknown;
   readonly quota: RelayQuota | null;
+  readonly headers: Headers;
 };
 
 const TIMEOUT_MS = 15_000;
@@ -42,40 +43,48 @@ export async function askProvider(options: {
   readonly headers: Readonly<Record<string, string>>;
   readonly fetch: Fetch;
   readonly nowMs: number;
+  /** Sent as a form when there is one. */
+  readonly form?: Readonly<Record<string, string>>;
+  readonly timeoutMs?: number;
 }): Promise<ProviderAnswer> {
-  const { provider, nowMs } = options;
+  const { provider, nowMs, form, timeoutMs = TIMEOUT_MS } = options;
   let response: Response;
   let text: string;
   try {
     response = await options.fetch(options.url, {
+      ...(form ? { method: "POST", body: new URLSearchParams(form) } : {}),
       headers: { accept: "application/json", "user-agent": "flight-relay/1.0", ...options.headers },
       // A redirect would carry the key to an address that is not in this code.
       redirect: "error",
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     text = await response.text();
   } catch {
     throw new RelayError("unreachable", { provider });
   }
   if (response.status === 429) {
-    const seconds = headerNumber(response, "retry-after") ?? headerNumber(response, "x-ratelimit-reset");
+    const seconds =
+      headerNumber(response, "retry-after") ??
+      headerNumber(response, "x-ratelimit-reset") ??
+      headerNumber(response, "x-rate-limit-retry-after-seconds");
     throw new RelayError("quota", {
       provider,
       retryAtMs: nowMs + (seconds === null ? DEFAULT_RETRY_MS : seconds * 1000),
     });
   }
-  if (response.status === 401 || response.status === 403) {
+  // 400 is how a sign-in may be refused.
+  if (response.status === 401 || response.status === 403 || (form && response.status === 400)) {
     throw new RelayError("keyRefused", { provider });
   }
   const quota = readQuota(response, nowMs);
   if (response.status === 404) {
-    return { body: null, quota };
+    return { body: null, quota, headers: response.headers };
   }
   if (!response.ok || text.length > MAX_BODY_CHARS) {
     throw new RelayError("unreachable", { provider });
   }
   try {
-    return { body: JSON.parse(text), quota };
+    return { body: JSON.parse(text), quota, headers: response.headers };
   } catch {
     throw new RelayError("unreachable", { provider });
   }
@@ -92,7 +101,7 @@ function readQuota(response: Response, nowMs: number): RelayQuota | null {
 }
 
 /** The first number of a header such as `500, 500;w=86400`. */
-function headerNumber(response: Response, name: string): number | null {
+export function headerNumber(response: { readonly headers: Headers }, name: string): number | null {
   const value = parseInt(response.headers.get(name) ?? "", 10);
   return Number.isFinite(value) && value >= 0 ? value : null;
 }

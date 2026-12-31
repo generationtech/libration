@@ -39,6 +39,8 @@ export function flightProblemText(
       return "Flights need the server that belongs to this app, and this copy is served without it.";
     case "tooMany":
       return "Too many requests at once. Try again in a minute.";
+    case "notOffered":
+      return "This site does not offer this.";
     case "badRequest":
     case "forbidden":
       return "The server did not accept the request.";

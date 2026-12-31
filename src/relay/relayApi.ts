@@ -21,7 +21,7 @@ export const RELAY_HEADER = "x-libration";
 /** In every answer, so that a server without a relay is not mistaken for one. */
 export const RELAY_VERSION = 1;
 
-export const FLIGHT_PROVIDER_IDS = ["adsbLol"] as const;
+export const FLIGHT_PROVIDER_IDS = ["adsbLol", "openSky"] as const;
 export type FlightProviderId = (typeof FLIGHT_PROVIDER_IDS)[number];
 
 export type RelayProviderStatus = {
@@ -30,6 +30,7 @@ export type RelayProviderStatus = {
 };
 
 export type RelayStatus = {
+  /** Those this server asks. A public site leaves one out when its host has not agreed on it with the provider. */
   readonly providers: readonly RelayProviderStatus[];
   /** What a public site lets each visitor without a key ask for in a day; null where only the provider limits it. */
   readonly lookupsWithoutKey: number | null;
@@ -83,14 +84,45 @@ export type RelayTrackAnswer = {
   readonly quota: RelayQuota | null;
 };
 
+export const AIRCRAFT_KINDS = ["other", "light", "heavy", "helicopter"] as const;
+export type AircraftKind = (typeof AIRCRAFT_KINDS)[number];
+
+/** One aircraft in the air. A list, as there are thousands: names in each would treble the answer. */
+export type RelayAircraftRow = readonly [
+  /** Six hex digits, as in {@link RelayFlight}. */
+  aircraft: string,
+  callSign: string | null,
+  lonDeg: number,
+  latDeg: number,
+  altitudeFt: number | null,
+  speedKt: number | null,
+  headingDeg: number | null,
+  climbFtMin: number | null,
+  /** How long before the time of the answer it was there. */
+  ageSeconds: number,
+  /** The place in {@link AIRCRAFT_KINDS}. */
+  kind: number,
+];
+
+/** Every aircraft in the air that is heard, all over the world. */
+export type RelayAllAircraftAnswer = {
+  readonly provider: FlightProviderId;
+  readonly atMs: number;
+  readonly aircraft: readonly RelayAircraftRow[];
+  /** How often this can still be asked today; null when the provider does not say. */
+  readonly asksLeft: number | null;
+};
+
 export type RelayProblemCode =
   | "badRequest"
   | "forbidden"
   | "notFound"
   /** The day's allowance is used up. */
   | "quota"
-  /** This site answers only visitors who have a key of their own. */
+  /** Only those who have a key of their own get an answer. */
   | "keyNeeded"
+  /** The host of this public site has not turned this on. */
+  | "notOffered"
   | "keyRefused"
   | "unreachable"
   /** Too many requests at once, from this visitor or from all of them. */
@@ -106,6 +138,19 @@ export const CALL_SIGN_PATTERN = /^[A-Z0-9]{2,8}$/;
 export const AIRCRAFT_PATTERN = /^[0-9a-f]{6}$/;
 /** Printable, without spaces: anything else is a slip of the clipboard, or an attempt at a second header. */
 export const API_KEY_PATTERN = /^[\x21-\x7e]{8,256}$/;
+
+const JOINT = ":";
+
+/** The two parts of an account for programs, as the one key that the relay takes. Null when they cannot be that. */
+export function keyOfApiClient(id: string, secret: string): string | null {
+  const key = id + JOINT + secret;
+  return id !== "" && secret !== "" && !secret.includes(JOINT) && API_KEY_PATTERN.test(key) ? key : null;
+}
+
+export function apiClientOfKey(key: string): { readonly id: string; readonly secret: string } | null {
+  const at = key.lastIndexOf(JOINT);
+  return at > 0 && at < key.length - 1 ? { id: key.slice(0, at), secret: key.slice(at + 1) } : null;
+}
 
 export function isFlightProviderId(value: unknown): value is FlightProviderId {
   return (FLIGHT_PROVIDER_IDS as readonly unknown[]).includes(value);

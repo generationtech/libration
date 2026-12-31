@@ -17,6 +17,7 @@ import {
   RELAY_PATH,
   RELAY_VERSION,
   type FlightProviderId,
+  type RelayAllAircraftAnswer,
   type RelayFlightAnswer,
   type RelayProblem,
   type RelayStatus,
@@ -40,6 +41,7 @@ export type RelayClient = {
   readonly removeKey: (id: FlightProviderId) => Promise<RelayStatus>;
   readonly flight: (callSign: string) => Promise<RelayFlightAnswer>;
   readonly track: (aircraft: string) => Promise<RelayTrackAnswer>;
+  readonly allAircraft: () => Promise<RelayAllAircraftAnswer>;
 };
 
 export function createRelayClient(
@@ -77,5 +79,6 @@ export function createRelayClient(
     removeKey: (id) => ask(`/providers/${id}/key`, { method: "DELETE" }),
     flight: (callSign) => ask(`/flights/${callSign}`),
     track: (aircraft) => ask(`/aircraft/${aircraft}/track`),
+    allAircraft: () => ask("/aircraft"),
   };
 }

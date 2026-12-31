@@ -26,6 +26,8 @@ import {
   RELAY_PATH,
   RELAY_VERSION,
   isFlightProviderId,
+  type FlightProviderId,
+  type RelayAllAircraftAnswer,
   type RelayFlightAnswer,
   type RelayProblem,
   type RelayProblemCode,
@@ -34,6 +36,7 @@ import {
   type RelayTrackAnswer,
 } from "../../src/relay/relayApi";
 import { findAdsbLolFlight, findAdsbLolTrack } from "./adsbLol";
+import { createOpenSky } from "./openSky";
 import { RelayError, type Fetch } from "./providerAnswer";
 import { keyCookie, readKeyCookie } from "./visitorKeys";
 import { createVisitorLimit } from "./visitorLimit";
@@ -62,6 +65,8 @@ export type PublicSite = {
   readonly origin: string;
   /** Each visitor's share of the allowance that a provider gives this server, for a day. */
   readonly lookupsWithoutKey: number;
+  /** Whether visitors may use their OpenSky accounts here, which the host settles with OpenSky first (ADR 0060). */
+  readonly offersOpenSky: boolean;
 };
 
 /** Several screens in one house ask about the same flight at about the same time. */
@@ -69,6 +74,13 @@ const ANSWER_KEPT_MS = 15_000;
 /** Visitors of a public site who have no key share answers for longer, as they share an allowance. */
 const SHARED_ANSWER_KEPT_MS = 60_000;
 const MAX_KEPT_ANSWERS = 200;
+/**
+ * The page asks for all aircraft every two minutes. Kept for nearly as long, one account can be on any number of
+ * screens for the price of one.
+ */
+const ALL_AIRCRAFT_KEPT_MS = 110_000;
+/** Each is about a megabyte. */
+const MAX_KEPT_ALL_AIRCRAFT = 20;
 const MAX_KEPT_REFUSALS = 1000;
 /** The app itself makes a handful at most when a flight is looked up, then one in two minutes. */
 const REQUESTS_A_MINUTE = 60;
@@ -80,6 +92,7 @@ const STATUS_OF_PROBLEM: Record<RelayProblemCode, number> = {
   badRequest: 400,
   forbidden: 403,
   keyNeeded: 403,
+  notOffered: 403,
   notFound: 404,
   quota: 429,
   tooMany: 429,
@@ -89,6 +102,7 @@ const STATUS_OF_PROBLEM: Record<RelayProblemCode, number> = {
 };
 
 type Answer = RelayFlightAnswer | RelayTrackAnswer;
+type Kept<T> = Map<string, { readonly atMs: number; readonly answer: Promise<T> }>;
 
 export function createRelay(options: {
   readonly fetch: Fetch;
@@ -97,26 +111,35 @@ export function createRelay(options: {
 }): Relay {
   const { fetch, site } = options;
   const now = options.now ?? Date.now;
-  const kept = new Map<string, { readonly atMs: number; readonly answer: Promise<Answer> }>();
+  const kept: Kept<Answer> = new Map();
+  const keptAllAircraft: Kept<RelayAllAircraftAnswer> = new Map();
+  const openSky = createOpenSky({ fetch, now });
+  const providers = FLIGHT_PROVIDER_IDS.filter((id) => id !== "openSky" || site?.offersOpenSky !== false);
   /** Whose allowance is used up. */
   const refusals = new Map<string, { readonly error: RelayError; readonly untilMs: number }>();
   const requests = site && createVisitorLimit(REQUESTS_A_MINUTE, MINUTE_MS, now);
   const shares = site && createVisitorLimit(site.lookupsWithoutKey, DAY_MS, now);
   let questionsAtOnce = 0;
 
-  function status(hasKey: (id: (typeof FLIGHT_PROVIDER_IDS)[number]) => boolean): RelayStatus {
+  function status(hasKey: (id: FlightProviderId) => boolean): RelayStatus {
     return {
-      providers: FLIGHT_PROVIDER_IDS.map((id) => ({ id, hasKey: hasKey(id) })),
+      providers: providers.map((id) => ({ id, hasKey: hasKey(id) })),
       lookupsWithoutKey: site?.lookupsWithoutKey ?? null,
     };
   }
 
-  function saveKey(id: string, request: RelayRequest): RelayResponse {
+  async function saveKey(id: string, request: RelayRequest): Promise<RelayResponse> {
     if (!isFlightProviderId(id)) {
       throw new RelayError("notFound");
     }
+    if (!providers.includes(id)) {
+      throw new RelayError("notOffered", { provider: id });
+    }
     const apiKey = request.method === "DELETE" ? null : readKey(request);
     const { headers } = request;
+    if (id === "openSky" && apiKey !== null) {
+      await counted(() => openSky.signIn(apiKey));
+    }
     const isSecure = String(site?.origin ?? headers.origin).startsWith("https:");
     return {
       status: 200,
@@ -134,7 +157,7 @@ export function createRelay(options: {
     ask: (apiKey: string | null) => Promise<Answer>,
   ): Promise<Answer> {
     const apiKey = readKeyCookie(request.headers.cookie, "adsbLol");
-    const asker = apiKey === null ? "" : createHash("sha256").update(apiKey).digest("base64");
+    const asker = apiKey === null ? "" : hashOf(apiKey);
     const share = apiKey === null ? shares : undefined;
     if (share?.limit === 0) {
       throw new RelayError("keyNeeded");
@@ -143,13 +166,28 @@ export function createRelay(options: {
     const known = kept.get(`${asker} ${question}`);
     const answer = await (known && now() - known.atMs < keptMs
       ? known.answer
-      : askOnce(`${asker} ${question}`, asker, () => {
+      : askOnce(kept, MAX_KEPT_ANSWERS, `${asker} ${question}`, asker, () => {
           if (share && !share.take(request.visitor)) {
             throw new RelayError("quota", { provider: "adsbLol", retryAtMs: share.renewsAtMs() });
           }
           return ask(apiKey);
         }));
     return share ? { ...answer, quota: quotaOfShare(answer.quota, share.left(request.visitor)) } : answer;
+  }
+
+  function allAircraft({ headers }: RelayRequest): Promise<RelayAllAircraftAnswer> {
+    if (!providers.includes("openSky")) {
+      throw new RelayError("notOffered", { provider: "openSky" });
+    }
+    const key = readKeyCookie(headers.cookie, "openSky");
+    if (key === null) {
+      throw new RelayError("keyNeeded", { provider: "openSky" });
+    }
+    const asker = `openSky ${hashOf(key)}`;
+    const known = keptAllAircraft.get(asker);
+    return known && now() - known.atMs < ALL_AIRCRAFT_KEPT_MS
+      ? known.answer
+      : askOnce(keptAllAircraft, MAX_KEPT_ALL_AIRCRAFT, asker, asker, () => openSky.allAircraft(key));
   }
 
   function quotaOfShare(provider: RelayQuota | null, left: number): RelayQuota {
@@ -161,30 +199,36 @@ export function createRelay(options: {
   }
 
   /** One question to a provider at a time, and none while the asker's allowance is known to be used up. */
-  function askOnce(name: string, asker: string, ask: () => Promise<Answer>): Promise<Answer> {
+  function askOnce<T>(
+    answers: Kept<T>,
+    most: number,
+    name: string,
+    asker: string,
+    ask: () => Promise<T>,
+  ): Promise<T> {
     const refusal = refusals.get(asker);
     if (refusal && now() < refusal.untilMs) {
       throw refusal.error;
     }
+    const answer = counted(ask);
+    keep(answers, name, { atMs: now(), answer }, most);
+    answer.catch((error: unknown) => {
+      if (answers.get(name)?.answer === answer) {
+        answers.delete(name);
+      }
+      if (error instanceof RelayError && error.details.retryAtMs !== undefined) {
+        keep(refusals, asker, { error, untilMs: error.details.retryAtMs }, MAX_KEPT_REFUSALS);
+      }
+    });
+    return answer;
+  }
+
+  function counted<T>(ask: () => Promise<T>): Promise<T> {
     if (questionsAtOnce >= MAX_QUESTIONS_AT_ONCE) {
       throw new RelayError("tooMany");
     }
-    const answer = ask();
     questionsAtOnce++;
-    keep(kept, name, { atMs: now(), answer }, MAX_KEPT_ANSWERS);
-    answer.then(
-      () => questionsAtOnce--,
-      (error: unknown) => {
-        questionsAtOnce--;
-        if (kept.get(name)?.answer === answer) {
-          kept.delete(name);
-        }
-        if (error instanceof RelayError && error.details.retryAtMs !== undefined) {
-          keep(refusals, asker, { error, untilMs: error.details.retryAtMs }, MAX_KEPT_REFUSALS);
-        }
-      },
-    );
-    return answer;
+    return ask().finally(() => questionsAtOnce--);
   }
 
   async function route(request: RelayRequest): Promise<RelayResponse> {
@@ -202,7 +246,7 @@ export function createRelay(options: {
         return ok(status((provider) => readKeyCookie(headers.cookie, provider) !== null));
       }
       if ((method === "PUT" || method === "DELETE") && what === "providers" && part === "key") {
-        return saveKey(id, request);
+        return await saveKey(id, request);
       }
       if (method === "GET" && what === "flights" && part === undefined) {
         requireForm(CALL_SIGN_PATTERN, id);
@@ -212,6 +256,9 @@ export function createRelay(options: {
             ...(await findAdsbLolFlight(id, { apiKey, fetch, nowMs: now() })),
           })),
         );
+      }
+      if (method === "GET" && what === "aircraft" && id === "" && part === undefined) {
+        return ok(await allAircraft(request));
       }
       if (method === "GET" && what === "aircraft" && part === "track") {
         requireForm(AIRCRAFT_PATTERN, id);
@@ -240,6 +287,8 @@ export function createRelay(options: {
     }
   };
 }
+
+const hashOf = (key: string): string => createHash("sha256").update(key).digest("base64");
 
 const ok = (body: object): RelayResponse => ({ status: 200, body });
 

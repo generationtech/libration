@@ -22,4 +22,5 @@ export type FlightProviderInfo = {
 
 export const FLIGHT_PROVIDERS: Readonly<Record<FlightProviderId, FlightProviderInfo>> = {
   adsbLol: { name: "adsb.lol", credit: "Flight: adsb.lol (ODbL)" },
+  openSky: { name: "OpenSky", credit: "Aircraft: The OpenSky Network, https://opensky-network.org" },
 };
