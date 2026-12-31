@@ -54,7 +54,7 @@ describe("parseAndValidateBaseMapCatalog", () => {
     expect(political?.option.licenseNote).toMatch(/public domain/i);
     expect(political?.option.sourceLinks?.[0]?.href).toMatch(/^https:\/\//);
     const legacy = r.definitions.find((d) => d.id === "equirect-world-legacy-v1");
-    expect(legacy?.option.attribution).toMatch(/Libration packaged reference map/);
+    expect(legacy?.option.attribution).toMatch(/NASA Blue Marble/);
   });
 
   it("accepts a static entry", () => {

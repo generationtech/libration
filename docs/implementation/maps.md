@@ -12,7 +12,7 @@ The application does **not** scan `public/maps` at runtime and does not fetch a 
 
 | Family id | Kind |
 |-----------|------|
-| `equirect-world-legacy-v1` | Packaged shaded relief; the default until LIB-107 |
+| `equirect-world-legacy-v1` | NASA Blue Marble with a light blue sea; the fallback |
 | `equirect-world-political-v1` | Natural Earth political |
 | `equirect-world-geology-v1` | USGS-lineage geology |
 | `equirect-world-bathymetry-etopo-v1` | NOAA NCEI ETOPO 2022 |

@@ -32,10 +32,10 @@ Optional keys on base-map catalog entries influence **upstream** overlay lift sc
 - `boundaryDense` — dense linework (boundaries, scientific overlays).
 - `chromaticDense` — strong thematic or false-color hue bands (e.g. geology, political fills, **IGBP land-cover classes** on **`equirect-world-landcover-modis-v1`**, **Köppen–Geiger climate classes** on **`equirect-world-climate-koppen-beck-v1`**).
 - `bathymetryShaded` — shaded / hypsometric ocean-floor (bathymetry) reads as strong local contrast (often with land relief; e.g. Blue Marble **TB** family in the bundled catalog).
-- `fineScaleTexture` — fine-scale photographic or sensor texture (clouds, land-cover grain) competes with thin vector overlays; distinct from relief hypsometry, dense linework, thematic hue bands, or bathymetry shading alone. Bundled catalog sets this on Blue Marble **BM** and **T** seasonal families and on **`equirect-world-landcover-modis-v1`** (IGBP class boundaries).
+- `fineScaleTexture` — fine-scale photographic or sensor texture (clouds, land-cover grain) competes with thin vector overlays; distinct from relief hypsometry, dense linework, thematic hue bands, or bathymetry shading alone. Bundled catalog sets this on Blue Marble **BM** and **T** seasonal families, on **`equirect-world-legacy-v1`**, and on **`equirect-world-landcover-modis-v1`** (IGBP class boundaries).
 - `sunGlintDense` — dense sun glint on open water in true-color / natural-color imagery reads as high-contrast specular sparkle competing with thin vector overlays; distinct from `bathymetryShaded` ocean-floor relief and from `fineScaleTexture` land/cloud micro-texture alone. Bundled catalog sets this on Blue Marble **BM** and **T** alongside `fineScaleTexture`.
 - `labelDense` — dense cartographic typography (place names, formation labels) competes with overlay annotation and fine grid ticks; distinct from `boundaryDense` linework alone. Bundled catalog sets this on **`equirect-world-political-v1`** and **`equirect-world-geology-v1`**.
-- `etchedReliefDense` — directional etched / scribed shaded relief competes with thin vector overlays. Bundled catalog sets this on **`equirect-world-legacy-v1`** (see legacy family section below).
+- `etchedReliefDense` — directional etched / scribed shaded relief competes with thin vector overlays. No bundled family sets it now.
 
 **Presentation-penalty multipliers** (not separate intrinsic flags): `overlayOptimized`, `darkFriendly`.
 
@@ -125,13 +125,16 @@ Preview thumbnail:
 public/maps/previews/world-equirectangular-thumb.jpg
 ```
 
-Notes:
+### Provenance and license
 
-- Original packaged world map asset.
-- Useful as a dark-friendly stable fallback.
-- Bundled catalog **`attribution`:** “Libration packaged reference map”; **`licenseNote`** documents that this is the original shaded-relief basemap shipped with Libration (not third-party licensed imagery).
-- Bundled catalog sets **`capabilities.etchedReliefDense`** (with **`darkFriendly`**) for upstream overlay-readability lift—curator signal for directional etched / scribed shaded relief competing with thin vector overlays.
-- Bundled catalog sets **`previewThumbnailSrc`** (800×400 JPEG thumb derived from the committed main raster).
+- **Source:** the July image of `equirect-world-blue-marble-t-v1` (NASA Blue Marble Next Generation), under the same terms.
+- **Changes:** `tools/maps/prepareBrightSeaMap.ts` brightens the land and gives the near-black sea a light blue. It has no graticule, border, or frame of its own. To make both files again: `./dev npm run maps:bright-sea`.
+- Until LIB-155 this id showed a shaded map under CC BY-SA 3.0 that the repository did not credit. The id stays, so saved settings that name it still work.
+
+### Catalog notes
+
+- The fallback when a saved id is unknown.
+- Bundled catalog sets **`darkFriendly`** and **`fineScaleTexture`**, and **`previewThumbnailSrc`** (900×450).
 
 ## equirect-world-political-v1
 

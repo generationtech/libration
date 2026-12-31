@@ -4,11 +4,11 @@
   "entries": [
     {
       "id": "equirect-world-legacy-v1",
-      "label": "World (legacy, shaded)",
-      "shortDescription": "The original default equirectangular world basemap in Libration.",
+      "label": "World (bright sea)",
+      "shortDescription": "Land and sea ice in July, with a light blue sea.",
       "category": "reference",
-      "attribution": "Libration packaged reference map",
-      "licenseNote": "Original shaded-relief basemap shipped with Libration (not third-party licensed imagery).",
+      "attribution": "NASA Blue Marble Next Generation, recolored for Libration",
+      "licenseNote": "NASA imagery is generally U.S. government work; see NASA media use policy. The land is brightened and the sea recolored.",
       "variantMode": "static",
       "src": "/maps/world-equirectangular.jpg",
       "previewThumbnailSrc": "/maps/previews/world-equirectangular-thumb.jpg",
@@ -25,7 +25,7 @@
         "emissiveCompatible": false,
         "darkFriendly": true,
         "seasonal": false,
-        "etchedReliefDense": true
+        "fineScaleTexture": true
       },
       "recommendedRoles": [
         "general",

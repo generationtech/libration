@@ -129,13 +129,13 @@ describe("BaseMapStyleControl", () => {
     expect(readPresentation().contrast).toBe(0.7);
   });
 
-  it("shows source and license block for the legacy map with packaged attribution", () => {
+  it("shows source and license block for the map with a bright sea", () => {
     render(<Harness baseMapId="equirect-world-legacy-v1" />);
     const block = screen.getByTestId("config-base-map-source-license");
     expect(block).toHaveAttribute("aria-label", "Source and license");
-    expect(screen.getByText("Libration packaged reference map")).toBeInTheDocument();
+    expect(screen.getByText("NASA Blue Marble Next Generation, recolored for Libration")).toBeInTheDocument();
     expect(
-      screen.getByText(/Original shaded-relief basemap shipped with Libration/),
+      screen.getByText(/the sea recolored/),
     ).toBeInTheDocument();
   });
 
