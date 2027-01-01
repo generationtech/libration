@@ -262,6 +262,8 @@ Checked on 2027-01-01, when no storm was active anywhere by NHC, JTWC, EONET, an
 - **NASA EONET `severeStorms`:** answers browsers; 97 storms in 2026, with positions, times, and wind, no forecasts. Good for the recent past, in the way volcanoes work.
 - **IBTrACS:** the record of all known storms, NOAA, three updates a week, answers browsers. 12 MB for three years, 146 MB since 1980, 333 MB in all. Open, with citation; commercial use follows WMO Resolution 40. Its terms need care before a cut of it goes in the repository.
 - **Esri Active Hurricanes:** the same NHC and JTWC data, but under Esri's own licence agreement. Not needed.
+- **Quiet times:** the world had no storm of 34 knots or more a third of the time from 1990 to 2025 (IBTrACS, every 6 hours): 60% in May, 36% in January, 6% in September. So an empty layer must say that there are none now, and when it last looked.
+- **Areas being watched** fill some of those gaps: the two JTWC outlooks as text (`tgftp.nws.noaa.gov/data/raw/ab/`, `abpw10.pgtw..txt` and `abio10.pgtw..txt`), with position and chance of a storm within 24 hours, and NHC's outlook for its own oceans. On 2027-01-01 there was one, 99P, west of the Solomon Islands.
 - **Order, if approved:** live storms first: a turning symbol by strength, the track so far, the forecast, and the cone, each with the time of its bulletin, its source, and a line that it is no warning service. Then past storms on the time slider, from EONET or IBTrACS. Then a map of where storms have passed since 1980.
 
 ### Fixed overlays
