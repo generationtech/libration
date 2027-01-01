@@ -47,11 +47,10 @@ Built as planned. The first version added up all heat within a cell of the displ
 - On the final code: type-check, 3,914 tests, production build, 50 baselines (49 unchanged, `wildfires` new), frame budget 6 of 6. Run as the parts of the gate side by side, the frame budget alone.
 - `./dev perf wildfires`: 3.7 ms of work a frame, as without fires.
 - Looked at, from the recorded day: the whole world, Brazil close up, the card of a clicked fire, the settings, and Strong fires only.
-- Live, in headless Chromium: now (NOAA-20, 2.7 MB); 28 August 2005 (MODIS); 22 March 2024, which NOAA-20 lacks (Suomi NPP); 2001 (none, and the status says why); playing at 1 h/s, 6 h/s, and 1 day/s (none, and the status says why). No page errors. After the fires were moved under names and pins, only 6 h/s was run live again.
+- Live, in headless Chromium: now (NOAA-20, 2.7 MB); 28 August 2005 (MODIS); 22 March 2024, which NOAA-20 lacks (Suomi NPP); 2001 (none, and the status says why); playing at 1 h/s, 6 h/s, and 1 day/s (none, and the status says why). No page errors. After the fires were moved under names and pins, 6 h/s was run live again, a live fire in Brazil was clicked (5,300 MW), and the layer was turned off while time ran at 6 h/s: 15 requests in 8 seconds before, none in the 10 seconds after.
 
 **Not verified**
 
-- A click on a fire with live data; the one tried hit none. In the scenario it works.
 - Frame time of playback on a real graphics card. Without one, a frame at 6 h/s took 83 ms in the median, against 67 ms at 1 day/s, where there are no fires.
 - An hourly refresh over a whole day, and the 55 MB a day, which is worked out from file sizes.
 
