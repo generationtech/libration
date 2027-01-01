@@ -15,10 +15,15 @@
 
 import type { ArchiveStatus } from "../lifecycle";
 
-export type ArchivedLayer = "iss" | "earthquakes" | "clouds";
+export type ArchivedLayer = "iss" | "earthquakes" | "earlierEarthquakes" | "clouds";
 export type ArchiveStatuses = Readonly<Record<ArchivedLayer, ArchiveStatus | null>>;
 
-export const NO_ARCHIVE_STATUSES: ArchiveStatuses = { iss: null, earthquakes: null, clouds: null };
+export const NO_ARCHIVE_STATUSES: ArchiveStatuses = {
+  iss: null,
+  earthquakes: null,
+  earlierEarthquakes: null,
+  clouds: null,
+};
 
 const COPY: Readonly<Record<ArchivedLayer, Readonly<Record<ArchiveStatus, string>>>> = {
   earthquakes: {
@@ -29,6 +34,15 @@ const COPY: Readonly<Record<ArchivedLayer, Readonly<Record<ArchiveStatus, string
     before: "The USGS catalogue does not go back this far.",
     future: "Earthquakes cannot be shown for a time that has not happened yet.",
     fast: "Earthquakes are not shown at this speed.",
+  },
+  earlierEarthquakes: {
+    shown: "Older ones come from the USGS catalogue.",
+    loading: "Loading earthquakes older than a day…",
+    error: "Earthquakes older than a day could not be read. Trying again shortly.",
+    missing: "The USGS catalogue has no older earthquakes for this time.",
+    before: "The USGS catalogue does not go back this far.",
+    future: "Earthquakes cannot be shown for a time that has not happened yet.",
+    fast: "Earthquakes older than a day are not shown at this speed.",
   },
   iss: {
     shown: "The ISS at the time shown, from archived orbital data.",

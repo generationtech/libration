@@ -12,6 +12,14 @@
  */
 
 import { describe, expect, it } from "vitest";
+import { createTimeContext } from "../core/time";
+import {
+  DEFAULT_EARTHQUAKE_PRESENTATION,
+  EARTHQUAKE_DEPTH_RGB,
+  type EarthquakePresentation,
+} from "../core/earthquakePresentation";
+import { buildEarthquakesMonthScenarioView } from "../dev/earthquakesMonthScenario";
+import { createDynamicPointFeaturesOverlayLayer } from "./dynamicPointFeaturesOverlayLayer";
 import { DEFAULT_APP_CONFIG, type AppConfig } from "../config/appConfig";
 import {
   buildDefaultSceneConfig,
@@ -21,10 +29,11 @@ import {
 import { planSceneStackComposition } from "../config/sceneStackComposition";
 import { createLayerRegistryFromConfig } from "../app/bootstrap";
 import { runtimeIdForDynamicPointFeaturesSceneLayer } from "../layers/dynamicPointFeaturesOverlayLayer";
-import { USGS_EARTHQUAKES_SOURCE_ID } from "../lifecycle";
+import { createDynamicDataLifecycleHost, USGS_EARTHQUAKES_SOURCE_ID } from "../lifecycle";
 import { buildDynamicPointFeaturesRenderPlan } from "../renderer/renderPlan/sceneDynamicPointFeaturesPlan";
 import {
   DYNAMIC_POINT_FEATURES_KIND,
+  isDynamicPointFeaturesPayload,
   type DynamicPointFeaturesPayload,
 } from "../layers/dynamicPointFeaturesPayload";
 
@@ -58,6 +67,8 @@ describe("DLC-2 SceneConfig + composition + registry + RenderPlan", () => {
         labelMinMagnitude: "4",
         earthquakesOnly: true,
         showLabelOnHover: true,
+        fadeWithAge: true,
+        colorBy: "depth",
       },
     });
     expect(isSceneLayerEnabled(scene, "earthquakes")).toBe(true);
@@ -78,6 +89,8 @@ describe("DLC-2 SceneConfig + composition + registry + RenderPlan", () => {
         labelMinMagnitude: "4",
         earthquakesOnly: true,
         showLabelOnHover: true,
+        fadeWithAge: true,
+        colorBy: "depth",
       },
     });
   });
@@ -119,5 +132,59 @@ describe("DLC-2 SceneConfig + composition + registry + RenderPlan", () => {
     expect(plan.items.some((i) => i.kind === "text" && i.text === "M 4.5")).toBe(
       true,
     );
+  });
+
+  it("draws a month with the newest on top, fading with age and colored by depth", () => {
+    const now = Date.UTC(2027, 0, 1);
+    const DAY = 24 * 60 * 60 * 1000;
+    const quake = (id: string, lonDeg: number, depthKm: number, days: number) => ({
+      id,
+      lonDeg,
+      latDeg: 0,
+      depthKm,
+      validTimeMs: now - days * DAY,
+      properties: { mag: 6, time: now - days * DAY, type: "earthquake" },
+    });
+    const view = {
+      ...buildEarthquakesMonthScenarioView(),
+      features: [quake("new", -60, 10, 0), quake("old", 0, 400, 30), quake("mid", 60, 100, 15)],
+    };
+    const draw = (look: Partial<EarthquakePresentation>) => {
+      const layer = createDynamicPointFeaturesOverlayLayer({
+        sceneLayerId: "earthquakes",
+        sourceId: USGS_EARTHQUAKES_SOURCE_ID,
+        presentation: { ...DEFAULT_EARTHQUAKE_PRESENTATION, maxAge: "30d", ...look },
+      });
+      const { data } = layer.getState(
+        createTimeContext(now, 0, false, {
+          dynamicDataLifecycle: {
+            ...createDynamicDataLifecycleHost({}).attachForProductInstant(now),
+            getPreparedPointFeatures: () => view,
+          },
+        }),
+      );
+      if (!isDynamicPointFeaturesPayload(data)) throw new Error("no earthquakes");
+      const plan = buildDynamicPointFeaturesRenderPlan({
+        viewportWidthPx: 800,
+        viewportHeightPx: 400,
+        layerOpacity: 1,
+        payload: data,
+      });
+      return {
+        ids: data.features.map(({ id }) => id),
+        rings: plan.items.flatMap((i) => (i.kind === "path2d" && i.stroke ? [i.stroke] : [])),
+      };
+    };
+    const { ids, rings } = draw({});
+    expect(ids).toEqual(["old", "mid", "new"]);
+    const alpha = (color: string) => Number(/([\d.]+)\)$/.exec(color)?.[1]);
+    expect(rings.map((color) => color.replace(/, [\d.]+\)$/, ""))).toEqual([
+      `rgba(${EARTHQUAKE_DEPTH_RGB.deep}`,
+      `rgba(${EARTHQUAKE_DEPTH_RGB.intermediate}`,
+      `rgba(${EARTHQUAKE_DEPTH_RGB.shallow}`,
+    ]);
+    expect(alpha(rings[0]!)).toBeLessThan(alpha(rings[1]!));
+    expect(alpha(rings[1]!)).toBeLessThan(alpha(rings[2]!));
+    expect(new Set(draw({ colorBy: "plain", fadeWithAge: false }).rings).size).toBe(1);
   });
 });

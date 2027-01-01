@@ -90,6 +90,7 @@ function cloneFeatures(
     id: f.id,
     lonDeg: f.lonDeg,
     latDeg: f.latDeg,
+    ...(f.depthKm !== undefined ? { depthKm: f.depthKm } : {}),
     ...(f.validTimeMs !== undefined ? { validTimeMs: f.validTimeMs } : {}),
     ...(f.properties !== undefined ? { properties: { ...f.properties } } : {}),
   }));

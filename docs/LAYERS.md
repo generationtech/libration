@@ -30,8 +30,8 @@ Features that belong to no single layer. Each is built once and then used by man
 
 | Feature | What it would do | Size |
 |---------|------------------|------|
-| **Details on click** | A small card for the thing clicked: what, where, when, how strong, source. Aircraft have one; earthquakes, volcanoes, fires, storms, and spacecraft do not | M |
-| **Fading by age** | Older events grow fainter, so that the newest stand out. Earthquakes and fires first | S |
+| **Details on click** | A small card for the thing clicked: what, where, when, how strong, source. Aircraft, earthquakes, storms, volcanoes, and fires have one, the last two with little in it; spacecraft do not | S |
+| **Fading by age** | Older events grow fainter, so that the newest stand out. Earthquakes do it; fires next | S |
 | **Legends** | A small key on the map for every layer that uses a color scale or sizes | M |
 | **Alerts** | A notice on the map, with a sound if wanted, for what the user chose: a strong earthquake, a new eruption, a storm near a pin, an aurora likely at a pin, the ISS coming over. Quiet hours. Never offered as a safety warning | L |
 | **Near my pins** | Limits alerts, lists, and passes to a chosen distance from the user's pins | M |
@@ -159,8 +159,8 @@ Could still do: the date line as it was before 1995 and 2011 (S); coming clock c
 
 | Layer | Does now | Could still do |
 |-------|----------|----------------|
-| Earthquakes | The last day from USGS, by smallest magnitude and oldest age; names, also on hover; the past, for any time shown | **Longer than a day:** a week or a month (USGS has both, open; 428 of 4.5 and up in the last 30 days) (S). Fading by age (S). Color by depth or by size (S). On click: depth, how many felt it, shaking, tsunami flag, all in the same feed (M). The newest few in a list (M). A ring that spreads from a new one (S) |
-| Volcanoes | Those that NASA lists as erupting, now and back to 1980 | The resting ones (above). Details on click (M) |
+| Earthquakes | The last hour to the last month from USGS, by smallest magnitude; fading by age; color by depth; names, also on hover; on click the depth, shaking, how many felt it, expected damage, tsunami notices, and the USGS page; the past, for any time shown | Color by size (S). The newest few in a list (M). A ring that spreads from a new one (S) |
+| Volcanoes | Those that NASA lists as erupting, now and back to 1980 | The resting ones (above). More on the card (M) |
 | Wildfires | Fires of the last 24 hours, sized by strength, now and back to July 2002 | Color by age (S). Telling gas flares and volcanoes from fires (M, in the queue). Smoke (below) |
 
 | To add | What it would show | Source and finding | State |
@@ -179,7 +179,7 @@ Could still do: the date line as it was before 1995 and 2011 (S); coming clock c
 |-------|----------|----------------|
 | Clouds | Infrared from four satellites and a world mosaic, now and back to June 2021; opacity | **True colors by day, city lights and cloud by night** (M): NASA GIBS `GOES-East_ABI_GeoColor` and `GOES-West_ABI_GeoColor`, and EUMETSAT `mtg_fd:rgb_geocolour` came back as pictures. Together they reach from the western Pacific to western Asia; for the rest the same kind of picture was not found. Height of the cloud tops in color (S). A loop of the last hours (S) |
 | Rain and snow | Half-hourly from satellites, 5 to 8 hours old, back to 1998; opacity | Radar for what falls now (below). Totals over a day or week (M) |
-| Tropical storms | Strength, path, forecast, reach of the wind, 51 possible paths and how likely each place is; every storm since 1980 | A map of where storms have passed (S, the file is there). Areas being watched (M, relay). Details on click (M) |
+| Tropical storms | Strength, path, forecast, reach of the wind, 51 possible paths and how likely each place is; every storm since 1980 | A map of where storms have passed (S, the file is there). Areas being watched (M, relay). More on the card (M) |
 | Aurora | Forecast 30 to 90 minutes ahead | The Kp index beside it, now and for the next days (S). Past auroras, by a model run on the past Kp index (L) |
 
 ### Weather from one model
@@ -307,15 +307,14 @@ For those who listen or transmit by shortwave. A set of its own, off by default.
 
 Most gain for the least work first. Each line is about one work item.
 
-1. **Earthquakes, fuller:** a week or month, fading by age, color by depth, details on click. The card on click is then there for the others.
-2. **More spacecraft:** Tiangong, Hubble, and the groups, with the circle from which each can be seen.
-3. **The sea in color:** temperature, warmer or colder than usual, and ice. One build for three layers.
-4. **Fire danger, floods, droughts, resting volcanoes:** each small, from sources we have or that are clear.
-5. **The weather field:** the GRIB reader and the new kind of layer, first with temperature and pressure; then wind, jet stream, waves, and currents. The largest build, and the one that opens the most.
-6. **Clouds in true colors, and lightning.**
-7. **Alerts and setups that take turns,** for the wall screen.
-8. **Computed lines:** equinox and solstice, length of day, twilight lines, tide pull, locator grid.
-9. **Air quality,** at places first.
-10. **Radio,** blackouts first.
+1. **More spacecraft:** Tiangong, Hubble, and the groups, with the circle from which each can be seen.
+2. **The sea in color:** temperature, warmer or colder than usual, and ice. One build for three layers.
+3. **Fire danger, floods, droughts, resting volcanoes:** each small, from sources we have or that are clear.
+4. **The weather field:** the GRIB reader and the new kind of layer, first with temperature and pressure; then wind, jet stream, waves, and currents. The largest build, and the one that opens the most.
+5. **Clouds in true colors, and lightning.**
+6. **Alerts and setups that take turns,** for the wall screen.
+7. **Computed lines:** equinox and solstice, length of day, twilight lines, tide pull, locator grid.
+8. **Air quality,** at places first.
+9. **Radio,** blackouts first.
 
 Everything marked **Ask** waits for the owner's word on its source, whatever its place here.

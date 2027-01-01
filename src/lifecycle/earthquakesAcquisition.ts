@@ -294,6 +294,9 @@ export function parseUsgsEarthquakesGeoJsonBytes(
       id: featureIdFromRaw(f.id ?? props?.code, i),
       lonDeg: lon,
       latDeg: lat,
+      ...(typeof coords[2] === "number" && Number.isFinite(coords[2])
+        ? { depthKm: coords[2] }
+        : {}),
       ...(validTimeMs !== undefined ? { validTimeMs } : {}),
       ...(props !== undefined ? { properties: props } : {}),
     };

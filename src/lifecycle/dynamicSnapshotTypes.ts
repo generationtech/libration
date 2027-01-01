@@ -142,6 +142,8 @@ export type DynamicPointFeature = Readonly<{
   id: string;
   lonDeg: number;
   latDeg: number;
+  /** Below the surface. */
+  depthKm?: number;
   validTimeMs?: number;
   properties?: Readonly<Record<string, unknown>>;
 }>;

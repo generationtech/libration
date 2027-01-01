@@ -11,7 +11,7 @@ None.
 
 Candidates, not yet written up:
 
-- **Map layers, in the order of [`LAYERS.md`](LAYERS.md#suggested-order).** First: earthquakes over a week or month, fading by age, color by depth, and details on click.
+- **Map layers, in the order of [`LAYERS.md`](LAYERS.md#suggested-order).** First: more spacecraft.
 - Aircraft over the oceans from airplanes.live, with the user's own key. First its map and terms must be checked: [Planned: airplanes.live](FUTURE_FEATURES.md#planned-airplaneslive).
 - Tell gas flares and volcanoes from fires in recent data, by a list of places that are always hot (LIB-160).
 - Notices for the Rust packages of the desktop shell, before any desktop release (LIB-155).
@@ -27,11 +27,13 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-160](work/LIB-160-wildfires.md) — Wildfires: where NASA’s satellites saw fire in the 24 hours before the time shown, now and back to July 2002, thinned by strength so that the great ones stand out, off by default.
+[LIB-161](work/LIB-161-fuller-earthquakes.md) — Fuller earthquakes: up to a month of them, now and at past times, fading with age, colored by depth, and a card on click with what USGS says.
 
-Previous: [LIB-159](work/LIB-159-past-storms.md) — Past tropical storms: every storm since 1980 with its path, from a 203 KB file cut from NOAA's record, so that whole seasons play at any speed.
+Previous: [LIB-160](work/LIB-160-wildfires.md) — Wildfires: where NASA’s satellites saw fire in the 24 hours before the time shown, now and back to July 2002, thinned by strength so that the great ones stand out, off by default.
 
-Before that: [LIB-158](work/LIB-158-tropical-storms.md) — Tropical storms: every storm with its path, official forecast, the 51 possible paths of a forecast model, and how likely each place is to be near one, now and back to 2013, off by default.
+Before that: [LIB-159](work/LIB-159-past-storms.md) — Past tropical storms: every storm since 1980 with its path, from a 203 KB file cut from NOAA's record, so that whole seasons play at any speed.
+
+Then: [LIB-158](work/LIB-158-tropical-storms.md) — Tropical storms: every storm with its path, official forecast, the 51 possible paths of a forecast model, and how likely each place is to be near one, now and back to 2013, off by default.
 
 Then: [LIB-157](work/LIB-157-all-aircraft.md) — Every aircraft in the world, with the user's own OpenSky account: entered under Extras, drawn as shapes that move on, and named by a click.
 
@@ -44,8 +46,6 @@ Then: [LIB-154](work/LIB-154-public-server.md) — A server fit for the public: 
 Then: [LIB-153](work/LIB-153-live-flight.md) — One live flight by its number: a relay on the user's computer, adsb.lol without an account, a Flights panel, the track on the map, and following it.
 
 Then: [LIB-152](work/LIB-152-volcanoes.md) — volcanoes: those NASA lists as erupting, now and back to 1980, off by default
-
-Then: [LIB-151](work/LIB-151-rain-and-snow.md) — rain and snow: NASA half-hourly satellite images in this map’s own colors, now and back to 1998, off by default
 
 ## Blockers
 

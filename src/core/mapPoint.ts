@@ -21,6 +21,7 @@ import {
   sceneYFromLatitudeDeg,
   type SceneCamera,
 } from "./sceneCamera";
+import type { EarthquakeText } from "./earthquakeDetails";
 import { seaOffsetHours } from "./dateLine";
 import type { MapPlace } from "./earthMap";
 import { canonicalLongitudeDeg, wrappedLongitudeDeltaDeg } from "./longitudeContinuity";
@@ -70,6 +71,8 @@ export type MapPointText = {
   readonly storm: StormText | null;
   /** The volcano drawn there, and since when it is known to erupt. */
   readonly volcano: string | null;
+  /** The earthquake drawn there, and what is known of it. */
+  readonly earthquake: EarthquakeText | null;
   /** The fire drawn there, how strong it is, and when it was seen. */
   readonly fire: FireText | null;
   readonly pin: MapPointPin;
@@ -126,6 +129,7 @@ export function describeMapPoint(
   aircraft: LiveAircraft | null = null,
   storm: StormText | null = null,
   fire: Fire | null = null,
+  earthquake: EarthquakeText | null = null,
 ): MapPointText {
   const angle = (deg: number, positive: string, negative: string): string => {
     const size = Math.abs(deg).toFixed(point.decimals);
@@ -142,6 +146,7 @@ export function describeMapPoint(
     aircraft: aircraft && describeAircraft(aircraft),
     storm,
     volcano: eruption && describeEruption(eruption),
+    earthquake,
     fire: fire && describeFire(fire),
     pin: { label: there?.name ?? position, lonDeg, latDeg },
     solarTime: formatWallClockInTimeZone(solarClockMs(point.lonDeg, utcMs), "UTC", hour12, {

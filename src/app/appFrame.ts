@@ -76,6 +76,8 @@ import type { TimeZoneMap } from "../core/timeZoneMap";
 import type { LayerRegistry } from "../layers/LayerRegistry";
 import { runtimeIdForDynamicPointFeaturesSceneLayer } from "../layers/dynamicPointFeaturesOverlayLayer";
 import { isDynamicPointFeaturesPayload } from "../layers/dynamicPointFeaturesPayload";
+import { describeEarthquake, type EarthquakeText } from "../core/earthquakeDetails";
+import { earthquakeNear } from "../core/earthquakeMarkerHover";
 import { applyEarthquakePointerHoverToPayload } from "../layers/earthquakeHoverAnnotation";
 import type { TimeContext } from "../layers/types";
 import {
@@ -500,6 +502,7 @@ function reportClickedPlace(
       aircraft,
       drawnStormAt(layers, clickedPlace),
       drawnFireAt(layers, clickedPlace),
+      drawnEarthquakeAt(layers, clickedPlace, nowMs, scene.width),
     ),
     at && { x: (scene.x + at.x) / canvasCssWidth, y: (scene.y + at.y) / canvasCssHeight },
   );
@@ -523,6 +526,22 @@ function drawnStormAt(
       withinDeg,
     );
     if (forming) return describeFormingStorm(forming.storm);
+  }
+  return null;
+}
+
+function drawnEarthquakeAt(
+  layers: readonly RenderableLayerState[],
+  place: MapPoint,
+  nowMs: number,
+  sceneWidthPx: number,
+): EarthquakeText | null {
+  const earthquakesId = runtimeIdForDynamicPointFeaturesSceneLayer("earthquakes");
+  for (const { id, data } of layers) {
+    if (id !== earthquakesId || !isDynamicPointFeaturesPayload(data)) continue;
+    const degreesPerPixel = place.withinDeg / CLICK_WITHIN_PX;
+    const quake = earthquakeNear(data.features, place, degreesPerPixel, sceneWidthPx);
+    return quake && describeEarthquake(quake, nowMs);
   }
   return null;
 }

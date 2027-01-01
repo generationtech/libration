@@ -15,6 +15,10 @@ import { AURORA_SCENARIO_UTC, buildAuroraScenarioView } from "./auroraScenario";
 import { LIVE_AIRCRAFT_SCENARIO_UTC, buildLiveAircraftScenario } from "./liveAircraftScenario";
 import { LIVE_FLIGHT_SCENARIO_UTC, buildLiveFlightScenario } from "./liveFlightScenario";
 import { TROPICAL_STORMS_SCENARIO_UTC, buildTropicalStormsScenario } from "./tropicalStormsScenario";
+import {
+  EARTHQUAKES_MONTH_SCENARIO_UTC,
+  buildEarthquakesMonthScenarioView,
+} from "./earthquakesMonthScenario";
 import { WILDFIRES_SCENARIO_UTC, buildWildfiresScenario } from "./wildfiresScenario";
 import { VOLCANOES_SCENARIO_UTC, buildVolcanoesScenarioView } from "./volcanoesScenario";
 import {
@@ -22,6 +26,7 @@ import {
   buildPrecipitationScenarioView,
 } from "./precipitationScenario";
 import {
+  applyEarthquakePresentationToScene,
   applyEclipseAlignmentPresentationToScene,
   applyEclipseInfoPresentationToScene,
   applyLunarEclipsePresentationToScene,
@@ -115,6 +120,7 @@ export const VISUAL_SCENARIO_IDS = [
   "moon-libration",
   "iss-presentation",
   "earthquake-presentation",
+  "earthquakes-month",
   "clouds",
   "precipitation",
   "aurora",
@@ -171,6 +177,7 @@ export const VISUAL_SCENARIO_UTC = {
   "moon-libration": "2021-12-10T00:00:00.000Z",
   "iss-presentation": ISS_PRESENTATION_SCENARIO_UTC,
   "earthquake-presentation": EARTHQUAKE_PRESENTATION_SCENARIO_UTC,
+  "earthquakes-month": EARTHQUAKES_MONTH_SCENARIO_UTC,
   clouds: CLOUDS_PRESENTATION_SCENARIO_UTC,
   precipitation: PRECIPITATION_SCENARIO_UTC,
   aurora: AURORA_SCENARIO_UTC,
@@ -725,6 +732,17 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
         VISUAL_SCENARIO_UTC["earthquake-presentation"],
         applyEarthquakePresentationScene,
       ),
+  },
+  "earthquakes-month": {
+    id: "earthquakes-month",
+    startIsoUtc: VISUAL_SCENARIO_UTC["earthquakes-month"],
+    purpose:
+      "The 2,154 earthquakes of magnitude 2.5 and up of December 2026: older ones fainter, and colored by depth.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC["earthquakes-month"], (draft) => {
+        applyEarthquakePresentationScene(draft);
+        draft.scene = applyEarthquakePresentationToScene(draft.scene, { maxAge: "30d" });
+      }),
   },
   clouds: {
     id: "clouds",
@@ -1520,7 +1538,9 @@ export function applyVisualScenarioFromLocation(search: string): VisualScenarioR
   setVisualScenarioPreparedPointFeatures(
     session.kind === "applied" && session.id === "earthquake-presentation"
       ? buildEarthquakePresentationPreparedPointFeaturesView()
-      : session.kind === "applied" && session.id === "volcanoes"
+      : session.kind === "applied" && session.id === "earthquakes-month"
+        ? buildEarthquakesMonthScenarioView()
+        : session.kind === "applied" && session.id === "volcanoes"
         ? buildVolcanoesScenarioView()
         : null,
   );

@@ -45,21 +45,22 @@ describe("live data and the archive", () => {
 
   function setup() {
     const urls: string[] = [];
-    let answerArchive = (): Promise<Response> => Promise.resolve(reply(quake("past", NOW)));
+    let answerArchive = (_url: string): Promise<Response> => Promise.resolve(reply(quake("past", NOW)));
     const host = createDynamicDataLifecycleHost({
       earthquakesLiveFetchFn: (url) => {
         urls.push(url);
         return url.includes("/feed/")
           ? Promise.resolve(reply(quake("live", NOW - HOUR)))
-          : answerArchive();
+          : answerArchive(url);
       },
     });
     let utcMs = NOW;
-    const arm = (liveEnough: boolean, earthquakes = true) =>
+    const arm = (liveEnough: boolean, earthquakes = true, earthquakesMaxAgeMs = 24 * HOUR) =>
       armDynamicLifecycleConsumers(host, {
         cloudsIrOverlay: false,
         cloudParticipationOn: false,
         earthquakes,
+        earthquakesMaxAgeMs,
         orbitalTracks: false,
         productTimeLiveEnough: liveEnough,
         followedTime: () => ({ utcMs, speed: 1 }),
@@ -77,6 +78,13 @@ describe("live data and the archive", () => {
       urls,
       arm,
       at,
+      /** The catalogue then lists one earthquake, in the first hour asked for. */
+      answerByStart: () => {
+        answerArchive = (url) => {
+          const start = new URL(url).searchParams.get("starttime") ?? "";
+          return Promise.resolve(reply(quake(start.slice(0, 10), Date.parse(`${start}Z`) + HOUR)));
+        };
+      },
       holdArchive: () => {
         answerArchive = () => new Promise(() => undefined);
       },
@@ -95,6 +103,41 @@ describe("live data and the archive", () => {
     await vi.advanceTimersByTimeAsync(1_000);
     expect(at(NOW - 5 * 24 * HOUR)).toEqual({ ids: ["past"], status: "shown" });
     expect(at(NOW + 5 * 24 * HOUR)).toEqual({ ids: undefined, status: "future" });
+    host.dispose();
+  });
+
+  it("adds up to a month from the catalogue, now and in the past, only while it is shown", async () => {
+    const { host, urls, arm, at, answerByStart } = setup();
+    const asked = () => urls.filter((url) => url.includes("fdsnws")).length;
+    const DAY = 24 * HOUR;
+    answerByStart();
+    arm(true, true, 7 * DAY);
+    at(NOW);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(at(NOW).ids?.slice().sort()).toEqual(["2026-06-08", "live"]);
+    expect(asked()).toBe(1);
+
+    arm(true, true, 30 * DAY);
+    at(NOW);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(at(NOW).ids?.slice().sort()).toEqual(["2026-05-16", "2026-06-08", "live"]);
+
+    at(NOW - 60 * DAY);
+    arm(false, true, 30 * DAY);
+    await vi.advanceTimersByTimeAsync(5_000);
+    const past = at(NOW - 60 * DAY);
+    expect(past.status).toBe("shown");
+    expect(past.ids).toEqual(expect.arrayContaining(["2026-03-17", "2026-04-09"]));
+
+    arm(true, true, DAY);
+    const before = asked();
+    at(NOW + DAY);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(asked()).toBe(before);
+    expect(at(NOW).ids).toEqual(["live"]);
+    arm(true, false, 30 * DAY);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(asked()).toBe(before);
     host.dispose();
   });
 

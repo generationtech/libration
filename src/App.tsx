@@ -67,7 +67,11 @@ import { calendarMonthUtc1To12FromUnixMs } from "./config/baseMapMonthResolve";
 import { deviceHabits, suitDevice } from "./config/startingPlace";
 import { factoryAppConfig, appConfigToV2, type LibrationConfigV2 } from "./config/v2/librationConfig";
 import { addPinAt } from "./config/v2/pins";
-import { applyLayerEnablementToScene, isSceneLayerEnabled } from "./config/v2/sceneConfig";
+import {
+  applyLayerEnablementToScene,
+  earthquakePresentationFromScene,
+  isSceneLayerEnabled,
+} from "./config/v2/sceneConfig";
 import { showSkyEventOnMap } from "./config/v2/skyEventLayers";
 import {
   getLocalStorageIfAvailable,
@@ -75,6 +79,7 @@ import {
 } from "./config/v2/workingV2Persistence";
 import { resolveReferenceFrameCivilTimeZone } from "./core/displayTimeReference";
 import { EARTH_MAP_IDS, type MapPlace } from "./core/earthMap";
+import { earthquakeMaxAgeMs } from "./core/earthquakePresentation";
 import { skyEventPlayback } from "./core/skyEvents/skyEvents";
 import { flightTrackableMapObjectId } from "./core/trackableMapObject";
 import { isSameMapPointText, type MapPointText } from "./core/mapPoint";
@@ -297,6 +302,7 @@ export default function App() {
       cloudsIrOverlay: isSceneLayerEnabled(scene, "globalCloudsIr"),
       cloudParticipationOn: false,
       earthquakes: isSceneLayerEnabled(scene, "earthquakes"),
+      earthquakesMaxAgeMs: earthquakeMaxAgeMs(earthquakePresentationFromScene(scene).maxAge),
       orbitalTracks: isSceneLayerEnabled(scene, "orbitalTracks"),
       aurora: isSceneLayerEnabled(scene, "aurora"),
       precipitation: isSceneLayerEnabled(scene, "precipitation"),

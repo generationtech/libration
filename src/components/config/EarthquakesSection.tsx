@@ -20,12 +20,17 @@ import {
   isSceneLayerEnabled,
 } from "../../config/v2/sceneConfig";
 import {
+  EARTHQUAKE_DEPTH_RGB,
   EARTHQUAKE_LABEL_MIN_MAGNITUDE_IDS,
   EARTHQUAKE_MAX_AGE_IDS,
   EARTHQUAKE_MIN_MAGNITUDE_IDS,
   earthquakeLabelMinMagnitudeLabel,
   earthquakeMaxAgeLabel,
+  earthquakeMaxAgeMs,
   earthquakeMinMagnitudeLabel,
+  earthquakeMinMagnitudeThreshold,
+  type EarthquakeColorBy,
+  type EarthquakeDepthClass,
   type EarthquakeLabelMinMagnitudeId,
   type EarthquakeMaxAgeId,
   type EarthquakeMinMagnitudeId,
@@ -36,8 +41,16 @@ import {
   type EarthquakeConfigStatusHint,
   type EarthquakeProvenance,
 } from "../../lifecycle/earthquakeProvenance";
+import { EARTHQUAKES_MONTH_MIN_MAGNITUDE } from "../../lifecycle/earthquakesEarlier";
+import { ConfigCheckboxRow } from "./ConfigFieldRows";
 import { ConfigControlRow } from "./ConfigControlRow";
 import { patchScene, type UpdateConfig } from "./sceneEdit";
+
+const DEPTH_KEY: readonly (readonly [EarthquakeDepthClass, string])[] = [
+  ["shallow", "Less than 70 km deep"],
+  ["intermediate", "70 to 300 km deep"],
+  ["deep", "More than 300 km deep"],
+];
 
 export function EarthquakesSection(props: {
   config: LibrationConfigV2;
@@ -63,6 +76,15 @@ export function EarthquakesSection(props: {
   const apply = (patch: Partial<EarthquakePresentation>): void => {
     patchScene(updateConfig, (base) => applyEarthquakePresentationToScene(base, patch));
   };
+
+  const isLong = earthquakeMaxAgeMs(pres.maxAge) > earthquakeMaxAgeMs("24h");
+  const earlierStatus =
+    isLong && isSceneLayerEnabled(scene, "earthquakes")
+      ? (archiveStatuses?.earlierEarthquakes ?? null)
+      : null;
+  const leavesOutSmall =
+    earthquakeMaxAgeMs(pres.maxAge) > earthquakeMaxAgeMs("7d") &&
+    (earthquakeMinMagnitudeThreshold(pres.minMagnitude) ?? 0) < EARTHQUAKES_MONTH_MIN_MAGNITUDE;
 
   const statusText =
     earthquakeConfigStatusHint !== undefined && earthquakeConfigStatusHint !== null
@@ -118,6 +140,11 @@ export function EarthquakesSection(props: {
           ))}
         </select>
       </ConfigControlRow>
+      {leavesOutSmall ? (
+        <p className="config-section__hint">
+          Those older than a week are shown from magnitude {EARTHQUAKES_MONTH_MIN_MAGNITUDE} up.
+        </p>
+      ) : null}
       <ConfigControlRow label="Earthquakes only">
         <input
           type="checkbox"
@@ -137,6 +164,43 @@ export function EarthquakesSection(props: {
           }
         />
       </ConfigControlRow>
+      <h3 className="config-section__title config-section__title--sub">Look</h3>
+      <ConfigControlRow label="Color by">
+        <select
+          className="config-input"
+          disabled={!mutable}
+          aria-label="Color by"
+          value={pres.colorBy}
+          onChange={
+            mutable
+              ? (e) => apply({ colorBy: e.currentTarget.value as EarthquakeColorBy })
+              : undefined
+          }
+        >
+          <option value="depth">Depth</option>
+          <option value="plain">One color</option>
+        </select>
+      </ConfigControlRow>
+      {pres.colorBy === "depth" ? (
+        <ul className="earthquake-key" aria-label="Colors by depth">
+          {DEPTH_KEY.map(([depthClass, words]) => (
+            <li key={depthClass}>
+              <span
+                className="earthquake-key__mark"
+                style={{ color: `rgb(${EARTHQUAKE_DEPTH_RGB[depthClass]})` }}
+                aria-hidden
+              />
+              {words}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <ConfigCheckboxRow
+        label="Fade with age"
+        title="Draws older earthquakes fainter."
+        checked={pres.fadeWithAge}
+        onChange={mutable ? (next) => apply({ fadeWithAge: next }) : undefined}
+      />
       <h3 className="config-section__title config-section__title--sub">Labels</h3>
       <ConfigControlRow label="Show earthquake labels">
         <input
@@ -162,7 +226,7 @@ export function EarthquakesSection(props: {
           className="config-input"
           disabled={!mutable || !pres.showLabels}
           aria-label="Label minimum magnitude"
-          title="Label earthquakes at or above this magnitude. Zooming in labels smaller ones too. Does not hide markers."
+          title="Label earthquakes at or above this magnitude. Zooming in labels smaller ones too; those older than a day must be larger. Does not hide markers."
           value={pres.labelMinMagnitude}
           onChange={
             mutable
@@ -217,6 +281,11 @@ export function EarthquakesSection(props: {
           Turn on Earthquakes under Show or hide to load live USGS data.
         </p>
       )}
+      {earlierStatus !== null && earlierStatus !== pastStatus ? (
+        <p className="config-section__hint" data-testid="earlier-earthquakes-status">
+          {archiveStatusCopy("earlierEarthquakes", earlierStatus)}
+        </p>
+      ) : null}
     </>
   );
 }

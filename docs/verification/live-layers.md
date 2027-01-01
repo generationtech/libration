@@ -135,7 +135,11 @@ Ordinary non-scenario current time (`http://localhost:1420/` with no `?scenario=
 5. Show earthquake labels OFF, hover ON: marker-only map; hovering one visible marker shows one compact `M#.# · place` label; leaving the marker clears it. Hover OFF: pointer produces nothing.
 6. Historical time (for example 2011-03-11 20:00 UTC) with Earthquakes still checked: “Loading past earthquakes…”, then the catalogue’s events of that day. The M9.1 off Japan has its label, and the aftershocks around it do not cover it. A future time says earthquakes cannot be shown, and shows none. Return to current: acquisition/reuse without re-checking the box.
 
-Use `http://localhost:1420/?scenario=earthquake-presentation` when USGS is unavailable. Confirm the DEV banner and UTC `2026-08-21T16:00:00.000Z`. Status must say DEV fixture, not live. Factory filters should leave a readable marker set; All + labels same as marker restores dense labels without crashing.
+7. Set Maximum age to 30 days: "Older ones come from the USGS catalogue.", and within a few seconds a month of earthquakes, fading with age, two more requests to `fdsnws`. Back to 24 hours: they go, and no more such requests follow.
+8. 2011-03-20 12:00 UTC with 30 days: a dense cluster off Japan. Click in the large ring: "M9.1 · 2011 Great Tohoku Earthquake, Japan", 9 days ago, its depth, shaking, how many felt it, and a link that opens its USGS page. At 1 day/s earthquakes keep coming without a blank.
+9. Color by: One color turns all orange and hides the key. Fade with age off: old and new look alike.
+
+Scenario `earthquakes-month` has a recorded month. Use `http://localhost:1420/?scenario=earthquake-presentation` when USGS is unavailable. Confirm the DEV banner and UTC `2026-08-21T16:00:00.000Z`. Status must say DEV fixture, not live. Factory filters should leave a readable marker set; All + labels same as marker restores dense labels without crashing.
 
 ## ISS presentation controls (`iss-presentation`)
 

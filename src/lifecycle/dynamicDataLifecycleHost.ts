@@ -33,7 +33,10 @@ import { createDynamicAcquisitionController } from "./dynamicAcquisition";
 import { createDynamicDataLifecycleManager } from "./dynamicLifecycleManager";
 import { createDynamicEquirectMaterializer } from "./dynamicEquirectMaterializer";
 import { createDynamicCloudOpacityMaterializer } from "./dynamicCloudOpacityMaterializer";
-import { createDynamicPointFeaturesMaterializer } from "./dynamicPointFeaturesMaterializer";
+import {
+  createDynamicPointFeaturesMaterializer,
+  type PreparedPointFeaturesView,
+} from "./dynamicPointFeaturesMaterializer";
 import { createDynamicScalarGridMaterializer } from "./dynamicScalarGridMaterializer";
 import { createDynamicTracksMaterializer } from "./dynamicTracksMaterializer";
 import { createDynamicSnapshotResolver } from "./dynamicSnapshotResolver";
@@ -76,6 +79,13 @@ import type { TimeContext } from "../layers/types";
 import { isProductTimeLiveEnough } from "../core/liveProductTimePolicy";
 import { isWallClockCurrentSource } from "./dynamicSourceTimePolicy";
 import { earthquakeArchiveSource } from "./earthquakeArchive";
+import {
+  EARTHQUAKES_MONTH_SOURCE_ID,
+  EARTHQUAKES_WEEK_SOURCE_ID,
+  earlierEarthquakeSources,
+  earlierEarthquakesSource,
+  joinEarlierEarthquakes,
+} from "./earthquakesEarlier";
 import { cloudsArchiveSource } from "./cloudsArchive";
 import { issArchiveSource } from "./issArchive";
 import { precipitationArchiveSource } from "./precipitationArchive";
@@ -101,6 +111,8 @@ const ALWAYS_FROM_ARCHIVE: ReadonlySet<DynamicSourceId> = new Set([
   TROPICAL_STORMS_SOURCE_ID,
   STORM_RUNS_SOURCE_ID,
   WILDFIRES_SOURCE_ID,
+  EARTHQUAKES_WEEK_SOURCE_ID,
+  EARTHQUAKES_MONTH_SOURCE_ID,
 ]);
 
 /** The live feed holds a day of earthquakes. */
@@ -147,6 +159,22 @@ export function createDynamicDataLifecycleHost(
     earthquakeArchiveSource({ nowMs: deps.nowMs, fetchFn: deps.earthquakesLiveFetchFn }),
     deps,
   );
+  const earlierEarthquakes = [EARTHQUAKES_WEEK_SOURCE_ID, EARTHQUAKES_MONTH_SOURCE_ID].map(
+    (sourceId) => ({
+      sourceId,
+      archive: createProductTimeArchive(
+        earlierEarthquakesSource(sourceId, {
+          nowMs: deps.nowMs,
+          fetchFn: deps.earthquakesLiveFetchFn,
+        }),
+        deps,
+      ),
+    }),
+  );
+  let joinedEarthquakes: {
+    parts: readonly PreparedPointFeaturesView["features"][];
+    features: PreparedPointFeaturesView["features"];
+  } | null = null;
   const issArchive = createProductTimeArchive(
     issArchiveSource({ fetchFn: orbitalTracksFetch }),
     deps,
@@ -186,6 +214,7 @@ export function createDynamicDataLifecycleHost(
     [STORM_RUNS_SOURCE_ID, stormRunArchive],
     [WILDFIRES_SOURCE_ID, wildfireArchive],
     [USGS_EARTHQUAKES_SOURCE_ID, earthquakeArchive],
+    ...earlierEarthquakes.map(({ sourceId, archive }) => [sourceId, archive] as const),
     [ISS_ORBITAL_TRACK_SOURCE_ID, issArchive],
     [GLOBAL_CLOUDS_IR_SOURCE_ID, cloudsArchive],
   ]);
@@ -306,6 +335,25 @@ export function createDynamicDataLifecycleHost(
       return liveCovers && archive.statusAt(instant, wallMs) === "loading" ? live() : null;
     }
 
+    /** Adds the earthquakes older than a day, where they are followed and read. */
+    function withEarlierEarthquakes(
+      recent: PreparedPointFeaturesView | null,
+    ): PreparedPointFeaturesView | null {
+      if (recent === null) return null;
+      const earlier = earlierEarthquakes.flatMap(({ sourceId, archive }) => {
+        const view =
+          archiveInUse(sourceId) === null ? null : archive.viewAt(instant, wallClockUtcMs ?? instant);
+        return view === null ? [] : [view];
+      });
+      if (earlier.length === 0) return recent;
+      const parts = [recent, ...earlier].map(({ features }) => features);
+      const known = joinedEarthquakes;
+      if (known?.parts.length !== parts.length || parts.some((part, i) => part !== known.parts[i])) {
+        joinedEarthquakes = { parts, features: parts.reduce(joinEarlierEarthquakes) };
+      }
+      return { ...recent, features: joinedEarthquakes!.features };
+    }
+
     return {
       productInstantMs: instant,
       resolveSnapshot(sourceId) {
@@ -347,7 +395,10 @@ export function createDynamicDataLifecycleHost(
         if (sourceId === USGS_EARTHQUAKES_SOURCE_ID && archiveInUse(sourceId) !== null) {
           const wallMs = wallClockUtcMs ?? instant;
           const liveCovers = instant <= wallMs && wallMs - instant <= LIVE_EARTHQUAKES_REACH_MS;
-          return fromArchive(earthquakeArchive, liveCovers, live);
+          return withEarlierEarthquakes(fromArchive(earthquakeArchive, liveCovers, live));
+        }
+        if (sourceId === USGS_EARTHQUAKES_SOURCE_ID) {
+          return allowPreparedView(sourceId) ? withEarlierEarthquakes(live()) : null;
         }
         return allowPreparedView(sourceId) ? live() : null;
       },
@@ -706,6 +757,7 @@ export function armDynamicLifecycleConsumers(
         ...(flags.volcanoes ? [VOLCANOES_SOURCE_ID] : []),
         ...(flags.tropicalStorms ? [TROPICAL_STORMS_SOURCE_ID, STORM_RUNS_SOURCE_ID] : []),
         ...(flags.wildfires ? [WILDFIRES_SOURCE_ID] : []),
+        ...(flags.earthquakes ? earlierEarthquakeSources(flags.earthquakesMaxAgeMs ?? 0) : []),
       ],
       followedTime,
     );

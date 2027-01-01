@@ -217,6 +217,8 @@ export type DynamicLifecycleConsumerFlags = Readonly<{
   cloudsIrOverlay: boolean;
   cloudParticipationOn: boolean;
   earthquakes: boolean;
+  /** Beyond a day, earlier earthquakes are read as well, now and at past times. */
+  earthquakesMaxAgeMs?: number;
   orbitalTracks: boolean;
   aurora?: boolean;
   precipitation?: boolean;

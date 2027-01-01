@@ -29,15 +29,13 @@ import {
   persistentEarthquakeLabelPoint,
   placeEarthquakeHoverLabel,
 } from "../../core/earthquakeMarkerHover";
+import { EARTHQUAKE_DEPTH_RGB } from "../../core/earthquakePresentation";
 import type { DynamicPointFeaturesPayload } from "../../layers/dynamicPointFeaturesPayload";
 import { effectiveOverlayReadabilityLiftVeil01 } from "../../layers/overlayReadabilityHints";
 import { featureLabelSizePx, sceneLabelEdge } from "../../config/sceneLabelStyle";
 import { paletteRgba } from "../../config/visualPalette";
 import type { RenderPath2DItem, RenderPlan, RenderTextItem } from "./renderPlanTypes";
-import { circlePath2D } from "./circlePath2D";
-
-/** Seismic events: an open ring sized by magnitude around a solid epicentre, so the land beneath stays visible. */
-const SEISMIC_RGB = "240, 116, 78";
+import { circlePathDescriptor } from "./circlePath2D";
 
 export interface DynamicPointFeaturesRenderPlanOptions {
   viewportWidthPx: number;
@@ -49,7 +47,8 @@ export interface DynamicPointFeaturesRenderPlanOptions {
 }
 
 /**
- * Builds a {@link RenderPlan} for dynamic point features: magnitude-scaled discs + optional labels.
+ * Builds a {@link RenderPlan} for dynamic point features: an open ring sized by magnitude around a
+ * solid epicentre, so the land beneath stays visible, and optional labels.
  */
 export function buildDynamicPointFeaturesRenderPlan(
   options: DynamicPointFeaturesRenderPlanOptions,
@@ -90,28 +89,33 @@ export function buildDynamicPointFeaturesRenderPlan(
     const sw = (base: number) => Math.max(base, base * (1 + 0.55 * v));
     const a = (alpha: number) =>
       Math.min(1, alpha * layerOp * (1 + 0.18 * v));
+    const rgb = EARTHQUAKE_DEPTH_RGB[feature.depthClass ?? "shallow"];
+    const strength = feature.strength01 ?? 1;
 
     for (const k of copies) {
       const x = baseX + sceneXShiftForWorldCopy(w, camera, k);
       if (x < -r * 6 || x > w + r * 6) {
         continue;
       }
+      if (y < -r * 6 || y > h + r * 6) {
+        continue;
+      }
 
       const inner: RenderPath2DItem = {
         kind: "path2d",
-        pathKind: "path2d",
-        path: circlePath2D(x, y, r),
-        fill: `rgba(${SEISMIC_RGB}, ${a(0.26)})`,
-        stroke: `rgba(${SEISMIC_RGB}, ${a(0.95)})`,
+        pathKind: "descriptor",
+        pathDescriptor: circlePathDescriptor(x, y, r),
+        fill: `rgba(${rgb}, ${a(0.26 * strength)})`,
+        stroke: `rgba(${rgb}, ${a(0.95 * strength)})`,
         strokeWidthPx: sw(1.3),
       };
       if (ringed.has(feature.id)) items.push(inner);
 
       items.push({
         kind: "path2d",
-        pathKind: "path2d",
-        path: circlePath2D(x, y, Math.max(1.2, r * 0.24)),
-        fill: `rgba(${SEISMIC_RGB}, ${a(1)})`,
+        pathKind: "descriptor",
+        pathDescriptor: circlePathDescriptor(x, y, Math.max(1.2, r * 0.24)),
+        fill: `rgba(${rgb}, ${a(strength)})`,
       });
 
       const persistentLabel = labelled.has(feature.id)
@@ -122,7 +126,7 @@ export function buildDynamicPointFeaturesRenderPlan(
           kind: "text",
           ...persistentEarthquakeLabelPoint(x, y, r, labelSize),
           text: persistentLabel,
-          fill: paletteRgba("ivory", a(0.9)),
+          fill: paletteRgba("ivory", a(0.9 * (0.6 + 0.4 * strength))),
           font: {
             assetId: PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID,
             displayName: "Renderer default",

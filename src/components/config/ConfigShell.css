@@ -267,6 +267,30 @@
   color: var(--ivory-soft);
 }
 
+.earthquake-key {
+  margin: 0.25rem 0 0.5rem;
+  padding: 0;
+  color: var(--ivory-soft);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  list-style: none;
+}
+
+.earthquake-key li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.earthquake-key__mark {
+  box-sizing: border-box;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background: radial-gradient(circle, currentColor 1.5px, transparent 2px);
+}
+
 .config-section__steps {
   padding-left: 1.25rem;
 }

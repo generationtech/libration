@@ -280,7 +280,9 @@ describe("resolveVisualScenarioSession", () => {
       expect(session.config.data.demoTime.enabled).toBe(true);
       expect(session.config.data.demoTime.startIsoUtc).toBe(VISUAL_SCENARIO_UTC[id]);
       expect(isSceneLayerEnabled(session.config.scene, "globalCloudsIr")).toBe(id === "clouds");
-      expect(isSceneLayerEnabled(session.config.scene, "earthquakes")).toBe(id === "earthquake-presentation");
+      expect(isSceneLayerEnabled(session.config.scene, "earthquakes")).toBe(
+        id === "earthquake-presentation" || id === "earthquakes-month",
+      );
       expect(isSceneLayerEnabled(session.config.scene, "orbitalTracks")).toBe(id === "iss-presentation");
       expect(isSceneLayerEnabled(session.config.scene, "planetaryObjects")).toBe(id === "planetary-objects");
       expect(isSceneLayerEnabled(session.config.scene, "milkyWay")).toBe(id === "milky-way");

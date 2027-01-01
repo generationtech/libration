@@ -15,6 +15,7 @@
 
 import {
   isSceneLayerEnabled,
+  earthquakePresentationFromScene,
   tropicalStormsPresentationFromScene,
   type SceneConfig,
 } from "../config/v2/sceneConfig";
@@ -53,6 +54,9 @@ import { resolveWildfireStatus, type WildfireStatus } from "../lifecycle/wildfir
 import { TROPICAL_STORMS_SOURCE_ID } from "../lifecycle/tropicalStormArchive";
 import { resolveVolcanoStatus, type VolcanoStatus } from "../lifecycle/volcanoStatus";
 import type { TimeContext } from "../layers/types";
+import type { ArchiveStatus } from "../lifecycle";
+import { earthquakeMaxAgeMs } from "../core/earthquakePresentation";
+import { earlierEarthquakeSources } from "../lifecycle/earthquakesEarlier";
 import { NO_ARCHIVE_STATUSES, type ArchiveStatuses } from "./archiveStatus";
 
 export type LiveDataStatus = {
@@ -196,6 +200,11 @@ export function resolveLiveDataStatus(
   const archive: ArchiveStatuses = {
     iss: archiveStatus(ISS_ORBITAL_TRACK_SOURCE_ID),
     earthquakes: archiveStatus(USGS_EARTHQUAKES_SOURCE_ID),
+    earlierEarthquakes: firstNotShown(
+      earlierEarthquakeSources(
+        earthquakeMaxAgeMs(earthquakePresentationFromScene(scene).maxAge),
+      ).map(archiveStatus),
+    ),
     clouds: archiveStatus(GLOBAL_CLOUDS_IR_SOURCE_ID),
   };
 
@@ -214,6 +223,11 @@ export function resolveLiveDataStatus(
   };
 }
 
+/** The status to tell of several sources that make up one picture. */
+function firstNotShown(statuses: readonly (ArchiveStatus | null)[]): ArchiveStatus | null {
+  return statuses.find((status) => status !== "shown") ?? statuses[0] ?? null;
+}
+
 /** Whether two statuses read the same in the panel. */
 export function sameLiveDataStatus(a: LiveDataStatus, b: LiveDataStatus): boolean {
   return (
@@ -230,7 +244,12 @@ export function sameLiveDataStatus(a: LiveDataStatus, b: LiveDataStatus): boolea
       "runsFromMs",
     ]) &&
     sameFields(a.wildfires, b.wildfires, ["hint"]) &&
-    sameFields(a.archive, b.archive, ["iss", "earthquakes", "clouds"]) &&
+    sameFields(a.archive, b.archive, [
+      "iss",
+      "earthquakes",
+      "earlierEarthquakes",
+      "clouds",
+    ]) &&
     sameFields(a.earthquakeProvenance, b.earthquakeProvenance, [
       "origin",
       "snapshotAgeMs",

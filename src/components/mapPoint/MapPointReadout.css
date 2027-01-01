@@ -53,13 +53,15 @@
 
 .map-point__storm,
 .map-point__volcano,
+.map-point__earthquake,
 .map-point__fire,
 .map-point__city,
 .map-point__position {
   font-weight: 600;
 }
 
-.map-point__volcano {
+.map-point__volcano,
+.map-point__earthquake {
   max-width: 14rem;
   white-space: normal;
   text-wrap: balance;
@@ -67,9 +69,13 @@
 
 .map-point__storm ~ .map-point__city,
 .map-point__storm ~ .map-point__position,
+.map-point__volcano ~ .map-point__earthquake,
 .map-point__volcano ~ .map-point__fire,
 .map-point__volcano ~ .map-point__city,
 .map-point__volcano ~ .map-point__position,
+.map-point__earthquake ~ .map-point__fire,
+.map-point__earthquake ~ .map-point__city,
+.map-point__earthquake ~ .map-point__position,
 .map-point__fire ~ .map-point__city,
 .map-point__fire ~ .map-point__position,
 .map-point__city ~ .map-point__position {
@@ -83,6 +89,10 @@
 
 .map-point__detail + :not(.map-point__detail) {
   margin-top: 0.375rem;
+}
+
+.map-point__link {
+  color: var(--brass);
 }
 
 .map-point__action {

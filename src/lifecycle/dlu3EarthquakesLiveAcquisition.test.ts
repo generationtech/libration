@@ -175,7 +175,7 @@ describe("DLU-3 live USGS earthquakes acquisition", () => {
           {
             type: "Feature",
             id: "pt-1",
-            geometry: { type: "Point", coordinates: [10, 20] },
+            geometry: { type: "Point", coordinates: [10, 20, 35.5] },
             properties: { mag: 2.1, time: 1_700_000_000_000 },
           },
         ],
@@ -186,6 +186,7 @@ describe("DLU-3 live USGS earthquakes acquisition", () => {
     if (!parsed.ok) return;
     expect(parsed.features).toHaveLength(1);
     expect(parsed.features[0]!.id).toBe("pt-1");
+    expect(parsed.features[0]!.depthKm).toBe(35.5);
   });
 
   it("live adapter maps HTTP bytes to store entry under durable sourceId", async () => {

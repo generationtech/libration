@@ -26,6 +26,7 @@ import {
   arrangeEarthquakeMarkers,
   earthquakeMarkerHitRadiusPx,
   earthquakeMarkerRadiusPx,
+  earthquakeNear,
   pickHoveredEarthquakeHit,
   placeEarthquakeHoverLabel,
   projectEarthquakeHoverHits,
@@ -163,7 +164,7 @@ describe("LIB-060 overlap resolution", () => {
     );
 
     const offset: EarthquakeHoverFeature[] = [
-      feature({ id: "far", lonDeg: 2, latDeg: 0, magnitude: 9 }),
+      feature({ id: "far", lonDeg: 3, latDeg: 0, magnitude: 9 }),
       feature({ id: "near", lonDeg: 0.2, latDeg: 0, magnitude: 2 }),
     ];
     const nearHits = projectEarthquakeHoverHits(offset, W, H);
@@ -419,6 +420,36 @@ describe("LIB-080 earthquake hover through scene camera", () => {
       frame,
     );
     expect(recoveredLat).toBeCloseTo(-33.05, 6);
+  });
+});
+
+describe("a clicked earthquake", () => {
+  const near = (lonDeg: number, latDeg: number) =>
+    earthquakeNear(
+      [feature({ id: "fiji", lonDeg: 179.9, latDeg: -18 }), feature({ id: "tonga", lonDeg: -174, latDeg: -18 })],
+      { lonDeg, latDeg },
+      360 / W,
+      W,
+    )?.id;
+
+  it("is the one whose mark was hit, across the date line too", () => {
+    expect(near(-179.9, -18)).toBe("fiji");
+    expect(near(-174.5, -18.5)).toBe("tonga");
+    expect(near(170, -18)).toBeUndefined();
+  });
+
+  it("is the great one rather than an aftershock drawn inside its ring", () => {
+    const quakes = [
+      feature({ id: "great", lonDeg: 142.4, latDeg: 38.3, magnitude: 9.1 }),
+      feature({ id: "inside", lonDeg: 142, latDeg: 38.3, magnitude: 5 }),
+      feature({ id: "beside", lonDeg: 139, latDeg: 38.3, magnitude: 5 }),
+    ];
+    const at = (lonDeg: number, degreesPerPixel: number) =>
+      earthquakeNear(quakes, { lonDeg, latDeg: 38.3 }, degreesPerPixel, W)?.id;
+    expect(at(142, 360 / W)).toBe("great");
+    expect(at(139, 360 / W)).toBe("beside");
+    // Zoomed in, the two stand apart.
+    expect(at(142, 360 / W / 16)).toBe("inside");
   });
 });
 

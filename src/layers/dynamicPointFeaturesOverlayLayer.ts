@@ -20,6 +20,8 @@
 import { SCENE_LAYER_Z_INDEX_WHEN_UNSCOPED } from "../config/sceneLayerOrder";
 import {
   DEFAULT_EARTHQUAKE_PRESENTATION,
+  earthquakeAgeStrength01,
+  earthquakeDepthClass,
   earthquakeLabelFromZoom,
   earthquakeMarkerEligible,
   eventTimeMsFromEarthquakeFeature,
@@ -157,6 +159,7 @@ export function createDynamicPointFeaturesOverlayLayer(
             continue;
           }
         }
+        const ageMs = eventTimeMs === undefined ? 0 : time.now - eventTimeMs;
         const compactLabel = isEarthquakesLayer
           ? formatEarthquakeMarkerLabel(
               magnitude,
@@ -164,7 +167,7 @@ export function createDynamicPointFeaturesOverlayLayer(
             )
           : labelFromLegacyProperties(f.properties, magnitude);
         const labelFromZoom = isEarthquakesLayer
-          ? earthquakeLabelFromZoom({ magnitude, presentation })
+          ? earthquakeLabelFromZoom({ magnitude, presentation, ageMs })
           : 1;
         const persistentLabel = labelFromZoom === 1 ? compactLabel : undefined;
         features.push({
@@ -180,11 +183,24 @@ export function createDynamicPointFeaturesOverlayLayer(
           ...(isEarthquakesLayer && eventTimeMs !== undefined
             ? { eventTimeMs }
             : {}),
+          ...(f.depthKm !== undefined ? { depthKm: f.depthKm } : {}),
+          ...(isEarthquakesLayer && f.properties !== undefined ? { properties: f.properties } : {}),
+          ...(isEarthquakesLayer && presentation.colorBy === "depth"
+            ? { depthClass: earthquakeDepthClass(f.depthKm) }
+            : {}),
+          ...(isEarthquakesLayer && presentation.fadeWithAge
+            ? { strength01: earthquakeAgeStrength01(ageMs, presentation.maxAge) }
+            : {}),
           readabilityNightVeil01: frame.readabilityVeil01At(
             f.latDeg,
             f.lonDeg,
           ),
         });
+      }
+
+      // The newest are drawn last, over the older ones.
+      if (isEarthquakesLayer) {
+        features.sort((a, b) => (a.eventTimeMs ?? 0) - (b.eventTimeMs ?? 0));
       }
 
       const data: DynamicPointFeaturesPayload = {

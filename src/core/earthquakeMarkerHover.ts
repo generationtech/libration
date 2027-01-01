@@ -17,6 +17,7 @@
  * markers. Does not fetch, mutate product time, or persist hover state.
  */
 
+import { wrappedLongitudeDeltaDeg } from "./longitudeContinuity";
 import {
   EARTH_FIXED_SCENE_REFERENCE_FRAME,
   type SceneReferenceFrame,
@@ -39,6 +40,7 @@ export const EARTHQUAKE_HOVER_MIN_RADIUS_PX = 7;
 /** Gap between disc edge and hover-label anchor. */
 export const EARTHQUAKE_HOVER_LABEL_GAP_PX = 6;
 
+const MAX_MARKER_RADIUS_PX = 10;
 const SCREEN_MARGIN_PX = 8;
 const WIDTH_PER_EM = 0.58;
 const HEIGHT_EM = 1.15;
@@ -101,7 +103,7 @@ export function earthquakeMarkerRadiusPx(
       ? Math.max(0, magnitude)
       : 3;
   return Math.min(
-    10,
+    MAX_MARKER_RADIUS_PX,
     Math.max(2.5, (2.2 + mag * 0.85) * Math.max(0.7, viewportWidthPx / 1400)),
   );
 }
@@ -162,7 +164,8 @@ function hitMargin(radiusPx: number): number {
 }
 
 /**
- * One hit: nearest center, then larger magnitude, then newer event, then stable id.
+ * One hit: nearest center, then larger magnitude, then newer event, then stable id. If that one
+ * lies inside the ring of a larger one, it is drawn as a mere dot there, and the larger one is meant.
  */
 export function pickHoveredEarthquakeHit(
   hits: readonly EarthquakeHoverHit[],
@@ -181,7 +184,41 @@ export function pickHoveredEarthquakeHit(
       best = { hit, dist };
     }
   }
-  return best?.hit ?? null;
+  if (best === null) return null;
+  const nearest = best.hit;
+  return hits.reduce(
+    (meant, hit) =>
+      Math.hypot(hit.x - nearest.x, hit.y - nearest.y) < hit.radiusPx &&
+      Math.hypot(hit.x - pointerX, hit.y - pointerY) <= hit.hitRadiusPx &&
+      (hit.magnitude ?? -Infinity) > (meant.magnitude ?? -Infinity)
+        ? hit
+        : meant,
+    nearest,
+  );
+}
+
+/** The earthquake whose mark was clicked, at the scale the map had then. */
+export function earthquakeNear<F extends EarthquakeHoverFeature>(
+  features: readonly F[],
+  place: { readonly lonDeg: number; readonly latDeg: number },
+  degreesPerPixel: number,
+  viewportWidthPx: number,
+): F | null {
+  const hits = features.map((feature): EarthquakeHoverHit => {
+    const radiusPx = earthquakeMarkerRadiusPx(feature.magnitude, viewportWidthPx);
+    return {
+      id: feature.id,
+      x: wrappedLongitudeDeltaDeg(place.lonDeg, feature.lonDeg) / degreesPerPixel,
+      y: (feature.latDeg - place.latDeg) / degreesPerPixel,
+      radiusPx,
+      hitRadiusPx: earthquakeMarkerHitRadiusPx(radiusPx),
+      hasPersistentLabel: false,
+      magnitude: feature.magnitude,
+      eventTimeMs: feature.eventTimeMs,
+    };
+  });
+  const picked = pickHoveredEarthquakeHit(hits, 0, 0);
+  return features.find(({ id }) => id === picked?.id) ?? null;
 }
 
 export type EarthquakeArrangement = {
@@ -220,19 +257,16 @@ export function arrangeEarthquakeMarkers(options: {
 
   const labelled = new Set<string>();
   const ringed = new Set<string>();
-  const rings: EarthquakeHoverHit[] = [];
+  const rings = createRingIndex();
   const boxes: LabelBox[] = [];
   const largestFirst = [...places.values()].sort((a, b) =>
     hoverHitIsBetter(a[0]!, 0, b[0]!, 0) ? -1 : 1,
   );
   for (const hits of largestFirst) {
     const id = hits[0]!.id;
-    const covered = hits.some((hit) =>
-      rings.some((ring) => Math.hypot(hit.x - ring.x, hit.y - ring.y) < ring.radiusPx),
-    );
-    if (!covered) {
+    if (!hits.some(rings.cover)) {
       ringed.add(id);
-      rings.push(...hits);
+      hits.forEach(rings.add);
     }
     const label = labels.get(id);
     if (label === undefined) continue;
@@ -245,6 +279,32 @@ export function arrangeEarthquakeMarkers(options: {
     boxes.push(...wanted);
   }
   return { labelled, ringed };
+}
+
+/** Rings by where they are, since a month has too many to compare each with all others. */
+function createRingIndex() {
+  const cells = new Map<number, EarthquakeHoverHit[]>();
+  const cellOf = (px: number): number => Math.floor(px / MAX_MARKER_RADIUS_PX);
+  const keyOf = (column: number, row: number): number => column * 100_000 + row;
+  return {
+    add(ring: EarthquakeHoverHit): void {
+      const key = keyOf(cellOf(ring.x), cellOf(ring.y));
+      const known = cells.get(key);
+      if (known) known.push(ring);
+      else cells.set(key, [ring]);
+    },
+    cover(hit: EarthquakeHoverHit): boolean {
+      for (let column = cellOf(hit.x) - 1; column <= cellOf(hit.x) + 1; column++) {
+        for (let row = cellOf(hit.y) - 1; row <= cellOf(hit.y) + 1; row++) {
+          const near = cells.get(keyOf(column, row));
+          if (near?.some((ring) => Math.hypot(hit.x - ring.x, hit.y - ring.y) < ring.radiusPx)) {
+            return true;
+          }
+        }
+      }
+      return false;
+    },
+  };
 }
 
 /** Top left corner of a persistent label. */

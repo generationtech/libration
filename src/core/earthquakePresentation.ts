@@ -29,7 +29,7 @@ export const EARTHQUAKE_MIN_MAGNITUDE_IDS = [
 ] as const;
 export type EarthquakeMinMagnitudeId = (typeof EARTHQUAKE_MIN_MAGNITUDE_IDS)[number];
 
-export const EARTHQUAKE_MAX_AGE_IDS = ["1h", "3h", "6h", "12h", "24h"] as const;
+export const EARTHQUAKE_MAX_AGE_IDS = ["1h", "3h", "6h", "12h", "24h", "7d", "30d"] as const;
 export type EarthquakeMaxAgeId = (typeof EARTHQUAKE_MAX_AGE_IDS)[number];
 
 export const EARTHQUAKE_LABEL_MIN_MAGNITUDE_IDS = [
@@ -45,6 +45,10 @@ export type EarthquakeLabelMinMagnitudeId =
 
 /** Factory: M2.5+ — cuts micro-event clutter while keeping meaningful activity. */
 export const DEFAULT_EARTHQUAKE_MIN_MAGNITUDE: EarthquakeMinMagnitudeId = "2.5";
+
+/** What tells the colors apart. `plain` gives every earthquake the color of a shallow one. */
+export const EARTHQUAKE_COLOR_BY_IDS = ["depth", "plain"] as const;
+export type EarthquakeColorBy = (typeof EARTHQUAKE_COLOR_BY_IDS)[number];
 
 /** Factory: past-day window, matching the USGS all_day feed. */
 export const DEFAULT_EARTHQUAKE_MAX_AGE: EarthquakeMaxAgeId = "24h";
@@ -69,6 +73,8 @@ export const EARTHQUAKE_MAX_AGE_MS: Record<EarthquakeMaxAgeId, number> = {
   "6h": 6 * 60 * 60 * 1000,
   "12h": 12 * 60 * 60 * 1000,
   "24h": 24 * 60 * 60 * 1000,
+  "7d": 7 * 24 * 60 * 60 * 1000,
+  "30d": 30 * 24 * 60 * 60 * 1000,
 };
 
 export const EARTHQUAKE_MIN_MAGNITUDE_VALUE: Record<
@@ -109,6 +115,9 @@ export type EarthquakePresentation = {
   earthquakesOnly: boolean;
   /** Transient compact label on pointer hover. Not a persistent map label. */
   showLabelOnHover: boolean;
+  /** Draws older ones fainter. */
+  fadeWithAge: boolean;
+  colorBy: EarthquakeColorBy;
 };
 
 export const DEFAULT_EARTHQUAKE_PRESENTATION: EarthquakePresentation = {
@@ -118,6 +127,8 @@ export const DEFAULT_EARTHQUAKE_PRESENTATION: EarthquakePresentation = {
   labelMinMagnitude: DEFAULT_EARTHQUAKE_LABEL_MIN_MAGNITUDE,
   earthquakesOnly: DEFAULT_EARTHQUAKE_EARTHQUAKES_ONLY,
   showLabelOnHover: DEFAULT_EARTHQUAKE_SHOW_LABEL_ON_HOVER,
+  fadeWithAge: true,
+  colorBy: "depth",
 };
 
 function isOneOf<T extends string>(raw: unknown, ids: readonly T[]): raw is T {
@@ -141,6 +152,10 @@ export function earthquakeMaxAgeLabel(id: EarthquakeMaxAgeId): string {
       return "12 hours";
     case "24h":
       return "24 hours";
+    case "7d":
+      return "7 days";
+    case "30d":
+      return "30 days";
     default: {
       const _exhaustive: never = id;
       return _exhaustive;
@@ -207,6 +222,8 @@ export function normalizeEarthquakePresentation(
       typeof src.showLabelOnHover === "boolean"
         ? src.showLabelOnHover
         : DEFAULT_EARTHQUAKE_SHOW_LABEL_ON_HOVER,
+    fadeWithAge: src.fadeWithAge !== false,
+    colorBy: isOneOf(src.colorBy, EARTHQUAKE_COLOR_BY_IDS) ? src.colorBy : "depth",
   };
 }
 
@@ -342,6 +359,36 @@ export function earthquakeMarkerEligible(options: {
   );
 }
 
+/** Seismologists call an earthquake shallow above 70 km, and deep below 300 km. */
+export type EarthquakeDepthClass = "shallow" | "intermediate" | "deep";
+
+export function earthquakeDepthClass(depthKm: number | undefined): EarthquakeDepthClass {
+  if (depthKm === undefined || depthKm < 70) return "shallow";
+  return depthKm < 300 ? "intermediate" : "deep";
+}
+
+/** Orange near the surface, yellow below it, violet far down: apart by lightness as well as hue. */
+export const EARTHQUAKE_DEPTH_RGB: Readonly<Record<EarthquakeDepthClass, string>> = {
+  shallow: "240, 116, 78",
+  intermediate: "250, 214, 96",
+  deep: "196, 152, 255",
+};
+
+/** How strongly the oldest shown earthquake is drawn, where a new one is 1. */
+const OLDEST_STRENGTH = 0.25;
+
+/** 1 for a new earthquake, falling evenly to the oldest that is shown. */
+export function earthquakeAgeStrength01(ageMs: number, maxAge: EarthquakeMaxAgeId): number {
+  const age01 = Math.min(1, Math.max(0, ageMs / earthquakeMaxAgeMs(maxAge)));
+  return 1 - (1 - OLDEST_STRENGTH) * age01;
+}
+
+/** How much larger an older earthquake must be to be labelled; a month has too many to name. */
+function labelMagnitudeForAge(ageMs: number): number {
+  if (ageMs <= EARTHQUAKE_MAX_AGE_MS["24h"]) return 0;
+  return ageMs <= EARTHQUAKE_MAX_AGE_MS["7d"] ? 1 : 2;
+}
+
 /** Each doubling of the zoom labels earthquakes this much smaller than the chosen minimum. */
 const LABEL_MAGNITUDE_PER_ZOOM_DOUBLING = 0.5;
 
@@ -353,11 +400,14 @@ const LABEL_MAGNITUDE_PER_ZOOM_DOUBLING = 0.5;
 export function earthquakeLabelFromZoom(options: {
   magnitude: number | undefined;
   presentation: EarthquakePresentation;
+  ageMs?: number;
 }): number | null {
-  if (earthquakeLabelEligible(options)) return 1;
-  const { magnitude, presentation } = options;
-  const threshold = earthquakeLabelMinMagnitudeThreshold(presentation);
-  if (!presentation.showLabels || magnitude === undefined || threshold === null) return null;
+  const { magnitude, presentation, ageMs = 0 } = options;
+  const forAge = labelMagnitudeForAge(ageMs);
+  if (forAge === 0 && earthquakeLabelEligible(options)) return 1;
+  if (!presentation.showLabels || magnitude === undefined) return null;
+  const threshold = (earthquakeLabelMinMagnitudeThreshold(presentation) ?? 0) + forAge;
+  if (magnitude >= threshold) return 1;
   return 2 ** ((threshold - magnitude) / LABEL_MAGNITUDE_PER_ZOOM_DOUBLING);
 }
 

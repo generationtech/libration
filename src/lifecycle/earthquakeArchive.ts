@@ -30,21 +30,35 @@ const TIERS = [
   { maxSpeed: Infinity, days: 32, minMagnitude: 4.5 },
 ] as const;
 
-export function earthquakeArchiveUrl({ key, fromMs, toMs }: ArchiveSlot): string {
-  const minMagnitude = TIERS.find(({ days }) => key.startsWith(`${days * DAY_MS}:`))?.minMagnitude;
+/** Asks for what happened in these days before each slot, in place of the slot itself. */
+export type EarlierEarthquakes = Readonly<{ days: number; minMagnitude: number | null }>;
+
+export function earthquakeArchiveUrl(
+  { key, fromMs, toMs }: ArchiveSlot,
+  earlier?: EarlierEarthquakes,
+): string {
+  const ofTier = TIERS.find(({ days }) => key.startsWith(`${days * DAY_MS}:`))?.minMagnitude;
+  const minMagnitude = Math.max(ofTier ?? -Infinity, earlier?.minMagnitude ?? -Infinity);
   const query = new URLSearchParams({
     format: "geojson",
     orderby: "time",
     // An event stays on the map for up to a day.
-    starttime: new Date(fromMs - DAY_MS).toISOString().slice(0, 19),
-    endtime: new Date(toMs).toISOString().slice(0, 19),
+    starttime: new Date(fromMs - (earlier?.days ?? 1) * DAY_MS).toISOString().slice(0, 19),
+    endtime: new Date(earlier ? fromMs : toMs).toISOString().slice(0, 19),
   });
-  if (minMagnitude != null) query.set("minmagnitude", String(minMagnitude));
+  if (Number.isFinite(minMagnitude)) query.set("minmagnitude", String(minMagnitude));
   return `${CATALOGUE_URL}?${query.toString()}`;
 }
 
 export function earthquakeArchiveSource(
-  deps: Readonly<{ fetchFn?: LiveHttpFetchFn; nowMs?: () => number }> = {},
+  {
+    earlier,
+    ...deps
+  }: Readonly<{
+    fetchFn?: LiveHttpFetchFn;
+    nowMs?: () => number;
+    earlier?: EarlierEarthquakes;
+  }> = {},
 ): ArchiveSource<PreparedPointFeaturesView> {
   return {
     retain: 8,
@@ -61,7 +75,7 @@ export function earthquakeArchiveSource(
     },
     async load(slot, signal) {
       const result = await createEarthquakesLiveHttpAcquisitionAdapter({
-        url: earthquakeArchiveUrl(slot),
+        url: earthquakeArchiveUrl(slot, earlier),
         ...deps,
       }).acquire(signal);
       if (!result.ok) throw new Error(result.error);

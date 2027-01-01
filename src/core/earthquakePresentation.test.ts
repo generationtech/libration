@@ -14,6 +14,8 @@
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_EARTHQUAKE_PRESENTATION,
+  earthquakeAgeStrength01,
+  earthquakeDepthClass,
   earthquakeLabelEligible,
   earthquakeLabelFromZoom,
   earthquakeMarkerEligible,
@@ -49,6 +51,8 @@ describe("LIB-059 earthquake presentation config", () => {
       labelMinMagnitude: "4",
       earthquakesOnly: true,
       showLabelOnHover: true,
+      fadeWithAge: true,
+      colorBy: "depth",
     });
   });
 
@@ -60,6 +64,8 @@ describe("LIB-059 earthquake presentation config", () => {
       labelMinMagnitude: "follow",
       earthquakesOnly: false,
       showLabelOnHover: false,
+      fadeWithAge: false,
+      colorBy: "plain",
     });
     expect(explicit).toEqual({
       minMagnitude: "5",
@@ -68,6 +74,8 @@ describe("LIB-059 earthquake presentation config", () => {
       labelMinMagnitude: "follow",
       earthquakesOnly: false,
       showLabelOnHover: false,
+      fadeWithAge: false,
+      colorBy: "plain",
     });
   });
 });
@@ -251,5 +259,41 @@ describe("LIB-059 filter pass cost", () => {
     expect(visible).toBeGreaterThan(0);
     expect(visible).toBeLessThan(1000);
     expect(elapsedMs).toBeLessThan(50);
+  });
+});
+
+describe("a month of earthquakes", () => {
+  const DAY = 24 * 60 * 60 * 1000;
+
+  it("fades evenly to the oldest shown, which can still be seen", () => {
+    expect(earthquakeAgeStrength01(0, "30d")).toBe(1);
+    expect(earthquakeAgeStrength01(15 * DAY, "30d")).toBeCloseTo(0.625);
+    expect(earthquakeAgeStrength01(30 * DAY, "30d")).toBeCloseTo(0.25);
+    expect(earthquakeAgeStrength01(-60_000, "30d")).toBe(1);
+  });
+
+  it("tells shallow, intermediate, and deep apart at 70 and 300 km", () => {
+    expect([undefined, 0, 69.9, 70, 299, 300, 680].map(earthquakeDepthClass)).toEqual([
+      "shallow",
+      "shallow",
+      "shallow",
+      "intermediate",
+      "intermediate",
+      "deep",
+      "deep",
+    ]);
+  });
+
+  it("names an older one only if it is larger", () => {
+    const from = (magnitude: number, ageMs: number) =>
+      earthquakeLabelFromZoom({
+        magnitude,
+        ageMs,
+        presentation: presentation({ maxAge: "30d" }),
+      }) ?? Infinity;
+    for (const [larger, ageMs] of [[1, 2 * DAY], [2, 8 * DAY]] as const) {
+      expect(from(4 + larger, ageMs)).toBe(from(4, DAY));
+      expect(from(4, ageMs)).toBeGreaterThan(from(4, DAY));
+    }
   });
 });

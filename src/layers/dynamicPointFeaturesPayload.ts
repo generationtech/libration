@@ -16,6 +16,8 @@
  * Lon −180…180 left→right, lat +90…−90 top→bottom (matches base map / city pins).
  */
 
+import type { EarthquakeDepthClass } from "../core/earthquakePresentation";
+
 export const DYNAMIC_POINT_FEATURES_KIND = "dynamicPointFeaturesEquirect" as const;
 
 export interface DynamicPointFeatureMarker {
@@ -35,6 +37,13 @@ export interface DynamicPointFeatureMarker {
   hoverLabel?: string;
   /** Optional magnitude for radius scaling (earthquakes). */
   magnitude?: number;
+  depthKm?: number;
+  /** Which color an earthquake has; the color of a shallow one when left out. */
+  depthClass?: EarthquakeDepthClass;
+  /** How strongly it is drawn, 0–1, from its age; 1 when left out. */
+  strength01?: number;
+  /** What the provider says of it, for the card of a clicked one. */
+  properties?: Readonly<Record<string, unknown>>;
   /** Provider event time (ms); used for hover overlap tie-break. */
   eventTimeMs?: number;
   /**
@@ -95,6 +104,10 @@ export function isDynamicPointFeaturesPayload(
     if (row.magnitude !== undefined) {
       const m = row.magnitude;
       if (typeof m !== "number" || !Number.isFinite(m)) return false;
+    }
+    if (row.strength01 !== undefined) {
+      const s = row.strength01;
+      if (typeof s !== "number" || !(s >= 0 && s <= 1)) return false;
     }
     if (row.eventTimeMs !== undefined) {
       const t = row.eventTimeMs;
