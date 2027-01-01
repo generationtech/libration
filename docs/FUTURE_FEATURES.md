@@ -188,7 +188,7 @@ Sources were called on 2026-12-30. "Open" means it answered without a key and al
 | **Aurora forecast** | NOAA SWPC `services.swpc.noaa.gov/json/ovation_aurora_latest.json` | Open; [public domain](https://www.weather.gov/disclaimer). A 1° world grid, about 0.9 MB, forecast 30 to 90 minutes ahead. **Shipped** ([LIB-150](work/LIB-150-aurora-forecast.md)). Past auroras are not covered: the feed keeps none, and they would need a model run on the past Kp index |
 | **Rain and snow** | NASA GIBS WMS, `IMERG_Precipitation_Rate_30min` | Open. Half-hourly since 1998; the newest is 5 to 8 hours old. Sparse near the poles. **Shipped** ([LIB-151](work/LIB-151-rain-and-snow.md)) |
 | **Volcanoes** | [NASA EONET](https://eonet.gsfc.nasa.gov/what-is-eonet) v3, `category=volcanoes` | Open; 36 erupting now, about 1180 eruptions since 1980. NASA offers it for general information, with approximate days and positions. **Shipped** ([LIB-152](work/LIB-152-volcanoes.md)). USGS lists only US volcanoes; the Smithsonian service sends no browser access header, and its terms could not be read |
-| **Tropical storms** | EONET `severeStorms`; GDACS `EVENTS4APP` | Both open; the NHC feed sends no browser access header. EONET had five tracks in 30 days, none active. GDACS states no licence. Needs tracks and, for forecasts, areas |
+| **Tropical storms** | GDACS; NHC; IBTrACS for the past | Checked 2027-01-01; waits for the owner's word. Free, every ocean, with forecasts. See [Tropical storms](#tropical-storms) |
 | **Wildfires** | GIBS `VIIRS_NOAA20_Thermal_Anomalies_375m_All`; EONET | Open, daily. Very dense; needs thinning. EONET mixes in planned burns |
 | **More spacecraft** | [CelesTrak](https://celestrak.org/usage-policy.php) `gp.php?GROUP=stations` | Open. Same data as the ISS layer; fetch once per two-hour update. China's Tiangong first |
 | **Rain radar** | [RainViewer](https://www.rainviewer.com/api.html) | Open, but personal and educational use only, which limits a public release. Patchy coverage |
@@ -251,6 +251,18 @@ Checked on 2027-01-01. The owner put this in the backlog the same day; it is not
 - **aisstream.io:** closed on 2026-12-31. **AISWire:** one harbour so far.
 - **Paid, with satellites:** VesselFinder API, 330 EUR for 10,000 credits; a third party says 10 credits for a satellite position. Datalastic does not say whether it has satellite data. Too dear for a map of the world.
 - **Order, if approved:** OSMC with the newest NDBC reports first; then Pelyr with the user's own key, for named ships near coasts; then Global Fishing Watch as a traffic layer.
+
+### Tropical storms
+
+Checked on 2027-01-01, when no storm was active anywhere by NHC, JTWC, EONET, and GDACS. Not approved to build: the [roadmap](ROADMAP.md) excludes weather beyond clouds. So the live feeds were read with storms that have ended.
+
+- **GDACS** (UN and European Commission): every ocean, no account, answers browsers. Its list of events gives the storms, `polygons/getgeometry` the shape of each. Read for Bertrand, December 2026: the track so far, forecast positions, the cone of uncertainty, and wind areas in three strengths, some 470 KB a bulletin. It takes them from JTWC, NOAA, and the regional centres. Its [terms](https://www.gdacs.org/documents/2025/GDACS_Terms_of_use_Mar_25.pdf) name no licence and neither allow nor forbid showing the data; its quick-start calls the data free. Automatic, not for decisions. Since its terms are unclear, using it needs the owner's word.
+- **NHC:** public domain. The official source for the Atlantic and the eastern and central Pacific, with cone, warnings, and areas that may form a storm. `CurrentStorms.json` needs the relay; the NOAA map service answers browsers. No other oceans.
+- **JTWC:** the western Pacific, Indian Ocean, and south. Its RSS feed answers, but its site refuses automated reading. GDACS and EONET carry its tracks.
+- **NASA EONET `severeStorms`:** answers browsers; 97 storms in 2026, with positions, times, and wind, no forecasts. Good for the recent past, in the way volcanoes work.
+- **IBTrACS:** the record of all known storms, NOAA, three updates a week, answers browsers. 12 MB for three years, 146 MB since 1980, 333 MB in all. Open, with citation; commercial use follows WMO Resolution 40. Its terms need care before a cut of it goes in the repository.
+- **Esri Active Hurricanes:** the same NHC and JTWC data, but under Esri's own licence agreement. Not needed.
+- **Order, if approved:** live storms first: a turning symbol by strength, the track so far, the forecast, and the cone, each with the time of its bulletin, its source, and a line that it is no warning service. Then past storms on the time slider, from EONET or IBTrACS. Then a map of where storms have passed since 1980.
 
 ### Fixed overlays
 
