@@ -188,7 +188,7 @@ Sources were called on 2026-12-30. "Open" means it answered without a key and al
 | **Aurora forecast** | NOAA SWPC `services.swpc.noaa.gov/json/ovation_aurora_latest.json` | Open; [public domain](https://www.weather.gov/disclaimer). A 1° world grid, about 0.9 MB, forecast 30 to 90 minutes ahead. **Shipped** ([LIB-150](work/LIB-150-aurora-forecast.md)). Past auroras are not covered: the feed keeps none, and they would need a model run on the past Kp index |
 | **Rain and snow** | NASA GIBS WMS, `IMERG_Precipitation_Rate_30min` | Open. Half-hourly since 1998; the newest is 5 to 8 hours old. Sparse near the poles. **Shipped** ([LIB-151](work/LIB-151-rain-and-snow.md)) |
 | **Volcanoes** | [NASA EONET](https://eonet.gsfc.nasa.gov/what-is-eonet) v3, `category=volcanoes` | Open; 36 erupting now, about 1180 eruptions since 1980. NASA offers it for general information, with approximate days and positions. **Shipped** ([LIB-152](work/LIB-152-volcanoes.md)). USGS lists only US volcanoes; the Smithsonian service sends no browser access header, and its terms could not be read |
-| **Tropical storms** | GDACS; ECMWF ensemble tracks | Open; every ocean. **Shipped** ([LIB-158](work/LIB-158-tropical-storms.md)). The past before 2013 is open: [Tropical storms](#tropical-storms) |
+| **Tropical storms** | GDACS; ECMWF ensemble tracks | Open; every ocean. **Shipped** ([LIB-158](work/LIB-158-tropical-storms.md)). Storms since 1980 **shipped** too ([LIB-159](work/LIB-159-past-storms.md)): [Tropical storms](#tropical-storms) |
 | **Wildfires** | GIBS `VIIRS_NOAA20_Thermal_Anomalies_375m_All`; EONET | Open, daily. Very dense; needs thinning. EONET mixes in planned burns |
 | **More spacecraft** | [CelesTrak](https://celestrak.org/usage-policy.php) `gp.php?GROUP=stations` | Open. Same data as the ISS layer; fetch once per two-hour update. China's Tiangong first |
 | **Rain radar** | [RainViewer](https://www.rainviewer.com/api.html) | Open, but personal and educational use only, which limits a public release. Patchy coverage |
@@ -254,10 +254,9 @@ Checked on 2027-01-01. The owner put this in the backlog the same day; it is not
 
 ### Tropical storms
 
-**Shipped** 2027-01-01 ([LIB-158](work/LIB-158-tropical-storms.md), [ADR 0061](decisions/0061-storms-from-two-sources-and-a-plume-from-the-runs.md)): every storm with its path, official forecast, the 51 possible paths of ECMWF's ensemble, and their likelihood, now and back to 2013 (possible paths to August 2023).
+**Shipped** 2027-01-01 ([LIB-158](work/LIB-158-tropical-storms.md), [ADR 0061](decisions/0061-storms-from-two-sources-and-a-plume-from-the-runs.md)): every storm with its path, official forecast, the 51 possible paths of ECMWF's ensemble, and their likelihood, now and back to 2013 (possible paths to August 2023). Storms since 1980, without forecasts, come with the app and play at any speed ([LIB-159](work/LIB-159-past-storms.md)).
 
-- **Next, proposed as LIB-159:** storms since 1980 from IBTrACS, NOAA's record of all known storms. Its file since 1980 is 146 MB; the columns from U.S. agencies (`USA_LAT`, `USA_LON`, `USA_WIND`) cut down to about 1 MB, small enough to ship, so that any past season plays at any speed. The U.S. columns avoid the limits on commercial use that WMO Resolution 40 puts on the rest.
-- **After that, an idea:** a map of where storms have passed since 1980.
+- **Next, an idea:** a map of where storms have passed since 1980, from the file that is already there.
 - **Areas being watched** by JTWC and NHC (text, `tgftp.nws.noaa.gov/data/raw/ab/`) could stand beside the storms that the model forms. Needs the relay.
 - **Not needed:** NHC's own feeds (two oceans, relay); JTWC (refuses automated reading; GDACS carries its bulletins); NASA EONET `severeStorms` (no forecasts); Esri Active Hurricanes (its own licence agreement).
 - **Quiet times:** the world had no storm of 34 knots or more a third of the time from 1990 to 2025 (IBTrACS, every 6 hours): 60% in May, 36% in January, 6% in September. The layer says when there is none.

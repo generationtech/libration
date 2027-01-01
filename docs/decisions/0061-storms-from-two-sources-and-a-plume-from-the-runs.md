@@ -23,4 +23,5 @@ GDACS's terms do not say plainly what may be done with its data. The owner appro
 - Winds in the runs are too low for strong storms, because the model's grid is coarse. So runs are drawn in one color, and strength is colored only where it was measured or officially forecast.
 - Runs begin in 2023 and GDACS in 2013. Before, parts of the picture are missing, and the status says which.
 - If ECMWF changes its template the runs disappear, and the status says so. The storms stay.
+- Before 2013, and for time that runs too fast to fetch, tracks since 1980 come from a file in the app, cut from NOAA's IBTrACS ([LIB-159](../work/LIB-159-past-storms.md)). It has no forecasts, and the credit and status say that it is the source.
 - GDACS passes on bulletins some hours late. Between bulletins a storm is where its forecast puts it.

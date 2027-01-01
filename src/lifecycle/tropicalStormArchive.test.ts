@@ -108,7 +108,7 @@ describe("which storms are wanted", () => {
     expect(plan(Date.UTC(2024, 9, 8), 100_000)).toEqual({ none: "fast" });
   });
 
-  it("are none before 2013 or far ahead", () => {
+  it("are none before 2013 without the record, or far ahead", () => {
     expect(plan(Date.UTC(2012, 11, 31))).toEqual({ none: "before" });
     expect(plan(NOW + 11 * DAY)).toEqual({ none: "future" });
   });
@@ -117,6 +117,47 @@ describe("which storms are wanted", () => {
     expect(stormListUrl(Date.UTC(2024, 9, 7), Date.UTC(2024, 9, 8))).toMatch(
       /eventlist=TC&.*fromdate=2024-10-07&todate=2024-10-09$/,
     );
+  });
+});
+
+describe("the record of past storms", () => {
+  const asked: number[][] = [];
+  const source = tropicalStormArchiveSource({
+    fetchFn: () => Promise.reject(new Error("The record needs no network")),
+    nowMs: () => NOW,
+    loadRecord: () =>
+      Promise.resolve({
+        stormsBetween: (...range) => {
+          asked.push(range);
+          return [];
+        },
+      }),
+  });
+  const kindAt = (utcMs: number, speed = 1) => {
+    const plan = source.plan({ utcMs, speed }, NOW);
+    return "none" in plan ? plan.none : plan.slots[0]!.key.split(":")[0];
+  };
+
+  it("serves 1980 to 2012 at any speed", () => {
+    expect(kindAt(Date.UTC(1979, 11, 31))).toBe("before");
+    expect([0, 1, 86_400, -604_800].map((speed) => kindAt(Date.UTC(2005, 7, 28), speed))).toEqual(
+      Array(4).fill("record"),
+    );
+  });
+
+  it("serves the years after that only when time runs fast", () => {
+    expect(kindAt(Date.UTC(2024, 9, 8), 60)).toBe("then");
+    expect(kindAt(Date.UTC(2024, 9, 8), 604_800)).toBe("record");
+    expect(kindAt(Date.UTC(2026, 9, 8), 604_800)).toBe("fast");
+  });
+
+  it("is read for the whole slot, and says where it is from", async () => {
+    const plan = source.plan({ utcMs: Date.UTC(2005, 7, 28), speed: -86_400 }, NOW);
+    if ("none" in plan) throw new Error(plan.none);
+    const [slot, next] = plan.slots;
+    expect(next!.toMs).toBe(slot!.fromMs);
+    expect(await source.load(slot!, signal)).toEqual({ storms: [], readAtMs: NOW, isRecord: true });
+    expect(asked).toEqual([[slot!.fromMs, slot!.toMs]]);
   });
 });
 

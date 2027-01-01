@@ -19,6 +19,7 @@
  */
 
 import type { StormRuns } from "../core/stormRuns";
+import type { StormRecord } from "../core/stormRecord";
 import type { TropicalStormsView } from "./tropicalStormArchive";
 import type { ArchiveStatus, FollowedTime } from "./productTimeArchive";
 import type {
@@ -261,6 +262,8 @@ export type DynamicDataLifecycleHostDeps = Readonly<{
   volcanoesFetchFn?: LiveHttpFetchFn;
   /** Likewise for tropical storms and their forecasts. */
   stormsFetchFn?: LiveHttpFetchFn;
+  /** Reads the bundled record of past storms. Without it there are none before the live source begins. */
+  loadStormRecord?: () => Promise<StormRecord>;
   /**
    * DEV-only Clouds sector-footprint tint. Production omits this.
    */

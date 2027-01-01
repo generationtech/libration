@@ -29,14 +29,18 @@ describe("what is said about tropical storms", () => {
   });
 
   it("says when there is none, which is often", () => {
-    const none = { storms: [], readAtMs: THEN };
+    const none = { storms: [], readAtMs: THEN, isRecord: false };
     expect(copy(none, null, "shown", 7, THEN)).toMatch(/^There is no tropical storm anywhere/);
+  });
+
+  it("says when they are from the record", () => {
+    expect(copy({ ...storms, isRecord: true }, null, "shown", 7, THEN)).toMatch(/record of past storms/);
   });
 
   it("says why nothing is shown", () => {
     expect(copy(null, null, null, 7, THEN)).toMatch(/^Loading/);
     expect(copy(null, null, "error", 7, THEN)).toMatch(/could not be read/);
-    expect(copy(null, null, "before", 7, THEN)).toMatch(/2013/);
+    expect(copy(null, null, "before", 7, THEN)).toMatch(/on record from 1980 on/);
     expect(copy(null, null, "fast", 7, THEN)).toMatch(/too fast/);
   });
 

@@ -239,6 +239,16 @@ export const REGISTER: readonly RegisterEntry[] = [
     files: ["src/assets/earth/flight-routes.bin"],
   },
   {
+    id: "storm-record",
+    group: "data",
+    title: "Past tropical storms: International Best Track Archive for Climate Stewardship (IBTrACS), version 4r01",
+    credit: "NOAA National Centers for Environmental Information. Tracks of the U.S. National Hurricane Center, Central Pacific Hurricane Center, and Joint Typhoon Warning Center. J. Gahtan, K. R. Knapp, C. J. Schreck III, H. J. Diamond, J. P. Kossin, and M. C. Kruk, 2024",
+    licence: "public-domain",
+    source: "https://doi.org/10.25921/82ty-9e16",
+    changes: "Only the columns of U.S. agencies, from 1980 to 2025, every six hours.",
+    files: ["src/assets/earth/tropical-storms.bin"],
+  },
+  {
     id: "our-airports",
     group: "data",
     title: "Places of airports",

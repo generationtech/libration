@@ -87,3 +87,19 @@ The source has the pairs of airports with 50 flights or more in 2019, and not ho
 ```bash
 ./dev npm run earth:flights -- path/to/pairs.csv path/to/airports.csv
 ```
+
+## `tropical-storms.bin`
+
+| | |
+|---|---|
+| Source | `ibtracs.since1980.list.v04r01.csv` of the [International Best Track Archive for Climate Stewardship](https://www.ncei.noaa.gov/products/international-best-track-archive) (IBTrACS), NOAA National Centers for Environmental Information, read on 1 January 2027 |
+| SHA-256 | `aff81905546db64b2fc25f18dbeafe2e0804f5a0fb65b94a41fcf1ea4c12d50e` |
+| Licence | Public domain: the columns used are the work of U.S. agencies |
+
+NOAA puts no limit on use and asks for two citations: K. R. Knapp, M. C. Kruk, D. H. Levinson, H. J. Diamond, and C. J. Neumann, 2010, [doi:10.1175/2009BAMS2755.1](https://doi.org/10.1175/2009BAMS2755.1); and J. Gahtan, K. R. Knapp, C. J. Schreck, H. J. Diamond, J. P. Kossin, and M. C. Kruk, 2024, IBTrACS version 4r01, [doi:10.25921/82ty-9e16](https://doi.org/10.25921/82ty-9e16). It gives no warranty for the data.
+
+The source joins what many countries' weather services say of each storm. The file has only the `USA_` columns, from the National Hurricane Center, the Central Pacific Hurricane Center, and the Joint Typhoon Warning Center, since the others have terms of their own. Those cover about nine storms in ten. It has the 3,995 storms that began from 1980 to 2025 and reached 34 knots, every six hours while they were tropical, with the wind as a mean over one minute. The newest years may still be revised.
+
+```bash
+./dev npm run earth:storms -- path/to/ibtracs.since1980.list.v04r01.csv
+```

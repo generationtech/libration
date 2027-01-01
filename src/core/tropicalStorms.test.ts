@@ -21,6 +21,7 @@ import {
   stormKind,
   stormNear,
   stormStrength,
+  UNNAMED_STORM,
   type Storm,
   type StormFix,
 } from "./tropicalStorms";
@@ -122,6 +123,16 @@ describe("a click on a storm", () => {
       "Bulletin of 1 Jan, 12:00 UTC",
       "Not a warning service",
     ]);
+  });
+
+  it("reads well without a name", () => {
+    const unnamed = { ...storm(), name: UNNAMED_STORM };
+    expect(describeStorm(unnamed, stormAt(unnamed, 12 * HOUR)!).name).toBe("Unnamed hurricane");
+  });
+
+  it("has no warning to refer to once the storm is over", () => {
+    const past = { ...storm(), isOver: true };
+    expect(describeStorm(past, stormAt(past, 0)!).details).not.toContain("Not a warning service");
   });
 
   it("says so when the place is a forecast", () => {

@@ -12,6 +12,7 @@
  */
 import { clockSpeed, endNavigation, isClockPaused, seekClock } from "./app/timeNavigation";
 import { loadEarthMap } from "./app/earthMapData";
+import { loadStormRecord } from "./app/stormRecordData";
 import { loadTimeZoneGrid, loadTimeZoneMap } from "./app/timeZoneData";
 import {
   useCallback,
@@ -115,18 +116,12 @@ const CONTROLS_IDLE_MS = 12_000;
 const WELCOME_IDLE_MS = 90_000;
 
 /**
- * DEV Clouds diagnostics are installed before `createRoot`. React StrictMode
- * disposes the canvas-effect host on remount; revive must re-pass the tint or
- * `?cloudsSectorDebug=` composites silently fall back to production appearance.
+ * The same for the first host and for the one that takes its place when React StrictMode mounts twice.
+ * The tint is for DEV, for `?cloudsSectorDebug=`, and is installed before `createRoot`.
  */
-function devCloudsSectorDebugHostDeps(): {
-  tintCloudsComposite?: NonNullable<
-    ReturnType<typeof getDevCloudsSectorDebugTint>
-  >;
-} {
-  if (!import.meta.env.DEV) return {};
-  const tint = getDevCloudsSectorDebugTint();
-  return tint !== null ? { tintCloudsComposite: tint } : {};
+function lifecycleHostDeps(): NonNullable<Parameters<typeof createDynamicDataLifecycleHost>[0]> {
+  const tint = import.meta.env.DEV ? getDevCloudsSectorDebugTint() : null;
+  return { loadStormRecord, ...(tint ? { tintCloudsComposite: tint } : {}) };
 }
 
 function isTextEntryElement(target: EventTarget | null): boolean {
@@ -182,7 +177,7 @@ export default function App() {
           ? scenario.config
           : suitDevice(appConfigToV2(factoryAppConfig()), deviceHabits(), Date.now()),
       ),
-      lifecycleHost: createDynamicDataLifecycleHost(devCloudsSectorDebugHostDeps()),
+      lifecycleHost: createDynamicDataLifecycleHost(lifecycleHostDeps()),
       aircraftWatch: new AircraftWatch(
         createRelayClient(),
         scenario ? getVisualScenarioAircraft() : null,
@@ -294,7 +289,7 @@ export default function App() {
   const syncLifecycleConsumers = useCallback(() => {
     const host = reviveDisposedDynamicLifecycleHost(
       lifecycleHostRef.current,
-      devCloudsSectorDebugHostDeps(),
+      lifecycleHostDeps(),
     );
     lifecycleHostRef.current = host;
     const { scene } = derivedAppConfigRef.current;

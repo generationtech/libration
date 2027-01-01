@@ -38,10 +38,10 @@ const layerOf = (enabled: boolean, presentation: Partial<TropicalStormsPresentat
   })
     .getActiveLayers()
     .find(({ id }) => id === TROPICAL_STORMS_LAYER_ID);
-const timeAt = (utcMs: number, { storms = true, runs = true } = {}) =>
+const timeAt = (utcMs: number, { storms = true, runs = true, isRecord = false } = {}) =>
   createTimeContext(utcMs, 0, false, {
     dynamicDataLifecycle: {
-      getPreparedStorms: () => (storms ? recorded.storms : null),
+      getPreparedStorms: () => (storms ? { ...recorded.storms, isRecord } : null),
       getPreparedStormRuns: () => (runs ? recorded.runs : null),
     } as unknown as DynamicDataLifecycleAttachment,
   });
@@ -73,6 +73,11 @@ describe("tropical storms layer", () => {
       expect(end?.lonDeg).toBeCloseTo(at.lonDeg);
       expect(end?.latDeg).toBeCloseTo(at.latDeg);
     }
+  });
+
+  it("credits the record of past storms when they are from there", () => {
+    const { credit } = stateOf(layerOf(true), timeAt(THEN, { runs: false, isRecord: true }));
+    expect(credit).toBe("Storms: NOAA IBTrACS");
   });
 
   it("leaves out what is turned off", () => {

@@ -21,6 +21,7 @@
     "earth:currents": "tsx tools/earth/prepareOceanCurrents.ts",
     "earth:flights": "tsx tools/earth/prepareFlightRoutes.ts",
     "earth:lanes": "tsx tools/earth/prepareShippingLanes.ts",
+    "earth:storms": "tsx tools/earth/prepareStormRecord.ts",
     "eclipse:prep": "tsx tools/eclipse/generateSolarEclipseAuthority.ts && tsx tools/eclipse/generateLunarEclipseAuthority.ts",
     "preview": "vite preview",
     "tauri": "tauri"

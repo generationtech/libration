@@ -48,6 +48,7 @@ export function buildTropicalStormsScenario(): VisualScenarioStorms {
         isOver: true,
       })),
       readAtMs: Date.parse(TROPICAL_STORMS_SCENARIO_UTC),
+      isRecord: false,
     },
     runs: {
       startMs,

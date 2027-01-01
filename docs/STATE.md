@@ -25,11 +25,13 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-158](work/LIB-158-tropical-storms.md) — Tropical storms: every storm with its path, official forecast, the 51 possible paths of a forecast model, and how likely each place is to be near one, now and back to 2013, off by default.
+[LIB-159](work/LIB-159-past-storms.md) — Past tropical storms: every storm since 1980 with its path, from a 203 KB file cut from NOAA's record, so that whole seasons play at any speed.
 
-Previous: [LIB-157](work/LIB-157-all-aircraft.md) — Every aircraft in the world, with the user's own OpenSky account: entered under Extras, drawn as shapes that move on, and named by a click.
+Previous: [LIB-158](work/LIB-158-tropical-storms.md) — Tropical storms: every storm with its path, official forecast, the 51 possible paths of a forecast model, and how likely each place is to be near one, now and back to 2013, off by default.
 
-Before that: [LIB-156](work/LIB-156-extras-folder.md) — The full original look for whoever runs a copy: original fonts in a private extras folder are used in every browser, and ./dev extras says what is missing.
+Before that: [LIB-157](work/LIB-157-all-aircraft.md) — Every aircraft in the world, with the user's own OpenSky account: entered under Extras, drawn as shapes that move on, and named by a click.
+
+Then: [LIB-156](work/LIB-156-extras-folder.md) — The full original look for whoever runs a copy: original fonts in a private extras folder are used in every browser, and ./dev extras says what is missing.
 
 Then: [LIB-155](work/LIB-155-licence-certainty.md) — Licence certainty: one checked register, replacements for what we may not pass on, credits and licence texts in the app, and Extras for what people add themselves.
 
@@ -42,8 +44,6 @@ Then: [LIB-152](work/LIB-152-volcanoes.md) — volcanoes: those NASA lists as er
 Then: [LIB-151](work/LIB-151-rain-and-snow.md) — rain and snow: NASA half-hourly satellite images in this map’s own colors, now and back to 1998, off by default
 
 Then: [LIB-150](work/LIB-150-aurora-forecast.md) — aurora forecast: a glow on the night side from the live NOAA forecast, off by default
-
-Then: [LIB-149](work/LIB-149-flight-routes.md) — flight routes of 2019 between up to 180 airports, from GAIA (CC BY 4.0)
 
 ## Blockers
 

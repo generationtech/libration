@@ -116,7 +116,9 @@ export function createTropicalStormsLayer(options: {
     updatePolicy: { type: "perFrame" },
     getState(time: TimeContext): LayerState {
       const data = time.dynamicDataLifecycle;
-      const storms = data?.getPreparedStorms?.()?.storms ?? null;
+      const view = data?.getPreparedStorms?.();
+      const storms = view?.storms ?? null;
+      const source = `Storms: ${view?.isRecord ? "NOAA IBTrACS" : "GDACS"}`;
       const runs = showRuns || showPlume || showForming ? (data?.getPreparedStormRuns?.() ?? null) : null;
       const drawnRuns = runs ? drawRuns(runs, storms, Math.floor(time.now / RUNS_EVERY_MS)) : null;
       const plume: StormPlume | null =
@@ -130,8 +132,8 @@ export function createTropicalStormsLayer(options: {
         turn: turnTo(time.now),
         pinNames,
         credit: runs
-          ? `Storms: GDACS · © ${new Date(runs.startMs).getUTCFullYear()} ECMWF, CC BY 4.0`
-          : "Storms: GDACS",
+          ? `${source} · © ${new Date(runs.startMs).getUTCFullYear()} ECMWF, CC BY 4.0`
+          : source,
         creditRow,
         presentation,
         readability: overlayReadabilityHintsAt(time),

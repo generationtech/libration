@@ -202,8 +202,12 @@ export type StormText = {
   readonly details: readonly string[];
 };
 
+/** The name of a storm that never got one. */
+export const UNNAMED_STORM = "Unnamed";
+
 export function stormName(storm: Storm, at: StormFix): string {
-  return `${stormKind(at)} ${storm.name}`;
+  const kind = stormKind(at);
+  return storm.name === UNNAMED_STORM ? `${UNNAMED_STORM} ${kind.toLowerCase()}` : `${kind} ${storm.name}`;
 }
 
 /** What a click on a storm says. */
@@ -218,7 +222,7 @@ export function describeStorm(storm: Storm, at: StormFix): StormText {
       `Winds of ${wind} knots, ${Math.round((wind * KM_PER_KNOT) / 5) * 5} km/h`,
       ...(at.timeMs > lastKnownMs + 6 * HOUR_MS ? ["Where its forecast has it at this time"] : []),
       ...(storm.issuedMs === null ? [] : [`Bulletin of ${utcHour(storm.issuedMs)}`]),
-      "Not a warning service",
+      ...(storm.isOver ? [] : ["Not a warning service"]),
     ],
   };
 }

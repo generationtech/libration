@@ -82,7 +82,8 @@ Scenario `tropical-storms` has a recorded day. Live, in ordinary current time wi
 1. Config → Layers → Show or hide → Tropical storms. Within about ten seconds the status names the storms, or says there is none, and how many may form, with the time of the forecast. A third of the time there is no storm.
 2. 2026-12-07 13:00 UTC: Bertrand, category 3, with its path, dashed forecast, possible paths in a violet glow, and a dotted line for what came after. Click it: name, category, wind, time of the bulletin, "Not a warning service".
 3. 2026-04-08: Maila, and Vaianu near 180°, whose paths and glow cross the line without a seam.
-4. 2013-11-07: Haiyan at category 5, without possible paths, which begin in August 2023. 2000-01-01: none, and the status says since when storms are listed.
+4. 2013-11-07: Haiyan at category 5, without possible paths, which begin in August 2023. 1979-12-01: none, and the status says since when storms are on record.
+   2005-08-28 18:00 UTC: Katrina at category 5 in the Gulf of Mexico, credit NOAA IBTrACS. From 2005-08-01 at 1 day/s and 1 week/s the season plays without gaps.
 5. Layers → Weather → Tropical storms: each part turns off alone, and Look ahead shortens paths and glow.
 6. Turn it off: no more requests to `gdacs.org` or `storage.googleapis.com`.
 

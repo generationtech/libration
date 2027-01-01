@@ -15,9 +15,11 @@
  *
  * GDACS, the disaster alert system of the United Nations and the European Commission, has every storm as an
  * event and each of its bulletins as an episode of that. The last episode has the whole track; the episode of
- * the time shown has the forecast as it stood then.
+ * the time shown has the forecast as it stood then. For times before GDACS, and for time that runs fast, there
+ * is the record that comes with the app, which has the tracks alone.
  */
 
+import { STORM_RECORD_FROM_MS, STORM_RECORD_UNTIL_MS, type StormRecord } from "../core/stormRecord";
 import { unwrapPath, type Storm, type StormFix, type StormReach } from "../core/tropicalStorms";
 import type { DynamicSourceId } from "./dynamicSnapshotTypes";
 import { fetchLiveHttpBytes } from "./liveHttpAcquisition";
@@ -30,17 +32,21 @@ export type TropicalStormsView = Readonly<{
   storms: readonly Storm[];
   /** When the list was read. */
   readAtMs: number;
+  /** Whether they are from the record that comes with the app, and not from GDACS. */
+  isRecord: boolean;
 }>;
 
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
 const API_URL = "https://www.gdacs.org/gdacsapi/api";
-/** The first year with tracks. */
+/** The first year with tracks at GDACS. */
 const FIRST_MS = Date.UTC(2013, 0, 1);
 /** Bulletins come every six hours. */
 const SLOT_MS = 6 * HOUR_MS;
 /** When time runs fast, only the tracks are read, for many days at once. */
 const FAST_SLOT_MS = 10 * DAY_MS;
+/** Likewise from the record, where a long slot costs nothing. */
+const RECORD_SLOT_MS = 90 * DAY_MS;
 /** In seconds a second: half an hour, and half a day. */
 const FAST = 1_800;
 const TOO_FAST = 43_200;
@@ -55,7 +61,12 @@ const TIMELINES_KEPT = 60;
 const MS_PER_KNOT = 0.514444;
 
 export function tropicalStormArchiveSource(
-  deps: Readonly<{ fetchFn?: LiveHttpFetchFn; nowMs?: () => number }> = {},
+  deps: Readonly<{
+    fetchFn?: LiveHttpFetchFn;
+    nowMs?: () => number;
+    /** The bundled record of past storms. Without it there is nothing before GDACS. */
+    loadRecord?: () => Promise<StormRecord>;
+  }> = {},
 ): ArchiveSource<TropicalStormsView> {
   const nowMs = deps.nowMs ?? Date.now;
   /** By event and episode, which do not change once made. The least recently used goes first. */
@@ -130,15 +141,26 @@ export function tropicalStormArchiveSource(
     settleMs: 12 * HOUR_MS,
     refreshMs: 30 * 60_000,
     plan({ utcMs, speed }, wallMs) {
+      const pace = Math.abs(speed);
+      const isFast = pace > FAST;
+      if (deps.loadRecord && utcMs < (isFast ? STORM_RECORD_UNTIL_MS : FIRST_MS)) {
+        if (utcMs < STORM_RECORD_FROM_MS) return { none: "before" };
+        const fromMs = Math.floor(utcMs / RECORD_SLOT_MS) * RECORD_SLOT_MS;
+        return {
+          slots: [0, ...(speed === 0 ? [] : [Math.sign(speed)])].map((n) => ({
+            key: `record:${fromMs + n * RECORD_SLOT_MS}`,
+            fromMs: fromMs + n * RECORD_SLOT_MS,
+            toMs: fromMs + (n + 1) * RECORD_SLOT_MS,
+          })),
+        };
+      }
       if (utcMs < FIRST_MS) return { none: "before" };
       if (utcMs > wallMs + STORMS_AHEAD_MS) return { none: "future" };
       const liveFromMs = Math.floor(wallMs / SLOT_MS) * SLOT_MS;
       if (utcMs >= liveFromMs) {
         return { slots: [{ key: `live:${liveFromMs}`, fromMs: liveFromMs, toMs: FAR_MS }] };
       }
-      const pace = Math.abs(speed);
       if (pace > TOO_FAST) return { none: "fast" };
-      const isFast = pace > FAST;
       const lengthMs = isFast ? FAST_SLOT_MS : SLOT_MS;
       const first = Math.floor(utcMs / lengthMs);
       const slots = [first, ...(speed === 0 ? [] : [first + Math.sign(speed)])]
@@ -153,13 +175,17 @@ export function tropicalStormArchiveSource(
     },
     async load(slot, signal) {
       const readAtMs = nowMs();
+      if (slotKind(slot) === "record") {
+        const record = await deps.loadRecord!();
+        return { storms: record.stormsBetween(slot.fromMs, slot.toMs), readAtMs, isRecord: true };
+      }
       const toMs = Math.min(slot.toMs, readAtMs);
       const events = readEvents(await read(stormListUrl(slot.fromMs - DAY_MS, toMs), signal));
       const storms = await Promise.all(events.map((event) => stormOf(event, slot, signal)));
       const known = storms.filter((storm) => storm !== null);
       if (events.length > 0 && known.length === 0) throw new Error("no storm could be read");
       const isLive = slotKind(slot) === "live";
-      return { storms: known.filter(({ isOver }) => !isLive || !isOver), readAtMs };
+      return { storms: known.filter(({ isOver }) => !isLive || !isOver), readAtMs, isRecord: false };
     },
   };
 }

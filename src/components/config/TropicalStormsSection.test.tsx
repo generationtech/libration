@@ -48,7 +48,7 @@ describe("tropical storms in the Weather topic", () => {
     const status = () => screen.getByTestId("tropical-storm-topic-status").textContent;
     const { rerender } = render(<TropicalStormsSection config={config} />);
     expect(status()).toMatch(/^Turn on Tropical storms/);
-    const shown = { hint: "shown" as const, storms: "Milton, category 4", formingCount: 0, runsFromMs: null };
+    const shown = { hint: "shown" as const, storms: "Milton, category 4", formingCount: 0, runsFromMs: null, isRecord: false };
     rerender(<TropicalStormsSection config={config} tropicalStormStatus={shown} />);
     expect(status()).toMatch(/^At the time shown: Milton, category 4\./);
   });

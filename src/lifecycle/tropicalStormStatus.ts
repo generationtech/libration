@@ -32,6 +32,8 @@ export type TropicalStormStatus = Readonly<{
   formingCount: number;
   /** When the runs start from, or null without any. */
   runsFromMs: number | null;
+  /** Whether the storms are from the bundled record, which has no forecasts. */
+  isRecord: boolean;
 }>;
 
 const HOUR_MS = 3_600_000;
@@ -49,6 +51,7 @@ export function resolveTropicalStormStatus(
     storms: view ? stormList(view.storms, hour) : "",
     formingCount: view && runs ? formingCount(runs, view.storms, hour, forecastDays) : 0,
     runsFromMs: runs && runs.startMs,
+    isRecord: view?.isRecord ?? false,
   };
 }
 
@@ -75,7 +78,7 @@ const formingCount = remember(
 );
 
 export function tropicalStormStatusCopy(status: TropicalStormStatus): string {
-  const { hint, storms, formingCount: forming, runsFromMs } = status;
+  const { hint, storms, formingCount: forming, runsFromMs, isRecord } = status;
   switch (hint) {
     case "shown":
       return [
@@ -86,7 +89,9 @@ export function tropicalStormStatusCopy(status: TropicalStormStatus): string {
           ? [`${forming} ${storms === "" ? "" : "more "}may form in the days after it.`]
           : []),
         ...(runsFromMs === null ? [] : [`The possible paths are from the forecast of ${utcHour(runsFromMs)}.`]),
-        "Not a warning service: in danger, follow your local authorities.",
+        isRecord
+          ? "From NOAA's record of past storms, without forecasts."
+          : "Not a warning service: in danger, follow your local authorities.",
       ].join(" ");
     case "recorded":
       return "Recorded storms, not live ones.";
@@ -95,7 +100,7 @@ export function tropicalStormStatusCopy(status: TropicalStormStatus): string {
     case "error":
       return "The list of tropical storms could not be read. Trying again shortly.";
     case "before":
-      return "Tropical storms are listed from 2013 on, and their possible paths from August 2023 on.";
+      return "Tropical storms are on record from 1980 on, official forecasts from 2013 on, and possible paths from August 2023 on.";
     case "future":
       return "Tropical storms can be shown up to ten days ahead.";
     case "missing":

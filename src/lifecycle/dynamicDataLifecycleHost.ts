@@ -162,7 +162,11 @@ export function createDynamicDataLifecycleHost(
     deps,
   );
   const stormArchive = createProductTimeArchive(
-    tropicalStormArchiveSource({ nowMs: deps.nowMs, fetchFn: deps.stormsFetchFn }),
+    tropicalStormArchiveSource({
+      nowMs: deps.nowMs,
+      fetchFn: deps.stormsFetchFn,
+      loadRecord: deps.loadStormRecord,
+    }),
     deps,
   );
   const stormRunArchive = createProductTimeArchive(
