@@ -104,6 +104,7 @@ One kind of truth, one owner.
 | [`docs/VISUAL_VERIFICATION.md`](docs/VISUAL_VERIFICATION.md) | Visual verification procedure; catalog and checklists in [`docs/verification/`](docs/verification/) |
 | [`docs/HOSTING.md`](docs/HOSTING.md) | How to run it as a public website |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Direction the human has set |
+| [`docs/LAYERS.md`](docs/LAYERS.md) | Every map layer: built, still lacking, and possible, with sources |
 | [`docs/FUTURE_FEATURES.md`](docs/FUTURE_FEATURES.md) | Ideas not yet chosen |
 | [`docs/PROJECT_STRATEGY.md`](docs/PROJECT_STRATEGY.md) | Product thesis and design principles |
 | [`docs/decisions/`](docs/decisions/) | Why durable choices were made |

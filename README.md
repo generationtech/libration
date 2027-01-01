@@ -86,6 +86,7 @@ Tests are colocated with the modules they cover. Because rendering intent is a d
 | [`docs/HOSTING.md`](docs/HOSTING.md) | How to run it as a public website |
 | [`docs/decisions/`](docs/decisions/) | Why the durable choices were made |
 | [`docs/PROJECT_STRATEGY.md`](docs/PROJECT_STRATEGY.md) | Product thesis and design principles |
+| [`docs/LAYERS.md`](docs/LAYERS.md) | Every map layer: built, still lacking, and possible, with sources |
 | [`docs/FUTURE_FEATURES.md`](docs/FUTURE_FEATURES.md) | Speculative and future ideas |
 | [`docs/maps/MAP_ASSET_SOURCES.md`](docs/maps/MAP_ASSET_SOURCES.md) | Asset provenance, licensing, processing |
 | [`docs/maps/MAP_ASSET_STRATEGY.md`](docs/maps/MAP_ASSET_STRATEGY.md) | Map curation and onboarding policy |

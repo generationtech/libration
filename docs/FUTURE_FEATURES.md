@@ -170,36 +170,7 @@ Do not settle the preference name, schema, or complete consequences now.
 
 ## Map layers not yet built
 
-**Authoritative** for which map layers remain, what each needs, and the order to build them in. The owner accepted this survey on 2026-12-30. The lists under [Maps and base-map families](#maps-and-base-map-families) and [Scene layers](#scene-layers) keep detail; where they differ from this section, this section wins. When a layer ships, change its row here.
-
-### Preferred order
-
-1. **Aurora** (**shipped** 2026-12-30). It glows on the night side and moves with the Sun, so it suits a wall screen best.
-2. **Volcanoes** (**shipped** 2026-12-30), to go with the plate boundaries (**shipped**). They explain the earthquakes already on the map.
-3. **Rain and snow** (**shipped** 2026-12-30). It goes with the clouds. The [roadmap](ROADMAP.md) excludes other weather beyond clouds, so wind waits for the owner's word. Tropical storms **shipped** 2027-01-01.
-4. **Time lines:** time zone boundaries, the date line and civil date, noon and midnight. The owner chose this one to be built first; **shipped** 2026-12-30.
-
-### Live layers
-
-Sources were called on 2026-12-30. "Open" means it answered without a key and allows direct browser access (`Access-Control-Allow-Origin: *`).
-
-| Layer | Source | Finding |
-|---|---|---|
-| **Aurora forecast** | NOAA SWPC `services.swpc.noaa.gov/json/ovation_aurora_latest.json` | Open; [public domain](https://www.weather.gov/disclaimer). A 1° world grid, about 0.9 MB, forecast 30 to 90 minutes ahead. **Shipped** ([LIB-150](work/LIB-150-aurora-forecast.md)). Past auroras are not covered: the feed keeps none, and they would need a model run on the past Kp index |
-| **Rain and snow** | NASA GIBS WMS, `IMERG_Precipitation_Rate_30min` | Open. Half-hourly since 1998; the newest is 5 to 8 hours old. Sparse near the poles. **Shipped** ([LIB-151](work/LIB-151-rain-and-snow.md)) |
-| **Volcanoes** | [NASA EONET](https://eonet.gsfc.nasa.gov/what-is-eonet) v3, `category=volcanoes` | Open; 36 erupting now, about 1180 eruptions since 1980. NASA offers it for general information, with approximate days and positions. **Shipped** ([LIB-152](work/LIB-152-volcanoes.md)). USGS lists only US volcanoes; the Smithsonian service sends no browser access header, and its terms could not be read |
-| **Tropical storms** | GDACS; ECMWF ensemble tracks | Open; every ocean. **Shipped** ([LIB-158](work/LIB-158-tropical-storms.md)). Storms since 1980 **shipped** too ([LIB-159](work/LIB-159-past-storms.md)): [Tropical storms](#tropical-storms) |
-| **Wildfires** | GIBS `VIIRS_NOAA20_Thermal_Anomalies_375m_All`; EONET | Open, several times a day. **Shipped** ([LIB-160](work/LIB-160-wildfires.md)), thinned by strength, back to July 2002. Still open: telling gas flares from fires in recent data |
-| **More spacecraft** | [CelesTrak](https://celestrak.org/usage-policy.php) `gp.php?GROUP=stations` | Open. Same data as the ISS layer; fetch once per two-hour update. China's Tiangong first |
-| **Rain radar** | [RainViewer](https://www.rainviewer.com/api.html) | Open, but personal and educational use only, which limits a public release. Patchy coverage |
-| **Smoke and air quality** | GIBS `MODIS_Combined_Value_Added_AOD` | Open, daily. Large gaps between passes: a poor picture |
-| **Sea surface temperature** | GIBS `GHRSST_L4_MUR_Sea_Surface_Temperature` (also `_Anomalies`) | Open, daily, complete. Its rainbow needs new colours |
-| **Sea ice** | GIBS `GHRSST_L4_MUR_Sea_Ice_Concentration` | Open, daily, complete. Needs new colours |
-| **Wind, pressure, temperature** | GFS and similar; not checked | Wind needs a vector-grid kind that does not exist: the largest build |
-| **Lightning** | Not checked | Would reuse `pointFeatures` |
-| **Severe weather warnings** | Not checked | Needs a safety and provenance design first |
-| **Live aircraft** | OpenSky (whole world), adsb.lol (one flight) | One flight by its number, without an account: **shipped** ([LIB-153](work/LIB-153-live-flight.md)). The whole world, with the user's own OpenSky account: **shipped** ([LIB-157](work/LIB-157-all-aircraft.md)). Planned next: **airplanes.live**, for positions over the oceans. Flight numbers proper wait. See [Live aircraft](#live-aircraft) |
-| **Ships** | NOAA ship reports; Pelyr; Global Fishing Watch | Checked 2027-01-01; waits for the owner's word. No free live feed covers the oceans in full. See [Ships](#ships) |
+**[`LAYERS.md`](LAYERS.md) is the inventory**: every built layer with what it still lacks, every layer that could be added, and a suggested order. This section keeps the longer research on three of them. The lists under [Maps and base-map families](#maps-and-base-map-families) and [Scene layers](#scene-layers) keep detail; where they differ from the inventory, the inventory wins.
 
 ### Live aircraft
 
@@ -260,26 +231,6 @@ Checked on 2027-01-01. The owner put this in the backlog the same day; it is not
 - **Areas being watched** by JTWC and NHC (text, `tgftp.nws.noaa.gov/data/raw/ab/`) could stand beside the storms that the model forms. Needs the relay.
 - **Not needed:** NHC's own feeds (two oceans, relay); JTWC (refuses automated reading; GDACS carries its bulletins); NASA EONET `severeStorms` (no forecasts); Esri Active Hurricanes (its own licence agreement).
 - **Quiet times:** the world had no storm of 34 knots or more a third of the time from 1990 to 2025 (IBTrACS, every 6 hours): 60% in May, 36% in January, 6% in September. The layer says when there is none.
-
-### Fixed overlays
-
-- **Earth:** tectonic plates ([PB2002 as GeoJSON](https://github.com/fraxen/tectonicplates), ODC-By 1.0, credit Hugo Ahlenius, Nordpil, and Peter Bird; **shipped**, [LIB-142](work/LIB-142-tectonic-plates.md)), ocean currents ([drifter climatology](https://erddap.aoml.noaa.gov/gdp/erddap/griddap/drifter_annualmeans.html), CC BY 4.0, credit NOAA Global Drifter Program; **shipped**, [LIB-143](work/LIB-143-ocean-currents.md)), climate bands (**shipped**, [LIB-141](work/LIB-141-climate-bands.md)), country borders (**shipped**, [LIB-140](work/LIB-140-country-borders.md)).
-- **Time:** time zone boundaries (**shipped**, [LIB-137](work/LIB-137-time-zone-boundaries.md)), the date line and dates (**shipped**, [LIB-138](work/LIB-138-dates-and-date-line.md)), noon and midnight lines (**shipped**, [LIB-139](work/LIB-139-solar-noon-and-midnight.md)).
-- **Places and routes:** city labels (**shipped**, [LIB-144](work/LIB-144-city-labels.md)), own pins (**shipped**, [LIB-145](work/LIB-145-pins-from-the-map.md)), own routes along great circles (**shipped**, [LIB-146](work/LIB-146-own-routes.md)), opposite points (**shipped**, [LIB-147](work/LIB-147-opposite-points.md)), shipping lanes (**shipped**, computed rather than recorded, [LIB-148](work/LIB-148-shipping-lanes.md)), flight routes of 2019 ([GAIA](https://doi.org/10.5281/zenodo.8369564), CC BY 4.0, credit Teoh et al.; **shipped**, [LIB-149](work/LIB-149-flight-routes.md)).
-
-### Sky layers
-
-None needs outside data.
-
-- Moonlight strength or Moon altitude contours.
-- The limits of the Moon's 18.6-year cycle.
-- Equinox and solstice reference lines.
-- Where the Milky Way can be seen well now, which could use the cloud data.
-
-### Base maps
-
-- Average temperature and rainfall first. [CHELSA](https://www.chelsa-climate.org/datasets/chelsa_climatologies) is CC0; [WorldClim](https://worldclim.org/about.html) needs permission to redistribute.
-- Then light pollution, seasonal natural colour, ecology, antique paper, dark neutral, high contrast.
 
 ## Maps and base-map families
 
@@ -345,7 +296,7 @@ Families already in the bundled catalog are listed in [`docs/implementation/maps
 
 ### Dynamic and live layers
 
-Order and sources: [Map layers not yet built](#map-layers-not-yet-built).
+Order and sources: [`LAYERS.md`](LAYERS.md).
 
 New consumers reuse the existing lifecycle subsystem; its contract, and the sources already wired, are in [`docs/specs/scene/dynamic-data-lifecycle.md`](specs/scene/dynamic-data-lifecycle.md). Weather participation models are explored in [`docs/specs/scene/weather-cloud-composition-plan.md`](specs/scene/weather-cloud-composition-plan.md).
 
@@ -354,11 +305,11 @@ Adding any of these is a product decision requiring explicit scope, not a conseq
 ISS **current-position** (SGP4 at the product instant, not the future track tip) is production as of [LIB-035](work/LIB-035-dynamic-live-time-integrity-and-iss-position.md). ISS live provenance, TLE freshness (≤18 h live / 18–48 h degraded / >48 h hidden), and hide-on-live-TLE-failure are production as of [LIB-036](work/LIB-036-iss-live-provenance-freshness-and-fallback.md). Immediate-on-enable acquisition, 2-hour TLE refresh, 8 s timeout, and ordered CelesTrak → Where the ISS at failover are production as of [LIB-040](work/LIB-040-iss-acquisition-reliability-fast-first-paint.md) / [ADR 0014](decisions/0014-iss-live-tle-ordered-provider-failover.md). Layers → **Space objects** is the ISS presentation home as of [LIB-038](work/LIB-038-space-objects-iss-presentation.md) (orbit track, past/future segments, glyph). Multi-orbit past/future horizons derived from TLE mean motion, local SGP4 window expansion, orbit-distance fading, and ISS silhouette glyph-color are production as of [LIB-041](work/LIB-041-iss-multi-orbit-track-horizons.md). Planetary sub-object points, continuous planet ground tracks, and daily same-time planetary loci for Mercury–Neptune plus Pluto are production as of [LIB-048](work/LIB-048-planetary-space-objects-ground-tracks-and-loci.md) / [ADR 0016](decisions/0016-offline-planetary-ephemeris-authority.md). They share Space objects (Planets) with one Planets layer master. They are offline astronomy at product time, not current-only live data, and they are not solar analemmas. Remaining unapproved: local altitude/azimuth, conjunction/event detection, planet-visible hemispheres, other dwarf planets, moons. The Milky Way zenith ribbon (Galactic plane, approximate band, sparse ribs, Galactic center) is production as of [LIB-049](work/LIB-049-milky-way-terrestrial-visibility-geometry.md) / [ADR 0017](decisions/0017-offline-iau-galactic-zenith-projection-authority.md). It shares Space objects after Planets, with one Milky Way layer master (factory off). It is zenith-projection geometry, not naked-eye visibility and not a star field. Remaining unapproved for that family: above-horizon visibility envelopes, Galactic-center altitude thresholds, observing-quality forecasts, photometric longitude-dependent band width, and renaming Space objects to something like “Space & sky.” It is the intended configuration home for future satellites and spacecraft; those objects are not implemented. Earthquake live provenance (no production fixture-as-live), snapshot-age stale policy (≤10 min live / 10–60 min stale / >60 min hidden), 15 s USGS timeout, and Layers → **Earthquakes** local filters (minimum magnitude factory 2.5+, maximum age factory 24 h, earthquakes-only, persistent labels 4.0+, show label on hover factory on) are production as of [LIB-059](work/LIB-059-earthquake-live-presentation-and-provenance.md) / [LIB-060](work/LIB-060-earthquake-hover-labels.md). The live feed remains USGS `all_day.geojson` at 5 min. Hover is presentation-only (same compact `M4.6 · place` label; no network; no selection). **Clouds v3** is production as of [LIB-065](work/LIB-065-weather-3-high-cadence-best-current-cloud-composition.md) (presentation from [LIB-063](work/LIB-063-weather-1-global-clouds-v1.md) / coverage from [LIB-064](work/LIB-064-weather-2-global-cloud-coverage.md); [ADR 0022](decisions/0022-observational-data-three-clocks.md), [ADR 0023](decisions/0023-observational-composites-heterogeneous-observation-times.md)): freshest valid GOES-East, GOES-West, Meteosat FES, and Himawari IR independently, with the EUMET geostationary ring as coverage backstop; IR-derived white/gray overlay; source-local freshness and 8 min poll; no production fixture-as-live; physical illumination participation off; Layers → **Weather** holds Clouds opacity + observation-age range (no provider selector, no sync-mode toggle). [LIB-067](work/LIB-067-weather-4-1-cloud-coverage-mask-authority-replacement.md) keeps that composition and separates **coverage authority** (provider valid-data) from **cloud signal** (derived highlight) so valid-clear observations replace older cloud. [LIB-069](work/LIB-069-weather-4-3-quality-plane-overlap-authority.md) / [ADR 0024](decisions/0024-observational-quality-distinct-from-coverage.md) adds a per-source **quality** plane and quality-aware lexicographic overlap so extreme GEO limb observations do not overwrite substantially better views merely because they are modestly newer. [LIB-071](work/LIB-071-weather-5-1-canonical-ir-cloud-confidence.md) / [ADR 0025](decisions/0025-heterogeneous-display-normalized-before-shared-presentation.md) interprets heterogeneous provider display rasters into canonical display IR, then one conservative shared cloud-confidence transfer; Rec.601-of-GIBS-false-color is not the production path. [LIB-073](work/LIB-073-weather-5-2-ring-outranks-q0-regional-authority.md) prefers a geometrically usable EUMET ring over q=0 regional coverage; [LIB-075](work/LIB-075-weather-5-3-1-ring-component-geometry-quality.md) gives the ring its own component-geometry quality plane so poor ring can yield back to q=0 regional. [LIB-077](work/LIB-077-weather-5-4-1-chroma-aware-gibs-near-gray-inversion.md) routes GIBS Band13 near-gray pixels through the warm-gray legend so WMS-resampled gray cannot snap onto the cold gray branch; chromatic cores keep the 64³ LUT. [LIB-079](work/LIB-079-weather-5-5-1-ring-canonical-identity-grayscale.md) interprets the EUMET ring with the same identity grayscale as Meteosat. Usable q>0 regional authority is unchanged. Current-only live layers are also suppressed when product time is not live-enough. The WEATHER-5 IR corrective sequence is complete. Remaining Clouds items below are inherent IR/provider limits or future weather capabilities, not unfinished WEATHER-5 work. The following **hardening** remains unapproved and must not be treated as started:
 
 - global persistent snapshot cache / snapshot-store eviction (Clouds already trims to ~4 in-memory versions for that source)
-- earthquake clustering, depth presentation, magnitude color bands, age fading, click selection / detail, tsunami/alert symbology, or Event Playback
+- earthquake clustering or Event Playback (depth, colors, fading, and details are in [`LAYERS.md`](LAYERS.md#live-the-ground))
 - API-key / proxy / desktop `fetchFn`
 - a fade between past cloud images during playback
 
-Weather beyond Clouds, rain and snow ([LIB-151](work/LIB-151-rain-and-snow.md)), and tropical storms ([LIB-158](work/LIB-158-tropical-storms.md)), remains unapproved. Future radar, lightning, wind analysis, and severe-weather products inherit the same doctrine ([ADR 0023](decisions/0023-observational-composites-heterogeneous-observation-times.md)): most recent valid observation beats artificial timestamp synchronization; domains must not wait on one another; each keeps its own observation time and freshness. Do not implement them here. Do not start another IR Clouds corrective item from this list.
+The owner opened weather and other new feeds on 2027-01-01 ([`ROADMAP.md`](ROADMAP.md#map-layers)). Future radar, lightning, wind analysis, and severe-weather products inherit the same doctrine ([ADR 0023](decisions/0023-observational-composites-heterogeneous-observation-times.md)): most recent valid observation beats artificial timestamp synchronization; domains must not wait on one another; each keeps its own observation time and freshness. Do not start another IR Clouds corrective item from this list.
 
 - polar LEO gap-fill (the geostationary ring leaves polar holes; do not treat holes as clear sky)
 - Clouds overlap feathering in dual-coverage **q>0** interiors (not at coverage/no-data limbs, not at q=0 GEO skirts). [LIB-075](work/LIB-075-weather-5-3-1-ring-component-geometry-quality.md) refined ring-vs-q0 using component geometry. Remaining NATL East/MSG and Pacific West/Himawari handoffs are usable-quality crossovers; do not start a blend LIB automatically. Dual q>0 MSG∩Himawari over India remains empty after LIB-079; do not start q>0 blending as the next step.
@@ -367,19 +318,9 @@ Weather beyond Clouds, rain and snow ([LIB-151](work/LIB-151-rain-and-snow.md)),
 - scientific Cloud-top temperature layer (retired MODIS CTT rainbow is not the default Clouds path)
 - GeoColor / visible-light / terminator-blended cloud modes (WEATHER-6)
 - physical cloud optical-depth / transmittance participation in illumination (requires a real mask/OD product, not display cloud confidence)
-- weather radar (newest valid radar independently; no wait for Clouds)
-- precipitation forecast
-- temperature forecast
-- wind fields (analysis valid-time remains independent of Clouds)
-- pressure systems
-- lightning (likely a short recent-event window; do not couple freshness to Clouds)
-- severe weather watches/warnings
 - Weather Event Playback or lower-left weather alerts (do not reuse the astronomy event sequencer)
-- marine AIS feed
-- satellite live positions
-- spacecraft beyond the ISS
-- wildfire smoke
-- air quality.
+
+Freshness when they are built: radar shows its newest valid picture and never waits for Clouds; wind keeps its own analysis time; lightning is likely a short window of recent flashes.
 
 ## Composition and visual systems
 

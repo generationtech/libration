@@ -8,6 +8,7 @@ It does not own active work, completed work, historical execution, or speculativ
 |---------------|--------|
 | Current development state | [`docs/STATE.md`](STATE.md) |
 | How work is executed | [`docs/WORKFLOW.md`](WORKFLOW.md) |
+| Map layers, built and possible | [`docs/LAYERS.md`](LAYERS.md) |
 | Speculative / unapproved ideas | [`docs/FUTURE_FEATURES.md`](FUTURE_FEATURES.md) |
 | What exists today | [`docs/IMPLEMENTATION.md`](IMPLEMENTATION.md) |
 | Completed execution history | git history, [`docs/work/`](work/), [`docs/history/`](history/) |
@@ -37,7 +38,11 @@ The plan the owner approved in December 2026. The owner starts each phase; the a
 | 9 | Presets and configuration: composable named presets, export and import, settings search, undo and redo, a first-run path | Complete |
 | 10 | Distribution and display: the Tauri decision, a kiosk mode, a packaged release | |
 
-Not in the plan: a GPU backend, globe, or other projections; weather beyond clouds, except rain and snow, which the owner approved on 2026-12-30 ([LIB-151](work/LIB-151-rain-and-snow.md)), and tropical storms, approved on 2027-01-01 ([LIB-158](work/LIB-158-tropical-storms.md)); more base-map families.
+Not in the plan: a GPU backend, globe, or other projections.
+
+### Map layers
+
+On 2027-01-01 the owner asked for an inventory of every map layer that is reasonably possible, and for as many as possible to be built, with their features. That includes weather and more base maps, which the plan above had left out. The inventory, with sources and a suggested order, is [`docs/LAYERS.md`](LAYERS.md). A source whose terms are unclear still needs the owner’s word.
 
 ### Scene camera and reference frame
 
@@ -75,7 +80,7 @@ Visual verification is unattended: headless capture, interaction, and before/aft
 
 ### Map inventory (Phase 8 remainder)
 
-Further curated static substrates when a raster and rights exist. When map-inventory work is opened, the preferred next family, if sourced, is a temperature or precipitation climatology. Selector polish and additional climate/night-light/seasonal families remain unapproved until scoped. Live weather is not base-map onboarding; see [`docs/specs/scene/weather-cloud-composition-plan.md`](specs/scene/weather-cloud-composition-plan.md).
+Further curated static substrates when a raster and rights exist. The preferred next family is a temperature or precipitation climatology; the others are in [`docs/LAYERS.md`](LAYERS.md#base-maps). Live weather is not base-map onboarding; see [`docs/specs/scene/weather-cloud-composition-plan.md`](specs/scene/weather-cloud-composition-plan.md).
 
 ### Derived astronomical overlays
 
@@ -99,4 +104,4 @@ GPU feasibility, backend capability matrix, performance instrumentation, rendere
 
 ### Further dynamic-data consumers
 
-New feeds (radar, lightning, additional spacecraft, and so on) reuse [`docs/specs/scene/dynamic-data-lifecycle.md`](specs/scene/dynamic-data-lifecycle.md). The seam existing is not scope.
+Which feeds, from where, and in what order: [`docs/LAYERS.md`](LAYERS.md). They reuse [`docs/specs/scene/dynamic-data-lifecycle.md`](specs/scene/dynamic-data-lifecycle.md).

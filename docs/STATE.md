@@ -11,6 +11,7 @@ None.
 
 Candidates, not yet written up:
 
+- **Map layers, in the order of [`LAYERS.md`](LAYERS.md#suggested-order).** First: earthquakes over a week or month, fading by age, color by depth, and details on click.
 - Aircraft over the oceans from airplanes.live, with the user's own key. First its map and terms must be checked: [Planned: airplanes.live](FUTURE_FEATURES.md#planned-airplaneslive).
 - Tell gas flares and volcanoes from fires in recent data, by a list of places that are always hot (LIB-160).
 - Notices for the Rust packages of the desktop shell, before any desktop release (LIB-155).
@@ -56,6 +57,7 @@ None.
 
 ## Waiting on the human
 
+- **Map layers marked Ask** in [`LAYERS.md`](LAYERS.md): a word on each source whose terms are unclear, and on ships.
 - **airplanes.live.** A look at its public map over the mid-Atlantic, late evening US Eastern time, and its terms; its site refuses automated reading.
 - **Going public** ([`HOSTING.md`](HOSTING.md)). Where to host, under what domain. Writing to adsb.lol.
 - **Old files in the published history.** The git history, `main`, and `cursor-era` still hold the replaced fonts, map, and icons (LIB-155). Taking them out means rewriting published history.
