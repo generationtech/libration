@@ -43,6 +43,7 @@ import {
   routesPresentationFromScene,
   oppositesPresentationFromScene,
   tropicalStormsPresentationFromScene,
+  wildfiresPresentationFromScene,
   volcanoesPresentationFromScene,
   shippingLanesPresentationFromScene,
   flightRoutesPresentationFromScene,
@@ -541,6 +542,11 @@ function resolveDerivedOverlaySpec(
           presentation: shippingLanesPresentationFromScene(config.scene),
           pinNames: drawnPinNames(config),
         },
+      };
+    case "wildfires":
+      return {
+        kind: "wildfires",
+        input: { zIndex, opacity, presentation: wildfiresPresentationFromScene(config.scene) },
       };
     case "tropicalStorms":
       return {

@@ -41,12 +41,15 @@ import { FrameProfiler } from "../core/frameProfiler";
 import { computeOverlayReadabilityFrameFromTimeMs } from "../core/overlayReadabilityFrame";
 import { isLiveAircraftPayload } from "../layers/liveAircraftPayload";
 import { isTropicalStormsPayload } from "../layers/tropicalStormsPayload";
+import { isWildfiresPayload } from "../layers/wildfiresPayload";
+import { fireNear, shownFires, type Fire } from "../core/wildfires";
 import { isVolcanoesPayload } from "../layers/volcanoesPayload";
 import type { VolcanicEruption } from "../core/volcanicEruptions";
 import { aircraftNear, aircraftPlaceAt, type LiveAircraft } from "../core/liveAircraft";
 import { describeFormingStorm } from "../core/stormRuns";
 import { describeStorm, stormNear, type StormText } from "../core/tropicalStorms";
 import {
+  CLICK_WITHIN_PX,
   describeMapPoint,
   type MapPoint,
   scenePointOfMapPoint,
@@ -63,6 +66,7 @@ import {
   attachVisualScenarioPreparedEquirect,
   attachVisualScenarioPreparedPointFeatures,
   attachVisualScenarioStorms,
+  attachVisualScenarioWildfires,
   attachVisualScenarioPreparedScalarGrid,
   attachVisualScenarioPreparedTracks,
   getVisualScenarioExtraOverlayLayer,
@@ -376,14 +380,16 @@ function buildFrameTime(
     earthMaps,
     ...(flight ? { watchedFlight: flight } : {}),
     ...(snapshot ? { aircraftSnapshot: snapshot } : {}),
-    dynamicDataLifecycle: attachVisualScenarioStorms(
-      attachVisualScenarioPreparedEquirect(
-        attachVisualScenarioPreparedPointFeatures(
-          attachVisualScenarioPreparedTracks(
-            attachVisualScenarioPreparedScalarGrid(
-              lifecycleHostRef.current.attachForProductInstant(nowMs, {
-                wallClockUtcMs: realNowMs,
-              }),
+    dynamicDataLifecycle: attachVisualScenarioWildfires(
+      attachVisualScenarioStorms(
+        attachVisualScenarioPreparedEquirect(
+          attachVisualScenarioPreparedPointFeatures(
+            attachVisualScenarioPreparedTracks(
+              attachVisualScenarioPreparedScalarGrid(
+                lifecycleHostRef.current.attachForProductInstant(nowMs, {
+                  wallClockUtcMs: realNowMs,
+                }),
+              ),
             ),
           ),
         ),
@@ -493,6 +499,7 @@ function reportClickedPlace(
       drawnEruptions(layers),
       aircraft,
       drawnStormAt(layers, clickedPlace),
+      drawnFireAt(layers, clickedPlace),
     ),
     at && { x: (scene.x + at.x) / canvasCssWidth, y: (scene.y + at.y) / canvasCssHeight },
   );
@@ -516,6 +523,24 @@ function drawnStormAt(
       withinDeg,
     );
     if (forming) return describeFormingStorm(forming.storm);
+  }
+  return null;
+}
+
+/** Likewise the mark of a strong fire. */
+const FIRE_REACH = 2;
+
+function drawnFireAt(layers: readonly RenderableLayerState[], place: MapPoint): Fire | null {
+  for (const { data } of layers) {
+    if (!isWildfiresPayload(data)) continue;
+    const { sightings, untilMs, presentation } = data;
+    const fires = shownFires(
+      sightings,
+      untilMs,
+      presentation.strongOnly,
+      CLICK_WITHIN_PX / place.withinDeg,
+    );
+    return fireNear(fires, place, place.withinDeg * FIRE_REACH);
   }
   return null;
 }

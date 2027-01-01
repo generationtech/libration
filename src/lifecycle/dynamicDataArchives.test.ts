@@ -14,6 +14,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { encodeRgbaPng } from "./cloudsPng";
+import { vectorTile } from "./mapboxVectorTile.testkit";
 import { GLOBAL_CLOUDS_IR_SOURCE_ID, PRECIPITATION_SOURCE_ID } from "./dynamicEquirectSourceCatalog";
 import {
   armDynamicLifecycleConsumers,
@@ -186,6 +187,64 @@ describe("live data and the archive", () => {
     expect(ids()).toEqual(["fuego"]);
     arm(false);
     expect(ids()).toBeUndefined();
+    host.dispose();
+  });
+
+  it("reads the fires of the day shown and the day before, and only while they are on", async () => {
+    const urls: string[] = [];
+    const host = createDynamicDataLifecycleHost({
+      wildfiresFetchFn: (url) => {
+        if (url.endsWith(".xml")) {
+          return Promise.resolve(
+            new Response("<Domain>2026-06-14/2026-06-15/P1D</Domain>", {
+              headers: { "content-type": "text/xml" },
+            }),
+          );
+        }
+        urls.push(url);
+        const seen = {
+          LATITUDE: 5,
+          LONGITUDE: 10,
+          ACQ_DATE: "2026-06-15",
+          ACQ_TIME: "10:00",
+          CONFIDENCE: "high",
+          FRP: 25,
+        };
+        return Promise.resolve(
+          new Response(vectorTile([seen]) as Uint8Array<ArrayBuffer>, {
+            headers: { "content-type": "application/octet" },
+          }),
+        );
+      },
+    });
+    const arm = (wildfires: boolean) =>
+      armDynamicLifecycleConsumers(host, {
+        cloudsIrOverlay: false,
+        cloudParticipationOn: false,
+        earthquakes: false,
+        orbitalTracks: false,
+        wildfires,
+        productTimeLiveEnough: true,
+        followedTime: () => ({ utcMs: NOW, speed: 1 }),
+      });
+    const view = () =>
+      host
+        .attachForProductInstant(NOW, { wallClockUtcMs: Date.now() })
+        .getPreparedWildfires?.();
+    arm(false);
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(urls).toEqual([]);
+    arm(true);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(urls.map((url) => /\d{4}-\d\d-\d\d/.exec(url)![0])).toEqual([
+      "2026-06-14",
+      "2026-06-14",
+      "2026-06-15",
+      "2026-06-15",
+    ]);
+    expect(view()?.days).toHaveLength(2);
+    arm(false);
+    expect(view()).toBeNull();
     host.dispose();
   });
 

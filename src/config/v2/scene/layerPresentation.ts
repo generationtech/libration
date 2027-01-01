@@ -85,6 +85,10 @@ import {
   normalizeVolcanoesPresentation,
 } from "../../../core/volcanoesPresentation";
 import {
+  normalizeWildfiresPresentation,
+  type WildfiresPresentation,
+} from "../../../core/wildfiresPresentation";
+import {
   type ShippingLanesPresentation,
   normalizeShippingLanesPresentation,
 } from "../../../core/shippingLanesPresentation";
@@ -549,6 +553,18 @@ export function applyVolcanoesPresentationToScene(
     ...patch,
   });
   return mergeLayerParameters(scene, "volcanoes", "dynamicPointFeatures", { ...next });
+}
+
+export function wildfiresPresentationFromScene(scene: SceneConfig): WildfiresPresentation {
+  return normalizeWildfiresPresentation(layerParameters(scene, "wildfires", "derived"));
+}
+
+export function applyWildfiresPresentationToScene(
+  scene: SceneConfig,
+  patch: { [K in keyof WildfiresPresentation]?: unknown },
+): SceneConfig {
+  const next = normalizeWildfiresPresentation({ ...wildfiresPresentationFromScene(scene), ...patch });
+  return mergeLayerParameters(scene, "wildfires", "derived", { ...next });
 }
 
 export function tropicalStormsPresentationFromScene(

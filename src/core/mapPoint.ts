@@ -32,6 +32,7 @@ import type { StormText } from "./tropicalStorms";
 import { timeZonesAt, type TimeZoneGrid } from "./timeZoneGrid";
 import { formatUtcOffset, knownUtcOffsetHours } from "./timeZoneOffset";
 import { describeEruption, eruptionNear, type VolcanicEruption } from "./volcanicEruptions";
+import { describeFire, type Fire, type FireText } from "./wildfires";
 
 export type MapPoint = {
   readonly lonDeg: number;
@@ -69,6 +70,8 @@ export type MapPointText = {
   readonly storm: StormText | null;
   /** The volcano drawn there, and since when it is known to erupt. */
   readonly volcano: string | null;
+  /** The fire drawn there, how strong it is, and when it was seen. */
+  readonly fire: FireText | null;
   readonly pin: MapPointPin;
   readonly solarTime: string;
   /** Usually one. Two where two zones claim the place and disagree; none while it is not known. */
@@ -76,7 +79,7 @@ export type MapPointText = {
 };
 
 /** A click means what is this near to it. */
-const CLICK_WITHIN_PX = 3;
+export const CLICK_WITHIN_PX = 3;
 /** The mark of a volcano reaches further than a click, by so many times. */
 const VOLCANO_REACH = 3;
 
@@ -122,6 +125,7 @@ export function describeMapPoint(
   eruptions: readonly VolcanicEruption[] = [],
   aircraft: LiveAircraft | null = null,
   storm: StormText | null = null,
+  fire: Fire | null = null,
 ): MapPointText {
   const angle = (deg: number, positive: string, negative: string): string => {
     const size = Math.abs(deg).toFixed(point.decimals);
@@ -138,6 +142,7 @@ export function describeMapPoint(
     aircraft: aircraft && describeAircraft(aircraft),
     storm,
     volcano: eruption && describeEruption(eruption),
+    fire: fire && describeFire(fire),
     pin: { label: there?.name ?? position, lonDeg, latDeg },
     solarTime: formatWallClockInTimeZone(solarClockMs(point.lonDeg, utcMs), "UTC", hour12, {
       includeSeconds: false,

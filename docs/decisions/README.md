@@ -67,6 +67,7 @@ An ADR belongs here when a future developer could plausibly reconsider the decis
 | [0059](0059-every-third-party-thing-is-in-one-register.md) | Everything third-party is in one checked register, and what we may not pass on people add themselves | Accepted |
 | [0060](0060-all-aircraft-with-the-users-own-account.md) | All aircraft come from OpenSky, for people with an account of their own | Accepted |
 | [0061](0061-storms-from-two-sources-and-a-plume-from-the-runs.md) | Storms come from two sources, and the plume is counted from the runs of a model | Accepted |
+| [0062](0062-fires-thinned-by-strength-on-a-fixed-grid.md) | Fires are thinned by strength on a grid fixed to the Earth | Accepted |
 
 Format: `NNNN-short-title.md`, with Context, Decision, Consequences, and Status.
 

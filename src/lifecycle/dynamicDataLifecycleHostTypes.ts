@@ -21,6 +21,7 @@
 import type { StormRuns } from "../core/stormRuns";
 import type { StormRecord } from "../core/stormRecord";
 import type { TropicalStormsView } from "./tropicalStormArchive";
+import type { WildfiresView } from "./wildfireArchive";
 import type { ArchiveStatus, FollowedTime } from "./productTimeArchive";
 import type {
   DynamicAcquisitionController,
@@ -107,6 +108,8 @@ export type DynamicDataLifecycleAttachment = Readonly<{
   /** The tropical storms known at this instant, and the paths that forecasts give them. Never fetch. */
   getPreparedStorms?(): TropicalStormsView | null;
   getPreparedStormRuns?(): StormRuns | null;
+  /** The fires satellites saw around this instant. Never fetches. */
+  getPreparedWildfires?(): WildfiresView | null;
   /** How a source's archive stands at this instant; null while a live feed is in use. */
   getArchiveStatus?(sourceId: DynamicSourceId): ArchiveStatus | null;
 }>;
@@ -219,6 +222,7 @@ export type DynamicLifecycleConsumerFlags = Readonly<{
   precipitation?: boolean;
   volcanoes?: boolean;
   tropicalStorms?: boolean;
+  wildfires?: boolean;
   /**
    * When false, current-only consumers are not periodically acquired even if
    * the matching SceneConfig enable flag is on. Defaults to true when omitted.
@@ -226,7 +230,7 @@ export type DynamicLifecycleConsumerFlags = Readonly<{
   productTimeLiveEnough?: boolean;
   /**
    * Reads the shown time. When given, sources with an archive follow it while product time is
-   * not live-enough, and rain, snow, volcanoes, and storms always. Without it nothing is loaded from an archive.
+   * not live-enough, and rain, snow, volcanoes, storms, and fires always. Without it nothing is loaded from an archive.
    */
   followedTime?: () => FollowedTime;
 }>;
@@ -262,6 +266,8 @@ export type DynamicDataLifecycleHostDeps = Readonly<{
   volcanoesFetchFn?: LiveHttpFetchFn;
   /** Likewise for tropical storms and their forecasts. */
   stormsFetchFn?: LiveHttpFetchFn;
+  /** Likewise for wildfires. */
+  wildfiresFetchFn?: LiveHttpFetchFn;
   /** Reads the bundled record of past storms. Without it there are none before the live source begins. */
   loadStormRecord?: () => Promise<StormRecord>;
   /**

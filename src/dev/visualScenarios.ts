@@ -15,6 +15,7 @@ import { AURORA_SCENARIO_UTC, buildAuroraScenarioView } from "./auroraScenario";
 import { LIVE_AIRCRAFT_SCENARIO_UTC, buildLiveAircraftScenario } from "./liveAircraftScenario";
 import { LIVE_FLIGHT_SCENARIO_UTC, buildLiveFlightScenario } from "./liveFlightScenario";
 import { TROPICAL_STORMS_SCENARIO_UTC, buildTropicalStormsScenario } from "./tropicalStormsScenario";
+import { WILDFIRES_SCENARIO_UTC, buildWildfiresScenario } from "./wildfiresScenario";
 import { VOLCANOES_SCENARIO_UTC, buildVolcanoesScenarioView } from "./volcanoesScenario";
 import {
   PRECIPITATION_SCENARIO_UTC,
@@ -61,6 +62,7 @@ import {
   setVisualScenarioPreparedEquirect,
   setVisualScenarioPreparedPointFeatures,
   setVisualScenarioStorms,
+  setVisualScenarioWildfires,
   setVisualScenarioPreparedScalarGrid,
   setVisualScenarioAircraft,
   setVisualScenarioWatchedFlight,
@@ -118,6 +120,7 @@ export const VISUAL_SCENARIO_IDS = [
   "aurora",
   "volcanoes",
   "tropical-storms",
+  "wildfires",
   "live-flight",
   "live-aircraft",
   "live-aircraft-near",
@@ -173,6 +176,7 @@ export const VISUAL_SCENARIO_UTC = {
   aurora: AURORA_SCENARIO_UTC,
   volcanoes: VOLCANOES_SCENARIO_UTC,
   "tropical-storms": TROPICAL_STORMS_SCENARIO_UTC,
+  wildfires: WILDFIRES_SCENARIO_UTC,
   "live-flight": LIVE_FLIGHT_SCENARIO_UTC,
   "live-aircraft": LIVE_AIRCRAFT_SCENARIO_UTC,
   "live-aircraft-near": LIVE_AIRCRAFT_SCENARIO_UTC,
@@ -346,6 +350,7 @@ function isolateFromLiveNetworkData(draft: LibrationConfigV2): void {
     aurora: false,
     volcanoes: false,
     tropicalStorms: false,
+    wildfires: false,
     earthquakes: false,
     orbitalTracks: false,
   });
@@ -753,6 +758,21 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
           grid: false,
           tectonicPlates: true,
           volcanoes: true,
+          cityPins: false,
+        });
+      }),
+  },
+  wildfires: {
+    id: "wildfires",
+    startIsoUtc: VISUAL_SCENARIO_UTC.wildfires,
+    purpose:
+      "The fires satellites saw in one day of September 2024, thinned: great ones in Brazil and Bolivia, and thousands of small ones in Africa.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC.wildfires, (draft) => {
+        draft.scene = applyLayerEnablementToScene(draft.scene, {
+          solarShading: true,
+          grid: false,
+          wildfires: true,
           cityPins: false,
         });
       }),
@@ -1513,6 +1533,9 @@ export function applyVisualScenarioFromLocation(search: string): VisualScenarioR
   );
   setVisualScenarioPreparedScalarGrid(
     session.kind === "applied" && session.id === "aurora" ? buildAuroraScenarioView() : null,
+  );
+  setVisualScenarioWildfires(
+    session.kind === "applied" && session.id === "wildfires" ? buildWildfiresScenario() : null,
   );
   setVisualScenarioStorms(
     session.kind === "applied" && session.id === "tropical-storms"

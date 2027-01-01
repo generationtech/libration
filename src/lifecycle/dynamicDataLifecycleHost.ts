@@ -81,6 +81,7 @@ import { issArchiveSource } from "./issArchive";
 import { precipitationArchiveSource } from "./precipitationArchive";
 import { STORM_RUNS_SOURCE_ID, stormRunArchiveSource } from "./stormRunArchive";
 import { TROPICAL_STORMS_SOURCE_ID, tropicalStormArchiveSource } from "./tropicalStormArchive";
+import { WILDFIRES_SOURCE_ID, wildfireArchiveSource } from "./wildfireArchive";
 import { volcanoArchiveSource } from "./volcanoArchive";
 import {
   createProductTimeArchive,
@@ -99,6 +100,7 @@ const ALWAYS_FROM_ARCHIVE: ReadonlySet<DynamicSourceId> = new Set([
   VOLCANOES_SOURCE_ID,
   TROPICAL_STORMS_SOURCE_ID,
   STORM_RUNS_SOURCE_ID,
+  WILDFIRES_SOURCE_ID,
 ]);
 
 /** The live feed holds a day of earthquakes. */
@@ -173,11 +175,16 @@ export function createDynamicDataLifecycleHost(
     stormRunArchiveSource({ fetchFn: deps.stormsFetchFn }),
     deps,
   );
+  const wildfireArchive = createProductTimeArchive(
+    wildfireArchiveSource({ nowMs: deps.nowMs, fetchFn: deps.wildfiresFetchFn }),
+    deps,
+  );
   const archives = new Map<DynamicSourceId, ProductTimeArchive<unknown>>([
     [PRECIPITATION_SOURCE_ID, precipitationArchive],
     [VOLCANOES_SOURCE_ID, volcanoArchive],
     [TROPICAL_STORMS_SOURCE_ID, stormArchive],
     [STORM_RUNS_SOURCE_ID, stormRunArchive],
+    [WILDFIRES_SOURCE_ID, wildfireArchive],
     [USGS_EARTHQUAKES_SOURCE_ID, earthquakeArchive],
     [ISS_ORBITAL_TRACK_SOURCE_ID, issArchive],
     [GLOBAL_CLOUDS_IR_SOURCE_ID, cloudsArchive],
@@ -351,6 +358,11 @@ export function createDynamicDataLifecycleHost(
           return fromArchive(issArchive, true, live);
         }
         return allowPreparedView(sourceId) ? live() : null;
+      },
+      getPreparedWildfires() {
+        return archiveInUse(WILDFIRES_SOURCE_ID) === null
+          ? null
+          : wildfireArchive.viewAt(instant, wallClockUtcMs ?? instant);
       },
       getPreparedStorms() {
         return archiveInUse(TROPICAL_STORMS_SOURCE_ID) === null
@@ -693,6 +705,7 @@ export function armDynamicLifecycleConsumers(
         ...(flags.precipitation ? [PRECIPITATION_SOURCE_ID] : []),
         ...(flags.volcanoes ? [VOLCANOES_SOURCE_ID] : []),
         ...(flags.tropicalStorms ? [TROPICAL_STORMS_SOURCE_ID, STORM_RUNS_SOURCE_ID] : []),
+        ...(flags.wildfires ? [WILDFIRES_SOURCE_ID] : []),
       ],
       followedTime,
     );

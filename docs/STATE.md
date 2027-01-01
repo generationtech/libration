@@ -12,6 +12,7 @@ None.
 Candidates, not yet written up:
 
 - Aircraft over the oceans from airplanes.live, with the user's own key. First its map and terms must be checked: [Planned: airplanes.live](FUTURE_FEATURES.md#planned-airplaneslive).
+- Tell gas flares and volcanoes from fires in recent data, by a list of places that are always hot (LIB-160).
 - Notices for the Rust packages of the desktop shell, before any desktop release (LIB-155).
 - Keep the names of different map layers clear of each other when several are on (LIB-143); straits and cities, and volcanoes and earthquakes, are the worst now (LIB-149, LIB-152).
 - Say "tomorrow" by local date in eclipse and Milky Way lines (LIB-131).
@@ -25,19 +26,19 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-159](work/LIB-159-past-storms.md) — Past tropical storms: every storm since 1980 with its path, from a 203 KB file cut from NOAA's record, so that whole seasons play at any speed.
+[LIB-160](work/LIB-160-wildfires.md) — Wildfires: where NASA’s satellites saw fire in the 24 hours before the time shown, now and back to July 2002, thinned by strength so that the great ones stand out, off by default.
 
-Previous: [LIB-158](work/LIB-158-tropical-storms.md) — Tropical storms: every storm with its path, official forecast, the 51 possible paths of a forecast model, and how likely each place is to be near one, now and back to 2013, off by default.
+Previous: [LIB-159](work/LIB-159-past-storms.md) — Past tropical storms: every storm since 1980 with its path, from a 203 KB file cut from NOAA's record, so that whole seasons play at any speed.
 
-Before that: [LIB-157](work/LIB-157-all-aircraft.md) — Every aircraft in the world, with the user's own OpenSky account: entered under Extras, drawn as shapes that move on, and named by a click.
+Before that: [LIB-158](work/LIB-158-tropical-storms.md) — Tropical storms: every storm with its path, official forecast, the 51 possible paths of a forecast model, and how likely each place is to be near one, now and back to 2013, off by default.
+
+Then: [LIB-157](work/LIB-157-all-aircraft.md) — Every aircraft in the world, with the user's own OpenSky account: entered under Extras, drawn as shapes that move on, and named by a click.
 
 Then: [LIB-156](work/LIB-156-extras-folder.md) — The full original look for whoever runs a copy: original fonts in a private extras folder are used in every browser, and ./dev extras says what is missing.
 
 Then: [LIB-155](work/LIB-155-licence-certainty.md) — Licence certainty: one checked register, replacements for what we may not pass on, credits and licence texts in the app, and Extras for what people add themselves.
 
 Then: [LIB-154](work/LIB-154-public-server.md) — A server fit for the public: keys stay in each visitor’s browser, limits per visitor, a production server and its container image, and a hosting guide.
-
-Then: [LIB-153](work/LIB-153-live-flight.md) — One live flight by its number: a relay on the user's computer, adsb.lol without an account, a Flights panel, the track on the map, and following it.
 
 Then: [LIB-152](work/LIB-152-volcanoes.md) — volcanoes: those NASA lists as erupting, now and back to 1980, off by default
 

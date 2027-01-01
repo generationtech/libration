@@ -38,7 +38,7 @@ export function MapPointReadout(props: {
   onClose: () => void;
   elementRef: RefObject<HTMLDivElement | null>;
 }): ReactElement {
-  const { aircraft, storm } = props.text;
+  const { aircraft, storm, fire } = props.text;
   const flight = aircraft?.query;
   return (
     <div ref={props.elementRef} className="map-point" style={UNPLACED}>
@@ -51,13 +51,19 @@ export function MapPointReadout(props: {
             <>
               <p className="map-point__storm">{storm.name}</p>
               {[...(storm.strength ? [storm.strength] : []), ...storm.details].map((detail) => (
-                <p key={detail} className="map-point__storm-detail">
+                <p key={detail} className="map-point__detail">
                   {detail}
                 </p>
               ))}
             </>
           ) : null}
           {props.text.volcano ? <p className="map-point__volcano">{props.text.volcano}</p> : null}
+          {fire ? (
+            <>
+              <p className="map-point__fire">{fire.name}</p>
+              <p className="map-point__detail">{fire.seen}</p>
+            </>
+          ) : null}
           {props.text.city ? <p className="map-point__city">{props.text.city}</p> : null}
           <p className="map-point__position">{props.text.position}</p>
           {props.text.clocks.map(({ time, zone }) => (

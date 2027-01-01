@@ -386,6 +386,18 @@ export const REGISTER: readonly RegisterEntry[] = [
     origins: ["https://eonet.gsfc.nasa.gov"],
   },
   {
+    id: "wildfires",
+    group: "live",
+    title: "Wildfires",
+    credit: "NASA FIRMS and LANCE: active fires from VIIRS and MODIS. We acknowledge the use of imagery provided by services from NASA’s Global Imagery Browse Services (GIBS), part of NASA’s Earth Science Data and Information System (ESDIS)",
+    licence: "public-domain",
+    source: "https://www.earthdata.nasa.gov/data/tools/firms",
+    changes: "Nearby fires are joined into one mark, and weak ones are left out.",
+    note: "Satellites see heat, not its cause. Not for tactical decisions or local-scale planning.",
+    files: ["src/dev/wildfiresScenario.json"],
+    origins: ["https://gibs.earthdata.nasa.gov"],
+  },
+  {
     id: "storms",
     group: "live",
     title: "Tropical storms",

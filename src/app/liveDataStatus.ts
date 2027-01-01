@@ -48,6 +48,8 @@ import {
   resolveTropicalStormStatus,
   type TropicalStormStatus,
 } from "../lifecycle/tropicalStormStatus";
+import { WILDFIRES_SOURCE_ID } from "../lifecycle/wildfireArchive";
+import { resolveWildfireStatus, type WildfireStatus } from "../lifecycle/wildfireStatus";
 import { TROPICAL_STORMS_SOURCE_ID } from "../lifecycle/tropicalStormArchive";
 import { resolveVolcanoStatus, type VolcanoStatus } from "../lifecycle/volcanoStatus";
 import type { TimeContext } from "../layers/types";
@@ -67,6 +69,8 @@ export type LiveDataStatus = {
   volcanoes: VolcanoStatus | null;
   /** Likewise. */
   tropicalStorms: TropicalStormStatus | null;
+  /** Likewise. */
+  wildfires: WildfireStatus | null;
   /** For the layers read from an archive because another time is shown. */
   archive: ArchiveStatuses;
 };
@@ -81,6 +85,7 @@ export const NO_LIVE_DATA_STATUS: LiveDataStatus = {
   precipitation: null,
   volcanoes: null,
   tropicalStorms: null,
+  wildfires: null,
   archive: NO_ARCHIVE_STATUSES,
 };
 
@@ -172,6 +177,13 @@ export function resolveLiveDataStatus(
         time.now,
       )
     : null;
+  const wildfires = isSceneLayerEnabled(scene, "wildfires")
+    ? resolveWildfireStatus(
+        data?.getPreparedWildfires?.() ?? null,
+        archiveStatus(WILDFIRES_SOURCE_ID),
+        time.now,
+      )
+    : null;
   const tropicalStorms = isSceneLayerEnabled(scene, "tropicalStorms")
     ? resolveTropicalStormStatus(
         data?.getPreparedStorms?.() ?? null,
@@ -197,6 +209,7 @@ export function resolveLiveDataStatus(
     precipitation,
     volcanoes,
     tropicalStorms,
+    wildfires,
     archive,
   };
 }
@@ -216,6 +229,7 @@ export function sameLiveDataStatus(a: LiveDataStatus, b: LiveDataStatus): boolea
       "formingCount",
       "runsFromMs",
     ]) &&
+    sameFields(a.wildfires, b.wildfires, ["hint"]) &&
     sameFields(a.archive, b.archive, ["iss", "earthquakes", "clouds"]) &&
     sameFields(a.earthquakeProvenance, b.earthquakeProvenance, [
       "origin",

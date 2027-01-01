@@ -13,6 +13,7 @@
 
 import type { StormRuns } from "../core/stormRuns";
 import type { TropicalStormsView } from "../lifecycle/tropicalStormArchive";
+import type { WildfiresView } from "../lifecycle/wildfireArchive";
 import type { LibrationConfigV2 } from "../config/v2/librationConfig";
 import type { AircraftSnapshot } from "../core/liveAircraft";
 import type { WatchedFlight } from "../core/watchedFlight";
@@ -81,6 +82,7 @@ let preparedPointFeaturesOverride: PreparedPointFeaturesView | null = null;
 let preparedEquirectOverride: PreparedEquirectRasterView | null = null;
 let preparedScalarGridOverride: PreparedScalarGridView | null = null;
 let storms: VisualScenarioStorms | null = null;
+let wildfires: WildfiresView | null = null;
 let watchedFlight: WatchedFlight | null = null;
 let aircraft: AircraftSnapshot | null = null;
 let cloudsSectorDebugTint: DevCloudsSectorDebugTintFn | null = null;
@@ -244,6 +246,20 @@ export function attachVisualScenarioPreparedScalarGrid(
     getPreparedScalarGrid: (sourceId) =>
       sourceId === override.sourceId ? override : attachment.getPreparedScalarGrid(sourceId),
   };
+}
+
+export function setVisualScenarioWildfires(recorded: WildfiresView | null): void {
+  wildfires = recorded;
+}
+
+/** DEV hatch: the recorded fires of a visual scenario. Does nothing in production. */
+export function attachVisualScenarioWildfires(
+  attachment: DynamicDataLifecycleAttachment,
+): DynamicDataLifecycleAttachment {
+  const recorded = wildfires;
+  return recorded === null
+    ? attachment
+    : { ...attachment, getPreparedWildfires: () => recorded };
 }
 
 /** DEV hatch: the recorded storms of a visual scenario. Does nothing in production. */

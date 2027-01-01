@@ -13,6 +13,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { VolcanicEruption } from "./volcanicEruptions";
+import type { Fire } from "./wildfires";
 import { aircraftRow, snapshotOf } from "./liveAircraft.testSupport";
 import { describeMapPoint, mapPointAtScenePoint, scenePointOfMapPoint } from "./mapPoint";
 import { IDENTITY_SCENE_CAMERA } from "./sceneCamera";
@@ -208,5 +209,19 @@ describe("a volcano at the clicked place", () => {
     const text = clickAt(20, 38);
     expect(text.volcano).toBeNull();
     expect(text.pin.lonDeg).toBe(20);
+  });
+});
+
+describe("a fire at the clicked place", () => {
+  const fire: Fire = { lonDeg: 15.2, latDeg: 38, powerMw: 640, seenMs: Date.UTC(2026, 9, 25, 9, 5) };
+
+  it("is described, but the pin stays where the click was, as a fire does not last", () => {
+    const click = { lonDeg: 15, latDeg: 38, decimals: 1, withinDeg: 0.5 };
+    const text = describeMapPoint(click, 0, false, null, [], [], null, null, fire);
+    expect(text.fire).toEqual({
+      name: "Fire or other heat, 640 MW",
+      seen: "Seen 25 Oct, 09:05 UTC",
+    });
+    expect(text.pin).toMatchObject({ lonDeg: 15, latDeg: 38 });
   });
 });

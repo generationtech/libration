@@ -46,6 +46,7 @@ import type { Layer } from "./types";
 import { createLiveAircraftLayer } from "./liveAircraftLayer";
 import { createLiveFlightLayer } from "./liveFlightLayer";
 import { createTropicalStormsLayer } from "./tropicalStormsLayer";
+import { createWildfiresLayer } from "./wildfiresLayer";
 import { createVolcanoesLayer } from "./volcanoesLayer";
 
 type CityPinsArgs = Parameters<typeof createCityPinsLayer>;
@@ -75,6 +76,7 @@ const SCENE_LAYER_CREATORS = {
   aurora: createAuroraLayer,
   volcanoes: createVolcanoesLayer,
   tropicalStorms: createTropicalStormsLayer,
+  wildfires: createWildfiresLayer,
   liveAircraft: createLiveAircraftLayer,
   liveFlight: createLiveFlightLayer,
   dynamicTracks: createDynamicTracksOverlayLayer,

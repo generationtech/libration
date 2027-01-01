@@ -1,10 +1,10 @@
-# Clouds, rain and snow, aurora, volcanoes, tropical storms, earthquakes, and ISS
+# Clouds, rain and snow, aurora, volcanoes, tropical storms, wildfires, earthquakes, and ISS
 
 Feature checklist for [visual verification](../VISUAL_VERIFICATION.md). Scenario ids are defined in [`scenarios.md`](scenarios.md); `http://localhost:1420/?scenario=<id>` below is `./dev shot <id>` in the harness.
 
 ## Ordinary-mode live dynamic layers
 
-DEV `?scenario=` fixtures force Clouds, Rain and snow, Aurora, Volcanoes, Tropical storms, Earthquakes, ISS orbital track, and cloud participation **off**, except the named presentation scenarios that turn their own overlay on (`clouds`, `precipitation`, `aurora`, `volcanoes`, `tropical-storms`, `earthquake-presentation`, `iss-presentation`). That isolation is intentional and applies only when a scenario is applied.
+DEV `?scenario=` fixtures force Clouds, Rain and snow, Aurora, Volcanoes, Tropical storms, Wildfires, Earthquakes, ISS orbital track, and cloud participation **off**, except the named presentation scenarios that turn their own overlay on (`clouds`, `precipitation`, `aurora`, `volcanoes`, `tropical-storms`, `wildfires`, `earthquake-presentation`, `iss-presentation`). That isolation is intentional and applies only when a scenario is applied.
 
 To verify those overlays live, use **ordinary non-scenario** current-time mode with the network enabled (`./dev shot --online`, no scenario, enabling the overlay through `--do` steps or a `visual-run --online` script). Enable one Show or hide checkbox at a time, wait for acquisition, then confirm a visible map change without toggling unrelated controls. Classify each source as live-provider success, stale live, or unavailable. Production must never look live when the data is a fixture. Clouds status must use an observation-age range (for example `Clouds · observations 5–17 min old`), not “live · now”. Disable must remove the presentation; re-enable must show it again.
 
@@ -70,10 +70,22 @@ Scenario `volcanoes` has a recorded list. Live, in ordinary current time with th
 
 1. Config → Layers → Show or hide → Volcanoes. Within a few seconds: "N volcanoes listed as erupting at the time shown, by NASA. Days and places are approximate, and the list is not complete.", N around 35, and that many cones.
 2. Click Etna or another cone. The card begins with "Etna, listed as erupting since …", clear of the close button, and Add pin names the pin after the volcano.
-3. Layers → Earthquakes and volcanoes has the color, the names, and the same status.
+3. Layers → Earthquakes, volcanoes, fires has the color, the names, and the same status.
 4. 1980-05-18: Mount St. Helens. 2010-04-15: Eyjafjallajökull. The first past time loads the whole list, once; playback at 1 week/s from there asks for nothing more.
 5. 1970 and 2030 show none and say why.
 6. Turn it off: no more requests to `eonet.gsfc.nasa.gov`.
+
+## Wildfires
+
+Scenario `wildfires` has a recorded day. Live, in ordinary current time with the network on:
+
+1. Config → Layers → Show or hide → Wildfires. Within a few seconds fires appear, most of them in the tropics, and the status says what they are and that they are not for safety decisions.
+2. Zoom in on a dense region: more fires appear, and those that were there stay and keep their strength. Drag the map: nothing flickers. Names and pins stay above the fires.
+3. Click a fire: "Fire or other heat, N MW", when it was seen, then the place.
+4. 2005-08-28: fires from MODIS, fewer. 2024-03-22: fires although NOAA-20 has none for that day. 2001-01-01: none, "Fires are known from July 2002 on."
+5. At 1 h/s and 6 h/s fires keep coming without a blank; at 1 day/s there are none, and the status says why.
+6. Layers → Earthquakes, volcanoes, fires: Strong fires only leaves the larger ones; the color changes all.
+7. Turn it off: no more requests for `Thermal_Anomalies`.
 
 ## Tropical storms
 

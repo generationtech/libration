@@ -814,7 +814,7 @@ describe("LayersTab topic navigation", () => {
     selectLayersTopic("earthquakes");
     expect(screen.getByTestId("layers-topic-earthquakes")).toBeInTheDocument();
     expect(
-      screen.getByText(/Earthquakes of the past day, and the volcanoes that are erupting\./),
+      screen.getByText(/Earthquakes of the past day, the volcanoes that are erupting, and fires seen from space\./),
     ).toBeInTheDocument();
     expect(screen.getByLabelText("Minimum magnitude")).toHaveValue("2.5");
     expect(screen.getByLabelText("Maximum age")).toHaveValue("24h");
