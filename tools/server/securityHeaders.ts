@@ -20,7 +20,9 @@ export const LIVE_DATA_ORIGINS: readonly string[] = [
   "https://eonet.gsfc.nasa.gov",
   "https://gibs.earthdata.nasa.gov",
   "https://services.swpc.noaa.gov",
+  "https://storage.googleapis.com",
   "https://view.eumetsat.int",
+  "https://www.gdacs.org",
 ];
 
 const LIVE = LIVE_DATA_ORIGINS.join(" ");

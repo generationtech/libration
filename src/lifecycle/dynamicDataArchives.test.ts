@@ -189,6 +189,38 @@ describe("live data and the archive", () => {
     host.dispose();
   });
 
+  it("reads storms and their possible paths only while they are on", async () => {
+    const urls: string[] = [];
+    const host = createDynamicDataLifecycleHost({
+      stormsFetchFn: (url) => {
+        urls.push(new URL(url).host);
+        return Promise.resolve(Response.json({ features: [], items: [] }));
+      },
+    });
+    const arm = (tropicalStorms: boolean) =>
+      armDynamicLifecycleConsumers(host, {
+        cloudsIrOverlay: false,
+        cloudParticipationOn: false,
+        earthquakes: false,
+        orbitalTracks: false,
+        tropicalStorms,
+        productTimeLiveEnough: true,
+        followedTime: () => ({ utcMs: NOW, speed: 1 }),
+      });
+    const storms = () =>
+      host.attachForProductInstant(NOW, { wallClockUtcMs: Date.now() }).getPreparedStorms?.()?.storms;
+    arm(false);
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(urls).toEqual([]);
+    arm(true);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(new Set(urls)).toEqual(new Set(["www.gdacs.org", "storage.googleapis.com"]));
+    expect(storms()).toEqual([]);
+    arm(false);
+    expect(storms()).toBeUndefined();
+    host.dispose();
+  });
+
   it("asks for nothing while the layer is off", async () => {
     const { host, urls, arm, at } = setup();
     at(NOW - 5 * 24 * HOUR);

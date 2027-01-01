@@ -45,6 +45,7 @@ import { createSubsolarMarkerLayer } from "./subsolarMarkerLayer";
 import type { Layer } from "./types";
 import { createLiveAircraftLayer } from "./liveAircraftLayer";
 import { createLiveFlightLayer } from "./liveFlightLayer";
+import { createTropicalStormsLayer } from "./tropicalStormsLayer";
 import { createVolcanoesLayer } from "./volcanoesLayer";
 
 type CityPinsArgs = Parameters<typeof createCityPinsLayer>;
@@ -73,6 +74,7 @@ const SCENE_LAYER_CREATORS = {
   dynamicPointFeatures: createDynamicPointFeaturesOverlayLayer,
   aurora: createAuroraLayer,
   volcanoes: createVolcanoesLayer,
+  tropicalStorms: createTropicalStormsLayer,
   liveAircraft: createLiveAircraftLayer,
   liveFlight: createLiveFlightLayer,
   dynamicTracks: createDynamicTracksOverlayLayer,

@@ -79,6 +79,8 @@ import { earthquakeArchiveSource } from "./earthquakeArchive";
 import { cloudsArchiveSource } from "./cloudsArchive";
 import { issArchiveSource } from "./issArchive";
 import { precipitationArchiveSource } from "./precipitationArchive";
+import { STORM_RUNS_SOURCE_ID, stormRunArchiveSource } from "./stormRunArchive";
+import { TROPICAL_STORMS_SOURCE_ID, tropicalStormArchiveSource } from "./tropicalStormArchive";
 import { volcanoArchiveSource } from "./volcanoArchive";
 import {
   createProductTimeArchive,
@@ -95,6 +97,8 @@ const AURORA_SNAPSHOT_RETENTION = 8;
 const ALWAYS_FROM_ARCHIVE: ReadonlySet<DynamicSourceId> = new Set([
   PRECIPITATION_SOURCE_ID,
   VOLCANOES_SOURCE_ID,
+  TROPICAL_STORMS_SOURCE_ID,
+  STORM_RUNS_SOURCE_ID,
 ]);
 
 /** The live feed holds a day of earthquakes. */
@@ -157,9 +161,19 @@ export function createDynamicDataLifecycleHost(
     volcanoArchiveSource({ nowMs: deps.nowMs, fetchFn: deps.volcanoesFetchFn }),
     deps,
   );
+  const stormArchive = createProductTimeArchive(
+    tropicalStormArchiveSource({ nowMs: deps.nowMs, fetchFn: deps.stormsFetchFn }),
+    deps,
+  );
+  const stormRunArchive = createProductTimeArchive(
+    stormRunArchiveSource({ fetchFn: deps.stormsFetchFn }),
+    deps,
+  );
   const archives = new Map<DynamicSourceId, ProductTimeArchive<unknown>>([
     [PRECIPITATION_SOURCE_ID, precipitationArchive],
     [VOLCANOES_SOURCE_ID, volcanoArchive],
+    [TROPICAL_STORMS_SOURCE_ID, stormArchive],
+    [STORM_RUNS_SOURCE_ID, stormRunArchive],
     [USGS_EARTHQUAKES_SOURCE_ID, earthquakeArchive],
     [ISS_ORBITAL_TRACK_SOURCE_ID, issArchive],
     [GLOBAL_CLOUDS_IR_SOURCE_ID, cloudsArchive],
@@ -333,6 +347,16 @@ export function createDynamicDataLifecycleHost(
           return fromArchive(issArchive, true, live);
         }
         return allowPreparedView(sourceId) ? live() : null;
+      },
+      getPreparedStorms() {
+        return archiveInUse(TROPICAL_STORMS_SOURCE_ID) === null
+          ? null
+          : stormArchive.viewAt(instant, wallClockUtcMs ?? instant);
+      },
+      getPreparedStormRuns() {
+        return archiveInUse(STORM_RUNS_SOURCE_ID) === null
+          ? null
+          : stormRunArchive.viewAt(instant, wallClockUtcMs ?? instant);
       },
       getPreparedScalarGrid(sourceId) {
         return allowPreparedView(sourceId)
@@ -664,6 +688,7 @@ export function armDynamicLifecycleConsumers(
         ...(liveEnough ? [] : past),
         ...(flags.precipitation ? [PRECIPITATION_SOURCE_ID] : []),
         ...(flags.volcanoes ? [VOLCANOES_SOURCE_ID] : []),
+        ...(flags.tropicalStorms ? [TROPICAL_STORMS_SOURCE_ID, STORM_RUNS_SOURCE_ID] : []),
       ],
       followedTime,
     );

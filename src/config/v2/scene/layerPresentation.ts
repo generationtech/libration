@@ -77,6 +77,10 @@ import {
   normalizeOppositesPresentation,
 } from "../../../core/oppositesPresentation";
 import {
+  normalizeTropicalStormsPresentation,
+  type TropicalStormsPresentation,
+} from "../../../core/tropicalStormsPresentation";
+import {
   type VolcanoesPresentation,
   normalizeVolcanoesPresentation,
 } from "../../../core/volcanoesPresentation";
@@ -545,6 +549,23 @@ export function applyVolcanoesPresentationToScene(
     ...patch,
   });
   return mergeLayerParameters(scene, "volcanoes", "dynamicPointFeatures", { ...next });
+}
+
+export function tropicalStormsPresentationFromScene(
+  scene: SceneConfig,
+): TropicalStormsPresentation {
+  return normalizeTropicalStormsPresentation(layerParameters(scene, "tropicalStorms", "derived"));
+}
+
+export function applyTropicalStormsPresentationToScene(
+  scene: SceneConfig,
+  patch: { [K in keyof TropicalStormsPresentation]?: unknown },
+): SceneConfig {
+  const next = normalizeTropicalStormsPresentation({
+    ...tropicalStormsPresentationFromScene(scene),
+    ...patch,
+  });
+  return mergeLayerParameters(scene, "tropicalStorms", "derived", { ...next });
 }
 
 export function oppositesPresentationFromScene(scene: SceneConfig): OppositesPresentation {

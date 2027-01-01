@@ -25,11 +25,13 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-157](work/LIB-157-all-aircraft.md) — Every aircraft in the world, with the user's own OpenSky account: entered under Extras, drawn as shapes that move on, and named by a click.
+[LIB-158](work/LIB-158-tropical-storms.md) — Tropical storms: every storm with its path, official forecast, the 51 possible paths of a forecast model, and how likely each place is to be near one, now and back to 2013, off by default.
 
-Previous: [LIB-156](work/LIB-156-extras-folder.md) — The full original look for whoever runs a copy: original fonts in a private extras folder are used in every browser, and ./dev extras says what is missing.
+Previous: [LIB-157](work/LIB-157-all-aircraft.md) — Every aircraft in the world, with the user's own OpenSky account: entered under Extras, drawn as shapes that move on, and named by a click.
 
-Before that: [LIB-155](work/LIB-155-licence-certainty.md) — Licence certainty: one checked register, replacements for what we may not pass on, credits and licence texts in the app, and Extras for what people add themselves.
+Before that: [LIB-156](work/LIB-156-extras-folder.md) — The full original look for whoever runs a copy: original fonts in a private extras folder are used in every browser, and ./dev extras says what is missing.
+
+Then: [LIB-155](work/LIB-155-licence-certainty.md) — Licence certainty: one checked register, replacements for what we may not pass on, credits and licence texts in the app, and Extras for what people add themselves.
 
 Then: [LIB-154](work/LIB-154-public-server.md) — A server fit for the public: keys stay in each visitor’s browser, limits per visitor, a production server and its container image, and a hosting guide.
 
@@ -42,8 +44,6 @@ Then: [LIB-151](work/LIB-151-rain-and-snow.md) — rain and snow: NASA half-hour
 Then: [LIB-150](work/LIB-150-aurora-forecast.md) — aurora forecast: a glow on the night side from the live NOAA forecast, off by default
 
 Then: [LIB-149](work/LIB-149-flight-routes.md) — flight routes of 2019 between up to 180 airports, from GAIA (CC BY 4.0)
-
-Then: [LIB-148](work/LIB-148-shipping-lanes.md) — shipping lanes: shortest ways by sea between 42 ports, computed from public-domain coasts
 
 ## Blockers
 

@@ -73,6 +73,7 @@ import { normalizeOceanCurrentsPresentation } from "../../../core/oceanCurrentsP
 import { normalizeCityLabelsPresentation } from "../../../core/cityLabelsPresentation";
 import { normalizeRoutesPresentation } from "../../../core/routesPresentation";
 import { normalizeOppositesPresentation } from "../../../core/oppositesPresentation";
+import { normalizeTropicalStormsPresentation } from "../../../core/tropicalStormsPresentation";
 import { normalizeVolcanoesPresentation } from "../../../core/volcanoesPresentation";
 import { normalizeShippingLanesPresentation } from "../../../core/shippingLanesPresentation";
 import { normalizeFlightRoutesPresentation } from "../../../core/flightRoutesPresentation";
@@ -277,6 +278,19 @@ const VOLCANOES: SceneLayerInstance = {
     kind: "dynamicPointFeatures",
     sourceId: "nasa-eonet-volcanoes-v1",
     parameters: { ...normalizeVolcanoesPresentation(undefined) },
+  },
+};
+
+const TROPICAL_STORMS: SceneLayerInstance = {
+  id: "tropicalStorms",
+  family: "annotation",
+  type: "annotationPoints",
+  enabled: false,
+  order: 3.45,
+  source: {
+    kind: "derived",
+    product: "tropicalStorms",
+    parameters: { ...normalizeTropicalStormsPresentation(undefined) },
   },
 };
 
@@ -613,6 +627,7 @@ const DEFAULT_STACK: readonly SceneLayerInstance[] = [
   LUNAR_ECLIPSE_ROW,
   CITY,
   VOLCANOES,
+  TROPICAL_STORMS,
   LIVE_AIRCRAFT,
   LIVE_FLIGHT,
   EARTHQUAKES,

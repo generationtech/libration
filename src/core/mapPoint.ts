@@ -28,6 +28,7 @@ import { describeNearPlace, nearestPlace } from "./nearestPlace";
 import type { SceneReferenceFrame } from "./sceneReferenceFrame";
 import { subsolarPoint } from "./subsolarPoint";
 import { formatWallClockInTimeZone } from "./timeFormat";
+import type { StormText } from "./tropicalStorms";
 import { timeZonesAt, type TimeZoneGrid } from "./timeZoneGrid";
 import { formatUtcOffset, knownUtcOffsetHours } from "./timeZoneOffset";
 import { describeEruption, eruptionNear, type VolcanicEruption } from "./volcanicEruptions";
@@ -64,6 +65,8 @@ export type MapPointText = {
   readonly city: string | null;
   /** The aircraft drawn there. */
   readonly aircraft: AircraftText | null;
+  /** The storm drawn there, or one that may form there. */
+  readonly storm: StormText | null;
   /** The volcano drawn there, and since when it is known to erupt. */
   readonly volcano: string | null;
   readonly pin: MapPointPin;
@@ -118,6 +121,7 @@ export function describeMapPoint(
   /** Those drawn on the map. */
   eruptions: readonly VolcanicEruption[] = [],
   aircraft: LiveAircraft | null = null,
+  storm: StormText | null = null,
 ): MapPointText {
   const angle = (deg: number, positive: string, negative: string): string => {
     const size = Math.abs(deg).toFixed(point.decimals);
@@ -132,6 +136,7 @@ export function describeMapPoint(
     position,
     city: near && describeNearPlace(near, point),
     aircraft: aircraft && describeAircraft(aircraft),
+    storm,
     volcano: eruption && describeEruption(eruption),
     pin: { label: there?.name ?? position, lonDeg, latDeg },
     solarTime: formatWallClockInTimeZone(solarClockMs(point.lonDeg, utcMs), "UTC", hour12, {

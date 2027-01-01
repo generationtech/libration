@@ -43,6 +43,10 @@ import {
   precipitationStatusCopy,
   type PrecipitationStatus,
 } from "../../../lifecycle/precipitationStatus";
+import {
+  tropicalStormStatusCopy,
+  type TropicalStormStatus,
+} from "../../../lifecycle/tropicalStormStatus";
 import { volcanoStatusCopy, type VolcanoStatus } from "../../../lifecycle/volcanoStatus";
 import { ConfigCheckboxRow } from "../ConfigFieldRows";
 import type { EditScene } from "../sceneEdit";
@@ -77,7 +81,7 @@ const LAYER_GROUPS: readonly { title: string; keys: readonly SceneContentId[] }[
   { title: "Places and routes", keys: ["cityPins", "cityLabels", "routes", "opposites", "shippingLanes", "flightRoutes"] },
   { title: "Earth", keys: ["climateBands", "oceanCurrents", "tectonicPlates", "countryBorders"] },
   { title: "Time", keys: ["timeZones", "civilDates", "solarMeridians"] },
-  { title: "Live data", keys: ["globalCloudsIr", "precipitation", "aurora", "earthquakes", "volcanoes", "orbitalTracks", "liveFlight", "liveAircraft"] },
+  { title: "Live data", keys: ["globalCloudsIr", "precipitation", "tropicalStorms", "aurora", "earthquakes", "volcanoes", "orbitalTracks", "liveFlight", "liveAircraft"] },
 ];
 
 const LAYER_LABELS: Record<SceneContentId, string> = {
@@ -87,6 +91,7 @@ const LAYER_LABELS: Record<SceneContentId, string> = {
   staticEquirectOverlay: "Map image overlay",
   globalCloudsIr: "Clouds",
   precipitation: "Rain and snow",
+  tropicalStorms: "Tropical storms",
   aurora: "Aurora",
   earthquakes: "Earthquakes",
   volcanoes: "Volcanoes",
@@ -159,6 +164,8 @@ const LAYER_TITLES: Partial<Record<SceneContentId, string>> = {
     "Clouds from weather satellites. Neighboring areas can be from different times, and the poles are not covered. Its look is set under Weather.",
   precipitation:
     "Where it rains and snows, measured by satellites. The newest image is a few hours old. Its colors are explained under Weather.",
+  tropicalStorms:
+    "Hurricanes, typhoons, and cyclones: where they are, the way they came, and the ways they may go. Click one for its strength. Its look is set under Weather.",
   liveFlight:
     "The flight you looked up under Flights, and the way it came. Dashed where nobody received its signal.",
   liveAircraft:
@@ -184,6 +191,7 @@ export type LayerMastersTopicProps = {
   auroraStatus?: AuroraStatus | null;
   precipitationStatus?: PrecipitationStatus | null;
   volcanoStatus?: VolcanoStatus | null;
+  tropicalStormStatus?: TropicalStormStatus | null;
   aircraftStatus?: string | null;
 };
 
@@ -200,6 +208,7 @@ export function LayerMastersTopic({
   auroraStatus,
   precipitationStatus,
   volcanoStatus,
+  tropicalStormStatus,
   aircraftStatus,
 }: LayerMastersTopicProps): ReactElement {
   const pastLayers = ARCHIVED_LAYERS.filter((layer) => archiveStatuses[layer] !== null);
@@ -207,7 +216,8 @@ export function LayerMastersTopic({
     productTimeLiveEnough === false &&
     pastLayers.length === 0 &&
     !precipitationStatus &&
-    !volcanoStatus;
+    !volcanoStatus &&
+    !tropicalStormStatus;
   return (
     <>
       {LAYER_GROUPS.map(({ title, keys }) => (
@@ -276,6 +286,11 @@ export function LayerMastersTopic({
       {precipitationStatus ? (
         <p className="config-section__hint" data-testid="precipitation-status-hint">
           {precipitationStatusCopy(precipitationStatus)}
+        </p>
+      ) : null}
+      {tropicalStormStatus ? (
+        <p className="config-section__hint" data-testid="tropical-storm-status-hint">
+          {tropicalStormStatusCopy(tropicalStormStatus)}
         </p>
       ) : null}
       {volcanoStatus ? (

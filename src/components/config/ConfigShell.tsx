@@ -13,6 +13,7 @@
 
 import type { AuroraStatus } from "../../lifecycle/auroraStatus";
 import type { PrecipitationStatus } from "../../lifecycle/precipitationStatus";
+import type { TropicalStormStatus } from "../../lifecycle/tropicalStormStatus";
 import type { VolcanoStatus } from "../../lifecycle/volcanoStatus";
 import type { ArchiveStatuses } from "../../app/archiveStatus";
 import type { UserPresetsUi } from "../../app/useUserPresets";
@@ -95,6 +96,7 @@ export type ConfigShellProps = {
   auroraStatus?: AuroraStatus | null;
   precipitationStatus?: PrecipitationStatus | null;
   volcanoStatus?: VolcanoStatus | null;
+  tropicalStormStatus?: TropicalStormStatus | null;
   /** What can be said about all aircraft; null while they are off. */
   aircraftStatus?: string | null;
   archiveStatuses?: ArchiveStatuses;
@@ -136,6 +138,7 @@ function renderTab(
           auroraStatus={props.auroraStatus}
           precipitationStatus={props.precipitationStatus}
           volcanoStatus={props.volcanoStatus}
+          tropicalStormStatus={props.tropicalStormStatus}
           aircraftStatus={props.aircraftStatus}
           archiveStatuses={props.archiveStatuses}
         />

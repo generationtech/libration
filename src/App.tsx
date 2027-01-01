@@ -306,6 +306,7 @@ export default function App() {
       aurora: isSceneLayerEnabled(scene, "aurora"),
       precipitation: isSceneLayerEnabled(scene, "precipitation"),
       volcanoes: isSceneLayerEnabled(scene, "volcanoes"),
+      tropicalStorms: isSceneLayerEnabled(scene, "tropicalStorms"),
       productTimeLiveEnough: clock.liveEnough,
       // A scenario must look the same every time, so it never reads the archives.
       ...(scenario === null
@@ -884,6 +885,7 @@ export default function App() {
             auroraStatus={liveDataStatus.aurora}
             precipitationStatus={liveDataStatus.precipitation}
             volcanoStatus={liveDataStatus.volcanoes}
+            tropicalStormStatus={liveDataStatus.tropicalStorms}
             aircraftStatus={aircraftStatus}
             onAccountChange={() => aircraftWatch.forget()}
             archiveStatuses={liveDataStatus.archive}

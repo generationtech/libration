@@ -42,6 +42,7 @@ import {
   cityLabelsPresentationFromScene,
   routesPresentationFromScene,
   oppositesPresentationFromScene,
+  tropicalStormsPresentationFromScene,
   volcanoesPresentationFromScene,
   shippingLanesPresentationFromScene,
   flightRoutesPresentationFromScene,
@@ -221,6 +222,7 @@ const CREDIT_ROWS: readonly (readonly SceneContentId[])[] = [
   ["tectonicPlates"],
   ["oceanCurrents"],
   ["flightRoutes"],
+  ["tropicalStorms"],
   ["liveFlight"],
   ["liveAircraft"],
 ];
@@ -538,6 +540,17 @@ function resolveDerivedOverlaySpec(
           opacity,
           presentation: shippingLanesPresentationFromScene(config.scene),
           pinNames: drawnPinNames(config),
+        },
+      };
+    case "tropicalStorms":
+      return {
+        kind: "tropicalStorms",
+        input: {
+          zIndex,
+          opacity,
+          presentation: tropicalStormsPresentationFromScene(config.scene),
+          pinNames: drawnPinNames(config),
+          creditRow: creditRowOf(config.scene, "tropicalStorms"),
         },
       };
     case "flightRoutes": {

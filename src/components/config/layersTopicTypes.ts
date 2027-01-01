@@ -107,7 +107,7 @@ export function descriptionForLayersTopic(id: LayersTopicId): string {
     case "earthquakes":
       return "Earthquakes of the past day, and the volcanoes that are erupting.";
     case "weather":
-      return "Clouds, rain and snow from satellites, and the aurora forecast.";
+      return "Clouds, rain and snow from satellites, the aurora forecast, and tropical storms.";
     case "advanced":
       return "How overlays stay readable over bright and dark ground.";
     default: {

@@ -51,6 +51,7 @@
   margin: 0;
 }
 
+.map-point__storm,
 .map-point__volcano,
 .map-point__city,
 .map-point__position {
@@ -63,11 +64,21 @@
   text-wrap: balance;
 }
 
+.map-point__storm ~ .map-point__city,
+.map-point__storm ~ .map-point__position,
 .map-point__volcano + .map-point__city,
 .map-point__volcano ~ .map-point__position,
 .map-point__city ~ .map-point__position {
   color: var(--ivory-soft);
   font-weight: 400;
+}
+
+.map-point__storm-detail {
+  color: var(--ivory-soft);
+}
+
+.map-point__storm-detail + :not(.map-point__storm-detail) {
+  margin-top: 0.375rem;
 }
 
 .map-point__action {

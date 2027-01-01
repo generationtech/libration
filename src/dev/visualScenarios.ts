@@ -14,6 +14,7 @@
 import { AURORA_SCENARIO_UTC, buildAuroraScenarioView } from "./auroraScenario";
 import { LIVE_AIRCRAFT_SCENARIO_UTC, buildLiveAircraftScenario } from "./liveAircraftScenario";
 import { LIVE_FLIGHT_SCENARIO_UTC, buildLiveFlightScenario } from "./liveFlightScenario";
+import { TROPICAL_STORMS_SCENARIO_UTC, buildTropicalStormsScenario } from "./tropicalStormsScenario";
 import { VOLCANOES_SCENARIO_UTC, buildVolcanoesScenarioView } from "./volcanoesScenario";
 import {
   PRECIPITATION_SCENARIO_UTC,
@@ -59,6 +60,7 @@ import {
   setVisualScenarioExtraOverlayBuilder,
   setVisualScenarioPreparedEquirect,
   setVisualScenarioPreparedPointFeatures,
+  setVisualScenarioStorms,
   setVisualScenarioPreparedScalarGrid,
   setVisualScenarioAircraft,
   setVisualScenarioWatchedFlight,
@@ -115,6 +117,7 @@ export const VISUAL_SCENARIO_IDS = [
   "precipitation",
   "aurora",
   "volcanoes",
+  "tropical-storms",
   "live-flight",
   "live-aircraft",
   "live-aircraft-near",
@@ -169,6 +172,7 @@ export const VISUAL_SCENARIO_UTC = {
   precipitation: PRECIPITATION_SCENARIO_UTC,
   aurora: AURORA_SCENARIO_UTC,
   volcanoes: VOLCANOES_SCENARIO_UTC,
+  "tropical-storms": TROPICAL_STORMS_SCENARIO_UTC,
   "live-flight": LIVE_FLIGHT_SCENARIO_UTC,
   "live-aircraft": LIVE_AIRCRAFT_SCENARIO_UTC,
   "live-aircraft-near": LIVE_AIRCRAFT_SCENARIO_UTC,
@@ -341,6 +345,7 @@ function isolateFromLiveNetworkData(draft: LibrationConfigV2): void {
     precipitation: false,
     aurora: false,
     volcanoes: false,
+    tropicalStorms: false,
     earthquakes: false,
     orbitalTracks: false,
   });
@@ -748,6 +753,21 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
           grid: false,
           tectonicPlates: true,
           volcanoes: true,
+          cityPins: false,
+        });
+      }),
+  },
+  "tropical-storms": {
+    id: "tropical-storms",
+    startIsoUtc: VISUAL_SCENARIO_UTC["tropical-storms"],
+    purpose:
+      "Three storms of 8 October 2024, Milton at category 4 among them: the way they came, the official forecast, the 51 possible paths, and storms that may form.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC["tropical-storms"], (draft) => {
+        draft.scene = applyLayerEnablementToScene(draft.scene, {
+          solarShading: true,
+          grid: false,
+          tropicalStorms: true,
           cityPins: false,
         });
       }),
@@ -1493,6 +1513,11 @@ export function applyVisualScenarioFromLocation(search: string): VisualScenarioR
   );
   setVisualScenarioPreparedScalarGrid(
     session.kind === "applied" && session.id === "aurora" ? buildAuroraScenarioView() : null,
+  );
+  setVisualScenarioStorms(
+    session.kind === "applied" && session.id === "tropical-storms"
+      ? buildTropicalStormsScenario()
+      : null,
   );
   setVisualScenarioWatchedFlight(
     session.kind === "applied" && session.id === "live-flight" ? buildLiveFlightScenario() : null,

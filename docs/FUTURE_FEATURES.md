@@ -176,7 +176,7 @@ Do not settle the preference name, schema, or complete consequences now.
 
 1. **Aurora** (**shipped** 2026-12-30). It glows on the night side and moves with the Sun, so it suits a wall screen best.
 2. **Volcanoes** (**shipped** 2026-12-30), to go with the plate boundaries (**shipped**). They explain the earthquakes already on the map.
-3. **Rain and snow** (**shipped** 2026-12-30). It goes with the clouds. The [roadmap](ROADMAP.md) excludes other weather beyond clouds, so storms and wind each wait for the owner's word.
+3. **Rain and snow** (**shipped** 2026-12-30). It goes with the clouds. The [roadmap](ROADMAP.md) excludes other weather beyond clouds, so wind waits for the owner's word. Tropical storms **shipped** 2027-01-01.
 4. **Time lines:** time zone boundaries, the date line and civil date, noon and midnight. The owner chose this one to be built first; **shipped** 2026-12-30.
 
 ### Live layers
@@ -188,7 +188,7 @@ Sources were called on 2026-12-30. "Open" means it answered without a key and al
 | **Aurora forecast** | NOAA SWPC `services.swpc.noaa.gov/json/ovation_aurora_latest.json` | Open; [public domain](https://www.weather.gov/disclaimer). A 1° world grid, about 0.9 MB, forecast 30 to 90 minutes ahead. **Shipped** ([LIB-150](work/LIB-150-aurora-forecast.md)). Past auroras are not covered: the feed keeps none, and they would need a model run on the past Kp index |
 | **Rain and snow** | NASA GIBS WMS, `IMERG_Precipitation_Rate_30min` | Open. Half-hourly since 1998; the newest is 5 to 8 hours old. Sparse near the poles. **Shipped** ([LIB-151](work/LIB-151-rain-and-snow.md)) |
 | **Volcanoes** | [NASA EONET](https://eonet.gsfc.nasa.gov/what-is-eonet) v3, `category=volcanoes` | Open; 36 erupting now, about 1180 eruptions since 1980. NASA offers it for general information, with approximate days and positions. **Shipped** ([LIB-152](work/LIB-152-volcanoes.md)). USGS lists only US volcanoes; the Smithsonian service sends no browser access header, and its terms could not be read |
-| **Tropical storms** | GDACS; NHC; IBTrACS for the past | Checked 2027-01-01; waits for the owner's word. Free, every ocean, with forecasts. See [Tropical storms](#tropical-storms) |
+| **Tropical storms** | GDACS; ECMWF ensemble tracks | Open; every ocean. **Shipped** ([LIB-158](work/LIB-158-tropical-storms.md)). The past before 2013 is open: [Tropical storms](#tropical-storms) |
 | **Wildfires** | GIBS `VIIRS_NOAA20_Thermal_Anomalies_375m_All`; EONET | Open, daily. Very dense; needs thinning. EONET mixes in planned burns |
 | **More spacecraft** | [CelesTrak](https://celestrak.org/usage-policy.php) `gp.php?GROUP=stations` | Open. Same data as the ISS layer; fetch once per two-hour update. China's Tiangong first |
 | **Rain radar** | [RainViewer](https://www.rainviewer.com/api.html) | Open, but personal and educational use only, which limits a public release. Patchy coverage |
@@ -254,17 +254,13 @@ Checked on 2027-01-01. The owner put this in the backlog the same day; it is not
 
 ### Tropical storms
 
-Checked on 2027-01-01, when no storm was active anywhere by NHC, JTWC, EONET, and GDACS. Not approved to build: the [roadmap](ROADMAP.md) excludes weather beyond clouds. So the live feeds were read with storms that have ended.
+**Shipped** 2027-01-01 ([LIB-158](work/LIB-158-tropical-storms.md), [ADR 0061](decisions/0061-storms-from-two-sources-and-a-plume-from-the-runs.md)): every storm with its path, official forecast, the 51 possible paths of ECMWF's ensemble, and their likelihood, now and back to 2013 (possible paths to August 2023).
 
-- **GDACS** (UN and European Commission): every ocean, no account, answers browsers. Its list of events gives the storms, `polygons/getgeometry` the shape of each. Read for Bertrand, December 2026: the track so far, forecast positions, the cone of uncertainty, and wind areas in three strengths, some 470 KB a bulletin. It takes them from JTWC, NOAA, and the regional centres. Its [terms](https://www.gdacs.org/documents/2025/GDACS_Terms_of_use_Mar_25.pdf) name no licence and neither allow nor forbid showing the data; its quick-start calls the data free. Automatic, not for decisions. Since its terms are unclear, using it needs the owner's word.
-- **NHC:** public domain. The official source for the Atlantic and the eastern and central Pacific, with cone, warnings, and areas that may form a storm. `CurrentStorms.json` needs the relay; the NOAA map service answers browsers. No other oceans.
-- **JTWC:** the western Pacific, Indian Ocean, and south. Its RSS feed answers, but its site refuses automated reading. GDACS and EONET carry its tracks.
-- **NASA EONET `severeStorms`:** answers browsers; 97 storms in 2026, with positions, times, and wind, no forecasts. Good for the recent past, in the way volcanoes work.
-- **IBTrACS:** the record of all known storms, NOAA, three updates a week, answers browsers. 12 MB for three years, 146 MB since 1980, 333 MB in all. Open, with citation; commercial use follows WMO Resolution 40. Its terms need care before a cut of it goes in the repository.
-- **Esri Active Hurricanes:** the same NHC and JTWC data, but under Esri's own licence agreement. Not needed.
-- **Quiet times:** the world had no storm of 34 knots or more a third of the time from 1990 to 2025 (IBTrACS, every 6 hours): 60% in May, 36% in January, 6% in September. So an empty layer must say that there are none now, and when it last looked.
-- **Areas being watched** fill some of those gaps: the two JTWC outlooks as text (`tgftp.nws.noaa.gov/data/raw/ab/`, `abpw10.pgtw..txt` and `abio10.pgtw..txt`), with position and chance of a storm within 24 hours, and NHC's outlook for its own oceans. On 2027-01-01 there was one, 99P, west of the Solomon Islands.
-- **Order, if approved:** live storms first: a turning symbol by strength, the track so far, the forecast, and the cone, each with the time of its bulletin, its source, and a line that it is no warning service. Then past storms on the time slider, from EONET or IBTrACS. Then a map of where storms have passed since 1980.
+- **Next, proposed as LIB-159:** storms since 1980 from IBTrACS, NOAA's record of all known storms. Its file since 1980 is 146 MB; the columns from U.S. agencies (`USA_LAT`, `USA_LON`, `USA_WIND`) cut down to about 1 MB, small enough to ship, so that any past season plays at any speed. The U.S. columns avoid the limits on commercial use that WMO Resolution 40 puts on the rest.
+- **After that, an idea:** a map of where storms have passed since 1980.
+- **Areas being watched** by JTWC and NHC (text, `tgftp.nws.noaa.gov/data/raw/ab/`) could stand beside the storms that the model forms. Needs the relay.
+- **Not needed:** NHC's own feeds (two oceans, relay); JTWC (refuses automated reading; GDACS carries its bulletins); NASA EONET `severeStorms` (no forecasts); Esri Active Hurricanes (its own licence agreement).
+- **Quiet times:** the world had no storm of 34 knots or more a third of the time from 1990 to 2025 (IBTrACS, every 6 hours): 60% in May, 36% in January, 6% in September. The layer says when there is none.
 
 ### Fixed overlays
 
@@ -363,7 +359,7 @@ ISS **current-position** (SGP4 at the product instant, not the future track tip)
 - API-key / proxy / desktop `fetchFn`
 - a fade between past cloud images during playback
 
-Weather beyond Clouds, and beyond rain and snow ([LIB-151](work/LIB-151-rain-and-snow.md)), remains unapproved. Future radar, lightning, wind analysis, and tropical/severe products inherit the same doctrine ([ADR 0023](decisions/0023-observational-composites-heterogeneous-observation-times.md)): most recent valid observation beats artificial timestamp synchronization; domains must not wait on one another; each keeps its own observation time and freshness. Do not implement them here. Do not start another IR Clouds corrective item from this list.
+Weather beyond Clouds, rain and snow ([LIB-151](work/LIB-151-rain-and-snow.md)), and tropical storms ([LIB-158](work/LIB-158-tropical-storms.md)), remains unapproved. Future radar, lightning, wind analysis, and severe-weather products inherit the same doctrine ([ADR 0023](decisions/0023-observational-composites-heterogeneous-observation-times.md)): most recent valid observation beats artificial timestamp synchronization; domains must not wait on one another; each keeps its own observation time and freshness. Do not implement them here. Do not start another IR Clouds corrective item from this list.
 
 - polar LEO gap-fill (the geostationary ring leaves polar holes; do not treat holes as clear sky)
 - Clouds overlap feathering in dual-coverage **q>0** interiors (not at coverage/no-data limbs, not at q=0 GEO skirts). [LIB-075](work/LIB-075-weather-5-3-1-ring-component-geometry-quality.md) refined ring-vs-q0 using component geometry. Remaining NATL East/MSG and Pacific West/Himawari handoffs are usable-quality crossovers; do not start a blend LIB automatically. Dual q>0 MSG∩Himawari over India remains empty after LIB-079; do not start q>0 blending as the next step.
@@ -377,7 +373,6 @@ Weather beyond Clouds, and beyond rain and snow ([LIB-151](work/LIB-151-rain-and
 - temperature forecast
 - wind fields (analysis valid-time remains independent of Clouds)
 - pressure systems
-- hurricane tracks / tropical cyclones (official advisory issuance times are independent; safety-critical provenance will be stricter)
 - lightning (likely a short recent-event window; do not couple freshness to Clouds)
 - severe weather watches/warnings
 - Weather Event Playback or lower-left weather alerts (do not reuse the astronomy event sequencer)

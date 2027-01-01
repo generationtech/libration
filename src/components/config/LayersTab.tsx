@@ -13,6 +13,7 @@
 
 import type { AuroraStatus } from "../../lifecycle/auroraStatus";
 import type { PrecipitationStatus } from "../../lifecycle/precipitationStatus";
+import type { TropicalStormStatus } from "../../lifecycle/tropicalStormStatus";
 import type { VolcanoStatus } from "../../lifecycle/volcanoStatus";
 import type { ArchiveStatuses } from "../../app/archiveStatus";
 import { useState, type ReactElement } from "react";
@@ -31,6 +32,7 @@ import { IssPresentationSection } from "./IssPresentationSection";
 import { LayersTopicSelector } from "./LayersTopicSelector";
 import { MilkyWaySection } from "./MilkyWaySection";
 import { PlanetaryObjectsSection } from "./PlanetaryObjectsSection";
+import { TropicalStormsSection } from "./TropicalStormsSection";
 import { VolcanoesSection } from "./VolcanoesSection";
 import { WeatherSection } from "./WeatherSection";
 import { AdvancedTopic } from "./layersTopics/AdvancedTopic";
@@ -77,6 +79,7 @@ export type LayersTabProps = {
   auroraStatus?: AuroraStatus | null;
   precipitationStatus?: PrecipitationStatus | null;
   volcanoStatus?: VolcanoStatus | null;
+  tropicalStormStatus?: TropicalStormStatus | null;
   aircraftStatus?: string | null;
   /** For the layers read from an archive because another time is shown. */
   archiveStatuses?: ArchiveStatuses;
@@ -124,6 +127,7 @@ function LayersTopicBody(props: LayersTabProps & { topic: LayersTopicId }): Reac
           auroraStatus={props.auroraStatus}
           precipitationStatus={props.precipitationStatus}
           volcanoStatus={props.volcanoStatus}
+          tropicalStormStatus={props.tropicalStormStatus}
           aircraftStatus={props.aircraftStatus}
         />
       );
@@ -173,16 +177,23 @@ function LayersTopicBody(props: LayersTabProps & { topic: LayersTopicId }): Reac
       );
     case "weather":
       return (
-        <WeatherSection
-          config={config}
-          updateConfig={updateConfig}
-          cloudsConfigStatusHint={props.cloudsConfigStatusHint}
-          cloudsProvenance={props.cloudsProvenance}
-          auroraStatus={props.auroraStatus}
-          precipitationStatus={props.precipitationStatus}
-          productTimeLiveEnough={productTimeLiveEnough}
-          archiveStatuses={props.archiveStatuses}
-        />
+        <>
+          <WeatherSection
+            config={config}
+            updateConfig={updateConfig}
+            cloudsConfigStatusHint={props.cloudsConfigStatusHint}
+            cloudsProvenance={props.cloudsProvenance}
+            auroraStatus={props.auroraStatus}
+            precipitationStatus={props.precipitationStatus}
+            productTimeLiveEnough={productTimeLiveEnough}
+            archiveStatuses={props.archiveStatuses}
+          />
+          <TropicalStormsSection
+            config={config}
+            updateConfig={updateConfig}
+            tropicalStormStatus={props.tropicalStormStatus}
+          />
+        </>
       );
     case "moonAndLibration":
       return (

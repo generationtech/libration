@@ -40,9 +40,12 @@ import type { EclipseFrame } from "../core/eclipse/solarEclipseTypes";
 import { FrameProfiler } from "../core/frameProfiler";
 import { computeOverlayReadabilityFrameFromTimeMs } from "../core/overlayReadabilityFrame";
 import { isLiveAircraftPayload } from "../layers/liveAircraftPayload";
+import { isTropicalStormsPayload } from "../layers/tropicalStormsPayload";
 import { isVolcanoesPayload } from "../layers/volcanoesPayload";
 import type { VolcanicEruption } from "../core/volcanicEruptions";
 import { aircraftNear, aircraftPlaceAt, type LiveAircraft } from "../core/liveAircraft";
+import { describeFormingStorm } from "../core/stormRuns";
+import { describeStorm, stormNear, type StormText } from "../core/tropicalStorms";
 import {
   describeMapPoint,
   type MapPoint,
@@ -59,6 +62,7 @@ import { REFERENCE_CITIES } from "../data/referenceCities";
 import {
   attachVisualScenarioPreparedEquirect,
   attachVisualScenarioPreparedPointFeatures,
+  attachVisualScenarioStorms,
   attachVisualScenarioPreparedScalarGrid,
   attachVisualScenarioPreparedTracks,
   getVisualScenarioExtraOverlayLayer,
@@ -372,11 +376,15 @@ function buildFrameTime(
     earthMaps,
     ...(flight ? { watchedFlight: flight } : {}),
     ...(snapshot ? { aircraftSnapshot: snapshot } : {}),
-    dynamicDataLifecycle: attachVisualScenarioPreparedEquirect(
-      attachVisualScenarioPreparedPointFeatures(
-        attachVisualScenarioPreparedTracks(
-          attachVisualScenarioPreparedScalarGrid(
-            lifecycleHostRef.current.attachForProductInstant(nowMs, { wallClockUtcMs: realNowMs }),
+    dynamicDataLifecycle: attachVisualScenarioStorms(
+      attachVisualScenarioPreparedEquirect(
+        attachVisualScenarioPreparedPointFeatures(
+          attachVisualScenarioPreparedTracks(
+            attachVisualScenarioPreparedScalarGrid(
+              lifecycleHostRef.current.attachForProductInstant(nowMs, {
+                wallClockUtcMs: realNowMs,
+              }),
+            ),
           ),
         ),
       ),
@@ -484,9 +492,32 @@ function reportClickedPlace(
       places,
       drawnEruptions(layers),
       aircraft,
+      drawnStormAt(layers, clickedPlace),
     ),
     at && { x: (scene.x + at.x) / canvasCssWidth, y: (scene.y + at.y) / canvasCssHeight },
   );
+}
+
+/** The mark of a storm reaches further than a click, by so many times. */
+const STORM_REACH = 5;
+
+function drawnStormAt(
+  layers: readonly RenderableLayerState[],
+  place: MapPoint,
+): StormText | null {
+  const withinDeg = place.withinDeg * STORM_REACH;
+  for (const { data } of layers) {
+    if (!isTropicalStormsPayload(data)) continue;
+    const drawn = stormNear(data.storms, place, withinDeg);
+    if (drawn) return describeStorm(drawn.storm, drawn.at);
+    const forming = stormNear(
+      data.forming.map((storm) => ({ storm, at: storm })),
+      place,
+      withinDeg,
+    );
+    if (forming) return describeFormingStorm(forming.storm);
+  }
+  return null;
 }
 
 function drawnEruptions(layers: readonly RenderableLayerState[]): readonly VolcanicEruption[] {

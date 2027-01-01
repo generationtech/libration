@@ -13,7 +13,11 @@
 
 /** What the Config panel says about the live overlays, derived from the frame's prepared data. */
 
-import { isSceneLayerEnabled, type SceneConfig } from "../config/v2/sceneConfig";
+import {
+  isSceneLayerEnabled,
+  tropicalStormsPresentationFromScene,
+  type SceneConfig,
+} from "../config/v2/sceneConfig";
 import {
   GLOBAL_CLOUDS_IR_SOURCE_ID,
   ISS_ORBITAL_TRACK_SOURCE_ID,
@@ -40,6 +44,11 @@ import {
   type PrecipitationStatus,
 } from "../lifecycle/precipitationStatus";
 import { VOLCANOES_SOURCE_ID } from "../lifecycle/dynamicPointFeaturesSourceCatalog";
+import {
+  resolveTropicalStormStatus,
+  type TropicalStormStatus,
+} from "../lifecycle/tropicalStormStatus";
+import { TROPICAL_STORMS_SOURCE_ID } from "../lifecycle/tropicalStormArchive";
 import { resolveVolcanoStatus, type VolcanoStatus } from "../lifecycle/volcanoStatus";
 import type { TimeContext } from "../layers/types";
 import { NO_ARCHIVE_STATUSES, type ArchiveStatuses } from "./archiveStatus";
@@ -56,6 +65,8 @@ export type LiveDataStatus = {
   precipitation: PrecipitationStatus | null;
   /** Likewise. */
   volcanoes: VolcanoStatus | null;
+  /** Likewise. */
+  tropicalStorms: TropicalStormStatus | null;
   /** For the layers read from an archive because another time is shown. */
   archive: ArchiveStatuses;
 };
@@ -69,6 +80,7 @@ export const NO_LIVE_DATA_STATUS: LiveDataStatus = {
   aurora: null,
   precipitation: null,
   volcanoes: null,
+  tropicalStorms: null,
   archive: NO_ARCHIVE_STATUSES,
 };
 
@@ -160,6 +172,15 @@ export function resolveLiveDataStatus(
         time.now,
       )
     : null;
+  const tropicalStorms = isSceneLayerEnabled(scene, "tropicalStorms")
+    ? resolveTropicalStormStatus(
+        data?.getPreparedStorms?.() ?? null,
+        data?.getPreparedStormRuns?.() ?? null,
+        archiveStatus(TROPICAL_STORMS_SOURCE_ID),
+        tropicalStormsPresentationFromScene(scene).forecastDays,
+        time.now,
+      )
+    : null;
   const archive: ArchiveStatuses = {
     iss: archiveStatus(ISS_ORBITAL_TRACK_SOURCE_ID),
     earthquakes: archiveStatus(USGS_EARTHQUAKES_SOURCE_ID),
@@ -175,6 +196,7 @@ export function resolveLiveDataStatus(
     aurora: liveEnough || aurora?.forecastTimeMs != null ? aurora : null,
     precipitation,
     volcanoes,
+    tropicalStorms,
     archive,
   };
 }
@@ -188,6 +210,12 @@ export function sameLiveDataStatus(a: LiveDataStatus, b: LiveDataStatus): boolea
     sameFields(a.aurora, b.aurora, ["hint", "forecastTimeMs"]) &&
     sameFields(a.precipitation, b.precipitation, ["hint", "imageTimeMs", "hoursBehind", "newest"]) &&
     sameFields(a.volcanoes, b.volcanoes, ["hint", "count"]) &&
+    sameFields(a.tropicalStorms, b.tropicalStorms, [
+      "hint",
+      "storms",
+      "formingCount",
+      "runsFromMs",
+    ]) &&
     sameFields(a.archive, b.archive, ["iss", "earthquakes", "clouds"]) &&
     sameFields(a.earthquakeProvenance, b.earthquakeProvenance, [
       "origin",

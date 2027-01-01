@@ -46,7 +46,7 @@ describe("the register of what others made", () => {
   });
 
   it("lists nothing that is gone", () => {
-    const files = [...FOLDERS, "src/dev"].flatMap(filesUnder);
+    const files = [...FOLDERS, "src/dev", "src/lifecycle"].flatMap(filesUnder);
     expect(listed.filter((name) => !files.some((file) => covers(name, file)))).toEqual([]);
   });
 

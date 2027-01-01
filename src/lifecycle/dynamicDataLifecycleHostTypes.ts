@@ -18,6 +18,8 @@
  * @see docs/specs/scene/dynamic-data-lifecycle-plan.md
  */
 
+import type { StormRuns } from "../core/stormRuns";
+import type { TropicalStormsView } from "./tropicalStormArchive";
 import type { ArchiveStatus, FollowedTime } from "./productTimeArchive";
 import type {
   DynamicAcquisitionController,
@@ -101,6 +103,9 @@ export type DynamicDataLifecycleAttachment = Readonly<{
   getPreparedTracks(sourceId: DynamicSourceId): PreparedTracksView | null;
   /** The grid nearest this instant, or null when there is none. Never fetches. */
   getPreparedScalarGrid(sourceId: DynamicSourceId): PreparedScalarGridView | null;
+  /** The tropical storms known at this instant, and the paths that forecasts give them. Never fetch. */
+  getPreparedStorms?(): TropicalStormsView | null;
+  getPreparedStormRuns?(): StormRuns | null;
   /** How a source's archive stands at this instant; null while a live feed is in use. */
   getArchiveStatus?(sourceId: DynamicSourceId): ArchiveStatus | null;
 }>;
@@ -212,6 +217,7 @@ export type DynamicLifecycleConsumerFlags = Readonly<{
   aurora?: boolean;
   precipitation?: boolean;
   volcanoes?: boolean;
+  tropicalStorms?: boolean;
   /**
    * When false, current-only consumers are not periodically acquired even if
    * the matching SceneConfig enable flag is on. Defaults to true when omitted.
@@ -219,7 +225,7 @@ export type DynamicLifecycleConsumerFlags = Readonly<{
   productTimeLiveEnough?: boolean;
   /**
    * Reads the shown time. When given, sources with an archive follow it while product time is
-   * not live-enough, and rain, snow, and volcanoes always. Without it nothing is loaded from an archive.
+   * not live-enough, and rain, snow, volcanoes, and storms always. Without it nothing is loaded from an archive.
    */
   followedTime?: () => FollowedTime;
 }>;
@@ -253,6 +259,8 @@ export type DynamicDataLifecycleHostDeps = Readonly<{
   precipitationFetchFn?: LiveHttpFetchFn;
   /** Likewise for volcanoes. */
   volcanoesFetchFn?: LiveHttpFetchFn;
+  /** Likewise for tropical storms and their forecasts. */
+  stormsFetchFn?: LiveHttpFetchFn;
   /**
    * DEV-only Clouds sector-footprint tint. Production omits this.
    */

@@ -11,6 +11,8 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
+import type { StormRuns } from "../core/stormRuns";
+import type { TropicalStormsView } from "../lifecycle/tropicalStormArchive";
 import type { LibrationConfigV2 } from "../config/v2/librationConfig";
 import type { AircraftSnapshot } from "../core/liveAircraft";
 import type { WatchedFlight } from "../core/watchedFlight";
@@ -67,12 +69,18 @@ export type VisualScenarioExtraOverlayBuilder = (input: {
   readonly viewportHeightPx: number;
 }) => RenderPlan;
 
+export type VisualScenarioStorms = {
+  readonly storms: TropicalStormsView;
+  readonly runs: StormRuns;
+};
+
 let runtime: VisualScenarioRuntime = INACTIVE_VISUAL_SCENARIO_RUNTIME;
 let extraOverlayBuilder: VisualScenarioExtraOverlayBuilder | null = null;
 let preparedTracksOverride: PreparedTracksView | null = null;
 let preparedPointFeaturesOverride: PreparedPointFeaturesView | null = null;
 let preparedEquirectOverride: PreparedEquirectRasterView | null = null;
 let preparedScalarGridOverride: PreparedScalarGridView | null = null;
+let storms: VisualScenarioStorms | null = null;
 let watchedFlight: WatchedFlight | null = null;
 let aircraft: AircraftSnapshot | null = null;
 let cloudsSectorDebugTint: DevCloudsSectorDebugTintFn | null = null;
@@ -111,6 +119,10 @@ export function setVisualScenarioPreparedEquirect(
 
 export function setVisualScenarioPreparedScalarGrid(view: PreparedScalarGridView | null): void {
   preparedScalarGridOverride = view;
+}
+
+export function setVisualScenarioStorms(recorded: VisualScenarioStorms | null): void {
+  storms = recorded;
 }
 
 /** The recorded flight that a visual scenario starts with. */
@@ -232,6 +244,20 @@ export function attachVisualScenarioPreparedScalarGrid(
     getPreparedScalarGrid: (sourceId) =>
       sourceId === override.sourceId ? override : attachment.getPreparedScalarGrid(sourceId),
   };
+}
+
+/** DEV hatch: the recorded storms of a visual scenario. Does nothing in production. */
+export function attachVisualScenarioStorms(
+  attachment: DynamicDataLifecycleAttachment,
+): DynamicDataLifecycleAttachment {
+  const recorded = storms;
+  return recorded === null
+    ? attachment
+    : {
+        ...attachment,
+        getPreparedStorms: () => recorded.storms,
+        getPreparedStormRuns: () => recorded.runs,
+      };
 }
 
 /**

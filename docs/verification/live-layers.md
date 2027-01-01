@@ -1,10 +1,10 @@
-# Clouds, rain and snow, aurora, volcanoes, earthquakes, and ISS
+# Clouds, rain and snow, aurora, volcanoes, tropical storms, earthquakes, and ISS
 
 Feature checklist for [visual verification](../VISUAL_VERIFICATION.md). Scenario ids are defined in [`scenarios.md`](scenarios.md); `http://localhost:1420/?scenario=<id>` below is `./dev shot <id>` in the harness.
 
 ## Ordinary-mode live dynamic layers
 
-DEV `?scenario=` fixtures force Clouds, Rain and snow, Aurora, Volcanoes, Earthquakes, ISS orbital track, and cloud participation **off**, except the named presentation scenarios that turn their own overlay on (`clouds`, `precipitation`, `aurora`, `volcanoes`, `earthquake-presentation`, `iss-presentation`). That isolation is intentional and applies only when a scenario is applied.
+DEV `?scenario=` fixtures force Clouds, Rain and snow, Aurora, Volcanoes, Tropical storms, Earthquakes, ISS orbital track, and cloud participation **off**, except the named presentation scenarios that turn their own overlay on (`clouds`, `precipitation`, `aurora`, `volcanoes`, `tropical-storms`, `earthquake-presentation`, `iss-presentation`). That isolation is intentional and applies only when a scenario is applied.
 
 To verify those overlays live, use **ordinary non-scenario** current-time mode with the network enabled (`./dev shot --online`, no scenario, enabling the overlay through `--do` steps or a `visual-run --online` script). Enable one Show or hide checkbox at a time, wait for acquisition, then confirm a visible map change without toggling unrelated controls. Classify each source as live-provider success, stale live, or unavailable. Production must never look live when the data is a fixture. Clouds status must use an observation-age range (for example `Clouds · observations 5–17 min old`), not “live · now”. Disable must remove the presentation; re-enable must show it again.
 
@@ -74,6 +74,17 @@ Scenario `volcanoes` has a recorded list. Live, in ordinary current time with th
 4. 1980-05-18: Mount St. Helens. 2010-04-15: Eyjafjallajökull. The first past time loads the whole list, once; playback at 1 week/s from there asks for nothing more.
 5. 1970 and 2030 show none and say why.
 6. Turn it off: no more requests to `eonet.gsfc.nasa.gov`.
+
+## Tropical storms
+
+Scenario `tropical-storms` has a recorded day. Live, in ordinary current time with the network on:
+
+1. Config → Layers → Show or hide → Tropical storms. Within about ten seconds the status names the storms, or says there is none, and how many may form, with the time of the forecast. A third of the time there is no storm.
+2. 2026-12-07 13:00 UTC: Bertrand, category 3, with its path, dashed forecast, possible paths in a violet glow, and a dotted line for what came after. Click it: name, category, wind, time of the bulletin, "Not a warning service".
+3. 2026-04-08: Maila, and Vaianu near 180°, whose paths and glow cross the line without a seam.
+4. 2013-11-07: Haiyan at category 5, without possible paths, which begin in August 2023. 2000-01-01: none, and the status says since when storms are listed.
+5. Layers → Weather → Tropical storms: each part turns off alone, and Look ahead shortens paths and glow.
+6. Turn it off: no more requests to `gdacs.org` or `storage.googleapis.com`.
 
 ## Live flight
 

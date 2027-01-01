@@ -70,6 +70,7 @@ const COMPOSITION_ELIGIBLE_DERIVED_PRODUCTS = new Set<string>([
   "opposites",
   "shippingLanes",
   "flightRoutes",
+  "tropicalStorms",
   "liveAircraft",
   "liveFlight",
   "timeZones",
