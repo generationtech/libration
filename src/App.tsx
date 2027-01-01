@@ -33,6 +33,7 @@ import {
   undoConfigChange,
 } from "./app/configHistory";
 import { followPresentationScale } from "./app/documentScale";
+import { AircraftWatch } from "./app/aircraftWatch";
 import { FlightWatch } from "./app/flightWatch";
 import { NO_LIVE_DATA_STATUS } from "./app/liveDataStatus";
 import { keepMapView } from "./app/keepMapView";
@@ -52,6 +53,8 @@ import type { ConfigTabId } from "./components/config/configTabs";
 import { SETTINGS_SEARCH_DOM_ID } from "./components/config/SettingsSearch";
 import { ALLOW_PHASE3_MUTATIONS } from "./components/config/phase3Flags";
 import { EventPanel } from "./components/events/EventPanel";
+import { aircraftStatusText } from "./components/flights/aircraftStatusText";
+import { flightClock } from "./components/flights/flightClock";
 import { FlightPanel } from "./components/flights/FlightPanel";
 import { Welcome } from "./components/welcome/Welcome";
 import { SkyPanel } from "./components/sky/SkyPanel";
@@ -74,6 +77,7 @@ import { EARTH_MAP_IDS, type MapPlace } from "./core/earthMap";
 import { skyEventPlayback } from "./core/skyEvents/skyEvents";
 import { flightTrackableMapObjectId } from "./core/trackableMapObject";
 import { isSameMapPointText, type MapPointText } from "./core/mapPoint";
+import type { FlightQuery } from "./core/flightNumber";
 import { isIdentitySceneCamera } from "./core/sceneCamera";
 import {
   isTrackingModeActive,
@@ -87,6 +91,7 @@ import {
 import {
   getDevCloudsSectorDebugTint,
   getVisualScenarioRuntime,
+  getVisualScenarioAircraft,
   getVisualScenarioWatchedFlight,
   INACTIVE_VISUAL_SCENARIO_RUNTIME,
 } from "./dev/visualScenarioRuntime";
@@ -178,6 +183,10 @@ export default function App() {
           : suitDevice(appConfigToV2(factoryAppConfig()), deviceHabits(), Date.now()),
       ),
       lifecycleHost: createDynamicDataLifecycleHost(devCloudsSectorDebugHostDeps()),
+      aircraftWatch: new AircraftWatch(
+        createRelayClient(),
+        scenario ? getVisualScenarioAircraft() : null,
+      ),
       flightWatch: new FlightWatch(
         createRelayClient(),
         scenario ? getVisualScenarioWatchedFlight() : null,
@@ -197,7 +206,8 @@ export default function App() {
         : {}),
     }),
   );
-  const { workingV2Ref, derivedAppConfigRef, registryRef, lifecycleHostRef, clock, view, flightWatch } = session;
+  const { workingV2Ref, derivedAppConfigRef, registryRef, lifecycleHostRef, clock, view, flightWatch, aircraftWatch } =
+    session;
 
   const [configViewTick, bumpConfigView] = useReducer((n: number) => n + 1, 0);
   const [isConfigOpen, setIsConfigOpen] = useState(false);
@@ -246,6 +256,13 @@ export default function App() {
   }, [isPlaceClicked, session, view]);
   const [places, setPlaces] = useState<readonly MapPlace[]>([]);
   const flightWatchState = useSyncExternalStore(flightWatch.subscribe, flightWatch.getState);
+  const aircraftWatchState = useSyncExternalStore(aircraftWatch.subscribe, aircraftWatch.getState);
+  const areAircraftOn = isSceneLayerEnabled(derivedAppConfigRef.current.scene, "liveAircraft");
+  useEffect(() => {
+    if (areAircraftOn) {
+      aircraftWatch.retry();
+    }
+  }, [aircraftWatch, areAircraftOn]);
   useEffect(() => {
     if (isFlightsOpen) {
       void loadEarthMap(session, "cityLabels").then(() =>
@@ -255,14 +272,19 @@ export default function App() {
   }, [isFlightsOpen, session]);
   // Without anyone looking at the present, nothing is asked of a provider.
   useEffect(() => {
-    const update = (): void => flightWatch.setActive(liveEnough && !document.hidden);
+    const update = (): void => {
+      const isLooking = liveEnough && !document.hidden;
+      flightWatch.setActive(isLooking);
+      aircraftWatch.setActive(isLooking && areAircraftOn);
+    };
     update();
     document.addEventListener("visibilitychange", update);
     return () => {
       document.removeEventListener("visibilitychange", update);
       flightWatch.setActive(false);
+      aircraftWatch.setActive(false);
     };
-  }, [flightWatch, liveEnough]);
+  }, [aircraftWatch, areAircraftOn, flightWatch, liveEnough]);
   const controlsRef = useRef<HTMLDivElement | null>(null);
   const [controlsHeightPx, setControlsHeightPx] = useState(0);
 
@@ -512,6 +534,9 @@ export default function App() {
   );
 
   const { displayTime, displayChromeLayout } = derivedAppConfigRef.current;
+  const aircraftStatus = areAircraftOn
+    ? aircraftStatusText(aircraftWatchState, eclipsePanelInstantMs, liveEnough, flightClock(displayTime))
+    : null;
   const isSkyShown = displayChromeLayout.skyPanelVisible === true;
   const toggleSky = (): void =>
     updateConfig((draft) => {
@@ -531,6 +556,11 @@ export default function App() {
     if (isFollowingFlight) {
       followFlight(false);
     }
+  };
+
+  const findFlight = (query: FlightQuery): void => {
+    leaveFlight();
+    void flightWatch.find(query);
   };
 
   const turnOffDemoTime = (): void => {
@@ -595,6 +625,11 @@ export default function App() {
               view.clickedPlace = null;
               updateConfig((draft) => addPinAt(draft, pin));
             }}
+            onWatchFlight={(query) => {
+              view.clickedPlace = null;
+              findFlight(query);
+              setSidePanel("flights");
+            }}
             onClose={() => {
               view.clickedPlace = null;
             }}
@@ -651,10 +686,14 @@ export default function App() {
           isLayerOn={isSceneLayerEnabled(derivedAppConfigRef.current.scene, "liveFlight")}
           isOnMap={targetCatalog.flights.some(({ id }) => id === watched?.aircraft)}
           isFollowing={isFollowingFlight}
-          onFind={(query) => {
-            leaveFlight();
-            void flightWatch.find(query);
-          }}
+          onFind={findFlight}
+          areAllShown={areAircraftOn}
+          allStatus={aircraftStatus}
+          onShowAll={(areShown) =>
+            updateConfig((draft) => {
+              draft.scene = applyLayerEnablementToScene(draft.scene, { liveAircraft: areShown });
+            })
+          }
           onFollow={followFlight}
           onStop={() => {
             leaveFlight();
@@ -845,6 +884,8 @@ export default function App() {
             auroraStatus={liveDataStatus.aurora}
             precipitationStatus={liveDataStatus.precipitation}
             volcanoStatus={liveDataStatus.volcanoes}
+            aircraftStatus={aircraftStatus}
+            onAccountChange={() => aircraftWatch.forget()}
             archiveStatuses={liveDataStatus.archive}
             userPresetsUi={ALLOW_PHASE3_MUTATIONS ? userPresetsUi : undefined}
             demoTransport={{

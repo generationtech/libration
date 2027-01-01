@@ -12,6 +12,7 @@
  */
 
 import { AURORA_SCENARIO_UTC, buildAuroraScenarioView } from "./auroraScenario";
+import { LIVE_AIRCRAFT_SCENARIO_UTC, buildLiveAircraftScenario } from "./liveAircraftScenario";
 import { LIVE_FLIGHT_SCENARIO_UTC, buildLiveFlightScenario } from "./liveFlightScenario";
 import { VOLCANOES_SCENARIO_UTC, buildVolcanoesScenarioView } from "./volcanoesScenario";
 import {
@@ -59,6 +60,7 @@ import {
   setVisualScenarioPreparedEquirect,
   setVisualScenarioPreparedPointFeatures,
   setVisualScenarioPreparedScalarGrid,
+  setVisualScenarioAircraft,
   setVisualScenarioWatchedFlight,
   setVisualScenarioPreparedTracks,
   setVisualScenarioRuntime,
@@ -114,6 +116,8 @@ export const VISUAL_SCENARIO_IDS = [
   "aurora",
   "volcanoes",
   "live-flight",
+  "live-aircraft",
+  "live-aircraft-near",
   "planetary-objects",
   "milky-way",
   "solar-eclipse-total",
@@ -166,6 +170,8 @@ export const VISUAL_SCENARIO_UTC = {
   aurora: AURORA_SCENARIO_UTC,
   volcanoes: VOLCANOES_SCENARIO_UTC,
   "live-flight": LIVE_FLIGHT_SCENARIO_UTC,
+  "live-aircraft": LIVE_AIRCRAFT_SCENARIO_UTC,
+  "live-aircraft-near": LIVE_AIRCRAFT_SCENARIO_UTC,
   "planetary-objects": "2026-08-19T15:30:00.000Z",
   "milky-way": "2026-08-19T06:00:00.000Z",
   "solar-eclipse-total": "2024-04-08T18:17:15.000Z",
@@ -317,6 +323,17 @@ export type ResolveVisualScenarioInput = {
   readonly isDev: boolean;
   readonly search: string;
 };
+
+function buildLiveAircraftConfig(): LibrationConfigV2 {
+  return withDemoAt(LIVE_AIRCRAFT_SCENARIO_UTC, (draft) => {
+    draft.scene = applyLayerEnablementToScene(draft.scene, {
+      liveAircraft: true,
+      solarShading: true,
+      grid: false,
+      cityPins: false,
+    });
+  });
+}
 
 function isolateFromLiveNetworkData(draft: LibrationConfigV2): void {
   draft.scene = applyLayerEnablementToScene(draft.scene, {
@@ -744,6 +761,19 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
       withDemoAt(VISUAL_SCENARIO_UTC["live-flight"], (draft) => {
         draft.scene = applyLayerEnablementToScene(draft.scene, { liveFlight: true, grid: false });
       }),
+  },
+  "live-aircraft": {
+    id: "live-aircraft",
+    startIsoUtc: VISUAL_SCENARIO_UTC["live-aircraft"],
+    purpose: "Eight thousand made-up aircraft over the whole world, by altitude.",
+    buildConfig: buildLiveAircraftConfig,
+  },
+  "live-aircraft-near": {
+    id: "live-aircraft-near",
+    startIsoUtc: VISUAL_SCENARIO_UTC["live-aircraft-near"],
+    purpose: "The same made-up aircraft over the North Atlantic at 8×: their shapes, and their call signs.",
+    buildConfig: buildLiveAircraftConfig,
+    mapView: "zoom=8&at=51,-36",
   },
   aurora: {
     id: "aurora",
@@ -1466,6 +1496,11 @@ export function applyVisualScenarioFromLocation(search: string): VisualScenarioR
   );
   setVisualScenarioWatchedFlight(
     session.kind === "applied" && session.id === "live-flight" ? buildLiveFlightScenario() : null,
+  );
+  setVisualScenarioAircraft(
+    session.kind === "applied" && session.id.startsWith("live-aircraft")
+      ? buildLiveAircraftScenario()
+      : null,
   );
   const curveId = parseNightVeilTransferId(parseSearchParams(search).get("nightVeilCurve"));
   setDevNightVeilTransferOverride(curveId);

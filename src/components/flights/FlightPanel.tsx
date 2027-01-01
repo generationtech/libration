@@ -15,13 +15,11 @@
 import { useState, type ReactElement } from "react";
 import type { FlightWatchState } from "../../app/flightWatch";
 import type { DisplayTimeConfig } from "../../config/appConfig";
-import { resolveReferenceFrameCivilTimeZone } from "../../core/displayTimeReference";
 import type { MapPlace } from "../../core/earthMap";
 import { parseFlightQuery, type FlightQuery } from "../../core/flightNumber";
 import { flightText } from "../../core/flightText";
-import { formatWallClockInTimeZone } from "../../core/timeFormat";
 import { FLIGHT_PROVIDERS } from "../../relay/flightProviders";
-import { effectiveDemoWallClockZone } from "../config/demoTimeStartIso";
+import { flightClock } from "./flightClock";
 import { flightProblemText } from "./flightProblemText";
 import "./FlightPanel.css";
 
@@ -41,24 +39,20 @@ export type FlightPanelProps = {
   onStop: () => void;
   onShowOnMap: () => void;
   onLive: () => void;
+  areAllShown: boolean;
+  /** What can be said about all aircraft while they are shown. */
+  allStatus: string | null;
+  onShowAll: (areShown: boolean) => void;
   onClose: () => void;
 };
 
 export function FlightPanel(props: FlightPanelProps): ReactElement {
   const { displayTime, state, productInstantMs: nowMs, places, isFollowing } = props;
   const { flight, problem, quota, isLooking, asked } = state;
-  const { topBandMode } = displayTime;
-  const timeZone = effectiveDemoWallClockZone(
-    topBandMode,
-    resolveReferenceFrameCivilTimeZone(displayTime),
-  );
   const [entry, setEntry] = useState(asked?.label ?? "");
   const [isUnreadable, setIsUnreadable] = useState(false);
 
-  const clock = (utcMs: number): string =>
-    formatWallClockInTimeZone(utcMs, timeZone, topBandMode === "local12", {
-      includeSeconds: false,
-    });
+  const clock = flightClock(displayTime);
   const text = flight && flightText(flight, { nowMs, places, clock });
 
   return (
@@ -182,6 +176,21 @@ export function FlightPanel(props: FlightPanelProps): ReactElement {
           </button>
         </p>
       )}
+      <section className="flight-panel__all" aria-label="All aircraft">
+        <label>
+          <input
+            type="checkbox"
+            checked={props.areAllShown}
+            onChange={(e) => props.onShowAll(e.currentTarget.checked)}
+          />
+          Show all aircraft in the world
+        </label>
+        {props.allStatus ? (
+          <p className="flight-panel__note" aria-live="polite">
+            {props.allStatus}
+          </p>
+        ) : null}
+      </section>
       <p className="flight-panel__source">
         {FLIGHT_PROVIDERS[flight?.provider ?? "adsbLol"].credit}
         {quota ? `. ${quota.left} of ${quota.limit} lookups left today.` : null}

@@ -65,6 +65,7 @@ An ADR belongs here when a future developer could plausibly reconsider the decis
 | [0057](0057-a-watched-flight-can-be-followed.md) | A watched flight can be followed | Accepted |
 | [0058](0058-the-public-server-keeps-nothing.md) | The public server keeps nothing, and each visitor's browser holds their key | Accepted |
 | [0059](0059-every-third-party-thing-is-in-one-register.md) | Everything third-party is in one checked register, and what we may not pass on people add themselves | Accepted |
+| [0060](0060-all-aircraft-with-the-users-own-account.md) | All aircraft come from OpenSky, for people with an account of their own | Accepted |
 
 Format: `NNNN-short-title.md`, with Context, Decision, Consequences, and Status.
 

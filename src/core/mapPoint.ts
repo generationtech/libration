@@ -13,6 +13,7 @@
 
 /** A clicked place on the map: which place it is, where it is drawn, and what is said about it. */
 
+import { type AircraftText, describeAircraft, type LiveAircraft } from "./liveAircraft";
 import {
   canonicalLatitudeDegFromSceneY,
   canonicalLongitudeDegFromSceneX,
@@ -61,6 +62,8 @@ export type MapPointText = {
   readonly position: string;
   /** The city there, or how far the nearest is and where from it; null while not known. */
   readonly city: string | null;
+  /** The aircraft drawn there. */
+  readonly aircraft: AircraftText | null;
   /** The volcano drawn there, and since when it is known to erupt. */
   readonly volcano: string | null;
   readonly pin: MapPointPin;
@@ -114,6 +117,7 @@ export function describeMapPoint(
   places: readonly MapPlace[] = [],
   /** Those drawn on the map. */
   eruptions: readonly VolcanicEruption[] = [],
+  aircraft: LiveAircraft | null = null,
 ): MapPointText {
   const angle = (deg: number, positive: string, negative: string): string => {
     const size = Math.abs(deg).toFixed(point.decimals);
@@ -127,6 +131,7 @@ export function describeMapPoint(
   return {
     position,
     city: near && describeNearPlace(near, point),
+    aircraft: aircraft && describeAircraft(aircraft),
     volcano: eruption && describeEruption(eruption),
     pin: { label: there?.name ?? position, lonDeg, latDeg },
     solarTime: formatWallClockInTimeZone(solarClockMs(point.lonDeg, utcMs), "UTC", hour12, {

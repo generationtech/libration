@@ -77,6 +77,7 @@ export type LayersTabProps = {
   auroraStatus?: AuroraStatus | null;
   precipitationStatus?: PrecipitationStatus | null;
   volcanoStatus?: VolcanoStatus | null;
+  aircraftStatus?: string | null;
   /** For the layers read from an archive because another time is shown. */
   archiveStatuses?: ArchiveStatuses;
 };
@@ -123,6 +124,7 @@ function LayersTopicBody(props: LayersTabProps & { topic: LayersTopicId }): Reac
           auroraStatus={props.auroraStatus}
           precipitationStatus={props.precipitationStatus}
           volcanoStatus={props.volcanoStatus}
+          aircraftStatus={props.aircraftStatus}
         />
       );
     case "eclipse":

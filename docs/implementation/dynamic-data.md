@@ -71,6 +71,12 @@ Each frame gets the flight as `TimeContext.watchedFlight`, and `flightAt` (`src/
 
 A number people know (LH 401) is not what an aircraft sends (DLH401). `parseFlightQuery` (`src/core/flightNumber.ts`) turns one into the other with the airlines in `airlines.ts`, and tries each airline that shares the two letters. Some airlines fly under call signs without the number in them, and those cannot be found by number.
 
+## All aircraft
+
+The world's aircraft come from OpenSky, with the user's own account ([ADR 0060](../decisions/0060-all-aircraft-with-the-users-own-account.md)). `AircraftWatch` (`src/app/aircraftWatch.ts`) holds the newest answer for the session and saves nothing. It asks [the relay](platform-and-startup.md#the-relay) every 2 minutes, every 10 when fewer than 100 questions are left for the day, and waits out a used-up day. A problem only the user can solve, such as a missing account, ends the asking until they switch the layer on again or change the account; changing it also drops what the other account was given. It asks nothing while the layer is off, the page hidden, or another time shown.
+
+Each frame gets the answer as `TimeContext.aircraftSnapshot`. `aircraftPlaceAt` (`src/core/liveAircraft.ts`) moves each aircraft on, along its heading and at its speed, from when it was last heard. After 12 minutes without a new answer too many have turned, and none are shown. `aircraftStatusText.ts` has the words for the Flights panel and Layers.
+
 ## Arming
 
 When every current-only consumer of a source is suppressed, `armDynamicLifecycleConsumers` **stops** periodic acquisition. Returning inside the live-enough window re-arms immediately (`runImmediately: true`) from a React effect driven by an eligibility flag — not from rAF.

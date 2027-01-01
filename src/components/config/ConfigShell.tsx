@@ -95,11 +95,15 @@ export type ConfigShellProps = {
   auroraStatus?: AuroraStatus | null;
   precipitationStatus?: PrecipitationStatus | null;
   volcanoStatus?: VolcanoStatus | null;
+  /** What can be said about all aircraft; null while they are off. */
+  aircraftStatus?: string | null;
   archiveStatuses?: ArchiveStatuses;
   /** Saved presets; optional when the panel is read-only. */
   userPresetsUi?: UserPresetsUi;
   /** Closes the panel and shows the first-visit welcome again. */
   onShowWelcome?: () => void;
+  /** After the user added or removed an account with a data provider. */
+  onAccountChange?: () => void;
   /** Demo play / pause / reset; runtime-only, does not mutate persisted config. */
   demoTransport?: DemoTransportUiProps;
   /** Runtime event-playback session; Data → Event playback only. */
@@ -132,6 +136,7 @@ function renderTab(
           auroraStatus={props.auroraStatus}
           precipitationStatus={props.precipitationStatus}
           volcanoStatus={props.volcanoStatus}
+          aircraftStatus={props.aircraftStatus}
           archiveStatuses={props.archiveStatuses}
         />
       );
@@ -167,7 +172,7 @@ function renderTab(
         />
       );
     case "extras":
-      return <ExtrasTab isShown={isShown} />;
+      return <ExtrasTab isShown={isShown} onAccountChange={props.onAccountChange} />;
     case "about":
       return <AboutTab />;
   }

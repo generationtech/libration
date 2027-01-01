@@ -88,6 +88,18 @@ Scenario `live-flight` has a recorded track. Live, with `./dev up` or `./dev pre
 7. Serve `dist/` with a plain file server: the panel says that flights need the app's own server.
 8. `./dev site`, then http://localhost:8080: the panel counts from 25 lookups, not 500. With every live layer on, the browser console has no message about the content security policy.
 
+## All aircraft
+
+Scenarios `live-aircraft` and `live-aircraft-near` have made-up aircraft. Live, with `./dev up` or `./dev preview`, the network on, and an OpenSky account of your own:
+
+1. Press `F` and switch on "Show all aircraft in the world" without an account: the line below says that it needs one, and where to enter it.
+2. Config → Extras → OpenSky: enter the API client. Save account waits for the terms to be accepted. A wrong secret is refused by name; the right one empties the fields.
+3. Within seconds the map fills, and the line says how many aircraft there are and when they were heard. They move on every 5 seconds.
+4. Zoom in: shapes, then call signs. Click an airliner: its card follows it, and Watch this flight finds it in the Flights panel.
+5. Switch the layer off, hide the page, or show another day: no more requests to `/relay/aircraft`.
+6. The client ID and secret are in neither `localStorage`, `document.cookie`, nor an exported settings file. Remove account clears the map.
+7. `./dev site`: Extras says that this site does not offer it.
+
 ## Earthquake live provenance and filters
 
 Ordinary non-scenario current time (`http://localhost:1420/` with no `?scenario=`):

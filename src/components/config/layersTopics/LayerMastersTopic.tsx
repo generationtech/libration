@@ -52,6 +52,7 @@ const LIVE_LAYER_KEYS = new Set<SceneContentId>([
   "aurora",
   "earthquakes",
   "orbitalTracks",
+  "liveAircraft",
 ]);
 
 const LAYER_GROUPS: readonly { title: string; keys: readonly SceneContentId[] }[] = [
@@ -76,7 +77,7 @@ const LAYER_GROUPS: readonly { title: string; keys: readonly SceneContentId[] }[
   { title: "Places and routes", keys: ["cityPins", "cityLabels", "routes", "opposites", "shippingLanes", "flightRoutes"] },
   { title: "Earth", keys: ["climateBands", "oceanCurrents", "tectonicPlates", "countryBorders"] },
   { title: "Time", keys: ["timeZones", "civilDates", "solarMeridians"] },
-  { title: "Live data", keys: ["globalCloudsIr", "precipitation", "aurora", "earthquakes", "volcanoes", "orbitalTracks", "liveFlight"] },
+  { title: "Live data", keys: ["globalCloudsIr", "precipitation", "aurora", "earthquakes", "volcanoes", "orbitalTracks", "liveFlight", "liveAircraft"] },
 ];
 
 const LAYER_LABELS: Record<SceneContentId, string> = {
@@ -90,6 +91,7 @@ const LAYER_LABELS: Record<SceneContentId, string> = {
   earthquakes: "Earthquakes",
   volcanoes: "Volcanoes",
   liveFlight: "Live flight",
+  liveAircraft: "All aircraft",
   orbitalTracks: "ISS orbital track",
   planetaryObjects: "Planets",
   milkyWay: "Milky Way",
@@ -159,6 +161,8 @@ const LAYER_TITLES: Partial<Record<SceneContentId, string>> = {
     "Where it rains and snows, measured by satellites. The newest image is a few hours old. Its colors are explained under Weather.",
   liveFlight:
     "The flight you looked up under Flights, and the way it came. Dashed where nobody received its signal.",
+  liveAircraft:
+    "Every aircraft in the air that OpenSky hears, all over the world. It needs your own free account, which you enter under Extras.",
   volcanoes:
     "Volcanoes that are erupting at the time shown, now or since 1980. Click one to see how long. Its look is set under Earthquakes and volcanoes.",
   aurora:
@@ -180,6 +184,7 @@ export type LayerMastersTopicProps = {
   auroraStatus?: AuroraStatus | null;
   precipitationStatus?: PrecipitationStatus | null;
   volcanoStatus?: VolcanoStatus | null;
+  aircraftStatus?: string | null;
 };
 
 export function LayerMastersTopic({
@@ -195,6 +200,7 @@ export function LayerMastersTopic({
   auroraStatus,
   precipitationStatus,
   volcanoStatus,
+  aircraftStatus,
 }: LayerMastersTopicProps): ReactElement {
   const pastLayers = ARCHIVED_LAYERS.filter((layer) => archiveStatuses[layer] !== null);
   const liveHidden =
@@ -275,6 +281,11 @@ export function LayerMastersTopic({
       {volcanoStatus ? (
         <p className="config-section__hint" data-testid="volcano-status-hint">
           {volcanoStatusCopy(volcanoStatus)}
+        </p>
+      ) : null}
+      {aircraftStatus ? (
+        <p className="config-section__hint" data-testid="aircraft-status-hint">
+          {aircraftStatus}
         </p>
       ) : null}
       {auroraStatus ? (

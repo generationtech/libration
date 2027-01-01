@@ -39,9 +39,16 @@ import { forecastHorizonMsFromDays } from "../core/eclipse/solarEclipseAppearanc
 import type { EclipseFrame } from "../core/eclipse/solarEclipseTypes";
 import { FrameProfiler } from "../core/frameProfiler";
 import { computeOverlayReadabilityFrameFromTimeMs } from "../core/overlayReadabilityFrame";
+import { isLiveAircraftPayload } from "../layers/liveAircraftPayload";
 import { isVolcanoesPayload } from "../layers/volcanoesPayload";
 import type { VolcanicEruption } from "../core/volcanicEruptions";
-import { describeMapPoint, scenePointOfMapPoint, type MapPointText } from "../core/mapPoint";
+import { aircraftNear, aircraftPlaceAt, type LiveAircraft } from "../core/liveAircraft";
+import {
+  describeMapPoint,
+  type MapPoint,
+  scenePointOfMapPoint,
+  type MapPointText,
+} from "../core/mapPoint";
 import { resolveReferenceCityObserverLocation } from "../core/referenceCityObserver";
 import { createTimeContext } from "../core/time";
 import {
@@ -87,6 +94,7 @@ import {
   sameLiveDataStatus,
   type LiveDataStatus,
 } from "./liveDataStatus";
+import type { AircraftWatch } from "./aircraftWatch";
 import type { FlightWatch } from "./flightWatch";
 import type { MapView } from "./mapView";
 import {
@@ -117,6 +125,9 @@ export type AppSession = {
   timeZoneMap: TimeZoneMap | null;
   earthMaps: EarthMaps;
   flightWatch: FlightWatch;
+  aircraftWatch: AircraftWatch;
+  /** The aircraft that was under the last click, which the readout then goes along with. */
+  clickedAircraft: { readonly place: MapPoint; readonly aircraft: string | null } | null;
   profiler: FrameProfiler;
   /** The latest values given to the listener, so it hears only about changes. */
   reported: {
@@ -133,6 +144,7 @@ export function createAppSession(options: {
   lifecycleHost: DynamicDataLifecycleHost;
   view: MapView;
   flightWatch: FlightWatch;
+  aircraftWatch: AircraftWatch;
   /** Starts the clock stopped at a Demo instant instead of live. */
   pausedDemo?: { startIsoUtc: string; speedMultiplier: number };
 }): AppSession {
@@ -147,6 +159,8 @@ export function createAppSession(options: {
     timeZoneMap: null,
     earthMaps: {},
     flightWatch: options.flightWatch,
+    aircraftWatch: options.aircraftWatch,
+    clickedAircraft: null,
     profiler: new FrameProfiler(),
     reported: {
       status: NO_LIVE_DATA_STATUS,
@@ -244,7 +258,7 @@ export function renderAppFrame(
     scene: sceneRect,
   };
   reportClickedPlace(
-    view,
+    session,
     listener,
     time.now,
     config.displayTime.topBandMode === "local12",
@@ -329,9 +343,10 @@ function buildFrameTime(
   scene: SceneConfig,
   { realNowMs, nowMs, deltaMs, simulated }: ProductClockFrame,
   eclipseFrame: EclipseFrame,
-  { lifecycleHostRef, timeZoneMap, earthMaps, flightWatch }: AppSession,
+  { lifecycleHostRef, timeZoneMap, earthMaps, flightWatch, aircraftWatch }: AppSession,
 ): TimeContext {
   const { flight } = flightWatch.getState();
+  const { snapshot } = aircraftWatch.getState();
   const emissive = scene.illumination.emissiveNightLights;
   const baseMap = getEquirectBaseMapCatalogEntry(scene.baseMap.id);
   const { brightness, contrast, gamma, saturation } = resolveEffectiveBaseMapPresentation(
@@ -356,6 +371,7 @@ function buildFrameTime(
     ...(timeZoneMap ? { timeZoneMap } : {}),
     earthMaps,
     ...(flight ? { watchedFlight: flight } : {}),
+    ...(snapshot ? { aircraftSnapshot: snapshot } : {}),
     dynamicDataLifecycle: attachVisualScenarioPreparedEquirect(
       attachVisualScenarioPreparedPointFeatures(
         attachVisualScenarioPreparedTracks(
@@ -416,18 +432,42 @@ function followTrackedObject(
   );
 }
 
+/** An aircraft's mark reaches further than a click, by so many times. */
+const AIRCRAFT_REACH = 3;
+
+/** The aircraft that was clicked, for as long as it is on the map. */
+function clickedAircraftAt(
+  session: AppSession,
+  place: MapPoint,
+  layers: readonly RenderableLayerState[],
+  nowMs: number,
+): LiveAircraft | null {
+  const drawn = layers.flatMap(({ data }) => (isLiveAircraftPayload(data) ? data.aircraft : []));
+  let clicked = session.clickedAircraft;
+  if (clicked?.place !== place) {
+    const near = aircraftNear(drawn, place, nowMs, place.withinDeg * AIRCRAFT_REACH);
+    clicked = { place, aircraft: near && near.aircraft };
+    session.clickedAircraft = clicked;
+  }
+  const { aircraft } = clicked;
+  return aircraft === null ? null : (drawn.find((one) => one.aircraft === aircraft) ?? null);
+}
+
 function reportClickedPlace(
-  { clickedPlace, timeZones, layout, camera, frame }: MapView,
+  session: AppSession,
   listener: AppFrameListener,
   nowMs: number,
   hour12: boolean,
   places: readonly MapPlace[] | undefined,
   layers: readonly RenderableLayerState[],
 ): void {
-  if (clickedPlace === null || layout === null) {
+  const { clickedPlace: clicked, timeZones, layout, camera, frame } = session.view;
+  if (clicked === null || layout === null) {
     listener.onClickedPlace(null, null);
     return;
   }
+  const aircraft = clickedAircraftAt(session, clicked, layers, nowMs);
+  const clickedPlace = aircraft ? { ...clicked, ...aircraftPlaceAt(aircraft, nowMs) } : clicked;
   const { scene, canvasCssWidth, canvasCssHeight } = layout;
   const at = scenePointOfMapPoint(clickedPlace, {
     widthPx: scene.width,
@@ -436,7 +476,15 @@ function reportClickedPlace(
     frame,
   });
   listener.onClickedPlace(
-    describeMapPoint(clickedPlace, nowMs, hour12, timeZones, places, drawnEruptions(layers)),
+    describeMapPoint(
+      clickedPlace,
+      nowMs,
+      hour12,
+      timeZones,
+      places,
+      drawnEruptions(layers),
+      aircraft,
+    ),
     at && { x: (scene.x + at.x) / canvasCssWidth, y: (scene.y + at.y) / canvasCssHeight },
   );
 }

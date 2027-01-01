@@ -80,6 +80,10 @@
   cursor: pointer;
 }
 
+.map-point__action + .map-point__action {
+  margin-left: 1.25rem;
+}
+
 .map-point__action:hover {
   text-decoration: underline;
 }

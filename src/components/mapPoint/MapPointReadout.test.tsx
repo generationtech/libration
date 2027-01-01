@@ -23,8 +23,9 @@ const pin = { label: "Limoges", lonDeg: 1.25, latDeg: 45.83 };
 const show = (clocks: { time: string; zone: string }[], city: string | null = null, onAddPin = vi.fn()) =>
   render(
     <MapPointReadout
-      text={{ position: "46.0° N, 2.5° E", solarTime: "12:09 PM", clocks, city, volcano: null, pin }}
+      text={{ position: "46.0° N, 2.5° E", solarTime: "12:09 PM", clocks, city, volcano: null, aircraft: null, pin }}
       onAddPin={onAddPin}
+      onWatchFlight={() => {}}
       onClose={() => {}}
       elementRef={{ current: null }}
     />,
@@ -62,12 +63,35 @@ describe("MapPointReadout", () => {
     expect(onAddPin).toHaveBeenCalledWith(pin);
   });
 
+  it("names an aircraft, and offers to watch its flight", () => {
+    const onWatchFlight = vi.fn();
+    const query = { label: "LH 401", airlineName: "Lufthansa", callSigns: ["DLH401"] };
+    const aircraft = { name: "LH 401, Lufthansa", movement: "36,000 ft", query };
+    const text = { position: "0", solarTime: "3:00 PM", clocks: [], city: null, volcano: null, pin };
+    const readout = (of: typeof aircraft | (Omit<typeof aircraft, "query"> & { query: null })) => (
+      <MapPointReadout
+        text={{ ...text, aircraft: of }}
+        onAddPin={() => {}}
+        onWatchFlight={onWatchFlight}
+        onClose={() => {}}
+        elementRef={{ current: null }}
+      />
+    );
+    const { rerender } = render(readout(aircraft));
+    expect(screen.getByText("LH 401, Lufthansa").nextElementSibling?.textContent).toBe("36,000 ft");
+    fireEvent.click(screen.getByText("Watch this flight"));
+    expect(onWatchFlight).toHaveBeenCalledWith(query);
+    rerender(readout({ ...aircraft, query: null }));
+    expect(screen.queryByText("Watch this flight")).toBeNull();
+  });
+
   it("puts an erupting volcano before the city near it", () => {
     const volcano = "Etna, listed as erupting since 25 Oct 2026";
     render(
       <MapPointReadout
-        text={{ position: "37.7° N, 15.0° E", solarTime: "3:00 PM", clocks: [], city: "Catania", volcano, pin }}
+        text={{ position: "37.7° N, 15.0° E", solarTime: "3:00 PM", clocks: [], city: "Catania", volcano, aircraft: null, pin }}
         onAddPin={() => {}}
+        onWatchFlight={() => {}}
         onClose={() => {}}
         elementRef={{ current: null }}
       />,

@@ -198,12 +198,12 @@ Sources were called on 2026-12-30. "Open" means it answered without a key and al
 | **Wind, pressure, temperature** | GFS and similar; not checked | Wind needs a vector-grid kind that does not exist: the largest build |
 | **Lightning** | Not checked | Would reuse `pointFeatures` |
 | **Severe weather warnings** | Not checked | Needs a safety and provenance design first |
-| **Live aircraft** | OpenSky (whole world), adsb.lol (one flight) | One flight by its number, without an account: **shipped** ([LIB-153](work/LIB-153-live-flight.md)). The whole world and flight numbers proper wait. See [Live aircraft](#live-aircraft) |
+| **Live aircraft** | OpenSky (whole world), adsb.lol (one flight) | One flight by its number, without an account: **shipped** ([LIB-153](work/LIB-153-live-flight.md)). The whole world, with the user's own OpenSky account: **shipped** ([LIB-157](work/LIB-157-all-aircraft.md)). Flight numbers proper wait. See [Live aircraft](#live-aircraft) |
 | **Ships** | Not checked | Last: volume, cadence, and licences |
 
 ### Live aircraft
 
-Checked on 2026-12-30. The owner approved the first level, one flight without an account, and it is **shipped** ([LIB-153](work/LIB-153-live-flight.md)). The second, every aircraft from OpenSky with the user's own free account, waits until the owner has such an account and is content with its terms; how fast thousands of aircraft can be drawn is to be measured before it is built. The third, FlightAware with the user's own paid plan, comes after it.
+Checked on 2026-12-30. The owner approved the first level, one flight without an account, and it is **shipped** ([LIB-153](work/LIB-153-live-flight.md)). So is the second, every aircraft from OpenSky with the user's own free account ([LIB-157](work/LIB-157-all-aircraft.md)). The third, FlightAware with the user's own paid plan, comes after it.
 
 - **Relay needed.** OpenSky allows only its own site's browsers, and adsb.lol and adsb.fi sent no browser access header. airplanes.live wants a key.
 - **Whole world:** OpenSky `states/all`, 0.96 MB, 7298 aircraft, 6338 of them flying. A call costs 4 credits: 100 calls a day without an account, 1000 with a free one. Its terms page refused to be read; a copy of its data license allows non-profit research and education, commercial evaluation, and government use, and nothing else. **Ask OpenSky before use.**

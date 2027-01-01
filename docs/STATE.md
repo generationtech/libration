@@ -5,7 +5,7 @@ Status: ACTIVE
 
 ## Active work item
 
-[LIB-157](work/LIB-157-all-aircraft.md) — every aircraft in the world, with the user's own OpenSky account. Next: the relay, then Extras, then the layer.
+[LIB-157](work/LIB-157-all-aircraft.md) — every aircraft in the world, with the user's own OpenSky account. The relay is done. Next: the full gate and the commit of the page side, then close.
 
 ## Queue
 

@@ -14,6 +14,7 @@
 
 import { featureLabelSizePx } from "../../config/sceneLabelStyle";
 import type { LiveFlightPayload } from "../../layers/liveFlightPayload";
+import { AIRLINER, addTurnedShape, screenHeading } from "./aircraftShapes";
 import { circlePathDescriptor } from "./circlePath2D";
 import { createMapInk, mapCreditItem, mapLineItems, mapTextItem } from "./mapItems";
 import { type MapOverlayOptions, openMapOverlay } from "./mapOverlay";
@@ -37,27 +38,6 @@ const GLYPH_RADIUS_EM = 1.05;
 const LOST_ALPHA = 0.6;
 /** Half the text size apart: as far as a name reaches. */
 const BOXES_BEHIND = 12;
-
-/** An airliner from above, pointing up, one unit from its middle to its nose. Its right side only. */
-const HALF_AIRCRAFT: readonly (readonly [x: number, y: number])[] = [
-  [0, -1],
-  [0.09, -0.86],
-  [0.12, -0.62],
-  [0.12, -0.26],
-  [0.94, 0.3],
-  [0.94, 0.45],
-  [0.12, 0.22],
-  [0.09, 0.62],
-  [0.36, 0.84],
-  [0.36, 0.96],
-  [0, 0.86],
-];
-const OUTLINE = [
-  ...HALF_AIRCRAFT,
-  ...HALF_AIRCRAFT.slice(1, -1)
-    .reverse()
-    .map(([x, y]) => [-x, y] as const),
-];
 
 export function flightGlyphRadiusPx(viewportWidthPx: number): number {
   return featureLabelSizePx(viewportWidthPx) * GLYPH_RADIUS_EM;
@@ -130,32 +110,12 @@ function boxesBehind(at: { x: number; y: number }, angle: number | null, sizePx:
   });
 }
 
-/** Clockwise from up, in radians. The map stretches east and west away from the equator, and headings with it. */
-function screenHeading(headingDeg: number | null, latDeg: number): number | null {
-  if (headingDeg === null) {
-    return null;
-  }
-  const heading = (headingDeg * Math.PI) / 180;
-  const stretch = 1 / Math.max(0.01, Math.cos((latDeg * Math.PI) / 180));
-  return Math.atan2(Math.sin(heading) * stretch, Math.cos(heading));
-}
-
 function aircraftPath(
   at: { x: number; y: number },
   radiusPx: number,
   angle: number,
 ): RenderPathDescriptor {
   const path = createPathBuilder();
-  const cos = Math.cos(angle) * radiusPx;
-  const sin = Math.sin(angle) * radiusPx;
-  OUTLINE.forEach(([x, y], i) => {
-    const to = [at.x + x * cos - y * sin, at.y + x * sin + y * cos] as const;
-    if (i === 0) {
-      path.moveTo(...to);
-    } else {
-      path.lineTo(...to);
-    }
-  });
-  path.closePath();
+  addTurnedShape(path, AIRLINER, at.x, at.y, radiusPx, angle);
   return path.build();
 }

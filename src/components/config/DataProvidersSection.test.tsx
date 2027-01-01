@@ -13,6 +13,7 @@
 /** @vitest-environment happy-dom */
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { keyOfApiClient } from "../../relay/relayApi";
 import { RelayFailure } from "../../relay/relayClient";
 import { DataProvidersSection } from "./DataProvidersSection";
 
@@ -85,5 +86,77 @@ describe("DataProvidersSection", () => {
       <DataProvidersSection client={{ ...show(), status: async () => answer(false, lookups) }} />,
     );
     expect((await screen.findAllByText(text)).length).toBeGreaterThan(0);
+  });
+});
+
+describe("the OpenSky account", () => {
+  afterEach(cleanup);
+
+  const offered = (hasKey: boolean) => ({
+    providers: [
+      { id: "adsbLol" as const, hasKey: false },
+      { id: "openSky" as const, hasKey },
+    ],
+    lookupsWithoutKey: null,
+  });
+  const SECRET = "a-secret-of-my-own-0123456789";
+
+  function showOffered(setKey = vi.fn(async () => offered(true))) {
+    const onAccountChange = vi.fn();
+    const client = {
+      status: vi.fn(async () => offered(false)),
+      setKey,
+      removeKey: vi.fn(async () => offered(false)),
+    };
+    render(<DataProvidersSection client={client} onAccountChange={onAccountChange} />);
+    return { ...client, onAccountChange };
+  }
+  const id = (): HTMLInputElement => screen.getByLabelText("OpenSky client ID");
+  const secret = (): HTMLInputElement => screen.getByLabelText("OpenSky client secret");
+  const button = (): HTMLElement => screen.getByRole("button", { name: "Save account" });
+  const agree = (): boolean => fireEvent.click(screen.getByLabelText(/I accept OpenSky’s terms/));
+
+  it("is saved only once the user accepts the terms of OpenSky, and then forgotten here", async () => {
+    const { setKey, onAccountChange } = showOffered();
+    await vi.waitFor(() => expect(id()).toBeEnabled());
+    fireEvent.change(id(), { target: { value: "me-api-client" } });
+    fireEvent.change(secret(), { target: { value: SECRET } });
+    expect(button()).toBeDisabled();
+    agree();
+    fireEvent.click(button());
+    await vi.waitFor(() => expect(onAccountChange).toHaveBeenCalled());
+    expect(setKey).toHaveBeenCalledWith("openSky", keyOfApiClient("me-api-client", SECRET));
+    expect([id().value, secret().value]).toEqual(["", ""]);
+    expect(document.body.innerHTML).not.toContain(SECRET);
+    expect(screen.getByRole("button", { name: "Remove account" })).toBeInTheDocument();
+  });
+
+  it("is read from the pasted file of OpenSky", async () => {
+    showOffered();
+    await vi.waitFor(() => expect(id()).toBeEnabled());
+    const file = JSON.stringify({ clientId: "me-api-client", clientSecret: SECRET });
+    fireEvent.paste(id(), { clipboardData: { getData: () => file } });
+    expect([id().value, secret().value]).toEqual(["me-api-client", SECRET]);
+  });
+
+  it("stays in its fields when OpenSky refuses it", async () => {
+    const setKey = vi.fn(async () => {
+      throw new RelayFailure({ code: "keyRefused", provider: "openSky" });
+    });
+    const { onAccountChange } = showOffered(setKey);
+    await vi.waitFor(() => expect(id()).toBeEnabled());
+    fireEvent.change(id(), { target: { value: "me-api-client" } });
+    fireEvent.change(secret(), { target: { value: SECRET } });
+    agree();
+    fireEvent.click(button());
+    expect(await screen.findByText(/OpenSky refused your account/)).toBeInTheDocument();
+    expect(id().value).toBe("me-api-client");
+    expect(onAccountChange).not.toHaveBeenCalled();
+  });
+
+  it("is not asked for on a site that does not offer it", async () => {
+    show();
+    expect(await screen.findByText(/This site does not offer it/)).toBeInTheDocument();
+    expect(screen.queryByLabelText("OpenSky client ID")).toBeNull();
   });
 });

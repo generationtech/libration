@@ -13,6 +13,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { VolcanicEruption } from "./volcanicEruptions";
+import { aircraftRow, snapshotOf } from "./liveAircraft.testSupport";
 import { describeMapPoint, mapPointAtScenePoint, scenePointOfMapPoint } from "./mapPoint";
 import { IDENTITY_SCENE_CAMERA } from "./sceneCamera";
 import {
@@ -171,6 +172,17 @@ describe("the city of a clicked place", () => {
     expect(
       describeMapPoint({ lonDeg: 2, latDeg: 48, decimals: 1, withinDeg: 1 }, 0, false, null).city,
     ).toBeNull();
+  });
+});
+
+describe("an aircraft at the clicked place", () => {
+  it("is named with how it flies", () => {
+    const point = { lonDeg: 0, latDeg: 0, decimals: 1, withinDeg: 0.5 };
+    const aircraft = snapshotOf(aircraftRow()).aircraft[0]!;
+    const describe = (of: typeof aircraft | null) =>
+      describeMapPoint(point, 0, false, null, [], [], of).aircraft;
+    expect(describe(aircraft)?.name).toBe("LH 401, Lufthansa");
+    expect(describe(null)).toBeNull();
   });
 });
 

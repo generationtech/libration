@@ -11,6 +11,7 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
+import { KeptPictures } from "./canvas/keptPictures";
 import { createGeneratedRasterHold } from "./canvas/generatedRasterHold";
 import { isCityPinsPayload } from "../layers/cityPinsPayload";
 import { isDynamicPointFeaturesPayload } from "../layers/dynamicPointFeaturesPayload";
@@ -29,6 +30,7 @@ import { isOceanCurrentsPayload } from "../layers/oceanCurrentsPayload";
 import { isCityLabelsPayload } from "../layers/cityLabelsPayload";
 import { isRoutesPayload } from "../layers/routesPayload";
 import { isOppositesPayload } from "../layers/oppositesPayload";
+import { isLiveAircraftPayload } from "../layers/liveAircraftPayload";
 import { isLiveFlightPayload } from "../layers/liveFlightPayload";
 import { isVolcanoesPayload } from "../layers/volcanoesPayload";
 import { isShippingLanesPayload } from "../layers/shippingLanesPayload";
@@ -62,6 +64,7 @@ import { buildOceanCurrentsRenderPlan } from "./renderPlan/oceanCurrentsPlan";
 import { buildCityLabelsRenderPlan } from "./renderPlan/cityLabelsPlan";
 import { buildRoutesRenderPlan } from "./renderPlan/routesPlan";
 import { buildOppositesRenderPlan } from "./renderPlan/oppositesPlan";
+import { buildLiveAircraftRenderPlan } from "./renderPlan/liveAircraftPlan";
 import { buildLiveFlightRenderPlan } from "./renderPlan/liveFlightPlan";
 import { buildVolcanoesRenderPlan } from "./renderPlan/volcanoesPlan";
 import { buildShippingLanesRenderPlan } from "./renderPlan/shippingLanesPlan";
@@ -124,6 +127,7 @@ export class CanvasRenderBackend implements RenderBackend {
   private readonly shadingRasterCache = createSolarShadingRasterCache();
   private readonly rasterFailedAtMs = new Map<string, number>();
   private readonly shownDetailTiles = new Set<string>();
+  private readonly keptPictures = new KeptPictures();
   private readonly generatedRasters = createGeneratedRasterHold({
     isLoaded: (src) => this.ensureRasterImage(src) !== null,
     release: (src) => this.rasterImages.delete(src),
@@ -203,6 +207,7 @@ export class CanvasRenderBackend implements RenderBackend {
     const sceneReferenceFrame =
       input.sceneReferenceFrame ?? EARTH_FIXED_SCENE_REFERENCE_FRAME;
     const layers = [...input.layers].sort((a, b) => a.zIndex - b.zIndex);
+    const keptLayers = new Set<string>();
     for (const layer of layers) {
       if (!layer.visible) continue;
       ctx.save();
@@ -214,19 +219,27 @@ export class CanvasRenderBackend implements RenderBackend {
         if (layer.type === "vector") {
           ctx.setLineDash([]);
         }
-        this.probe.measure(`draw ${layer.id}`, () =>
-          executeRenderPlanOnCanvas(ctx, plan, {
+        const drawPlan = (target: CanvasRenderingContext2D): void =>
+          executeRenderPlanOnCanvas(target, plan, {
             resolveRasterImage: (src) =>
               // A tile that fails is no reason to give up a map: the whole image is under it.
               isDetailTile(layer, src)
                 ? this.detailTileImage(src)
                 : this.ensureRasterImage(src, { reportLoadFailure: reportsLoadFailure(layer) }),
-          }),
-        );
+          });
+        this.probe.measure(`draw ${layer.id}`, () => {
+          if (plan.isKept) {
+            keptLayers.add(layer.id);
+            this.keptPictures.draw(ctx, layer.id, plan, drawPlan);
+          } else {
+            drawPlan(ctx);
+          }
+        });
       }
       ctx.restore();
     }
     this.generatedRasters.endFrame();
+    this.keptPictures.keepOnly(keptLayers);
 
     if (useSceneInset) {
       ctx.restore();
@@ -623,6 +636,16 @@ export class CanvasRenderBackend implements RenderBackend {
     }
     if (isRoutesPayload(layer.data)) {
       return buildRoutesRenderPlan({
+        viewportWidthPx: w,
+        viewportHeightPx: h,
+        camera,
+        frame,
+        layerOpacity: layer.opacity,
+        payload: layer.data,
+      });
+    }
+    if (isLiveAircraftPayload(layer.data)) {
+      return buildLiveAircraftRenderPlan({
         viewportWidthPx: w,
         viewportHeightPx: h,
         camera,

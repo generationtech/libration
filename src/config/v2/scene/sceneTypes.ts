@@ -181,6 +181,7 @@ export const SCENE_STACK_LAYER_IDS = [
   "solarEclipse",
   "lunarEclipse",
   "volcanoes",
+  "liveAircraft",
   "liveFlight",
   "earthquakes",
   "orbitalTracks",

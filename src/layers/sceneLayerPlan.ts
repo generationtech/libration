@@ -222,6 +222,7 @@ const CREDIT_ROWS: readonly (readonly SceneContentId[])[] = [
   ["oceanCurrents"],
   ["flightRoutes"],
   ["liveFlight"],
+  ["liveAircraft"],
 ];
 
 /** How many credits stand above that of a layer. */
@@ -556,6 +557,16 @@ function resolveDerivedOverlaySpec(
         },
       };
     }
+    case "liveAircraft":
+      return {
+        kind: "liveAircraft",
+        input: {
+          zIndex,
+          opacity,
+          pinNames: drawnPinNames(config),
+          creditRow: creditRowOf(config.scene, "liveAircraft"),
+        },
+      };
     case "liveFlight":
       return {
         kind: "liveFlight",

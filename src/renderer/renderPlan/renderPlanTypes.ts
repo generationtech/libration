@@ -283,4 +283,9 @@ export type RenderPlanItem =
 export interface RenderPlan {
   /** Drawn in array order (painter's algorithm). */
   items: RenderPlanItem[];
+  /**
+   * This same object is given again for as long as nothing in it changes, and it takes long to draw. A backend
+   * may keep what it drew.
+   */
+  isKept?: boolean;
 }

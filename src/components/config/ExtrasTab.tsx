@@ -16,14 +16,20 @@ import { DataProvidersSection } from "./DataProvidersSection";
 import { UserFontsSection } from "./UserFontsSection";
 
 /** The one place for what Libration can use but not give: it belongs to others, who offer it on their own terms. */
-export function ExtrasTab({ isShown }: { isShown: boolean }): ReactElement {
+export function ExtrasTab({
+  isShown,
+  onAccountChange,
+}: {
+  isShown: boolean;
+  onAccountChange?: () => void;
+}): ReactElement {
   return (
     <div className="config-tab-stack">
       <p className="config-section__hint">
         Libration is complete without these. They belong to others, who offer them on their own terms, so you get them
         yourself and add them here.
       </p>
-      <DataProvidersSection isShown={isShown} />
+      <DataProvidersSection isShown={isShown} onAccountChange={onAccountChange} />
       <UserFontsSection />
     </div>
   );

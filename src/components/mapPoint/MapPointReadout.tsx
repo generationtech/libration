@@ -12,6 +12,7 @@
  */
 
 import type { ReactElement, RefObject } from "react";
+import type { FlightQuery } from "../../core/flightNumber";
 import type { MapPointPin, MapPointText } from "../../core/mapPoint";
 import "./MapPointReadout.css";
 
@@ -33,14 +34,19 @@ export function placeMapPointReadout(element: HTMLElement, place: CanvasPlace | 
 export function MapPointReadout(props: {
   text: MapPointText;
   onAddPin: (pin: MapPointPin) => void;
+  onWatchFlight: (query: FlightQuery) => void;
   onClose: () => void;
   elementRef: RefObject<HTMLDivElement | null>;
 }): ReactElement {
+  const { aircraft } = props.text;
+  const flight = aircraft?.query;
   return (
     <div ref={props.elementRef} className="map-point" style={UNPLACED}>
       <span className="map-point__mark" aria-hidden />
       <section className="map-point__card" aria-label="Clicked place">
         <div>
+          {aircraft ? <p className="map-point__city">{aircraft.name}</p> : null}
+          {aircraft?.movement ? <p className="map-point__position">{aircraft.movement}</p> : null}
           {props.text.volcano ? <p className="map-point__volcano">{props.text.volcano}</p> : null}
           {props.text.city ? <p className="map-point__city">{props.text.city}</p> : null}
           <p className="map-point__position">{props.text.position}</p>
@@ -63,6 +69,15 @@ export function MapPointReadout(props: {
             >
               Time zones © OpenStreetMap
             </a>
+          ) : null}
+          {flight ? (
+            <button
+              type="button"
+              className="map-point__action"
+              onClick={() => props.onWatchFlight(flight)}
+            >
+              Watch this flight
+            </button>
           ) : null}
           <button
             type="button"

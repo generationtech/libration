@@ -267,6 +267,18 @@
   color: var(--ivory-soft);
 }
 
+.config-section__steps {
+  padding-left: 1.25rem;
+}
+
+.config-section__agree {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  cursor: pointer;
+}
+
 .config-control-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 12.5rem);

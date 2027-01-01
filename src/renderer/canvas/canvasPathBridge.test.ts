@@ -144,6 +144,16 @@ describe("canvasPathBridge", () => {
     expect(p).toBeInstanceOf(Path2D);
   });
 
+  it("builds the path of a descriptor once, however often it is drawn", () => {
+    const pathDescriptor = { commands: [{ kind: "moveTo", x: 1, y: 2 } as const] };
+    const fill = vi.fn();
+    const stroke = vi.fn();
+    const ctx = { fill, stroke } as unknown as CanvasRenderingContext2D;
+    drawRenderPath2DItemOnCanvas(ctx, { kind: "path2d", pathKind: "descriptor", pathDescriptor, stroke: "red" });
+    drawRenderPath2DItemOnCanvas(ctx, { kind: "path2d", pathKind: "descriptor", pathDescriptor, fill: "red" });
+    expect(fill.mock.calls[0]![0]).toBe(stroke.mock.calls[0]![0]);
+  });
+
   it("descriptor-only path2d item fills and strokes built Path2D", () => {
     const pathDescriptor = {
       commands: [

@@ -179,7 +179,7 @@ describe("DataTab demo time UX", () => {
     const initial = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     render(<DataTabTestHarness initial={initial} />);
     expect(
-      screen.getByText(/Live clouds, rain and snow, the aurora, earthquakes, volcanoes, and the ISS are turned on under Layers/i),
+      screen.getByText(/Live clouds, rain and snow, the aurora, earthquakes, volcanoes, the ISS, and all aircraft are turned on under Layers/i),
     ).toBeTruthy();
     expect(screen.getByText(/off by default/i)).toBeTruthy();
     expect(screen.getByText(/hidden when its source cannot be reached/i)).toBeTruthy();

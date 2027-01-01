@@ -86,27 +86,23 @@ function movement({ fix }: WatchedFlight, position: FlightPosition): FlightText[
     return [];
   }
   const now = fix?.atMs === heardAtMs ? fix : null;
-  const climb = now?.climbFtMin ?? 0;
-  const trend =
-    climb > CLIMB_FT_MIN ? ", climbing" : climb < -CLIMB_FT_MIN ? ", descending" : "";
   return [
     ...(altitudeFt === null
       ? []
-      : [
-          {
-            name: "Altitude",
-            value: `${whole(altitudeFt, 1)} ft (${whole(altitudeFt * 0.3048, 10)} m)${trend}`,
-          },
-        ]),
-    ...(now?.speedKt == null
-      ? []
-      : [
-          {
-            name: "Speed",
-            value: `${whole(now.speedKt, 1)} kt (${whole(now.speedKt * 1.852, 10)} km/h)`,
-          },
-        ]),
+      : [{ name: "Altitude", value: altitudeText(altitudeFt, now?.climbFtMin ?? null) }]),
+    ...(now?.speedKt == null ? [] : [{ name: "Speed", value: speedText(now.speedKt) }]),
   ];
+}
+
+export function altitudeText(altitudeFt: number, climbFtMin: number | null): string {
+  const climb = climbFtMin ?? 0;
+  const trend =
+    climb > CLIMB_FT_MIN ? ", climbing" : climb < -CLIMB_FT_MIN ? ", descending" : "";
+  return `${whole(altitudeFt, 1)} ft (${whole(altitudeFt * 0.3048, 10)} m)${trend}`;
+}
+
+export function speedText(speedKt: number): string {
+  return `${whole(speedKt, 1)} kt (${whole(speedKt * 1.852, 10)} km/h)`;
 }
 
 /** Where its track starts, and where it landed if it did by then. */

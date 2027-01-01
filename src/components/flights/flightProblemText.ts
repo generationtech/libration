@@ -32,7 +32,9 @@ export function flightProblemText(
     case "keyNeeded":
       return "On this site you need a key of your own to look up flights. It is free: Config → Extras.";
     case "keyRefused":
-      return `${name} refused your key. Check it under Config → Extras.`;
+      return provider === "openSky"
+        ? "OpenSky refused your account. Check the client ID and its secret under Config → Extras."
+        : `${name} refused your key. Check it under Config → Extras.`;
     case "unreachable":
       return `${name} cannot be reached at the moment.`;
     case "noRelay":

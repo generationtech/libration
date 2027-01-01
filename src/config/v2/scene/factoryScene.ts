@@ -490,6 +490,16 @@ const FLIGHT_ROUTES: SceneLayerInstance = {
   },
 };
 
+/** Off until asked for: it needs an account that only the user can make. */
+const LIVE_AIRCRAFT: SceneLayerInstance = {
+  id: "liveAircraft",
+  family: "annotation",
+  type: "annotationPoints",
+  enabled: false,
+  order: 3.55,
+  source: { kind: "derived", product: "liveAircraft" },
+};
+
 /** On from the start: it shows only what the user looks up in the Flights panel. */
 const LIVE_FLIGHT: SceneLayerInstance = {
   id: "liveFlight",
@@ -603,6 +613,7 @@ const DEFAULT_STACK: readonly SceneLayerInstance[] = [
   LUNAR_ECLIPSE_ROW,
   CITY,
   VOLCANOES,
+  LIVE_AIRCRAFT,
   LIVE_FLIGHT,
   EARTHQUAKES,
   ORBITAL_TRACKS,

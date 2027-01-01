@@ -35,6 +35,7 @@ function show(state: Partial<FlightWatchState> = {}, props: Partial<FlightPanelP
     onStop: vi.fn(),
     onShowOnMap: vi.fn(),
     onLive: vi.fn(),
+    onShowAll: vi.fn(),
     onClose: vi.fn(),
   };
   render(
@@ -47,6 +48,8 @@ function show(state: Partial<FlightWatchState> = {}, props: Partial<FlightPanelP
       isLayerOn
       isOnMap
       isFollowing={false}
+      areAllShown={false}
+      allStatus={null}
       {...calls}
       {...props}
     />,
@@ -110,5 +113,12 @@ describe("FlightPanel", () => {
     expect(onShowOnMap).toHaveBeenCalled();
     press("Back to now");
     expect(onLive).toHaveBeenCalled();
+  });
+
+  it("switches all aircraft on, and says what there is to say about them", () => {
+    const { onShowAll } = show({}, { allStatus: "Asking for all aircraft…" });
+    fireEvent.click(screen.getByLabelText("Show all aircraft in the world"));
+    expect(onShowAll).toHaveBeenCalledWith(true);
+    expect(screen.getByText("Asking for all aircraft…")).toBeTruthy();
   });
 });

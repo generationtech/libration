@@ -85,6 +85,16 @@
   margin: 0;
 }
 
+.flight-panel__all {
+  margin: 0.875rem 0 0;
+  padding: 0.75rem 0 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.flight-panel__all input {
+  accent-color: var(--brass);
+}
+
 .flight-panel__source {
   margin: 0.75rem 0 0;
   color: var(--ivory-faint);

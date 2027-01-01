@@ -152,6 +152,13 @@ export function apiClientOfKey(key: string): { readonly id: string; readonly sec
   return at > 0 && at < key.length - 1 ? { id: key.slice(0, at), secret: key.slice(at + 1) } : null;
 }
 
+/** The two parts out of a file or a snippet that holds both, or null. */
+export function apiClientOfText(text: string): { readonly id: string; readonly secret: string } | null {
+  const id = /"client_?id"\s*:\s*"([^"]+)"/i.exec(text)?.[1];
+  const secret = /"client_?secret"\s*:\s*"([^"]+)"/i.exec(text)?.[1];
+  return id && secret ? { id, secret } : null;
+}
+
 export function isFlightProviderId(value: unknown): value is FlightProviderId {
   return (FLIGHT_PROVIDER_IDS as readonly unknown[]).includes(value);
 }

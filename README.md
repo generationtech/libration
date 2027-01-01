@@ -22,6 +22,8 @@ Four **live data feeds** can be enabled — cloud and infrared imagery, the auro
 
 **Flights** (the `F` key) finds one flight by its number, such as LH 401, and shows where it is, how high and how fast, what aircraft, and the way it came; the map can follow it. It needs no account. The provider, adsb.lol, does not answer web pages directly, so the server that belongs to the app asks for it. Config → Extras has a place for a key of your own, which stays in your browser, and lists what other providers will add.
 
+**All aircraft** shows every aircraft in the air that the OpenSky Network hears, all over the world, and names the one you click. It needs your own free OpenSky account, for use that is not commercial; Config → Extras has the steps.
+
 Configuration is a seven-tab panel toggled with the `C` key, persisted to browser storage as you change it. The map view, meaning its zoom, position, and what it tracks, is remembered too, and the page address is a link to it. Click the map to read a place, or click an object on it to track it. The Sky button shows where the Sun and Moon stand over the reference city, and when they rise and set.
 
 ## Platform posture

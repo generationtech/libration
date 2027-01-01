@@ -40,6 +40,7 @@ const BUDGET = [
   { scenario: "baseline", play: false, maxMedianWorkMs: 10 },
   { scenario: "milky-way", play: false, maxMedianWorkMs: 10 },
   { scenario: "zoomed", play: false, maxMedianWorkMs: 15 },
+  { scenario: "live-aircraft", play: false, maxMedianWorkMs: 10 },
   { scenario: "baseline", play: true, maxMedianWorkMs: 45 },
   { scenario: "solar-eclipse-2017", play: true, maxMedianWorkMs: 70 },
 ];

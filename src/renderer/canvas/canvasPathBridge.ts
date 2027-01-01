@@ -44,12 +44,27 @@ export function path2DFromRenderPathDescriptor(descriptor: RenderPathDescriptor)
   return p;
 }
 
+/**
+ * Descriptors never change once made, so a plan that is drawn again, or a shape that is both stroked and
+ * filled, needs its path built only once.
+ */
+const paths = new WeakMap<RenderPathDescriptor, Path2D>();
+
+function pathOf(descriptor: RenderPathDescriptor): Path2D {
+  let path = paths.get(descriptor);
+  if (path === undefined) {
+    path = path2DFromRenderPathDescriptor(descriptor);
+    paths.set(descriptor, path);
+  }
+  return path;
+}
+
 function resolvePath2DForItem(item: RenderPath2DItem): Path2D {
   switch (item.pathKind) {
     case "path2d":
       return item.path;
     case "descriptor":
-      return path2DFromRenderPathDescriptor(item.pathDescriptor);
+      return pathOf(item.pathDescriptor);
   }
 }
 
