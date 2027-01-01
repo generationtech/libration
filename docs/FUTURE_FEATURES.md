@@ -199,7 +199,7 @@ Sources were called on 2026-12-30. "Open" means it answered without a key and al
 | **Lightning** | Not checked | Would reuse `pointFeatures` |
 | **Severe weather warnings** | Not checked | Needs a safety and provenance design first |
 | **Live aircraft** | OpenSky (whole world), adsb.lol (one flight) | One flight by its number, without an account: **shipped** ([LIB-153](work/LIB-153-live-flight.md)). The whole world, with the user's own OpenSky account: **shipped** ([LIB-157](work/LIB-157-all-aircraft.md)). Planned next: **airplanes.live**, for positions over the oceans. Flight numbers proper wait. See [Live aircraft](#live-aircraft) |
-| **Ships** | Not checked | Last: volume, cadence, and licences |
+| **Ships** | NOAA ship reports; Global Fishing Watch; AISHub | Checked 2027-01-01; waits for the owner's word. No free live feed covers the oceans in full. See [Ships](#ships) |
 
 ### Live aircraft
 
@@ -237,6 +237,18 @@ The user's own key, as another source under Extras, filling in where OpenSky has
 - **FlightAware AeroAPI:** ruled out. Aireon data only from $1,000 a month; its standard agreement covers only the licensee's own aircraft; use beside another live source needs written permission.
 - **Spire:** ruled out by price, by quote only. Technically the best fit: each position marked satellite or ground, and terms of 2021 that cover showing aircraft on a map.
 - **A shortwave receiver at home (HFDL):** some airliners report their position by shortwave. A one-time cost, perhaps $100–300; from general knowledge, not checked.
+
+### Ships
+
+Checked on 2027-01-01. Not approved to build. Ships send their position by AIS, which shore stations hear only near the coast; the oceans need satellites.
+
+- **NOAA ship reports** (`ndbc.noaa.gov/data/realtime2/ship_obs.txt`): open, no account, 24 hours of weather reports from ships, each with its position. Measured over 24 hours, leaving out positions that repeat: about 135 to 320 positions in most hours, 5 to 12 of them in the mid-Atlantic and 6 to 38 in the mid-Pacific. Names are withheld (`SHIP`), so there are no names or tracks. To leave out: fixed stations under the same label, 125 positions. No browser access header, so it needs the relay. Its terms are still to be read.
+- **Global Fishing Watch:** free key, non-commercial, CC BY-NC 4.0. `public-global-presence` has all vessel types by the hour, but ends 96 hours ago, without single ships' tracks. Suits a layer of where ships have been. Its cover of the open ocean was not tested.
+- **AISHub:** the whole network's ships, by name, once a minute, free to those who share a receiver that hears at least 10 ships and runs 90% of the time. Showing ships in an app is allowed, with credit; passing on raw data is not. Shore stations.
+- **Open Waters AIS:** free personal token; Norway, Finland, and volunteers; 20° by 20° at most, no world view. **Digitraffic:** open, Finland only, 542 ships in the last hour. **BarentsWatch:** free account, Norwegian waters.
+- **aisstream.io:** closed on 2026-12-31. **AISWire:** one harbour so far.
+- **Paid, with satellites:** VesselFinder API, 330 EUR for 10,000 credits; a third party says 10 credits for a satellite position. Datalastic does not say whether it has satellite data. Too dear for a map of the world.
+- **Order, if approved:** NOAA reports first, then Global Fishing Watch as a traffic layer, then AISHub if the user has a receiver near enough to ships.
 
 ### Fixed overlays
 
