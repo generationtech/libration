@@ -199,7 +199,7 @@ Sources were called on 2026-12-30. "Open" means it answered without a key and al
 | **Lightning** | Not checked | Would reuse `pointFeatures` |
 | **Severe weather warnings** | Not checked | Needs a safety and provenance design first |
 | **Live aircraft** | OpenSky (whole world), adsb.lol (one flight) | One flight by its number, without an account: **shipped** ([LIB-153](work/LIB-153-live-flight.md)). The whole world, with the user's own OpenSky account: **shipped** ([LIB-157](work/LIB-157-all-aircraft.md)). Planned next: **airplanes.live**, for positions over the oceans. Flight numbers proper wait. See [Live aircraft](#live-aircraft) |
-| **Ships** | NOAA ship reports; Global Fishing Watch; AISHub | Checked 2027-01-01; waits for the owner's word. No free live feed covers the oceans in full. See [Ships](#ships) |
+| **Ships** | NOAA ship reports; Pelyr; Global Fishing Watch | Checked 2027-01-01; waits for the owner's word. No free live feed covers the oceans in full. See [Ships](#ships) |
 
 ### Live aircraft
 
@@ -243,12 +243,14 @@ The user's own key, as another source under Extras, filling in where OpenSky has
 Checked on 2027-01-01. Not approved to build. Ships send their position by AIS, which shore stations hear only near the coast; the oceans need satellites.
 
 - **NOAA ship reports** (`ndbc.noaa.gov/data/realtime2/ship_obs.txt`): open, no account, 24 hours of weather reports from ships, each with its position. Measured over 24 hours, leaving out positions that repeat: about 135 to 320 positions in most hours, 5 to 12 of them in the mid-Atlantic and 6 to 38 in the mid-Pacific. Names are withheld (`SHIP`), so there are no names or tracks. To leave out: fixed stations under the same label, 125 positions. No browser access header, so it needs the relay. Its terms are still to be read.
+- **NOAA OSMC** (`osmc.noaa.gov/erddap/tabledap/OSMC_30day`): open, no account, CC0. The same kind of reports with an id for each ship, "WMO id or Ship call sign", so ships can be followed and have tracks; 30 days by its title. Measured over 24 hours: 870 ships, 429 of them clearly moving, of which 18 passed the mid-Atlantic and 39 the mid-Pacific; 3 reports a ship (median). At 05:46 UTC it ended at the midnight before, so it seems to be filled once a day. Together with the newest hours from NDBC it is the best free view of the oceans found.
+- **Pelyr:** free key, no receiver, non-commercial, with credit. Ships by name near coasts in an area, 2 requests a minute; its stream covers 3.5 million km² on the free plan. Satellite data is not in the free plan. Not tested: it needs a key.
 - **Global Fishing Watch:** free key, non-commercial, CC BY-NC 4.0. `public-global-presence` has all vessel types by the hour, but ends 96 hours ago, without single ships' tracks. Suits a layer of where ships have been. Its cover of the open ocean was not tested.
-- **AISHub:** the whole network's ships, by name, once a minute, free to those who share a receiver that hears at least 10 ships and runs 90% of the time. Showing ships in an app is allowed, with credit; passing on raw data is not. Shore stations.
+- **AISHub:** the whole network's ships, by name, once a minute, free to those who share a receiver that hears at least 10 ships and runs 90% of the time. Showing ships in an app is allowed, with credit; passing on raw data is not. Shore stations. The owner will not run a receiver (2027-01-01).
 - **Open Waters AIS:** free personal token; Norway, Finland, and volunteers; 20° by 20° at most, no world view. **Digitraffic:** open, Finland only, 542 ships in the last hour. **BarentsWatch:** free account, Norwegian waters.
 - **aisstream.io:** closed on 2026-12-31. **AISWire:** one harbour so far.
 - **Paid, with satellites:** VesselFinder API, 330 EUR for 10,000 credits; a third party says 10 credits for a satellite position. Datalastic does not say whether it has satellite data. Too dear for a map of the world.
-- **Order, if approved:** NOAA reports first, then Global Fishing Watch as a traffic layer, then AISHub if the user has a receiver near enough to ships.
+- **Order, if approved:** OSMC with the newest NDBC reports first; then Pelyr with the user's own key, for named ships near coasts; then Global Fishing Watch as a traffic layer.
 
 ### Fixed overlays
 
