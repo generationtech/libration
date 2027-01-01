@@ -198,12 +198,12 @@ Sources were called on 2026-12-30. "Open" means it answered without a key and al
 | **Wind, pressure, temperature** | GFS and similar; not checked | Wind needs a vector-grid kind that does not exist: the largest build |
 | **Lightning** | Not checked | Would reuse `pointFeatures` |
 | **Severe weather warnings** | Not checked | Needs a safety and provenance design first |
-| **Live aircraft** | OpenSky (whole world), adsb.lol (one flight) | One flight by its number, without an account: **shipped** ([LIB-153](work/LIB-153-live-flight.md)). The whole world, with the user's own OpenSky account: **shipped** ([LIB-157](work/LIB-157-all-aircraft.md)). Flight numbers proper wait. See [Live aircraft](#live-aircraft) |
+| **Live aircraft** | OpenSky (whole world), adsb.lol (one flight) | One flight by its number, without an account: **shipped** ([LIB-153](work/LIB-153-live-flight.md)). The whole world, with the user's own OpenSky account: **shipped** ([LIB-157](work/LIB-157-all-aircraft.md)). Planned next: **airplanes.live**, for positions over the oceans. Flight numbers proper wait. See [Live aircraft](#live-aircraft) |
 | **Ships** | Not checked | Last: volume, cadence, and licences |
 
 ### Live aircraft
 
-Checked on 2026-12-30. The owner approved the first level, one flight without an account, and it is **shipped** ([LIB-153](work/LIB-153-live-flight.md)). So is the second, every aircraft from OpenSky with the user's own free account ([LIB-157](work/LIB-157-all-aircraft.md)). The third, FlightAware with the user's own paid plan, comes after it.
+Checked on 2026-12-30. The owner approved the first level, one flight without an account, and it is **shipped** ([LIB-153](work/LIB-153-live-flight.md)). So is the second, every aircraft from OpenSky with the user's own free account ([LIB-157](work/LIB-157-all-aircraft.md)). The third, the user's own paid plan, comes after it: **airplanes.live is the planned provider** (owner, 2027-01-01), in place of FlightAware.
 
 - **Relay needed.** OpenSky allows only its own site's browsers, and adsb.lol and adsb.fi sent no browser access header. airplanes.live wants a key.
 - **Whole world:** OpenSky `states/all`, 0.96 MB, 7298 aircraft, 6338 of them flying. A call costs 4 credits: 100 calls a day without an account, 1000 with a free one. Its terms page refused to be read; a copy of its data license allows non-profit research and education, commercial evaluation, and government use, and nothing else. **Ask OpenSky before use.**
@@ -214,10 +214,29 @@ Checked on 2026-12-30. The owner approved the first level, one flight without an
 - **Past times:** adsb.lol has whole days as downloads; nothing suited to this map.
 - **Accounts** (owner, 2026-12-30). Three levels, each with more than the one before: no account; the user's own free account with a data provider; the user's own paid plan with a data provider. Libration sells nothing, and takes no part in the payment. The public must never use the owner's account. An account does not lift the browser rule: OpenSky answers other sites' sign-in, but not their data requests, so a relay is needed either way. Keys stay in each user's browser and pass through the relay, which stores none; they are never in the saved configuration, the settings file, or the web build ([ADR 0058](decisions/0058-the-public-server-keeps-nothing.md)).
 - **Purpose** (owner, 2026-12-31). Libration is for personal use, first of all a screen on a wall in the owner's house. The repository is public so that others may run it for their own personal use. A public instance is undecided and must not limit what is built, above all where a source needs the user's own key or password: whoever uses it decides that for themselves. So sources for personal or non-commercial use are acceptable for live data. What the repository itself may contain has not changed ([ADR 0059](decisions/0059-every-third-party-thing-is-in-one-register.md)).
-- **Mid-ocean positions** (checked 2026-12-31). The owner wants real positions, not estimates, and will not pay enterprise prices.
-  - *Free, tested over the North Atlantic at 03:30 UTC:* adsb.lol and adsb.fi had nothing beyond the waters off Ireland. AvioADSB (CC BY-NC 4.0, no key needed, `/v1/adsc`) gives the aircraft's own ADS-C reports, but had 19 in the world in an hour, none over the Atlantic, from 17 datalink stations. Worth checking again.
-  - *Cheap, not tested:* airplanes.live says its API includes ADS-C; a search result gives its Explorer plan as $25 a month, 250,000 requests, no commercial use. Its pages refuse automated reading. Look at its public map over the ocean first. Flightradar24 has shown Aireon satellite positions every 15 minutes since February 2026, but its API pages name only ADS-B, MLAT and estimates; 6 credits an aircraft, 333,000 credits for $90 a month.
-  - *Ruled out:* FlightAware's Aireon data needs the $1,000 a month plan, its standard agreement covers only the licensee's own aircraft, and AeroAPI may not be combined with another live source without written permission. Spire and AirNav are enterprise prices.
+- **Mid-ocean positions** (checked 2026-12-31). OpenSky hears aircraft only from the ground, so the North Atlantic between the coasts is empty. The owner wants real positions, not estimates, and will not pay enterprise prices.
+
+#### Planned: airplanes.live
+
+The user's own key, as another source under Extras, filling in where OpenSky has nothing.
+
+- **Why:** it says its API returns ADS-C, the positions aircraft report themselves over oceans, beside ADS-B and MLAT. Of the sources that say so, it is the cheapest with room for a wall display.
+- **Cost:** Explorer, $25 a month, 250,000 requests, no commercial use; from search results, not read on its own page. Feeders are said to get access free, and keys may be had by writing to them. Without a key the API answers 403.
+- **Not proven:** how many aircraft it has over the Atlantic. Its pages refuse automated reading, so its terms are unread too.
+- **Before building:** (1) look at its public map between Newfoundland and Ireland, late evening US Eastern time, for aircraft far from both coasts with ADS-C as their source; (2) read its terms: showing on a private screen, use beside OpenSky and adsb.lol, credit, storage; (3) with a key, check that the API returns the same aircraft as the map, and how large an area one request covers.
+- **To build, if it passes:** a provider in the relay with its key kept as OpenSky's is ([ADR 0060](decisions/0060-all-aircraft-with-the-users-own-account.md)); joining by aircraft address, newest position first; the age and source of each position shown, since ADS-C can be many minutes old; its entry in the licence register; and the FlightAware text under Extras replaced.
+- **If the ocean is empty there too:** leave the gap.
+
+#### Other flight trackers
+
+- **AvioADSB:** free, CC BY-NC 4.0, no key needed (100 requests a day). `/v1/adsc` works, but had 19 aircraft in the world in an hour and none over the Atlantic, from 17 datalink stations. Second choice; check again as it grows.
+- **Flightradar24 API:** $9, $90, or $900 a month for 30,000, 333,000, or 4,050,000 credits; 6 credits an aircraft, at most 20, 300, or unlimited aircraft an answer. Some 400 aircraft over the North Atlantic (an estimate) make $90 about 5 refreshes a day. Its website has shown Aireon satellite positions every 15 minutes since February 2026; its API pages name only ADS-B, MLAT, and estimates.
+- **adsb.lol, adsb.fi:** free; nothing beyond the waters off Ireland at 03:30 UTC.
+- **ADS-B Exchange:** $10 a month for 10,000 requests, non-commercial, from search results. Nothing found about oceans.
+- **AirNav Radar:** $120, $300, or $1,000 a month for 10,000, 50,000, or 250,000 credits, about one an aircraft by a third party's estimate. Advertises satellite data; whether the API has it mid-ocean, and its terms, are unknown.
+- **FlightAware AeroAPI:** ruled out. Aireon data only from $1,000 a month; its standard agreement covers only the licensee's own aircraft; use beside another live source needs written permission.
+- **Spire:** ruled out by price, by quote only. Technically the best fit: each position marked satellite or ground, and terms of 2021 that cover showing aircraft on a map.
+- **A shortwave receiver at home (HFDL):** some airliners report their position by shortwave. A one-time cost, perhaps $100–300; from general knowledge, not checked.
 
 ### Fixed overlays
 

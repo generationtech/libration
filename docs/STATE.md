@@ -1,6 +1,6 @@
 # Development state
 
-Updated: 2026-12-31
+Updated: 2027-01-01
 Status: IDLE
 
 ## Active work item
@@ -11,6 +11,7 @@ None.
 
 Candidates, not yet written up:
 
+- Aircraft over the oceans from airplanes.live, with the user's own key. First its map and terms must be checked: [Planned: airplanes.live](FUTURE_FEATURES.md#planned-airplaneslive).
 - Notices for the Rust packages of the desktop shell, before any desktop release (LIB-155).
 - Keep the names of different map layers clear of each other when several are on (LIB-143); straits and cities, and volcanoes and earthquakes, are the worst now (LIB-149, LIB-152).
 - Say "tomorrow" by local date in eclipse and Milky Way lines (LIB-131).
@@ -54,6 +55,7 @@ None.
 
 ## Waiting on the human
 
+- **airplanes.live.** A look at its public map over the mid-Atlantic, late evening US Eastern time, and its terms; its site refuses automated reading.
 - **Going public** ([`HOSTING.md`](HOSTING.md)). Where to host, under what domain. Writing to adsb.lol.
 - **Old files in the published history.** The git history, `main`, and `cursor-era` still hold the replaced fonts, map, and icons (LIB-155). Taking them out means rewriting published history.
 - **Firewall.** `ufw` is active on the development host; if the LAN URL does not load, opening ports 1420 and 4173 needs root.
