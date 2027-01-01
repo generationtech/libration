@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | ID | LIB-157 |
-| Status | active |
+| Status | complete |
 | Created | 2026-12-31 |
 
 ## Objective
@@ -38,3 +38,18 @@ The relay of ADR 0056 and ADR 0058, extended; [ADR 0060](../decisions/0060-all-a
 ## Completion record
 
 _Not yet complete._
+
+## Completion record
+
+**Delivered.** OpenSky in the relay, with the user's own API client. Config → Extras: the steps to an account, OpenSky's terms to accept, and the fields. The scene layer `liveAircraft`, off by default, with its switch in Layers and in the Flights panel: darts by altitude, shapes of four kinds from closer in, call signs with up to 120 in view. A click names an aircraft, follows it, and can hand it to the Flights panel. A host has to turn OpenSky on for a public site. Kept plans (`RenderPlan.isKept`) in the Canvas backend. Scenarios `live-aircraft` and `live-aircraft-near`.
+
+**Verified.**
+
+- Type-check, 3,781 tests, build, 48 of 48 baselines, frame budget 6 of 6 with `live-aircraft` added.
+- With 8,000 aircraft in headless Chromium the interval between frames is that of the plain map: 44 ms on the world, 56 against 54 ms at 8× over Europe. Without the kept picture it was 114 ms there.
+- In a browser with the built app and a stand-in for OpenSky: no account, a refused one, and a good one each do what they should; 7,000 aircraft arrive; nothing is asked before the layer is on; the secret is in no relay answer, `localStorage`, or readable cookie; removing the account clears the map.
+- Screenshots of the world, the close-up, a clicked aircraft, the Extras form, the Flights panel, and the Layers line.
+
+**Not verified.** The real OpenSky: no account was at hand, so sign-in, the shape of its answer, and its speed are from its documentation. OpenSky's terms page refuses automated reading; each user reads and accepts it themselves.
+
+**Found, not done.** Darts can lie next to the names of pins and make them harder to read where traffic is dense (with LIB-143). `./dev perf` counts painting of the map as work of a kept plan in close-ups; the budget is on work, so only the interval shows the gain.
