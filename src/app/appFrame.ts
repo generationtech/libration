@@ -94,6 +94,8 @@ import { isDynamicPointFeaturesPayload } from "../layers/dynamicPointFeaturesPay
 import type { CardText } from "../core/cardText";
 import { describeEarthquake } from "../core/earthquakeDetails";
 import { describeFlood } from "../core/floods";
+import { airTemperatureText } from "../core/airTemperature";
+import { fieldValueAt } from "../core/numberField";
 import { nearestWithin } from "../core/greatCircle";
 import { earthquakeNear } from "../core/earthquakeMarkerHover";
 import { applyEarthquakePointerHoverToPayload } from "../layers/earthquakeHoverAnnotation";
@@ -589,6 +591,7 @@ function reportClickedPlace(
       satellite && satelliteTextOf(satellite.drawn, satellite.among, nowMs),
       drawnColorMapGrids(layers),
       drawnFloodAt(layers, clickedPlace, nowMs),
+      drawnWeatherAt(layers, clickedPlace),
     ),
     at && { x: (scene.x + at.x) / canvasCssWidth, y: (scene.y + at.y) / canvasCssHeight },
   );
@@ -607,6 +610,15 @@ function satelliteTextOf(
 function drawnColorMapGrids(layers: readonly RenderableLayerState[]): ColorMapGrid[] {
   return layers.flatMap(({ data }) =>
     isEquirectangularRasterPayload(data) && data.colorMapGrid ? [data.colorMapGrid] : [],
+  );
+}
+
+/** What the drawn layers of the weather say about the place, a line for each. */
+function drawnWeatherAt(layers: readonly RenderableLayerState[], place: MapPoint): string[] {
+  return layers.flatMap(({ data }) =>
+    isEquirectangularRasterPayload(data) && data.airTemperature
+      ? [airTemperatureText(fieldValueAt(data.airTemperature, place.lonDeg, place.latDeg))]
+      : [],
   );
 }
 

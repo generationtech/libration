@@ -85,6 +85,7 @@ const EQUIRECT_LAYER_NAMES: Readonly<Record<string, string>> = {
   seaIce: "Sea ice",
   fireDanger: "Fire danger",
   drought: "Drought",
+  airTemperature: "Temperature",
 };
 
 type OverlayPart = { zIndex: number; opacity: number };

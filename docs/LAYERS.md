@@ -178,16 +178,16 @@ Could still do: the date line as it was before 1995 and 2011 (S); coming clock c
 |-------|----------|----------------|
 | Clouds | Infrared from four satellites and a world mosaic, now and back to June 2021; opacity | **True colors by day, city lights and cloud by night** (M): NASA GIBS `GOES-East_ABI_GeoColor` and `GOES-West_ABI_GeoColor`, and EUMETSAT `mtg_fd:rgb_geocolour` came back as pictures. Together they reach from the western Pacific to western Asia; for the rest the same kind of picture was not found. Height of the cloud tops in color (S). A loop of the last hours (S) |
 | Rain and snow | Half-hourly from satellites, 5 to 8 hours old, back to 1998; opacity | Radar for what falls now (below). Totals over a day or week (M) |
+| Temperature | The air near the ground in colors, from March 2024 to nine days ahead; opacity, color key, and the number on click | Numbers at cities and pins (S). The years before 2024 from ERA5 (S) |
 | Tropical storms | Strength, path, forecast, reach of the wind, 51 possible paths and how likely each place is; every storm since 1980 | A map of where storms have passed (S, the file is there). Areas being watched (M, relay). More on the card (M) |
 | Aurora | Forecast 30 to 90 minutes ahead | The Kp index beside it, now and for the next days (S). Past auroras, by a model run on the past Kp index (L) |
 
 ### Weather from one model
 
-Most of the weather can come from **one source**: the [open forecasts of ECMWF](https://www.ecmwf.int/en/forecasts/datasets/open-data), CC BY 4.0, already used for the possible paths of storms. It is open, covers the whole world every 0.25°, and lets one field be fetched alone (0.3 to 0.7 MB each). It needs two things built once: a reader for the GRIB format (M), and a kind of layer for a field of numbers, with arrows or moving lines for wind (L). Then each row below is small.
+Most of the weather can come from **one source**: the [open forecasts of ECMWF](https://www.ecmwf.int/en/forecasts/datasets/open-data), CC BY 4.0, already used for the possible paths of storms. It is open, covers the whole world every 0.25°, and lets one field be fetched alone (0.3 to 0.7 MB each). The reader for its GRIB files and the layer made from a field of numbers are built, for temperature. Arrows or moving lines for wind are still to come (M); the other rows below are small.
 
 | To add | What it would show |
 |--------|--------------------|
-| Temperature | The air near the ground in colors, and in numbers at cities and pins |
 | Feels like | The same with wind and damp counted in; computed by us |
 | Wind | Moving lines or arrows; speed in color; gusts |
 | Jet stream | The fast winds at the height of airliners |

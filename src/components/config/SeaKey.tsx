@@ -13,30 +13,21 @@
 
 import type { ReactElement } from "react";
 import { ICE_EDGE_PERCENT, SEA_COLOR_STOPS, type SeaKind } from "../../core/seaInColor";
+import { ColorScaleKey, fahrenheit, withMinus, type ColorScale } from "./ColorScaleKey";
 
-type Scale = Readonly<{
-  from: number;
-  to: number;
-  /** What the key says to those who cannot see it. */
-  spoken: string;
-  rows: readonly Readonly<{ unit: string; marks: readonly (readonly [at: number, text: string])[] }>[];
-}>;
-
-const fahrenheit = (celsius: number): string => String(Math.round(celsius * 1.8 + 32));
-const signed = (amount: number): string =>
-  `${amount > 0 ? "+" : amount < 0 ? "−" : ""}${Math.abs(amount)}`;
+const signed = (amount: number): string => `${amount > 0 ? "+" : ""}${withMinus(amount)}`;
 
 const WARMTHS = [0, 10, 20, 30];
 const CHANGES = [-3, -2, -1, 0, 1, 2, 3];
 
-const SCALES: Readonly<Record<SeaKind, Scale>> = {
+const SCALES: Readonly<Record<SeaKind, ColorScale>> = {
   seaTemperature: {
     from: 0,
     to: 32,
     spoken: "from dark blue at 0 °C through purple and orange to pale yellow at 32 °C.",
     rows: [
       { unit: "°C", marks: WARMTHS.map((at) => [at, String(at)]) },
-      { unit: "°F", marks: WARMTHS.map((at) => [at, fahrenheit(at)]) },
+      { unit: "°F", marks: WARMTHS.map((at) => [at, String(fahrenheit(at))]) },
     ],
   },
   seaTemperatureAnomaly: {
@@ -58,32 +49,5 @@ const SCALES: Readonly<Record<SeaKind, Scale>> = {
 
 /** What the colors of the sea mean. */
 export function SeaKey({ kind }: { kind: SeaKind }): ReactElement {
-  const { from, to, spoken, rows } = SCALES[kind];
-  const percentAt = (value: number): number => ((value - from) / (to - from)) * 100;
-  const gradient = SEA_COLOR_STOPS[kind]
-    .map(([value, color]) => `rgba(${color.join(", ")}) ${percentAt(value).toFixed(2)}%`)
-    .join(", ");
-  return (
-    <div className="config-color-key" role="img" aria-label={`Color key: ${spoken}`}>
-      <div className="config-color-key__row">
-        <span />
-        <span
-          className="config-color-key__bar"
-          style={{ backgroundImage: `linear-gradient(to right, ${gradient})` }}
-        />
-      </div>
-      {rows.map(({ unit, marks }) => (
-        <div key={unit} className="config-color-key__row">
-          <span>{unit}</span>
-          <span className="config-color-key__marks">
-            {marks.map(([at, text]) => (
-              <span key={at} style={{ left: `${percentAt(at)}%` }}>
-                {text}
-              </span>
-            ))}
-          </span>
-        </div>
-      ))}
-    </div>
-  );
+  return <ColorScaleKey scale={SCALES[kind]} stops={SEA_COLOR_STOPS[kind]} />;
 }

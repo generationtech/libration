@@ -20,7 +20,12 @@ import { SATELLITES_SCENARIO_UTC } from "../dev/satellitesScenario";
 import recordedSatellites from "../dev/satellitesScenario.json";
 import { encodeRgbaPng } from "./cloudsPng";
 import { vectorTile } from "./mapboxVectorTile.testkit";
-import { GLOBAL_CLOUDS_IR_SOURCE_ID, PRECIPITATION_SOURCE_ID, COLOR_MAP_SOURCE_IDS } from "./dynamicEquirectSourceCatalog";
+import {
+  AIR_TEMPERATURE_SOURCE_ID,
+  COLOR_MAP_SOURCE_IDS,
+  GLOBAL_CLOUDS_IR_SOURCE_ID,
+  PRECIPITATION_SOURCE_ID,
+} from "./dynamicEquirectSourceCatalog";
 import {
   armDynamicLifecycleConsumers,
   createDynamicDataLifecycleHost,
@@ -199,6 +204,35 @@ describe("live data and the archive", () => {
     expect(view().getPreparedEquirectRaster(PRECIPITATION_SOURCE_ID)).toBeNull();
     host.dispose();
     createObjectURL.mockRestore();
+  });
+
+  it("reads the temperature from the forecasts, and only while it is on", async () => {
+    const urls: string[] = [];
+    const host = createDynamicDataLifecycleHost({
+      weatherFetchFn: (url) => {
+        urls.push(url);
+        return Promise.resolve(new Response(null, { status: 404 }));
+      },
+    });
+    const arm = (airTemperature: boolean) =>
+      armDynamicLifecycleConsumers(host, {
+        cloudsIrOverlay: false,
+        cloudParticipationOn: false,
+        earthquakes: false,
+        orbitalTracks: false,
+        airTemperature,
+        productTimeLiveEnough: true,
+        followedTime: () => ({ utcMs: NOW, speed: 1 }),
+      });
+    arm(false);
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(urls).toEqual([]);
+    arm(true);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(new Set(urls.map((url) => new URL(url).host))).toEqual(new Set(["storage.googleapis.com"]));
+    const shown = host.attachForProductInstant(NOW, { wallClockUtcMs: Date.now() });
+    expect(shown.getArchiveStatus?.(AIR_TEMPERATURE_SOURCE_ID)).toBe("missing");
+    host.dispose();
   });
 
   it("reads the sea from the archive, each kind only while it is on, and drawn with its numbers", async () => {

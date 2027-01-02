@@ -85,6 +85,8 @@ export type MapPointText = {
   readonly fire: FireText | null;
   /** What the drawn layers of the sea say about the place. */
   readonly sea: SeaText | null;
+  /** What the drawn layers of the weather say about the place, a line for each. */
+  readonly weather: readonly string[];
   /** What the drawn layers of fire danger and drought say about the place, a line for each. */
   readonly landRisks: readonly string[];
   readonly pin: MapPointPin;
@@ -146,6 +148,7 @@ export function describeMapPoint(
   /** Those drawn on the map. */
   colorMapGrids: readonly ColorMapGrid[] = [],
   flood: CardText | null = null,
+  weather: readonly string[] = [],
 ): MapPointText {
   const angle = (deg: number, positive: string, negative: string): string => {
     const size = Math.abs(deg).toFixed(point.decimals);
@@ -165,6 +168,7 @@ export function describeMapPoint(
     earthquake,
     flood,
     fire: fire && describeFire(fire),
+    weather,
     sea: describeSea(colorMapGrids.filter(isSeaGrid), point),
     landRisks: describeLandRisk(
       colorMapGrids.filter((grid): grid is LandRiskGrid => !isSeaGrid(grid)),

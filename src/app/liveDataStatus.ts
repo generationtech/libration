@@ -40,7 +40,11 @@ import {
 } from "../lifecycle";
 import { resolveAuroraStatus, type AuroraStatus } from "../lifecycle/auroraStatus";
 import { AURORA_FORECAST_SOURCE_ID } from "../lifecycle/dynamicScalarGridSourceCatalog";
-import { PRECIPITATION_SOURCE_ID, COLOR_MAP_SOURCE_IDS } from "../lifecycle/dynamicEquirectSourceCatalog";
+import {
+  AIR_TEMPERATURE_SOURCE_ID,
+  COLOR_MAP_SOURCE_IDS,
+  PRECIPITATION_SOURCE_ID,
+} from "../lifecycle/dynamicEquirectSourceCatalog";
 import {
   resolvePrecipitationStatus,
   type PrecipitationStatus,
@@ -57,7 +61,13 @@ import { WILDFIRES_SOURCE_ID } from "../lifecycle/wildfireArchive";
 import { resolveWildfireStatus, type WildfireStatus } from "../lifecycle/wildfireStatus";
 import { TROPICAL_STORMS_SOURCE_ID } from "../lifecycle/tropicalStormArchive";
 import { resolveFloodStatus, type FloodStatus } from "../lifecycle/floodStatus";
+import {
+  NO_WEATHER_STATUSES,
+  resolveWeatherStatus,
+  type WeatherStatuses,
+} from "../lifecycle/weatherStatus";
 import { resolveVolcanoStatus, type VolcanoStatus } from "../lifecycle/volcanoStatus";
+import { WEATHER_FIELD_KINDS } from "../lifecycle/weatherFields";
 import type { TimeContext } from "../layers/types";
 import { COLOR_MAP_KINDS, type ColorMapKind } from "../core/colorMaps";
 import { NO_COLOR_MAP_STATUSES, resolveColorMapStatus, type ColorMapStatuses } from "../lifecycle/colorMapStatus";
@@ -77,6 +87,7 @@ export type LiveDataStatus = {
   /** Null while the layer is off. */
   precipitation: PrecipitationStatus | null;
   colorMaps: ColorMapStatuses;
+  weather: WeatherStatuses;
   /** Likewise. */
   volcanoes: VolcanoStatus | null;
   /** Likewise. */
@@ -100,6 +111,7 @@ export const NO_LIVE_DATA_STATUS: LiveDataStatus = {
   aurora: null,
   precipitation: null,
   colorMaps: NO_COLOR_MAP_STATUSES,
+  weather: NO_WEATHER_STATUSES,
   volcanoes: null,
   floods: null,
   tropicalStorms: null,
@@ -205,6 +217,15 @@ export function resolveLiveDataStatus(
     fireDanger: colorMapStatus("fireDanger"),
     drought: colorMapStatus("drought"),
   };
+  const weather: WeatherStatuses = {
+    airTemperature: isSceneLayerEnabled(scene, "airTemperature")
+      ? resolveWeatherStatus(
+          data?.getPreparedEquirectRaster(AIR_TEMPERATURE_SOURCE_ID) ?? null,
+          archiveStatus(AIR_TEMPERATURE_SOURCE_ID),
+          time.now,
+        )
+      : null,
+  };
   const volcanoes = isSceneLayerEnabled(scene, "volcanoes")
     ? resolveVolcanoStatus(
         data?.getPreparedPointFeatures(VOLCANOES_SOURCE_ID) ?? null,
@@ -263,6 +284,7 @@ export function resolveLiveDataStatus(
     aurora: liveEnough || aurora?.forecastTimeMs != null ? aurora : null,
     precipitation,
     colorMaps,
+    weather,
     volcanoes,
     floods,
     tropicalStorms,
@@ -287,6 +309,9 @@ export function sameLiveDataStatus(a: LiveDataStatus, b: LiveDataStatus): boolea
     sameFields(a.precipitation, b.precipitation, ["hint", "imageTimeMs", "hoursBehind", "newest"]) &&
     COLOR_MAP_KINDS.every((kind) =>
       sameFields(a.colorMaps[kind], b.colorMaps[kind], ["hint", "dayMs", "daysBehind"]),
+    ) &&
+    WEATHER_FIELD_KINDS.every((kind) =>
+      sameFields(a.weather[kind], b.weather[kind], ["hint", "timeMs", "runMs", "hoursBehind"]),
     ) &&
     sameFields(a.volcanoes, b.volcanoes, ["hint", "count"]) &&
     sameFields(a.floods, b.floods, ["hint", "count"]) &&

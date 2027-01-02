@@ -23,7 +23,7 @@ const pin = { label: "Limoges", lonDeg: 1.25, latDeg: 45.83 };
 const show = (clocks: { time: string; zone: string }[], city: string | null = null, onAddPin = vi.fn()) =>
   render(
     <MapPointReadout
-      text={{ position: "46.0° N, 2.5° E", solarTime: "12:09 PM", clocks, city, satellite: null, storm: null, volcano: null, earthquake: null, flood: null, fire: null, sea: null, landRisks: [], aircraft: null, pin }}
+      text={{ position: "46.0° N, 2.5° E", solarTime: "12:09 PM", clocks, city, satellite: null, storm: null, volcano: null, earthquake: null, flood: null, fire: null, sea: null, weather: [], landRisks: [], aircraft: null, pin }}
       onAddPin={onAddPin}
       onWatchFlight={() => {}}
       onClose={() => {}}
@@ -57,7 +57,7 @@ describe("MapPointReadout", () => {
 
   it("names a satellite with what is known of it", () => {
     const satellite = { name: "Hubble", details: ["Space telescope", "480 km up"] };
-    const text = { position: "0", solarTime: "3:00 PM", clocks: [], city: null, satellite, storm: null, volcano: null, earthquake: null, flood: null, fire: null, sea: null, landRisks: [], aircraft: null, pin };
+    const text = { position: "0", solarTime: "3:00 PM", clocks: [], city: null, satellite, storm: null, volcano: null, earthquake: null, flood: null, fire: null, sea: null, weather: [], landRisks: [], aircraft: null, pin };
     render(
       <MapPointReadout
         text={text}
@@ -83,7 +83,7 @@ describe("MapPointReadout", () => {
     const onWatchFlight = vi.fn();
     const query = { label: "LH 401", airlineName: "Lufthansa", callSigns: ["DLH401"] };
     const aircraft = { name: "LH 401, Lufthansa", movement: "36,000 ft", query };
-    const text = { position: "0", solarTime: "3:00 PM", clocks: [], city: null, satellite: null, storm: null, volcano: null, earthquake: null, flood: null, fire: null, sea: null, landRisks: [], pin };
+    const text = { position: "0", solarTime: "3:00 PM", clocks: [], city: null, satellite: null, storm: null, volcano: null, earthquake: null, flood: null, fire: null, sea: null, weather: [], landRisks: [], pin };
     const readout = (of: typeof aircraft | (Omit<typeof aircraft, "query"> & { query: null })) => (
       <MapPointReadout
         text={{ ...text, aircraft: of }}
@@ -109,7 +109,7 @@ describe("MapPointReadout", () => {
     };
     render(
       <MapPointReadout
-        text={{ position: "37.7° N, 15.0° E", solarTime: "3:00 PM", clocks: [], city: "Catania", satellite: null, storm: null, volcano, earthquake: null, flood: null, fire: null, sea: null, landRisks: [], aircraft: null, pin }}
+        text={{ position: "37.7° N, 15.0° E", solarTime: "3:00 PM", clocks: [], city: "Catania", satellite: null, storm: null, volcano, earthquake: null, flood: null, fire: null, sea: null, weather: [], landRisks: [], aircraft: null, pin }}
         onAddPin={() => {}}
         onWatchFlight={() => {}}
         onClose={() => {}}
@@ -129,7 +129,7 @@ describe("MapPointReadout", () => {
     };
     render(
       <MapPointReadout
-        text={{ position: "44.0° N, 147.6° E", solarTime: "3:00 PM", clocks: [], city: "Kushiro", satellite: null, storm: null, volcano: null, earthquake, flood: null, fire: null, sea: null, landRisks: [], aircraft: null, pin }}
+        text={{ position: "44.0° N, 147.6° E", solarTime: "3:00 PM", clocks: [], city: "Kushiro", satellite: null, storm: null, volcano: null, earthquake, flood: null, fire: null, sea: null, weather: [], landRisks: [], aircraft: null, pin }}
         onAddPin={() => {}}
         onWatchFlight={() => {}}
         onClose={() => {}}
@@ -148,7 +148,7 @@ describe("MapPointReadout", () => {
     const sea = { name: "Sea 27.4 °C (81 °F)", details: ["2.1 °C (3.8 °F) warmer than usual"] };
     render(
       <MapPointReadout
-        text={{ position: "0.0°, 120.0° W", solarTime: "3:00 PM", clocks: [], city: null, satellite: null, storm: null, volcano: null, earthquake: null, flood: null, fire: null, sea, landRisks: [], aircraft: null, pin }}
+        text={{ position: "0.0°, 120.0° W", solarTime: "3:00 PM", clocks: [], city: null, satellite: null, storm: null, volcano: null, earthquake: null, flood: null, fire: null, sea, weather: [], landRisks: [], aircraft: null, pin }}
         onAddPin={() => {}}
         onWatchFlight={() => {}}
         onClose={() => {}}
@@ -163,7 +163,7 @@ describe("MapPointReadout", () => {
     const fire = { name: "Fire or other heat, 640 MW", seen: "Seen 25 Oct, 09:05 UTC" };
     render(
       <MapPointReadout
-        text={{ position: "37.7° N, 15.0° E", solarTime: "3:00 PM", clocks: [], city: "Catania", satellite: null, storm: null, volcano: null, earthquake: null, flood: null, fire, sea: null, landRisks: [], aircraft: null, pin }}
+        text={{ position: "37.7° N, 15.0° E", solarTime: "3:00 PM", clocks: [], city: "Catania", satellite: null, storm: null, volcano: null, earthquake: null, flood: null, fire, sea: null, weather: [], landRisks: [], aircraft: null, pin }}
         onAddPin={() => {}}
         onWatchFlight={() => {}}
         onClose={() => {}}

@@ -123,6 +123,7 @@ export function createDynamicEquirectRasterOverlayLayer(
           overlayReadabilityLiftScale01: frame.substrateOverlayReadabilityLiftScale01,
         },
         ...(prepared.colorMapGrid !== undefined ? { colorMapGrid: prepared.colorMapGrid } : {}),
+        ...(prepared.airTemperature !== undefined ? { airTemperature: prepared.airTemperature } : {}),
       };
       return {
         visible: true,

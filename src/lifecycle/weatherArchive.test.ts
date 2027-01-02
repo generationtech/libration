@@ -1,0 +1,108 @@
+/*
+ * Libration
+ * Copyright (C) 2026 Ken McDonald
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published
+ * by the Free Software Foundation, version 3.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
+
+import { describe, expect, it, vi } from "vitest";
+import type { NumberField } from "../core/numberField";
+import type { ArchiveSlot } from "./productTimeArchive";
+import { airTemperatureArchiveSource, weatherTimeOf } from "./weatherArchive";
+import { WEATHER_AHEAD_MS, WEATHER_FROM_MS, type WeatherFieldRequest } from "./weatherFields";
+
+const HOUR = 3_600_000;
+const NOW = Date.UTC(2027, 0, 1, 20, 20);
+const FIELD: NumberField = { width: 1, height: 2, step: 0.01, values: Int16Array.of(1200, 1300) };
+const { signal } = new AbortController();
+
+const planOf = (utcMs: number, speed = 1) => airTemperatureArchiveSource().plan({ utcMs, speed }, NOW);
+const slotsOf = (...args: Parameters<typeof planOf>): readonly ArchiveSlot[] => {
+  const plan = planOf(...args);
+  if ("none" in plan) throw new Error(plan.none);
+  return plan.slots;
+};
+const hours = (speed: number) =>
+  slotsOf(NOW, speed).map(({ fromMs, toMs }) => (toMs - fromMs) / HOUR);
+
+describe("which temperatures are wanted", () => {
+  it("is that of the hour while time stands still or runs as usual", () => {
+    expect(hours(0)).toEqual([1]);
+    expect(hours(1)).toEqual([1]);
+    expect(slotsOf(NOW)[0]!.fromMs).toBe(Date.UTC(2027, 0, 1, 20));
+  });
+
+  it("is fewer the faster time runs, and the next one early", () => {
+    expect(hours(1_800)).toEqual([1, 1]);
+    expect(hours(-3_600)).toEqual([3, 3]);
+    expect(hours(21_600)).toEqual([6, 6]);
+    expect(hours(86_400)).toEqual([24, 24]);
+  });
+
+  it("is none outside the forecasts, or faster than they arrive", () => {
+    expect(planOf(WEATHER_FROM_MS - 1)).toEqual({ none: "before" });
+    expect(planOf(NOW + WEATHER_AHEAD_MS + 1)).toEqual({ none: "future" });
+    expect(slotsOf(NOW + WEATHER_AHEAD_MS, 3_600)).toHaveLength(1);
+    expect(planOf(NOW, 604_800)).toEqual({ none: "fast" });
+  });
+});
+
+describe("the time a slot is shown by", () => {
+  const slot = (fromMs: number, length: number) => ({ key: "", fromMs, toMs: fromMs + length * HOUR });
+  const midnight = Date.UTC(2027, 0, 1);
+
+  it("is its middle, or the last time before that with a field of its own", () => {
+    expect(weatherTimeOf(slot(midnight, 1), NOW)).toBe(midnight + HOUR / 2);
+    expect(weatherTimeOf(slot(midnight, 3), NOW)).toBe(midnight);
+    expect(weatherTimeOf(slot(midnight, 24), NOW)).toBe(midnight + 12 * HOUR);
+  });
+
+  it("is never later than there are forecasts", () => {
+    const last = NOW + WEATHER_AHEAD_MS;
+    expect(weatherTimeOf(slot(last - HOUR / 4, 24), NOW)).toBeLessThanOrEqual(last);
+  });
+});
+
+describe("the temperature handed on", () => {
+  const setup = (answer: "map" | "none") => {
+    const asked: WeatherFieldRequest[] = [];
+    const revokeObjectURL = vi.fn();
+    const source = airTemperatureArchiveSource({
+      nowMs: () => NOW,
+      loadMap: (request) => {
+        asked.push(request);
+        const map = { png: new Uint8Array([1]), field: FIELD, runMs: NOW - 8 * HOUR };
+        return Promise.resolve(answer === "map" ? map : null);
+      },
+      createObjectURL: () => "blob:air",
+      revokeObjectURL,
+    });
+    return { source, asked, revokeObjectURL };
+  };
+
+  it("has its time, its numbers, and its forecast, and frees its picture", async () => {
+    const { source, asked, revokeObjectURL } = setup("map");
+    const view = await source.load(slotsOf(NOW)[0]!, signal);
+    const atMs = Date.UTC(2027, 0, 1, 20, 30);
+    expect(asked).toEqual([{ kind: "airTemperature", atMs, wallMs: NOW }]);
+    expect(view).toMatchObject({
+      sourceId: "ecmwf-air-temperature-v1",
+      src: "blob:air",
+      validTimeMs: atMs,
+      airTemperature: FIELD,
+      forecastRunMs: NOW - 8 * HOUR,
+    });
+    source.discard?.(view!);
+    expect(revokeObjectURL).toHaveBeenCalledWith("blob:air");
+  });
+
+  it("is nothing when there is no forecast", async () => {
+    await expect(setup("none").source.load(slotsOf(NOW)[0]!, signal)).resolves.toBeNull();
+  });
+});

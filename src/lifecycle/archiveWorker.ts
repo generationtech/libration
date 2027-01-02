@@ -28,12 +28,15 @@ type Waiting<Image> = Readonly<{
   reject: (reason: Error) => void;
 }>;
 
-/** The worker holds tens of megabytes of decoded images, so it goes once it has been idle. */
 const IDLE_MS = 2 * 60_000;
 
-/** Loads through a worker, started at the first request. */
+/**
+ * Loads through a worker, started at the first request. It holds tens of megabytes of what it
+ * decoded, so it goes once it has been idle.
+ */
 export function createArchiveWorkerClient<Request, Image>(
   start: () => Worker,
+  idleMs = IDLE_MS,
 ): LoadInWorker<Request, Image> {
   const waiting = new Map<number, Waiting<Image>>();
   let worker: Worker | null = null;
@@ -49,7 +52,7 @@ export function createArchiveWorkerClient<Request, Image>(
     const job = waiting.get(id);
     waiting.delete(id);
     clearTimeout(idle);
-    if (waiting.size === 0) idle = setTimeout(stop, IDLE_MS);
+    if (waiting.size === 0) idle = setTimeout(stop, idleMs);
     return job;
   };
 

@@ -43,6 +43,12 @@ import {
   precipitationStatusCopy,
   type PrecipitationStatus,
 } from "../../../lifecycle/precipitationStatus";
+import { WEATHER_FIELD_KINDS } from "../../../lifecycle/weatherFields";
+import {
+  NO_WEATHER_STATUSES,
+  weatherStatusCopy,
+  type WeatherStatuses,
+} from "../../../lifecycle/weatherStatus";
 import {
   tropicalStormStatusCopy,
   type TropicalStormStatus,
@@ -89,6 +95,7 @@ const LAYER_GROUPS: readonly { title: string; keys: readonly SceneContentId[] }[
   { title: "Live data", keys: [
       "globalCloudsIr",
       "precipitation",
+      "airTemperature",
       "tropicalStorms",
       "aurora",
       "seaTemperature",
@@ -114,6 +121,7 @@ const LAYER_LABELS: Record<SceneContentId, string> = {
   staticEquirectOverlay: "Map image overlay",
   globalCloudsIr: "Clouds",
   precipitation: "Rain and snow",
+  airTemperature: "Temperature",
   seaTemperature: "Sea temperature",
   seaTemperatureAnomaly: "Warmer or colder sea",
   seaIce: "Sea ice",
@@ -195,6 +203,8 @@ const LAYER_TITLES: Partial<Record<SceneContentId, string>> = {
     "Clouds from weather satellites. Neighboring areas can be from different times, and the poles are not covered. Its look is set under Weather.",
   precipitation:
     "Where it rains and snows, measured by satellites. The newest image is a few hours old. Its colors are explained under Weather.",
+  airTemperature:
+    "How warm the air is near the ground, from March 2024 to nine days ahead. Click the map to read it there. Its colors are explained under Weather.",
   seaTemperature:
     "How warm the surface of the sea is, one map a day since 1981. Click the sea to read it there. Its colors are explained under Sea.",
   seaTemperatureAnomaly:
@@ -237,6 +247,7 @@ export type LayerMastersTopicProps = {
   cloudsProvenance?: CloudsProvenance | null;
   auroraStatus?: AuroraStatus | null;
   precipitationStatus?: PrecipitationStatus | null;
+  weatherStatuses?: WeatherStatuses;
   colorMapStatuses?: ColorMapStatuses;
   volcanoStatus?: VolcanoStatus | null;
   floodStatus?: FloodStatus | null;
@@ -258,6 +269,7 @@ export function LayerMastersTopic({
   cloudsProvenance,
   auroraStatus,
   precipitationStatus,
+  weatherStatuses = NO_WEATHER_STATUSES,
   colorMapStatuses = NO_COLOR_MAP_STATUSES,
   volcanoStatus,
   floodStatus,
@@ -271,6 +283,7 @@ export function LayerMastersTopic({
     productTimeLiveEnough === false &&
     pastLayers.length === 0 &&
     !precipitationStatus &&
+    WEATHER_FIELD_KINDS.every((kind) => weatherStatuses[kind] === null) &&
     COLOR_MAP_KINDS.every((kind) => colorMapStatuses[kind] === null) &&
     !volcanoStatus &&
     !floodStatus &&
@@ -347,6 +360,14 @@ export function LayerMastersTopic({
           {precipitationStatusCopy(precipitationStatus)}
         </p>
       ) : null}
+      {WEATHER_FIELD_KINDS.map((kind) => {
+        const status = weatherStatuses[kind];
+        return status ? (
+          <p key={kind} className="config-section__hint" data-testid={`${kind}-status-hint`}>
+            {weatherStatusCopy(kind, status)}
+          </p>
+        ) : null;
+      })}
       {COLOR_MAP_KINDS.map((kind) => {
         const status = colorMapStatuses[kind];
         return status ? (

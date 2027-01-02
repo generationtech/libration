@@ -16,6 +16,7 @@ export const EQUIRECTANGULAR_RASTER_KIND = "equirectangularRaster" as const;
 import type { BaseMapPresentationConfig } from "../config/baseMapPresentation";
 import type { RasterDetail } from "../core/rasterDetail";
 import type { ColorMapGrid } from "../core/colorMaps";
+import type { NumberField } from "../core/numberField";
 import type { OverlayReadabilityHints } from "./overlayReadabilityHints";
 import { isOverlayReadabilityHints } from "./overlayReadabilityHints";
 
@@ -43,6 +44,8 @@ export interface EquirectangularRasterPayload {
   readability?: OverlayReadabilityHints;
   /** What the picture shows at each place, where it is in steps, for a click on it. */
   colorMapGrid?: ColorMapGrid;
+  /** Likewise, where it is of how warm the air is, in °C. */
+  airTemperature?: NumberField;
 }
 
 export function isEquirectangularRasterPayload(

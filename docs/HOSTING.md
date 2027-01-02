@@ -68,7 +68,7 @@ Checked on 2026-12-31. Careful reading, not legal advice; the app credits each u
 | NASA EONET (volcanoes) | NASA's list is free. It gathers from the Smithsonian's Global Volcanism Program, whose own site seems to limit use to what is not commercial; we could not confirm the exact wording | Credited. A site that earns money should ask them |
 | NASA GIBS (wildfires) | Free, with credit | Credited under About. About 55 MB a day for each browser that leaves the layer on |
 | GDACS (tropical storms, floods) | Its terms name no licence, and neither allow nor forbid showing the data; its own guide calls the data free | Credited on the map, with a line that the layer is no warning service. Ask them before you open the site |
-| ECMWF (possible paths of storms) | CC BY 4.0, with its disclaimer | Credited on the map and under About |
+| ECMWF (weather, possible paths of storms) | CC BY 4.0, with its disclaimer | Credited on the map and under About |
 | CelesTrak (space station, satellites) | Free, but not more than one request in two hours for each file | The app keeps to it, in each browser. A group of satellites is read every 6 hours while it is on, some tens of KB |
 | wheretheiss.at (space station, second choice) | No terms found | Asked rarely. The space station's orbit is itself public |
 | OpenSky (all aircraft) | Research and non-commercial use, with each person's own account | Off on a public site; each person accepts OpenSky's terms. Credited on the map, and its paper under About. See below |
@@ -98,4 +98,4 @@ OpenSky says that it may block servers at Amazon and other large cloud providers
 
 The server writes down nothing: no addresses, no flights asked for, no keys. It counts lookups by address in memory until midnight UTC, and holds the half-hour passes that OpenSky gives out for visitors' accounts. A visitor's key and settings are in their own browser. The proxy in front may keep logs of its own; that is set there.
 
-Visitors' browsers get clouds, rain, maps of the sea, fire danger, drought, aurora, earthquakes, volcanoes, floods, tropical storms, wildfires, the space station, and satellites straight from NASA, NOAA, USGS, EUMETSAT, Copernicus, GDACS, Google (which holds ECMWF's files), CelesTrak, and wheretheiss.at, which see their addresses. These layers are off until someone turns them on. A privacy notice should say so.
+Visitors' browsers get clouds, rain, temperature, maps of the sea, fire danger, drought, aurora, earthquakes, volcanoes, floods, tropical storms, wildfires, the space station, and satellites straight from NASA, NOAA, USGS, EUMETSAT, Copernicus, GDACS, Google (which holds ECMWF's files), CelesTrak, and wheretheiss.at, which see their addresses. These layers are off until someone turns them on. A privacy notice should say so.

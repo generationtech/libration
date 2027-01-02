@@ -63,7 +63,7 @@ export function DataTab({ initialTopic = DEFAULT_DATA_TOPIC, config, updateConfi
           Data
         </h2>
         <p className="config-section__hint">
-          Live clouds, rain and snow, maps of the sea, of fire danger, and of drought, tropical storms, the aurora, earthquakes, volcanoes, floods, wildfires, the
+          Live clouds, rain and snow, the temperature, maps of the sea, of fire danger, and of drought, tropical storms, the aurora, earthquakes, volcanoes, floods, wildfires, the
           ISS, other satellites, and all aircraft are turned on under Layers and are off by default. Each is hidden when its source cannot be reached.
         </p>
         <ConfigStickyTopicNav topic={dataTopic} testId="data-topic-nav">

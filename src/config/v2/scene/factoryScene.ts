@@ -113,6 +113,22 @@ import {
   type SceneLayerInstance,
 } from "./sceneTypes";
 
+export const DEFAULT_AIR_TEMPERATURE_LAYER_OPACITY = 0.65;
+
+/**
+ * How warm the air near the ground is, from the forecasts of ECMWF. Fetched only while it is on.
+ * Under the other maps in color, as it alone covers land and sea.
+ */
+const AIR_TEMPERATURE: SceneLayerInstance = {
+  id: "airTemperature",
+  family: "environment",
+  type: "environmentRaster",
+  enabled: false,
+  order: -0.6,
+  opacity: DEFAULT_AIR_TEMPERATURE_LAYER_OPACITY,
+  source: { kind: "dynamicEquirectRaster", sourceId: "ecmwf-air-temperature-v1" },
+};
+
 export const DEFAULT_LAND_RISK_LAYER_OPACITY = 0.8;
 
 /**
@@ -707,6 +723,7 @@ const SOLAR_ANALEMMA_ROW: SceneLayerInstance = {
 };
 
 const DEFAULT_STACK: readonly SceneLayerInstance[] = [
+  AIR_TEMPERATURE,
   DROUGHT,
   FIRE_DANGER,
   SEA_TEMPERATURE,
@@ -754,6 +771,7 @@ const DEFAULT_STACK: readonly SceneLayerInstance[] = [
 
 /** Rows whose opacity is a setting, with a default of its own. */
 const OWN_OPACITY: ReadonlySet<string> = new Set<SceneLayerInstance["id"]>([
+  "airTemperature",
   "drought",
   "fireDanger",
   "seaTemperature",

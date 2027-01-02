@@ -27,7 +27,10 @@ export function readPngDataUrl(url: string): CloudsPngRgba {
 }
 
 export function pngDataUrl(width: number, height: number, rgba: Uint8Array): string {
-  const png = encodeRgbaPng(width, height, rgba) ?? new Uint8Array();
+  return bytesAsDataUrl(encodeRgbaPng(width, height, rgba) ?? new Uint8Array());
+}
+
+export function bytesAsDataUrl(png: Uint8Array): string {
   let binary = "";
   for (let i = 0; i < png.length; i += 0x8000) {
     binary += String.fromCharCode(...png.subarray(i, i + 0x8000));

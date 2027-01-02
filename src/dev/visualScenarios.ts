@@ -29,6 +29,7 @@ import {
   buildPrecipitationScenarioView,
 } from "./precipitationScenario";
 import { LAND_RISK_SCENARIO_UTC, buildLandRiskScenarioView } from "./landRiskScenario";
+import { WEATHER_SCENARIO_UTC, buildAirTemperatureScenarioView } from "./weatherScenario";
 import { SEA_SCENARIO_UTC, buildSeaScenarioViews } from "./seaScenario";
 import {
   applyEarthquakePresentationToScene,
@@ -134,6 +135,7 @@ export const VISUAL_SCENARIO_IDS = [
   "earthquakes-month",
   "clouds",
   "precipitation",
+  "air-temperature",
   "sea-temperature",
   "sea-warmer-colder",
   "fire-danger",
@@ -199,6 +201,7 @@ export const VISUAL_SCENARIO_UTC = {
   "earthquakes-month": EARTHQUAKES_MONTH_SCENARIO_UTC,
   clouds: CLOUDS_PRESENTATION_SCENARIO_UTC,
   precipitation: PRECIPITATION_SCENARIO_UTC,
+  "air-temperature": WEATHER_SCENARIO_UTC,
   "sea-temperature": SEA_SCENARIO_UTC,
   "sea-warmer-colder": SEA_SCENARIO_UTC,
   "fire-danger": LAND_RISK_SCENARIO_UTC,
@@ -383,6 +386,8 @@ function recordedEquirects(id: string): readonly PreparedEquirectRasterView[] {
       return [buildCloudsPresentationPreparedEquirectView()];
     case "precipitation":
       return [buildPrecipitationScenarioView()];
+    case "air-temperature":
+      return [buildAirTemperatureScenarioView()];
     case "sea-temperature":
       return buildSeaScenarioViews(["seaTemperature", "seaIce"]);
     case "sea-warmer-colder":
@@ -400,6 +405,7 @@ function isolateFromLiveNetworkData(draft: LibrationConfigV2): void {
   draft.scene = applyLayerEnablementToScene(draft.scene, {
     globalCloudsIr: false,
     precipitation: false,
+    airTemperature: false,
     seaTemperature: false,
     seaTemperatureAnomaly: false,
     seaIce: false,
@@ -826,6 +832,20 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
           solarShading: true,
           grid: false,
           precipitation: true,
+          cityPins: false,
+        });
+      }),
+  },
+  "air-temperature": {
+    id: "air-temperature",
+    startIsoUtc: VISUAL_SCENARIO_UTC["air-temperature"],
+    purpose: "How warm the air was on 1 January 2027 at 18:00 UTC: winter in the north, over day and night.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC["air-temperature"], (draft) => {
+        draft.scene = applyLayerEnablementToScene(draft.scene, {
+          solarShading: true,
+          grid: false,
+          airTemperature: true,
           cityPins: false,
         });
       }),

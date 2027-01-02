@@ -62,7 +62,7 @@ describe("rain and snow in the Weather topic", () => {
   it("has a key, an opacity of its own, and the time of the image", () => {
     const config = defaultLibrationConfigV2();
     const { rerender } = render(<WeatherSection config={config} />);
-    expect(screen.getByRole("img", { name: /Color key/ })).toBeTruthy();
+    expect(screen.getByRole("img", { name: /Color key: from faint/ })).toBeTruthy();
     expect(screen.getByLabelText("Rain and snow opacity")).toBeTruthy();
     const text = () => screen.getByTestId("precipitation-topic-status").textContent;
     expect(text()).toMatch(/Turn on Rain and snow/);
@@ -74,5 +74,20 @@ describe("rain and snow in the Weather topic", () => {
     };
     rerender(<WeatherSection config={config} precipitationStatus={precipitationStatus} />);
     expect(text()).toBe("Rain and snow at 19:30 UTC.");
+  });
+});
+
+describe("the temperature in the Weather topic", () => {
+  it("has a key in both scales, an opacity of its own, and the forecast it is from", () => {
+    const config = defaultLibrationConfigV2();
+    const { rerender } = render(<WeatherSection config={config} />);
+    const key = screen.getByRole("img", { name: /Color key: violet at −50 °C/ });
+    expect(key.textContent).toBe("°C−40−2002040°F−40−43268104");
+    expect(screen.getByLabelText("Temperature opacity")).toBeTruthy();
+    const text = () => screen.getByTestId("airTemperature-topic-status").textContent;
+    expect(text()).toMatch(/Turn on Temperature/);
+    const airTemperature = { hint: "future" as const, timeMs: null, runMs: null, hoursBehind: 0 };
+    rerender(<WeatherSection config={config} weatherStatuses={{ airTemperature }} />);
+    expect(text()).toMatch(/forecast for the next nine days/);
   });
 });

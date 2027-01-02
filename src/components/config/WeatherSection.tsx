@@ -23,6 +23,8 @@ import {
 } from "../../lifecycle/cloudProvenance";
 import { auroraStatusCopy, type AuroraStatus } from "../../lifecycle/auroraStatus";
 import { precipitationStatusCopy, type PrecipitationStatus } from "../../lifecycle/precipitationStatus";
+import { weatherStatusCopy, type WeatherStatuses } from "../../lifecycle/weatherStatus";
+import { AirTemperatureKey } from "./AirTemperatureKey";
 import { LayerOpacityRow } from "./LayerOpacityRow";
 import { PrecipitationKey } from "./PrecipitationKey";
 import type { UpdateConfig } from "./sceneEdit";
@@ -35,6 +37,7 @@ export function WeatherSection(props: {
   productTimeLiveEnough?: boolean;
   auroraStatus?: AuroraStatus | null;
   precipitationStatus?: PrecipitationStatus | null;
+  weatherStatuses?: WeatherStatuses;
   archiveStatuses?: ArchiveStatuses;
 }): ReactElement {
   const {
@@ -45,6 +48,7 @@ export function WeatherSection(props: {
     productTimeLiveEnough,
     auroraStatus,
     precipitationStatus,
+    weatherStatuses,
     archiveStatuses,
   } = props;
   const pastStatus = archiveStatuses?.clouds ?? null;
@@ -114,6 +118,26 @@ export function WeatherSection(props: {
       <p className="config-section__hint">
         Measured by satellites every half hour, and ready about five to eight hours later. Past times
         reach back to 1998. Little is known near the poles. Data from NASA GPM IMERG, through NASA GIBS.
+      </p>
+      <h3 className="config-section__title config-section__title--sub">Temperature</h3>
+      <LayerOpacityRow
+        layerId="airTemperature"
+        label="Temperature opacity"
+        title="How solid the colors of the temperature look."
+        config={config}
+        updateConfig={updateConfig}
+      />
+      <AirTemperatureKey />
+      <p className="config-section__hint" data-testid="airTemperature-topic-status">
+        {weatherStatuses?.airTemperature
+          ? weatherStatusCopy("airTemperature", weatherStatuses.airTemperature)
+          : "Turn on Temperature under Show or hide to load the newest forecast."}
+      </p>
+      <p className="config-section__hint">
+        The air two meters above the ground, from forecasts that start every six hours: from March
+        2024 to nine days ahead. Click the map to read it there. It covers the sea too, so it is best
+        without Sea temperature. Night darkens its colors; turn off Solar shading to see them all.
+        Contains modified ECMWF open data, CC BY 4.0.
       </p>
       <h3 className="config-section__title config-section__title--sub">Aurora</h3>
       <LayerOpacityRow

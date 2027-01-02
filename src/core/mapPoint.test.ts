@@ -221,6 +221,17 @@ describe("the sea at the clicked place", () => {
   });
 });
 
+describe("the weather at the clicked place", () => {
+  it("is told as it is given, and is empty without a layer of it", () => {
+    const click = { lonDeg: 0, latDeg: 50, decimals: 1, withinDeg: 0.5 };
+    const textWith = (...lines: string[]) =>
+      describeMapPoint(click, 0, false, null, [], null, null, null, null, null, null, [], null, lines)
+        .weather;
+    expect(textWith("Air 4 °C (39 °F)")).toEqual(["Air 4 °C (39 °F)"]);
+    expect(textWith()).toEqual([]);
+  });
+});
+
 describe("dry land at the clicked place", () => {
   it("is told beside the sea, by the layers that are drawn", () => {
     const at = (kind: "fireDanger" | "drought" | "seaIce", step: number) =>

@@ -152,9 +152,25 @@ const COLOR_MAP_ENTRIES: readonly DynamicEquirectSourceCatalogEntry[] = [
   ),
 ];
 
+export const AIR_TEMPERATURE_SOURCE_ID: DynamicSourceId = "ecmwf-air-temperature-v1";
+
+/** Likewise read through its archive at every time (`weatherArchive.ts`). */
+const AIR_TEMPERATURE_ENTRY: DynamicEquirectSourceCatalogEntry = {
+  sourceId: AIR_TEMPERATURE_SOURCE_ID,
+  label: "Temperature",
+  kind: "equirectRaster",
+  attribution: "ECMWF open data",
+  defaultRefreshIntervalMs: 60 * 60 * 1000,
+  spatialNote:
+    "Full-world equirectangular −180…+180° longitude, −90…+90° latitude, painted from numbers 0.25° apart.",
+  nominalCadenceMs: 6 * 60 * 60 * 1000,
+  coverageKind: "global",
+};
+
 const BY_ID = new Map<DynamicSourceId, DynamicEquirectSourceCatalogEntry>([
   [GLOBAL_CLOUDS_IR_SOURCE_ID, GLOBAL_CLOUDS_IR_ENTRY],
   [PRECIPITATION_SOURCE_ID, PRECIPITATION_ENTRY],
+  [AIR_TEMPERATURE_SOURCE_ID, AIR_TEMPERATURE_ENTRY],
   ...COLOR_MAP_ENTRIES.map((entry) => [entry.sourceId, entry] as const),
 ]);
 

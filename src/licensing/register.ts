@@ -432,6 +432,18 @@ export const REGISTER: readonly RegisterEntry[] = [
     origins: ["https://storage.googleapis.com"],
   },
   {
+    id: "weather-forecasts",
+    group: "live",
+    title: "Temperature",
+    credit: "Based on data and products of the European Centre for Medium-Range Weather Forecasts (ECMWF). © ECMWF",
+    licence: "CC-BY-4.0",
+    source: "https://www.ecmwf.int/en/forecasts/datasets/open-data",
+    changes: "Colored, and filled in between the times and places that the forecast has numbers for.",
+    note: "ECMWF does not accept any liability whatsoever for any error or omission in the data, or for any loss or damage arising from their use.",
+    files: ["src/dev/weatherScenario.png"],
+    origins: ["https://storage.googleapis.com"],
+  },
+  {
     id: "gibs",
     group: "live",
     title: "Rain and snow, the sea in color, and clouds at other times",

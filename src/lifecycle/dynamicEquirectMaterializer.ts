@@ -18,6 +18,7 @@
  */
 
 import type { ColorMapGrid } from "../core/colorMaps";
+import type { NumberField } from "../core/numberField";
 import {
   isValidDynamicSourceId,
   selectNearestSnapshotMetaByValidTime,
@@ -54,6 +55,10 @@ export type PreparedEquirectRasterView = Readonly<{
   cloudHighlightApplied?: boolean;
   /** What the picture shows at each place, where it is in steps. */
   colorMapGrid?: ColorMapGrid;
+  /** Likewise, where it is of how warm the air is, in °C. */
+  airTemperature?: NumberField;
+  /** When the forecast started that the picture is from. */
+  forecastRunMs?: number;
   /** DEV visual-scenario hatch; production views omit this. */
   devAllowFixturePaint?: boolean;
 }>;
