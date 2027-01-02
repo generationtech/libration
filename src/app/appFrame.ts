@@ -153,7 +153,10 @@ import { commitWorkingV2Update, deriveAppConfigFromV2 } from "./workingV2Commit"
 
 /** Runtime state a frame reads and advances. It outlives any one canvas. */
 export type AppSession = {
+  /** What is shown. */
   workingV2Ref: MutableRefObject<LibrationConfigV2>;
+  /** The user's own settings while a setup is shown over them, or else null (ADR 0071). */
+  ownV2Ref: MutableRefObject<LibrationConfigV2 | null>;
   derivedAppConfigRef: MutableRefObject<AppConfig>;
   registryRef: MutableRefObject<LayerRegistry>;
   lifecycleHostRef: MutableRefObject<DynamicDataLifecycleHost>;
@@ -196,6 +199,7 @@ export function createAppSession(options: {
   const config = deriveAppConfigFromV2(options.workingV2);
   return {
     workingV2Ref: { current: options.workingV2 },
+    ownV2Ref: { current: null },
     derivedAppConfigRef: { current: config },
     registryRef: { current: createLayerRegistryFromConfig(config) },
     lifecycleHostRef: { current: options.lifecycleHost },
@@ -351,17 +355,18 @@ export function renderAppFrame(
 }
 
 function advanceSessionClock(session: AppSession, listener: AppFrameListener): ProductClockFrame {
-  const { clock, workingV2Ref, derivedAppConfigRef, registryRef } = session;
+  const { clock, workingV2Ref, derivedAppConfigRef, registryRef, ownV2Ref } = session;
   const wasLiveEnough = clock.liveEnough;
   const frame = advanceProductClock(clock, Date.now(), {
     v2: () => workingV2Ref.current,
     data: () => derivedAppConfigRef.current.data,
     startDemoAt: (isoUtc) => {
-      commitWorkingV2Update(workingV2Ref, derivedAppConfigRef, registryRef, (draft) => {
+      const startDemo = (draft: LibrationConfigV2): void => {
         draft.data.mode = "demo";
         draft.data.demoTime.enabled = true;
         draft.data.demoTime.startIsoUtc = isoUtc;
-      });
+      };
+      commitWorkingV2Update(workingV2Ref, derivedAppConfigRef, registryRef, startDemo, ownV2Ref);
       listener.onConfigCommitted();
     },
     onEventPlayback: listener.onEventPlayback,

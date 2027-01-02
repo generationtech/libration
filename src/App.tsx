@@ -33,6 +33,7 @@ import {
   recordConfigChange,
   redoConfigChange,
   undoConfigChange,
+  clearConfigHistory,
 } from "./app/configHistory";
 import { followPresentationScale } from "./app/documentScale";
 import { AircraftWatch } from "./app/aircraftWatch";
@@ -47,6 +48,7 @@ import {
 } from "./app/mapViewState";
 import { useEventPlayback } from "./app/useEventPlayback";
 import { useIdle } from "./app/useIdle";
+import { useSetupTurns } from "./app/useSetupTurns";
 import { useUserPresets } from "./app/useUserPresets";
 import { isFirstVisit, rememberWelcome } from "./app/welcomeState";
 import { commitWorkingV2Update } from "./app/workingV2Commit";
@@ -215,7 +217,7 @@ export default function App() {
         : {}),
     }),
   );
-  const { workingV2Ref, derivedAppConfigRef, registryRef, lifecycleHostRef, clock, view, flightWatch, aircraftWatch } =
+  const { workingV2Ref, derivedAppConfigRef, ownV2Ref, registryRef, lifecycleHostRef, clock, view, flightWatch, aircraftWatch } =
     session;
 
   const [configViewTick, bumpConfigView] = useReducer((n: number) => n + 1, 0);
@@ -369,21 +371,28 @@ export default function App() {
   const [configHistory] = useState(createConfigHistory);
 
   const commitConfig = useCallback(
-    (updater: (draft: LibrationConfigV2) => void) => {
+    (updater: (draft: LibrationConfigV2) => void, wholeInOwn = false) => {
       if (!ALLOW_PHASE3_MUTATIONS) {
         return;
       }
-      commitWorkingV2Update(workingV2Ref, derivedAppConfigRef, registryRef, updater);
+      commitWorkingV2Update(
+        workingV2Ref,
+        derivedAppConfigRef,
+        registryRef,
+        updater,
+        ownV2Ref,
+        wholeInOwn,
+      );
       syncLifecycleConsumers();
       bumpConfigView();
     },
-    [workingV2Ref, derivedAppConfigRef, registryRef, syncLifecycleConsumers],
+    [workingV2Ref, derivedAppConfigRef, ownV2Ref, registryRef, syncLifecycleConsumers],
   );
 
   const updateConfig = useCallback(
-    (updater: (draft: LibrationConfigV2) => void) => {
+    (updater: (draft: LibrationConfigV2) => void, wholeInOwn = false) => {
       const before = workingV2Ref.current;
-      commitConfig(updater);
+      commitConfig(updater, wholeInOwn);
       recordConfigChange(configHistory, before, workingV2Ref.current, performance.now());
     },
     [commitConfig, configHistory, workingV2Ref],
@@ -403,7 +412,24 @@ export default function App() {
   const eventPlayback = useEventPlayback(clock, workingV2Ref, updateConfig);
   const publishEventPlayback = eventPlayback.publish;
 
-  const userPresetsUi = useUserPresets(storage, workingV2Ref, updateConfig);
+  const applyWhole = useCallback(
+    (apply: (draft: LibrationConfigV2) => void) => updateConfig(apply, true),
+    [updateConfig],
+  );
+  const userPresetsUi = useUserPresets(storage, workingV2Ref, applyWhole);
+
+  const onSetupShown = useCallback(() => {
+    clearConfigHistory(configHistory);
+    syncLifecycleConsumers();
+    bumpConfigView();
+  }, [configHistory, syncLifecycleConsumers]);
+  const setupTurnsUi = useSetupTurns(
+    session,
+    scenario ? null : storage,
+    userPresetsUi.presets,
+    isConfigOpen,
+    onSetupShown,
+  );
 
   useEffect(() => {
     // Startup and live-enough flips: honor persisted enablement without waiting
@@ -926,6 +952,7 @@ export default function App() {
             onAccountChange={() => aircraftWatch.forget()}
             archiveStatuses={liveDataStatus.archive}
             userPresetsUi={ALLOW_PHASE3_MUTATIONS ? userPresetsUi : undefined}
+            setupTurnsUi={ALLOW_PHASE3_MUTATIONS ? setupTurnsUi : undefined}
             demoTransport={{
               paused: demoPaused,
               onPause: () => {

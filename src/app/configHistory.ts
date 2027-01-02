@@ -20,9 +20,8 @@
  */
 
 import type { LibrationConfigV2 } from "../config/v2/librationConfig";
+import { setSetting, settingChanges, type SettingChange } from "../config/v2/settingChanges";
 
-type Path = readonly (string | number)[];
-type SettingChange = { path: Path; before: unknown; after: unknown };
 type Step = { changes: SettingChange[]; key: string; atMs: number };
 
 export type ConfigHistory = { done: Step[]; undone: Step[] };
@@ -42,27 +41,10 @@ export function createConfigHistory(): ConfigHistory {
   return { done: [], undone: [] };
 }
 
-function isContainer(value: unknown): value is Record<string | number, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
-function collectChanges(before: unknown, after: unknown, path: Path, out: SettingChange[]): void {
-  if (Object.is(before, after) || NOT_UNDOABLE.includes(path.join("."))) {
-    return;
-  }
-  const sameKind =
-    isContainer(before) &&
-    isContainer(after) &&
-    Array.isArray(before) === Array.isArray(after) &&
-    // Lists of another length are replaced whole: their entries no longer line up.
-    (!Array.isArray(before) || before.length === (after as unknown as unknown[]).length);
-  if (!sameKind) {
-    out.push({ path, before, after });
-    return;
-  }
-  for (const key of new Set([...Object.keys(before), ...Object.keys(after)])) {
-    collectChanges(before[key], after[key], [...path, key], out);
-  }
+/** Forgets every step. */
+export function clearConfigHistory(history: ConfigHistory): void {
+  history.done = [];
+  history.undone = [];
 }
 
 /** Remembers what turned `before` into `after`, and forgets the steps that had been undone. */
@@ -72,8 +54,7 @@ export function recordConfigChange(
   after: LibrationConfigV2,
   nowMs: number,
 ): void {
-  const changes: SettingChange[] = [];
-  collectChanges(before, after, [], changes);
+  const changes = settingChanges(before, after, NOT_UNDOABLE);
   if (changes.length === 0) {
     return;
   }
@@ -91,30 +72,13 @@ export function recordConfigChange(
   }
 }
 
-function setAt(root: Record<string | number, unknown>, path: Path, value: unknown): void {
-  let parent = root;
-  for (const key of path.slice(0, -1)) {
-    const next = parent[key];
-    if (!isContainer(next)) {
-      return;
-    }
-    parent = next;
-  }
-  const key = path[path.length - 1]!;
-  if (value === undefined) {
-    delete parent[key];
-  } else {
-    parent[key] = structuredClone(value);
-  }
-}
-
 /** Takes the last step back in `draft`. */
 export function undoConfigChange(history: ConfigHistory, draft: LibrationConfigV2): void {
   const step = history.done.pop();
   if (step) {
     history.undone.push({ ...step, atMs: 0 });
     for (const { path, before } of step.changes) {
-      setAt(draft as unknown as Record<string, unknown>, path, before);
+      setSetting(draft, path, before);
     }
   }
 }
@@ -125,7 +89,7 @@ export function redoConfigChange(history: ConfigHistory, draft: LibrationConfigV
   if (step) {
     history.done.push(step);
     for (const { path, after } of step.changes) {
-      setAt(draft as unknown as Record<string, unknown>, path, after);
+      setSetting(draft, path, after);
     }
   }
 }

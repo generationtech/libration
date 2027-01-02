@@ -36,7 +36,6 @@ Features that belong to no single layer. Each is built once and then used by man
 | **Alerts** | A notice on the map, with a sound if wanted, for what the user chose: a strong earthquake, a new eruption, a storm near a pin, an aurora likely at a pin, the ISS coming over. Quiet hours. Never offered as a safety warning | L |
 | **Near my pins** | Limits alerts, lists, and passes to a chosen distance from the user's pins | M |
 | **Recent events list** | The latest earthquakes, eruptions, storms, and launches in a panel; a click goes there | M |
-| **Setups that take turns** | Presets that change after a time, or by the time of day | M |
 | **Wall screen schedule** | Dims or blanks the screen at set hours, or after the local sunset; keeps the screen awake otherwise | M |
 | **Control from a phone** | The phone changes layers and presets on the wall screen, over the home network | L |
 | **Guided tour** | Setups with a few words on what to look for: seasons, Moon, eclipses, storms | M |
@@ -58,7 +57,6 @@ Features that belong to no single layer. Each is built once and then used by man
 | Relief only | Mountains and sea floor without colors | ETOPO 2022, in the app | Ready, S |
 | Living world | Ecological regions; leaf cover by month | Ecological regions: not checked. Leaf cover: NASA GIBS `VIIRS_NOAA20_L3_NDVI_16Day`, open | Check; Ready, M |
 | One month held fixed | A monthly map kept at, say, July | Our own | Ready, S |
-| Maps that take turns | Another map after a time the user sets | See [Shared by all layers](#shared-by-all-layers) | Ready, S |
 
 Any family could also be laid over another with its own opacity, population first. More ideas for single maps: [candidate families](FUTURE_FEATURES.md#candidate-curated-map-families).
 
@@ -300,7 +298,7 @@ For those who listen or transmit by shortwave. A set of its own, off by default.
 
 Most gain for the least work first. Each line is about one work item.
 
-1. **Alerts and setups that take turns,** for the wall screen.
+1. **Alerts,** for the wall screen.
 2. **Computed lines:** equinox and solstice, length of day, twilight lines, tide pull, locator grid.
 3. **Air quality,** at places first.
 4. **Radio,** blackouts first.

@@ -23,6 +23,7 @@ import type { WildfireStatus } from "../../lifecycle/wildfireStatus";
 import type { FloodStatus } from "../../lifecycle/floodStatus";
 import type { VolcanoStatus } from "../../lifecycle/volcanoStatus";
 import type { ArchiveStatuses } from "../../app/archiveStatus";
+import type { SetupTurnsUi } from "../../app/useSetupTurns";
 import type { UserPresetsUi } from "../../app/useUserPresets";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import type { ReactNode, RefObject } from "react";
@@ -116,6 +117,8 @@ export type ConfigShellProps = {
   archiveStatuses?: ArchiveStatuses;
   /** Saved presets; optional when the panel is read-only. */
   userPresetsUi?: UserPresetsUi;
+  /** Setups that take turns; likewise. */
+  setupTurnsUi?: SetupTurnsUi;
   /** Closes the panel and shows the first-visit welcome again. */
   onShowWelcome?: () => void;
   /** After the user added or removed an account with a data provider. */
@@ -192,6 +195,7 @@ function renderTab(
           config={config}
           updateConfig={updateConfig}
           userPresetsUi={props.userPresetsUi}
+          setupTurnsUi={props.setupTurnsUi}
           onShowWelcome={props.onShowWelcome}
         />
       );

@@ -76,6 +76,7 @@ An ADR belongs here when a future developer could plausibly reconsider the decis
 | [0068](0068-the-sea-in-motion-with-the-arrows-of-the-wind.md) | The sea in motion uses the arrows of the wind, and fields with gaps | Accepted |
 | [0069](0069-clouds-in-true-colors-as-a-day-and-a-night-picture.md) | Clouds in true colors are a picture of the day and one of the night | Accepted |
 | [0070](0070-lightning-from-two-services-that-each-see-part-of-the-world.md) | Lightning is read from two services that each see part of the world | Accepted |
+| [0071](0071-a-setup-is-shown-over-the-users-own-settings.md) | A setup that has its turn is shown over the user's own settings, which alone are stored | Accepted |
 
 Format: `NNNN-short-title.md`, with Context, Decision, Consequences, and Status.
 

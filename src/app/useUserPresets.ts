@@ -58,7 +58,7 @@ type List = {
 export function useUserPresets(
   storage: Storage | null,
   workingV2Ref: RefObject<LibrationConfigV2>,
-  updateConfig: UserPresetsUi["use"],
+  applyWhole: UserPresetsUi["use"],
 ): UserPresetsUi {
   const [list, setList] = useState<List>(() => ({
     presets: loadUserPresets(storage),
@@ -92,8 +92,8 @@ export function useUserPresets(
       presets,
       lastLoss: lost?.what ?? null,
       stored,
-      use: updateConfig,
-      useSaved: (preset) => updateConfig((draft) => applyParts(draft, preset)),
+      use: applyWhole,
+      useSaved: (preset) => applyWhole((draft) => applyParts(draft, preset)),
       save: (name, parts) =>
         change(addUserPreset(presets, name, takeParts(workingV2Ref.current, parts))),
       add: (incoming) => {
@@ -123,5 +123,5 @@ export function useUserPresets(
         }
       },
     };
-  }, [list, storage, updateConfig, workingV2Ref]);
+  }, [list, storage, applyWhole, workingV2Ref]);
 }

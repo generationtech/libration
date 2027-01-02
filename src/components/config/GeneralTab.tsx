@@ -15,6 +15,7 @@ import {
   PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID,
   PRODUCT_TEXT_RENDERER_DEFAULT_SELECT_LABEL,
 } from "../../config/appConfig";
+import type { SetupTurnsUi } from "../../app/useSetupTurns";
 import type { UserPresetsUi } from "../../app/useUserPresets";
 import type { LibrationConfigV2 } from "../../config/v2/librationConfig";
 import type { FontAssetId } from "../../typography/fontAssetTypes";
@@ -22,21 +23,32 @@ import { ConfigControlRow } from "./ConfigControlRow";
 import { FontOptions } from "./FontOptions";
 import { PresetsSection } from "./PresetsSection";
 import { SettingsFileSection } from "./SettingsFileSection";
+import { SetupTurnsSection } from "./SetupTurnsSection";
 
 export type GeneralTabProps = {
   config: LibrationConfigV2;
   /** When set, the fonts can be edited. */
   updateConfig?: (updater: (draft: LibrationConfigV2) => void) => void;
   userPresetsUi?: UserPresetsUi;
+  setupTurnsUi?: SetupTurnsUi;
   onShowWelcome?: () => void;
 };
 
-export function GeneralTab({ config, updateConfig, userPresetsUi, onShowWelcome }: GeneralTabProps) {
+export function GeneralTab({
+  config,
+  updateConfig,
+  userPresetsUi,
+  setupTurnsUi,
+  onShowWelcome,
+}: GeneralTabProps) {
   const { layout } = config.chrome;
   return (
     <div className="config-tab-stack">
       {userPresetsUi ? <PresetsSection config={config} ui={userPresetsUi} /> : null}
-      {userPresetsUi ? <SettingsFileSection config={config} ui={userPresetsUi} /> : null}
+      {setupTurnsUi ? <SetupTurnsSection ui={setupTurnsUi} /> : null}
+      {userPresetsUi ? (
+        <SettingsFileSection config={setupTurnsUi?.ownConfig() ?? config} ui={userPresetsUi} />
+      ) : null}
 
       <section className="config-section" aria-labelledby="config-text-heading">
         <h2 id="config-text-heading" className="config-section__title">
