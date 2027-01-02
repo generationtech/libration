@@ -113,8 +113,8 @@ Four layers are wired today. Clouds use a best-current GEO IR composition (GIBS 
 | Layer `seaIce` | `nasa-sea-ice-v1` | `equirectRaster` | The same: GIBS `GHRSST_L4_MUR_Sea_Ice_Concentration` | 1 h |
 | Layer `fireDanger` | `copernicus-fire-danger-v1` | `equirectRaster` | None. Archive only, also for the present and eight days ahead: GWIS `ecmwf.fwi` | 1 h |
 | Layer `drought` | `copernicus-drought-v1` | `equirectRaster` | The same, without days ahead: Global Drought Observatory `rdria` | 1 h |
-| Layer `airTemperature` | `ecmwf-air-temperature-v1` | `equirectRaster` | None. Archive only, also for the present and nine days ahead: ECMWF open data at Google, field `2t` | 1 h |
-| Layer `airPressure` | `ecmwf-air-pressure-v1` | lines and centers | None. The same as `airTemperature`, field `msl` | 1 h |
+| Layer `airTemperature` | `ecmwf-air-temperature-v1` | `equirectRaster` | None. Archive only, also for the present and nine days ahead: ECMWF open data at Google, field `2t`; before March 2024 ERA5 at Google, `2m_temperature` | 1 h |
+| Layer `airPressure` | `ecmwf-air-pressure-v1` | lines and centers | None. The same as `airTemperature`, field `msl`; in ERA5 `mean_sea_level_pressure` | 1 h |
 | Layer `floods` | `gdacs-floods-v1` | `pointFeatures` | None. Archive only, also for the present: GDACS event list, `eventlist=FL` | 1 h |
 | Layer `volcanoes` | `nasa-eonet-volcanoes-v1` | `pointFeatures` | None. Archive only, also for the present: NASA EONET v3 events, `category=volcanoes` | 1 h |
 | Layer `tropicalStorms` | `gdacs-tropical-storms-v1` | `pointFeatures` | None. Archive only, also for the present: GDACS events and episodes, `TC` | 30 min |

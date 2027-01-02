@@ -206,9 +206,9 @@ const LAYER_TITLES: Partial<Record<SceneContentId, string>> = {
   precipitation:
     "Where it rains and snows, measured by satellites. The newest image is a few hours old. Its colors are explained under Weather.",
   airTemperature:
-    "How warm the air is near the ground, from March 2024 to nine days ahead. Click the map to read it there. Its colors are explained under Weather.",
+    "How warm the air is near the ground, from 1940 to nine days ahead. Click the map to read it there. Its colors are explained under Weather.",
   airPressure:
-    "Lines of equal air pressure with highs and lows, as on a weather map, from March 2024 to nine days ahead. Click the map to read it there. Its look is set under Weather.",
+    "Lines of equal air pressure with highs and lows, as on a weather map, from 1940 to nine days ahead. Click the map to read it there. Its look is set under Weather.",
   seaTemperature:
     "How warm the surface of the sea is, one map a day since 1981. Click the sea to read it there. Its colors are explained under Sea.",
   seaTemperatureAnomaly:

@@ -122,11 +122,11 @@ describe("the air pressure in the Weather topic", () => {
 
   it("names the forecast it is from", () => {
     const timeMs = Date.UTC(2027, 0, 1, 20, 30);
-    const airPressure = { hint: "shown" as const, timeMs, runMs: null, hoursBehind: 0 };
+    const airPressure = { hint: "shown" as const, timeMs, runMs: Date.UTC(2027, 0, 1, 12), hoursBehind: 0 };
     const config = defaultLibrationConfigV2();
     render(<WeatherSection config={config} weatherStatuses={{ airTemperature: null, airPressure }} />);
     expect(screen.getByTestId("airPressure-topic-status").textContent).toBe(
-      "Air pressure at 20:30 UTC on January 1, 2027.",
+      "Air pressure at 20:30 UTC on January 1, 2027. From the forecast of 12:00 UTC on January 1, 2027.",
     );
   });
 });

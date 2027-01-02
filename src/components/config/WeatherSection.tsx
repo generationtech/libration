@@ -135,10 +135,12 @@ export function WeatherSection(props: {
           : "Turn on Temperature under Show or hide to load the newest forecast."}
       </p>
       <p className="config-section__hint">
-        The air two meters above the ground, from forecasts that start every six hours: from March
-        2024 to nine days ahead. Click the map to read it there. It covers the sea too, so it is best
-        without Sea temperature. Night darkens its colors; turn off Solar shading to see them all.
-        Contains modified ECMWF open data, CC BY 4.0.
+        The air two meters above the ground, from 1940 to nine days ahead. From March 2024 on it is
+        from forecasts that start every six hours, before that from ERA5, which works out the weather
+        of the past from all that was measured. Click the map to read it there. It covers the sea too,
+        so it is best without Sea temperature. Night darkens its colors; turn off Solar shading to see
+        them all. Contains modified ECMWF open data and modified Copernicus Climate Change Service
+        information (ERA5), both CC BY 4.0.
       </p>
       <AirPressurePart
         config={config}

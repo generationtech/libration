@@ -15,7 +15,8 @@ import { describe, expect, it, vi } from "vitest";
 import type { NumberField } from "../core/numberField";
 import type { ArchiveSlot } from "./productTimeArchive";
 import { airPressureArchiveSource, airTemperatureArchiveSource, weatherTimeOf } from "./weatherArchive";
-import { WEATHER_AHEAD_MS, WEATHER_FROM_MS, type WeatherFieldRequest } from "./weatherFields";
+import { PAST_WEATHER_FROM_MS } from "./pastWeatherFields";
+import { FORECASTS_FROM_MS, WEATHER_AHEAD_MS, type WeatherFieldRequest } from "./weatherFields";
 
 const HOUR = 3_600_000;
 const NOW = Date.UTC(2027, 0, 1, 20, 20);
@@ -46,7 +47,7 @@ describe("which temperatures are wanted", () => {
   });
 
   it("is none outside the forecasts, or faster than they arrive", () => {
-    expect(planOf(WEATHER_FROM_MS - 1)).toEqual({ none: "before" });
+    expect(planOf(PAST_WEATHER_FROM_MS - 1)).toEqual({ none: "before" });
     expect(planOf(NOW + WEATHER_AHEAD_MS + 1)).toEqual({ none: "future" });
     expect(slotsOf(NOW + WEATHER_AHEAD_MS, 3_600)).toHaveLength(1);
     expect(planOf(NOW, 604_800)).toEqual({ none: "fast" });
@@ -63,6 +64,13 @@ describe("the time a slot is shown by", () => {
     expect(weatherTimeOf(slot(midnight, 24), NOW)).toBe(midnight + 12 * HOUR);
   });
 
+  it("is a full hour before there are forecasts, as ERA5 has each", () => {
+    const night = Date.UTC(1987, 9, 16);
+    expect(weatherTimeOf(slot(night, 1), NOW)).toBe(night);
+    expect(weatherTimeOf(slot(night, 3), NOW)).toBe(night + HOUR);
+    expect(weatherTimeOf(slot(FORECASTS_FROM_MS - 24 * HOUR, 24), NOW)).toBe(FORECASTS_FROM_MS - 12 * HOUR);
+  });
+
   it("is never later than there are forecasts", () => {
     const last = NOW + WEATHER_AHEAD_MS;
     expect(weatherTimeOf(slot(last - HOUR / 4, 24), NOW)).toBeLessThanOrEqual(last);
@@ -70,14 +78,14 @@ describe("the time a slot is shown by", () => {
 });
 
 describe("the temperature handed on", () => {
-  const setup = (answer: "map" | "none") => {
+  const setup = (answer: "map" | "none", runMs: number | null = NOW - 8 * HOUR) => {
     const asked: WeatherFieldRequest[] = [];
     const revokeObjectURL = vi.fn();
     const source = airTemperatureArchiveSource({
       nowMs: () => NOW,
       loadMap: (request) => {
         asked.push(request);
-        const map = { kind: "airTemperature" as const, png: new Uint8Array([1]), field: FIELD, runMs: NOW - 8 * HOUR };
+        const map = { kind: "airTemperature" as const, png: new Uint8Array([1]), field: FIELD, runMs };
         return Promise.resolve(answer === "map" ? map : null);
       },
       createObjectURL: () => "blob:air",
@@ -104,6 +112,13 @@ describe("the temperature handed on", () => {
 
   it("is nothing when there is no forecast", async () => {
     await expect(setup("none").source.load(slotsOf(NOW)[0]!, signal)).resolves.toBeNull();
+  });
+
+  it("names no forecast when it is from none", async () => {
+    const { source } = setup("map", null);
+    const view = await source.load(slotsOf(Date.UTC(1953, 1, 1, 3))[0]!, signal);
+    expect(view!.validTimeMs).toBe(Date.UTC(1953, 1, 1, 3));
+    expect(view).not.toHaveProperty("forecastRunMs");
   });
 });
 

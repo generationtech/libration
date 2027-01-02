@@ -12,8 +12,8 @@
  */
 
 /**
- * The weather at the time shown: in the past, now, and some days ahead. All of it is forecast, so
- * the present is read from the same archive as any other time.
+ * The weather at the time shown: in the past, now, and some days ahead. All of it since March 2024 is
+ * forecast, so the present is read from the same archive as any other time. Before that it is ERA5.
  */
 
 import type { Isobar, PressureCenter } from "../core/airPressure";
@@ -23,7 +23,8 @@ import type { PreparedEquirectRasterView } from "./dynamicEquirectMaterializer";
 import { AIR_TEMPERATURE_SOURCE_ID } from "./dynamicEquirectSourceCatalog";
 import type { LiveHttpFetchFn } from "./liveHttpAcquisitionTypes";
 import { regularSlots, type ArchiveSlot, type ArchiveSource } from "./productTimeArchive";
-import { WEATHER_AHEAD_MS, WEATHER_FROM_MS } from "./weatherFields";
+import { PAST_WEATHER_FROM_MS } from "./pastWeatherFields";
+import { FORECASTS_FROM_MS, WEATHER_AHEAD_MS } from "./weatherFields";
 import { createWeatherMapLoader, type LoadWeatherMap } from "./weatherMaps";
 
 export const AIR_PRESSURE_SOURCE_ID = "ecmwf-air-pressure-v1";
@@ -60,14 +61,14 @@ const loadInWorker: LoadWeatherMap = createArchiveWorkerClient(
 const WEATHER_TIMING: Omit<ArchiveSource<unknown>, "load" | "discard"> = {
   retain: 12,
   // At one day per second the next map may come late, and the last one is better than none.
-  holdMs: 24 * HOUR_MS,
+  holdMs: 72 * HOUR_MS,
   minGapMs: 250,
   // The last forecast that starts before a time is out within eight hours of its start.
   settleMs: 14 * HOUR_MS,
   refreshMs: HOUR_MS,
   plan({ utcMs, speed }, wallMs) {
     const latestMs = wallMs + WEATHER_AHEAD_MS;
-    if (utcMs < WEATHER_FROM_MS) return { none: "before" };
+    if (utcMs < PAST_WEATHER_FROM_MS) return { none: "before" };
     if (utcMs > latestMs) return { none: "future" };
     const pace = Math.abs(speed);
     const length = LENGTHS.find(({ upToSpeed }) => pace <= upToSpeed);
@@ -80,6 +81,7 @@ const WEATHER_TIMING: Omit<ArchiveSource<unknown>, "load" | "discard"> = {
 /** The time in a slot that it is shown by: its middle, or the last before that with a field of its own. */
 export function weatherTimeOf({ fromMs, toMs }: ArchiveSlot, wallMs: number): number {
   const middleMs = (fromMs + toMs) / 2;
+  if (toMs <= FORECASTS_FROM_MS) return Math.floor(middleMs / HOUR_MS) * HOUR_MS;
   const atMs = toMs - fromMs < STEP_MS ? middleMs : Math.floor(middleMs / STEP_MS) * STEP_MS;
   const latestMs = Math.floor((wallMs + WEATHER_AHEAD_MS) / STEP_MS) * STEP_MS;
   return Math.min(atMs, latestMs);
@@ -118,7 +120,7 @@ export function airTemperatureArchiveSource(
         contentType: "image/png",
         origin: "archive",
         airTemperature: map.field,
-        forecastRunMs: map.runMs,
+        ...(map.runMs === null ? {} : { forecastRunMs: map.runMs }),
       };
     },
     discard: ({ src }) => revokeObjectURL(src),
@@ -147,7 +149,14 @@ export function airPressureArchiveSource(
       const map = await loadMap({ kind: "airPressure", atMs, wallMs }, signal);
       if (map?.kind !== "airPressure") return null;
       const { isobars, centers, field, runMs } = map;
-      return { validTimeMs: atMs, forecastRunMs: runMs, origin: "archive", isobars, centers, field };
+      return {
+        validTimeMs: atMs,
+        ...(runMs === null ? {} : { forecastRunMs: runMs }),
+        origin: "archive",
+        isobars,
+        centers,
+        field,
+      };
     },
   };
 }

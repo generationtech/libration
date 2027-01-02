@@ -178,14 +178,14 @@ Could still do: the date line as it was before 1995 and 2011 (S); coming clock c
 |-------|----------|----------------|
 | Clouds | Infrared from four satellites and a world mosaic, now and back to June 2021; opacity | **True colors by day, city lights and cloud by night** (M): NASA GIBS `GOES-East_ABI_GeoColor` and `GOES-West_ABI_GeoColor`, and EUMETSAT `mtg_fd:rgb_geocolour` came back as pictures. Together they reach from the western Pacific to western Asia; for the rest the same kind of picture was not found. Height of the cloud tops in color (S). A loop of the last hours (S) |
 | Rain and snow | Half-hourly from satellites, 5 to 8 hours old, back to 1998; opacity | Radar for what falls now (below). Totals over a day or week (M) |
-| Temperature | The air near the ground in colors, from March 2024 to nine days ahead; opacity, color key, and the number on click | Numbers at cities and pins (S). The years before 2024 from ERA5 (S) |
-| Air pressure | Lines every 4 hPa with their values, highs and lows, for the same times as temperature; color, thickness, and the number on click | The years before 2024 from ERA5 (S). Fronts (below). Following a low from hour to hour (M) |
+| Temperature | The air near the ground in colors, from 1940 to nine days ahead; opacity, color key, and the number on click | Numbers at cities and pins (S) |
+| Air pressure | Lines every 4 hPa with their values, highs and lows, for the same times as temperature; color, thickness, and the number on click | Fronts (below). Following a low from hour to hour (M) |
 | Tropical storms | Strength, path, forecast, reach of the wind, 51 possible paths and how likely each place is; every storm since 1980 | A map of where storms have passed (S, the file is there). Areas being watched (M, relay). More on the card (M) |
 | Aurora | Forecast 30 to 90 minutes ahead | The Kp index beside it, now and for the next days (S). Past auroras, by a model run on the past Kp index (L) |
 
 ### Weather from one model
 
-Most of the weather can come from **one source**: the [open forecasts of ECMWF](https://www.ecmwf.int/en/forecasts/datasets/open-data), CC BY 4.0, already used for the possible paths of storms. It is open, covers the whole world every 0.25°, and lets one field be fetched alone (0.3 to 0.7 MB each). The reader for its GRIB files and the layer made from a field of numbers are built, for temperature and air pressure. Arrows or moving lines for wind are still to come (M); the other rows below are small.
+Most of the weather can come from **one source**: the [open forecasts of ECMWF](https://www.ecmwf.int/en/forecasts/datasets/open-data), CC BY 4.0, already used for the possible paths of storms. It is open, covers the whole world every 0.25°, and lets one field be fetched alone (0.3 to 0.7 MB each). The reader for its GRIB files and the layer made from a field of numbers are built, for temperature and air pressure. The years before March 2024 come from [ERA5](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels), hourly since 1940, CC BY 4.0, 2.3 MB for each map; it has the other fields below as well. Arrows or moving lines for wind are still to come (M); the other rows below are small.
 
 | To add | What it would show |
 |--------|--------------------|
@@ -301,7 +301,7 @@ For those who listen or transmit by shortwave. A set of its own, off by default.
 
 Most gain for the least work first. Each line is about one work item.
 
-1. **The weather field:** the GRIB reader and the new kind of layer, first with temperature and pressure; then wind, jet stream, waves, and currents. The largest build, and the one that opens the most.
+1. **More from the weather field:** wind and jet stream, then waves and currents. The readers and the kind of layer are there, with temperature and pressure; arrows or moving lines are new.
 2. **Clouds in true colors, and lightning.**
 3. **Alerts and setups that take turns,** for the wall screen.
 4. **Computed lines:** equinox and solstice, length of day, twilight lines, tide pull, locator grid.

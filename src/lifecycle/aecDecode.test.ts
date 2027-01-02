@@ -14,21 +14,13 @@
 import { describe, expect, it } from "vitest";
 import { decodeAec } from "./aecDecode";
 import PACKED from "./aecDecode.fixture.json";
+import { crc32 } from "./crc32.testkit";
 
 /*
  * The fixture was packed with libaec, the reference implementation. Each has runs of equal numbers,
  * small steps, noise, and numbers told in full, so that every kind of block occurs. The sum is the
  * CRC-32 of the numbers as 32-bit words, low byte first.
  */
-
-function crc32(numbers: Uint32Array): number {
-  let crc = 0xffffffff;
-  for (const byte of new Uint8Array(numbers.buffer)) {
-    crc ^= byte;
-    for (let i = 0; i < 8; i++) crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
-  }
-  return ~crc >>> 0;
-}
 
 const bytesOf = (base64: string): Uint8Array =>
   Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
@@ -37,7 +29,7 @@ describe("decodeAec", () => {
   it.each(PACKED)("unpacks $name", ({ layout, count, sum, packed }) => {
     const numbers = decodeAec(bytesOf(packed), count, layout);
     expect(numbers).toHaveLength(count);
-    expect(crc32(numbers)).toBe(sum);
+    expect(crc32(new Uint8Array(numbers.buffer))).toBe(sum);
   });
 
   it("refuses bytes that end too early", () => {

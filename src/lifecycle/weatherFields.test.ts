@@ -17,9 +17,9 @@ import {
   fieldTimesAround,
   forecastFileUrl,
   forecastRunsFor,
+  FORECASTS_FROM_MS,
   readForecastIndex,
   WEATHER_AHEAD_MS,
-  WEATHER_FROM_MS,
 } from "./weatherFields";
 
 const HOUR = 3_600_000;
@@ -48,8 +48,8 @@ describe("which forecast is read", () => {
         expect(fieldTimesAround(at, wallMs)).not.toBeNull();
       }
     }
-    expect(fieldTimesAround(WEATHER_FROM_MS, NOW)).not.toBeNull();
-    expect(fieldTimesAround(WEATHER_FROM_MS - HOUR, NOW)).toBeNull();
+    expect(fieldTimesAround(FORECASTS_FROM_MS, NOW)).not.toBeNull();
+    expect(fieldTimesAround(FORECASTS_FROM_MS - HOUR, NOW)).toBeNull();
   });
 
   it("is mixed from the two fields next to the time, which are further apart further ahead", () => {
@@ -116,6 +116,15 @@ describe("the loader", () => {
     );
     await expect(load(request, signal)).rejects.toThrow("not a GRIB2 message");
     expect(asked[1]).toBe("20270101120000-6h-oper-fc.grib2 bytes=5-11");
+  });
+
+  it("turns to ERA5 for a time before the forecasts, at the full hour, and to nothing before that", async () => {
+    const { asked, load } = setup(() => new Response(null, { status: 404 }));
+    const at = (atMs: number) => load({ ...request, atMs }, signal);
+    await expect(at(Date.UTC(2005, 7, 29, 12, 40))).resolves.toBeNull();
+    expect(asked[0]).toMatch(/2m_temperature%2F926196\.0\.0\?alt=media$/);
+    await expect(at(Date.UTC(1939, 11, 31))).resolves.toBeNull();
+    expect(asked).toHaveLength(1);
   });
 
   it("fails when the files cannot be reached", async () => {

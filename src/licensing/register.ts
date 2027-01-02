@@ -444,6 +444,18 @@ export const REGISTER: readonly RegisterEntry[] = [
     origins: ["https://storage.googleapis.com"],
   },
   {
+    id: "past-weather",
+    group: "live",
+    title: "Temperature and air pressure before March 2024",
+    credit: "Contains modified Copernicus Climate Change Service information: ERA5 hourly data on single levels (Hersbach et al., doi:10.24381/cds.adbb2d47), from the copy that Google keeps (ARCO-ERA5)",
+    licence: "CC-BY-4.0",
+    source: "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels",
+    changes: "Colored or drawn as lines, and evened out.",
+    note: "Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains.",
+    files: [],
+    origins: ["https://storage.googleapis.com"],
+  },
+  {
     id: "gibs",
     group: "live",
     title: "Rain and snow, the sea in color, and clouds at other times",

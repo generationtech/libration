@@ -12,7 +12,8 @@
  */
 
 /**
- * The weather at any time as fields of numbers, from the forecasts that ECMWF gives away.
+ * The weather at any time as fields of numbers, from the forecasts that ECMWF gives away, and
+ * before those from ERA5 (`pastWeatherFields.ts`).
  *
  * A new forecast starts every six hours, and has a field every three hours from its start. The one
  * with the latest start before the time asked about is used, so that what is told of the past is
@@ -24,14 +25,15 @@ import { mixFields, type NumberField } from "../core/numberField";
 import { decodeGribField, type FieldUnit } from "./grib2";
 import { fetchLiveHttpBytes } from "./liveHttpAcquisition";
 import type { LiveHttpFetchFn } from "./liveHttpAcquisitionTypes";
+import { decodePastField, PAST_WEATHER_FROM_MS, pastFieldUrl } from "./pastWeatherFields";
 
 const HOUR_MS = 3_600_000;
 const STEP_MS = 3 * HOUR_MS;
 const LONG_STEP_MS = 6 * HOUR_MS;
 const RUN_EVERY_MS = 6 * HOUR_MS;
 
-/** From here on the files have kept their names and their grid. */
-export const WEATHER_FROM_MS = Date.UTC(2024, 2, 1);
+/** From here on the files have kept their names and their grid. Before it, ERA5 is used. */
+export const FORECASTS_FROM_MS = Date.UTC(2024, 2, 1);
 /** As far ahead as there always is a forecast for: one starts every 12 hours that reaches ten days. */
 export const WEATHER_AHEAD_MS = 9 * 24 * HOUR_MS;
 
@@ -52,16 +54,24 @@ const KEPT_INDEXES = 16;
 export const WEATHER_FIELD_KINDS = ["airTemperature", "airPressure"] as const;
 export type WeatherFieldKind = (typeof WEATHER_FIELD_KINDS)[number];
 
-/** The name of a field in the files, and how it is kept: in °C to a hundredth, and in hPa to a tenth. */
-const FIELDS: Readonly<Record<WeatherFieldKind, Readonly<{ param: string; unit: FieldUnit }>>> = {
-  airTemperature: { param: "2t", unit: { step: 0.01, zeroInSource: 273.15, oneInSource: 1 } },
-  airPressure: { param: "msl", unit: { step: 0.1, zeroInSource: 0, oneInSource: 100 } },
+/** The name of a field in the files and in ERA5, and how it is kept: in °C to a hundredth, and in hPa to a tenth. */
+const FIELDS: Readonly<Record<WeatherFieldKind, Readonly<{ param: string; pastName: string; unit: FieldUnit }>>> = {
+  airTemperature: {
+    param: "2t",
+    pastName: "2m_temperature",
+    unit: { step: 0.01, zeroInSource: 273.15, oneInSource: 1 },
+  },
+  airPressure: {
+    param: "msl",
+    pastName: "mean_sea_level_pressure",
+    unit: { step: 0.1, zeroInSource: 0, oneInSource: 100 },
+  },
 };
 
 export type WeatherField = Readonly<{
   field: NumberField;
-  /** When the forecast started that the later of its two parts is from. */
-  runMs: number;
+  /** When the forecast started that the later of its two parts is from; null when it is from ERA5. */
+  runMs: number | null;
 }>;
 
 export type WeatherFieldRequest = Readonly<{
@@ -83,7 +93,7 @@ const isMainRun = (runMs: number): boolean => runMs % (2 * RUN_EVERY_MS) === 0;
 export function forecastRunsFor(validMs: number, wallMs: number): number[] {
   const runs: number[] = [];
   let runMs = floorTo(Math.min(validMs, wallMs), RUN_EVERY_MS);
-  const oldestMs = Math.max(WEATHER_FROM_MS, validMs - MAIN_RUN.reachMs);
+  const oldestMs = Math.max(FORECASTS_FROM_MS, validMs - MAIN_RUN.reachMs);
   for (; runMs >= oldestMs && runs.length < TRIED_RUNS; runMs -= RUN_EVERY_MS) {
     const { publishedAfterMs, everyStepToMs, reachMs } = isMainRun(runMs) ? MAIN_RUN : SHORT_RUN;
     const aheadMs = validMs - runMs;
@@ -191,7 +201,27 @@ export function createWeatherFieldLoader(fetchFn?: LiveHttpFetchFn): LoadWeather
     return null;
   };
 
+  /** ERA5 has every hour, so nothing is mixed. */
+  const pastFieldAt = async (
+    kind: WeatherFieldKind,
+    validMs: number,
+    signal: AbortSignal,
+  ): Promise<WeatherField | null> => {
+    const { pastName, unit } = FIELDS[kind];
+    const url = pastFieldUrl(pastName, validMs);
+    let field = fields.get(url);
+    if (!field) {
+      const bytes = await read(url, signal);
+      if (bytes === null) return null;
+      field = decodePastField(bytes, unit);
+    }
+    keep(fields, url, field, KEPT_FIELDS);
+    return { field, runMs: null };
+  };
+
   return async ({ kind, atMs, wallMs }, signal) => {
+    if (atMs < PAST_WEATHER_FROM_MS) return null;
+    if (atMs < FORECASTS_FROM_MS) return pastFieldAt(kind, floorTo(atMs, HOUR_MS), signal);
     const times = fieldTimesAround(atMs, wallMs);
     if (times === null) return null;
     const [beforeMs, afterMs] = times;

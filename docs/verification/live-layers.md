@@ -59,9 +59,10 @@ Scenario `air-temperature` has a recorded field. Live, in ordinary current time 
 
 1. Config → Layers → Show or hide → Temperature. Colors come within a few seconds: blue and violet where it freezes, yellow to red where it is warm. Layers → Weather → Temperature names the time shown and the forecast it is from, and has the opacity and the key.
 2. Click a place: the card says `Air` with °C and °F. Compare it with a weather report for a flat place; a few degrees off is normal.
-3. Demo time eight days ahead: another map. A month ahead, and before March 2024: no colors, no requests, and the status says why.
+3. Demo time eight days ahead: another map. A month ahead, and before 1940: no colors, no requests, and the status says why.
+   Demo time 2003-08-08 15:00: the heat wave over France is deep red, and the status says "From ERA5".
 4. Playback at 1 h/s: the heat of the afternoon moves westward over the land.
-5. Turn it off: no more requests to `storage.googleapis.com/ecmwf-open-data`.
+5. Turn it off: no more requests to `storage.googleapis.com` for `ecmwf-open-data` or `arco-era5`.
 
 ## Air pressure
 
@@ -71,7 +72,8 @@ Scenario `air-pressure` has a recorded field. Live, in ordinary current time wit
 2. Layers → Weather → Air pressure names the time and the forecast. Highs and lows, Values on the lines, color, and thickness each change the map at once.
 3. Click between two lines: the card says `Air pressure` in hPa and inHg, between their values.
 4. Turn on Temperature as well: both show the same time.
-5. Playback at 1 h/s: lows travel mostly eastward outside the tropics, without a blank between maps.
+5. Demo time 1953-02-01 00:00: the North Sea flood storm, a low of 974 hPa at the German Bight with close lines over the sea west of it.
+6. Playback at 1 h/s: lows travel mostly eastward outside the tropics, without a blank between maps.
 
 ## The sea
 

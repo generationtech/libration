@@ -114,6 +114,24 @@ describe("following the shown time through an archive", () => {
     expect(view()).toBe("b");
   });
 
+  it("lets a late request finish while playing, for as long as its view could be shown", async () => {
+    const { loads, show, follow, view } = setup({ holdMs: 2 * HOUR });
+    show({ speed: 3_600 });
+    follow();
+    await settle();
+    show({ utcMs: NOW - 7.5 * HOUR });
+    await settle();
+    expect(loads).toHaveLength(1);
+    expect(loads[0]!.signal.aborted).toBe(false);
+    loads[0]!.done("late");
+    await settle();
+    expect(view()).toBe("late");
+    expect(loads).toHaveLength(2);
+    show({ utcMs: NOW - 2 * HOUR });
+    await settle();
+    expect(loads[1]!.signal.aborted).toBe(true);
+  });
+
   it("shows nothing far from what it holds", async () => {
     const { loads, show, follow, view } = setup();
     follow();

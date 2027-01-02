@@ -20,7 +20,7 @@ export type WeatherStatus = Readonly<{
   hint: ArchiveStatus | "recorded";
   /** The time of what is shown; null when nothing is. */
   timeMs: number | null;
-  /** When the forecast started that it is from. */
+  /** When the forecast started that it is from; null when it is from none. */
   runMs: number | null;
   /** Whole hours from that time to the one shown. Negative where it is later. */
   hoursBehind: number;
@@ -80,7 +80,7 @@ export function weatherStatusCopy(kind: WeatherFieldKind, status: WeatherStatus)
       const hours = Math.abs(hoursBehind);
       const apart =
         hours < NEAR_HOURS ? "" : `, ${hours} hours ${hoursBehind > 0 ? "before" : "after"} the time shown`;
-      const run = runMs === null ? "" : ` From the forecast of ${at(runMs)}.`;
+      const run = runMs === null ? " From ERA5." : ` From the forecast of ${at(runMs)}.`;
       return `${Name} at ${at(timeMs ?? 0)}${apart}.${run}`;
     }
     case "recorded":
@@ -88,11 +88,11 @@ export function weatherStatusCopy(kind: WeatherFieldKind, status: WeatherStatus)
     case "loading":
       return `Loading the ${name}…`;
     case "error":
-      return `The ${name} could not be read from ECMWF's forecasts. Trying again shortly.`;
+      return `The ${name} could not be read. Trying again shortly.`;
     case "missing":
-      return `ECMWF's forecasts have no ${name} for this time.`;
+      return `There is no ${name} for this time.`;
     case "before":
-      return `${Name} is known from March 2024 on.`;
+      return `${Name} is known from 1940 on.`;
     case "future":
       return `${Name} is forecast for the next nine days, and no further.`;
     case "fast":

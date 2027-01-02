@@ -78,7 +78,8 @@ export function AirPressurePart(props: {
         Places on the same line have the same pressure at sea level. There is a line for every 4
         hectopascals, and a stronger one for every 20. Where lines are close together the wind is
         strong. Over high ground the numbers are only worked out, not measured. From the same
-        forecasts as Temperature. Contains modified ECMWF open data, CC BY 4.0.
+        sources as Temperature. Contains modified ECMWF open data and modified Copernicus Climate
+        Change Service information (ERA5), both CC BY 4.0.
       </p>
     </>
   );

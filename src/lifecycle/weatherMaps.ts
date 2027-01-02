@@ -32,7 +32,7 @@ export type WeatherMap = (AirTemperatureMap | AirPressureMap) &
   Readonly<{
     /** Fewer numbers than the map is made of, for a click on it. */
     field: NumberField;
-    runMs: number;
+    runMs: number | null;
   }>;
 
 export type LoadWeatherMap = LoadInWorker<WeatherFieldRequest, WeatherMap>;

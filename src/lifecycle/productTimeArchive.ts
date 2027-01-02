@@ -173,7 +173,15 @@ export function createProductTimeArchive<View>(
     speed = time.speed;
     const plan = source.plan(time, now);
     const wanted = "slots" in plan ? plan.slots : [];
-    if (loading !== null && !wanted.some(({ key }) => key === loading?.slot.key)) {
+    // While time plays a late view is still the best there is, so it may finish. Otherwise a source
+    // that takes longer than its slots last would never show anything.
+    const mayBeLate = (slot: ArchiveSlot): boolean =>
+      wanted.length > 0 && Math.abs(speed) > 1 && distance(slot, time.utcMs) <= source.holdMs;
+    if (
+      loading !== null &&
+      !wanted.some(({ key }) => key === loading?.slot.key) &&
+      !mayBeLate(loading.slot)
+    ) {
       loading.abort.abort();
       loading = null;
     }

@@ -27,6 +27,13 @@ describe("what is said about the temperature", () => {
     );
   });
 
+  it("names ERA5 for a time without a forecast", () => {
+    const view = { validTimeMs: Date.UTC(1953, 1, 1, 3), origin: "archive" };
+    expect(copy(view, "shown", view.validTimeMs)).toBe(
+      "Air temperature at 03:00 UTC on February 1, 1953. From ERA5.",
+    );
+  });
+
   it("says how far it is from the time shown when that is hours away", () => {
     expect(copy(VIEW, "shown", VALID + 5 * HOUR)).toContain("2027, 5 hours before the time shown.");
     expect(copy(VIEW, "shown", VALID - 4 * HOUR)).toContain("2027, 4 hours after the time shown.");
@@ -36,8 +43,8 @@ describe("what is said about the temperature", () => {
     expect(copy(null, null, VALID)).toBe("Loading the air temperature…");
     expect(copy(null, "shown", VALID)).toBe("Loading the air temperature…");
     expect(copy(null, "error", VALID)).toMatch(/could not be read.*Trying again/);
-    expect(copy(null, "missing", VALID)).toMatch(/have no air temperature for this time/);
-    expect(copy(null, "before", VALID)).toMatch(/known from March 2024 on/);
+    expect(copy(null, "missing", VALID)).toMatch(/There is no air temperature for this time/);
+    expect(copy(null, "before", VALID)).toMatch(/known from 1940 on/);
     expect(copy(null, "future", VALID)).toMatch(/next nine days, and no further/);
     expect(copy(null, "fast", VALID)).toMatch(/not shown at this speed/);
   });
