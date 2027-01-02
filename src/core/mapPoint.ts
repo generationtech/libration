@@ -27,6 +27,7 @@ import type { MapPlace } from "./earthMap";
 import { canonicalLongitudeDeg, wrappedLongitudeDeltaDeg } from "./longitudeContinuity";
 import { describeNearPlace, nearestPlace } from "./nearestPlace";
 import type { SatelliteText } from "./satellites";
+import { describeSea, type SeaGrid, type SeaText } from "./seaInColor";
 import type { SceneReferenceFrame } from "./sceneReferenceFrame";
 import { subsolarPoint } from "./subsolarPoint";
 import { formatWallClockInTimeZone } from "./timeFormat";
@@ -78,6 +79,8 @@ export type MapPointText = {
   readonly earthquake: EarthquakeText | null;
   /** The fire drawn there, how strong it is, and when it was seen. */
   readonly fire: FireText | null;
+  /** What the drawn layers of the sea say about the place. */
+  readonly sea: SeaText | null;
   readonly pin: MapPointPin;
   readonly solarTime: string;
   /** Usually one. Two where two zones claim the place and disagree; none while it is not known. */
@@ -134,6 +137,8 @@ export function describeMapPoint(
   fire: Fire | null = null,
   earthquake: EarthquakeText | null = null,
   satellite: SatelliteText | null = null,
+  /** Those drawn on the map. */
+  seaGrids: readonly SeaGrid[] = [],
 ): MapPointText {
   const angle = (deg: number, positive: string, negative: string): string => {
     const size = Math.abs(deg).toFixed(point.decimals);
@@ -153,6 +158,7 @@ export function describeMapPoint(
     volcano: eruption && describeEruption(eruption),
     earthquake,
     fire: fire && describeFire(fire),
+    sea: describeSea(seaGrids, point),
     pin: { label: there?.name ?? position, lonDeg, latDeg },
     solarTime: formatWallClockInTimeZone(solarClockMs(point.lonDeg, utcMs), "UTC", hour12, {
       includeSeconds: false,

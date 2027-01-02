@@ -17,6 +17,7 @@
  * @see docs/specs/scene/dynamic-data-lifecycle-plan.md
  */
 
+import type { SeaKind } from "../core/seaInColor";
 import type { DynamicSourceId } from "./dynamicSnapshotTypes";
 import { isValidDynamicSourceId } from "./dynamicSnapshotContracts";
 import {
@@ -98,9 +99,45 @@ const PRECIPITATION_ENTRY: DynamicEquirectSourceCatalogEntry = {
   coverageKind: "global",
 };
 
+export const SEA_SOURCE_IDS: Readonly<Record<SeaKind, DynamicSourceId>> = {
+  seaTemperature: "nasa-sea-temperature-v1",
+  seaTemperatureAnomaly: "nasa-sea-temperature-anomaly-v1",
+  seaIce: "nasa-sea-ice-v1",
+};
+
+/** Likewise read through its archive at every time (`seaArchive.ts`). */
+function seaEntry(
+  kind: SeaKind,
+  label: string,
+  attribution: string,
+): DynamicEquirectSourceCatalogEntry {
+  return {
+    sourceId: SEA_SOURCE_IDS[kind],
+    label,
+    kind: "equirectRaster",
+    attribution: `${attribution}, through NASA GIBS`,
+    defaultRefreshIntervalMs: 60 * 60 * 1000,
+    spatialNote:
+      "Full-world equirectangular −180…+180° longitude, −90…+90° latitude. Clear on land and where nothing is known.",
+    nominalCadenceMs: 24 * 60 * 60 * 1000,
+    coverageKind: "global",
+  };
+}
+
+const SEA_ENTRIES: readonly DynamicEquirectSourceCatalogEntry[] = [
+  seaEntry(
+    "seaTemperature",
+    "Sea temperature",
+    "NASA JPL GHRSST MUR, and NOAA AVHRR-OI before September 2002",
+  ),
+  seaEntry("seaTemperatureAnomaly", "Warmer or colder sea", "NASA JPL GHRSST MUR"),
+  seaEntry("seaIce", "Sea ice", "NASA JPL GHRSST MUR"),
+];
+
 const BY_ID = new Map<DynamicSourceId, DynamicEquirectSourceCatalogEntry>([
   [GLOBAL_CLOUDS_IR_SOURCE_ID, GLOBAL_CLOUDS_IR_ENTRY],
   [PRECIPITATION_SOURCE_ID, PRECIPITATION_ENTRY],
+  ...SEA_ENTRIES.map((entry) => [entry.sourceId, entry] as const),
 ]);
 
 export function listDynamicEquirectSourceCatalog(): readonly DynamicEquirectSourceCatalogEntry[] {

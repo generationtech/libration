@@ -172,6 +172,25 @@ describe("following the shown time through an archive", () => {
     expect(discarded).toHaveLength(5);
   });
 
+  it("shows the detailed of two that stand for the same time, as soon as it is there", async () => {
+    const { loads, follow, view } = setup({
+      plan: ({ utcMs }) => ({
+        slots: [
+          ...regularSlots(utcMs, HOUR, 0),
+          ...regularSlots(utcMs, HOUR, 0, "fine").map((slot) => ({ ...slot, isDetailed: true as const })),
+        ],
+      }),
+    });
+    follow();
+    await settle();
+    loads[0]!.done("quick");
+    await settle();
+    expect(view()).toBe("quick");
+    loads[1]!.done("detailed");
+    await settle();
+    expect(view()).toBe("detailed");
+  });
+
   it("stops when no longer followed", async () => {
     const { archive, loads, follow } = setup();
     follow();

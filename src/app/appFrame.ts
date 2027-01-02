@@ -30,6 +30,7 @@ import {
   solarEclipsePresentationFromScene,
   type SceneConfig,
 } from "../config/v2/sceneConfig";
+import type { SeaGrid } from "../core/seaInColor";
 import { collectProductEventNotices } from "../core/collectProductEventNotices";
 import { displayTimeModeFromTopBandTimeMode } from "../core/displayTimeMode";
 import { resolveReferenceFrameCivilTimeZone } from "../core/displayTimeReference";
@@ -50,6 +51,7 @@ import {
   shipsAt,
   TIANGONG_CATALOGUE_NUMBER,
 } from "../core/satellites";
+import { isEquirectangularRasterPayload } from "../layers/rasterPayload";
 import { isWildfiresPayload } from "../layers/wildfiresPayload";
 import { fireNear, shownFires, type Fire } from "../core/wildfires";
 import { isVolcanoesPayload } from "../layers/volcanoesPayload";
@@ -576,6 +578,7 @@ function reportClickedPlace(
       drawnFireAt(layers, clickedPlace),
       drawnEarthquakeAt(layers, clickedPlace, nowMs, scene.width),
       satellite && satelliteTextOf(satellite.drawn, satellite.among, nowMs),
+      drawnSeaGrids(layers),
     ),
     at && { x: (scene.x + at.x) / canvasCssWidth, y: (scene.y + at.y) / canvasCssHeight },
   );
@@ -589,6 +592,12 @@ function satelliteTextOf(
   const ships =
     satellite.id === TIANGONG_CATALOGUE_NUMBER ? shipsAt(place, nearStations, nowMs) : [];
   return describeSatellite(satellite, place, nowMs, ships);
+}
+
+function drawnSeaGrids(layers: readonly RenderableLayerState[]): SeaGrid[] {
+  return layers.flatMap(({ data }) =>
+    isEquirectangularRasterPayload(data) && data.seaGrid ? [data.seaGrid] : [],
+  );
 }
 
 /** The mark of a storm reaches further than a click, by so many times. */

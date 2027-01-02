@@ -15,6 +15,7 @@
  * Reads and edits what the Config panel exposes for each layer. Every edit returns a new scene.
  */
 
+import type { SeaKind } from "../../../core/seaInColor";
 import { DEFAULT_SOLAR_ANALEMMA_STROKE_RGB } from "../../../core/astronomyOverlayStrokeAppearance";
 import {
   type EarthquakePresentation,
@@ -139,6 +140,7 @@ import {
   DEFAULT_AURORA_LAYER_OPACITY,
   DEFAULT_CLOUDS_LAYER_OPACITY,
   DEFAULT_PRECIPITATION_LAYER_OPACITY,
+  DEFAULT_SEA_LAYER_OPACITY,
 } from "./factoryScene";
 import {
   type AstronomyPathStroke,
@@ -237,14 +239,17 @@ export function applyEarthquakePresentationToScene(
   return mergeLayerParameters(scene, "earthquakes", "dynamicPointFeatures", next);
 }
 
-const LAYER_OPACITY_DEFAULTS: Readonly<Record<AdjustableOpacityLayerId, number>> = {
+export const LAYER_OPACITY_DEFAULTS: Readonly<Record<AdjustableOpacityLayerId, number>> = {
   globalCloudsIr: DEFAULT_CLOUDS_LAYER_OPACITY,
   precipitation: DEFAULT_PRECIPITATION_LAYER_OPACITY,
   aurora: DEFAULT_AURORA_LAYER_OPACITY,
+  seaTemperature: DEFAULT_SEA_LAYER_OPACITY,
+  seaTemperatureAnomaly: DEFAULT_SEA_LAYER_OPACITY,
+  seaIce: DEFAULT_SEA_LAYER_OPACITY,
 };
 
 /** Layers whose opacity is a setting of its own. */
-export type AdjustableOpacityLayerId = "globalCloudsIr" | "precipitation" | "aurora";
+export type AdjustableOpacityLayerId = "globalCloudsIr" | "precipitation" | "aurora" | SeaKind;
 
 export function layerOpacityFromScene(scene: SceneConfig, id: AdjustableOpacityLayerId): number {
   return clampLayerOpacity(id, scene.layers.find((row) => row.id === id)?.opacity);

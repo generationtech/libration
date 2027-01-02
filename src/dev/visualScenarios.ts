@@ -11,6 +11,7 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
+import type { PreparedEquirectRasterView } from "../lifecycle/dynamicEquirectMaterializer";
 import { AURORA_SCENARIO_UTC, buildAuroraScenarioView } from "./auroraScenario";
 import { LIVE_AIRCRAFT_SCENARIO_UTC, buildLiveAircraftScenario } from "./liveAircraftScenario";
 import { LIVE_FLIGHT_SCENARIO_UTC, buildLiveFlightScenario } from "./liveFlightScenario";
@@ -26,6 +27,7 @@ import {
   PRECIPITATION_SCENARIO_UTC,
   buildPrecipitationScenarioView,
 } from "./precipitationScenario";
+import { SEA_SCENARIO_UTC, buildSeaScenarioViews } from "./seaScenario";
 import {
   applyEarthquakePresentationToScene,
   applyEclipseAlignmentPresentationToScene,
@@ -69,7 +71,7 @@ import { REFERENCE_CITIES } from "../data/referenceCities";
 import {
   setDevCloudsSectorDebugTint,
   setVisualScenarioExtraOverlayBuilder,
-  setVisualScenarioPreparedEquirect,
+  setVisualScenarioPreparedEquirects,
   setVisualScenarioPreparedPointFeatures,
   setVisualScenarioStorms,
   setVisualScenarioSatellites,
@@ -129,6 +131,8 @@ export const VISUAL_SCENARIO_IDS = [
   "earthquakes-month",
   "clouds",
   "precipitation",
+  "sea-temperature",
+  "sea-warmer-colder",
   "aurora",
   "volcanoes",
   "tropical-storms",
@@ -188,6 +192,8 @@ export const VISUAL_SCENARIO_UTC = {
   "earthquakes-month": EARTHQUAKES_MONTH_SCENARIO_UTC,
   clouds: CLOUDS_PRESENTATION_SCENARIO_UTC,
   precipitation: PRECIPITATION_SCENARIO_UTC,
+  "sea-temperature": SEA_SCENARIO_UTC,
+  "sea-warmer-colder": SEA_SCENARIO_UTC,
   aurora: AURORA_SCENARIO_UTC,
   volcanoes: VOLCANOES_SCENARIO_UTC,
   "tropical-storms": TROPICAL_STORMS_SCENARIO_UTC,
@@ -360,10 +366,28 @@ function buildLiveAircraftConfig(): LibrationConfigV2 {
   });
 }
 
+function recordedEquirects(id: string): readonly PreparedEquirectRasterView[] {
+  switch (id) {
+    case "clouds":
+      return [buildCloudsPresentationPreparedEquirectView()];
+    case "precipitation":
+      return [buildPrecipitationScenarioView()];
+    case "sea-temperature":
+      return buildSeaScenarioViews(["seaTemperature", "seaIce"]);
+    case "sea-warmer-colder":
+      return buildSeaScenarioViews(["seaTemperatureAnomaly", "seaIce"]);
+    default:
+      return [];
+  }
+}
+
 function isolateFromLiveNetworkData(draft: LibrationConfigV2): void {
   draft.scene = applyLayerEnablementToScene(draft.scene, {
     globalCloudsIr: false,
     precipitation: false,
+    seaTemperature: false,
+    seaTemperatureAnomaly: false,
+    seaIce: false,
     aurora: false,
     volcanoes: false,
     tropicalStorms: false,
@@ -784,6 +808,37 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
           solarShading: true,
           grid: false,
           precipitation: true,
+          cityPins: false,
+        });
+      }),
+  },
+  "sea-temperature": {
+    id: "sea-temperature",
+    startIsoUtc: VISUAL_SCENARIO_UTC["sea-temperature"],
+    purpose: "How warm the sea was on 31 December 2026, and its ice, over day and night.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC["sea-temperature"], (draft) => {
+        draft.scene = applyLayerEnablementToScene(draft.scene, {
+          solarShading: true,
+          grid: false,
+          seaTemperature: true,
+          seaIce: true,
+          cityPins: false,
+        });
+      }),
+  },
+  "sea-warmer-colder": {
+    id: "sea-warmer-colder",
+    startIsoUtc: VISUAL_SCENARIO_UTC["sea-warmer-colder"],
+    purpose:
+      "Where the sea was warmer or colder than usual on 31 December 2026, with a strong El Niño in the eastern Pacific, and its ice.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC["sea-warmer-colder"], (draft) => {
+        draft.scene = applyLayerEnablementToScene(draft.scene, {
+          solarShading: true,
+          grid: false,
+          seaTemperatureAnomaly: true,
+          seaIce: true,
           cityPins: false,
         });
       }),
@@ -1601,12 +1656,8 @@ export function applyVisualScenarioFromLocation(search: string): VisualScenarioR
         ? buildVolcanoesScenarioView()
         : null,
   );
-  setVisualScenarioPreparedEquirect(
-    session.kind === "applied" && session.id === "clouds"
-      ? buildCloudsPresentationPreparedEquirectView()
-      : session.kind === "applied" && session.id === "precipitation"
-        ? buildPrecipitationScenarioView()
-        : null,
+  setVisualScenarioPreparedEquirects(
+    session.kind === "applied" ? recordedEquirects(session.id) : [],
   );
   setVisualScenarioPreparedScalarGrid(
     session.kind === "applied" && session.id === "aurora" ? buildAuroraScenarioView() : null,

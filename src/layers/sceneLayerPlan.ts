@@ -76,6 +76,14 @@ import { resolveReferenceFrameCivilTimeZone } from "../core/displayTimeReference
 import { plainDataEqual } from "../core/plainDataEqual";
 import { REFERENCE_CITIES } from "../data/referenceCities";
 
+const EQUIRECT_LAYER_NAMES: Readonly<Record<string, string>> = {
+  globalCloudsIr: "Clouds",
+  precipitation: "Rain and snow",
+  seaTemperature: "Sea temperature",
+  seaTemperatureAnomaly: "Warmer or colder sea",
+  seaIce: "Sea ice",
+};
+
 type OverlayPart = { zIndex: number; opacity: number };
 
 /**
@@ -156,12 +164,7 @@ export function resolveSceneOverlaySpec(
         sourceId: s.sourceId,
         zIndex,
         opacity,
-        name:
-          inst.id === "globalCloudsIr"
-            ? "Clouds"
-            : inst.id === "precipitation"
-              ? "Rain and snow"
-              : undefined,
+        name: EQUIRECT_LAYER_NAMES[inst.id],
       },
     };
   }

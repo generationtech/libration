@@ -40,7 +40,7 @@ import {
 } from "../lifecycle";
 import { resolveAuroraStatus, type AuroraStatus } from "../lifecycle/auroraStatus";
 import { AURORA_FORECAST_SOURCE_ID } from "../lifecycle/dynamicScalarGridSourceCatalog";
-import { PRECIPITATION_SOURCE_ID } from "../lifecycle/dynamicEquirectSourceCatalog";
+import { PRECIPITATION_SOURCE_ID, SEA_SOURCE_IDS } from "../lifecycle/dynamicEquirectSourceCatalog";
 import {
   resolvePrecipitationStatus,
   type PrecipitationStatus,
@@ -58,6 +58,8 @@ import { resolveWildfireStatus, type WildfireStatus } from "../lifecycle/wildfir
 import { TROPICAL_STORMS_SOURCE_ID } from "../lifecycle/tropicalStormArchive";
 import { resolveVolcanoStatus, type VolcanoStatus } from "../lifecycle/volcanoStatus";
 import type { TimeContext } from "../layers/types";
+import { SEA_KINDS, type SeaKind } from "../core/seaInColor";
+import { NO_SEA_STATUSES, resolveSeaStatus, type SeaStatuses } from "../lifecycle/seaStatus";
 import type { ArchiveStatus } from "../lifecycle";
 import { earthquakeMaxAgeMs } from "../core/earthquakePresentation";
 import { earlierEarthquakeSources } from "../lifecycle/earthquakesEarlier";
@@ -73,6 +75,7 @@ export type LiveDataStatus = {
   aurora: AuroraStatus | null;
   /** Null while the layer is off. */
   precipitation: PrecipitationStatus | null;
+  sea: SeaStatuses;
   /** Likewise. */
   volcanoes: VolcanoStatus | null;
   /** Likewise. */
@@ -93,6 +96,7 @@ export const NO_LIVE_DATA_STATUS: LiveDataStatus = {
   cloudsProvenance: null,
   aurora: null,
   precipitation: null,
+  sea: NO_SEA_STATUSES,
   volcanoes: null,
   tropicalStorms: null,
   wildfires: null,
@@ -181,6 +185,19 @@ export function resolveLiveDataStatus(
         time.now,
       )
     : null;
+  const seaStatus = (kind: SeaKind) =>
+    isSceneLayerEnabled(scene, kind)
+      ? resolveSeaStatus(
+          data?.getPreparedEquirectRaster(SEA_SOURCE_IDS[kind]) ?? null,
+          archiveStatus(SEA_SOURCE_IDS[kind]),
+          time.now,
+        )
+      : null;
+  const sea: SeaStatuses = {
+    seaTemperature: seaStatus("seaTemperature"),
+    seaTemperatureAnomaly: seaStatus("seaTemperatureAnomaly"),
+    seaIce: seaStatus("seaIce"),
+  };
   const volcanoes = isSceneLayerEnabled(scene, "volcanoes")
     ? resolveVolcanoStatus(
         data?.getPreparedPointFeatures(VOLCANOES_SOURCE_ID) ?? null,
@@ -231,6 +248,7 @@ export function resolveLiveDataStatus(
     cloudsProvenance,
     aurora: liveEnough || aurora?.forecastTimeMs != null ? aurora : null,
     precipitation,
+    sea,
     volcanoes,
     tropicalStorms,
     wildfires,
@@ -252,6 +270,9 @@ export function sameLiveDataStatus(a: LiveDataStatus, b: LiveDataStatus): boolea
     a.cloudsHint === b.cloudsHint &&
     sameFields(a.aurora, b.aurora, ["hint", "forecastTimeMs"]) &&
     sameFields(a.precipitation, b.precipitation, ["hint", "imageTimeMs", "hoursBehind", "newest"]) &&
+    SEA_KINDS.every((kind) =>
+      sameFields(a.sea[kind], b.sea[kind], ["hint", "dayMs", "daysBehind"]),
+    ) &&
     sameFields(a.volcanoes, b.volcanoes, ["hint", "count"]) &&
     sameFields(a.tropicalStorms, b.tropicalStorms, [
       "hint",

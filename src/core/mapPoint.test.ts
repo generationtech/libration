@@ -13,6 +13,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { VolcanicEruption } from "./volcanicEruptions";
+import type { SeaGrid } from "./seaInColor";
 import type { Fire } from "./wildfires";
 import { aircraftRow, snapshotOf } from "./liveAircraft.testSupport";
 import { describeMapPoint, mapPointAtScenePoint, scenePointOfMapPoint } from "./mapPoint";
@@ -209,6 +210,17 @@ describe("a volcano at the clicked place", () => {
     const text = clickAt(20, 38);
     expect(text.volcano).toBeNull();
     expect(text.pin.lonDeg).toBe(20);
+  });
+});
+
+describe("the sea at the clicked place", () => {
+  it("is told by the layers that are drawn, and is null without them", () => {
+    const ice: SeaGrid = { kind: "seaIce", width: 1, height: 1, steps: Uint8Array.of(81) };
+    const click = { lonDeg: 0, latDeg: 80, decimals: 1, withinDeg: 0.5 };
+    const textWith = (grids: readonly SeaGrid[]) =>
+      describeMapPoint(click, 0, false, null, [], [], null, null, null, null, null, grids).sea;
+    expect(textWith([ice])).toEqual({ name: "Sea", details: ["Ice covers 80% of the sea here"] });
+    expect(textWith([])).toBeNull();
   });
 });
 

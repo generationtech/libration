@@ -1,10 +1,10 @@
-# Clouds, rain and snow, aurora, volcanoes, tropical storms, wildfires, earthquakes, ISS, and satellites
+# Clouds, rain and snow, the sea, aurora, volcanoes, tropical storms, wildfires, earthquakes, ISS, and satellites
 
 Feature checklist for [visual verification](../VISUAL_VERIFICATION.md). Scenario ids are defined in [`scenarios.md`](scenarios.md); `http://localhost:1420/?scenario=<id>` below is `./dev shot <id>` in the harness.
 
 ## Ordinary-mode live dynamic layers
 
-DEV `?scenario=` fixtures force Clouds, Rain and snow, Aurora, Volcanoes, Tropical storms, Wildfires, Earthquakes, ISS orbital track, Satellites, and cloud participation **off**, except the named presentation scenarios that turn their own overlay on (`clouds`, `precipitation`, `aurora`, `volcanoes`, `tropical-storms`, `wildfires`, `earthquake-presentation`, `iss-presentation`, `satellites`). That isolation is intentional and applies only when a scenario is applied.
+DEV `?scenario=` fixtures force Clouds, Rain and snow, the three layers of the sea, Aurora, Volcanoes, Tropical storms, Wildfires, Earthquakes, ISS orbital track, Satellites, and cloud participation **off**, except the named presentation scenarios that turn their own overlay on (`clouds`, `precipitation`, `sea-temperature`, `sea-warmer-colder`, `aurora`, `volcanoes`, `tropical-storms`, `wildfires`, `earthquake-presentation`, `iss-presentation`, `satellites`). That isolation is intentional and applies only when a scenario is applied.
 
 To verify those overlays live, use **ordinary non-scenario** current-time mode with the network enabled (`./dev shot --online`, no scenario, enabling the overlay through `--do` steps or a `visual-run --online` script). Enable one Show or hide checkbox at a time, wait for acquisition, then confirm a visible map change without toggling unrelated controls. Classify each source as live-provider success, stale live, or unavailable. Production must never look live when the data is a fixture. Clouds status must use an observation-age range (for example `Clouds · observations 5–17 min old`), not “live · now”. Disable must remove the presentation; re-enable must show it again.
 
@@ -52,6 +52,18 @@ Scenario `precipitation` has a recorded image. Live, in ordinary current time wi
 3. Demo time 2005-08-28: Hurricane Katrina is a ring in the Gulf of Mexico. At 3600× the images follow each other every 3 hours without a blank between them, and the storm moves to the coast.
 4. 1995 and 2030 show none and say why.
 5. Turn it off: no more requests to `gibs.earthdata.nasa.gov` for `IMERG`.
+
+## The sea
+
+Scenarios `sea-temperature` and `sea-warmer-colder` have recorded maps. Live, in ordinary current time with the network on:
+
+1. Config → Layers → Show or hide → Sea temperature. Colors come within a few seconds and sharpen once. Layers → Sea names the day, one or two days before the time shown, and has the opacity and the color key.
+2. Click the sea: the card names the temperature. On land it says nothing of the sea.
+3. Turn on Warmer or colder sea as well: a line under it says that the colors mix.
+4. Demo time 2015-11-20, Warmer or colder sea only: red along the equator from Peru to the middle of the Pacific.
+5. 1998-01-15 shows the temperature only; 1975 and 2031 show none and say why.
+6. At 1 day/s Sea ice changes every 4 days without a blank between the maps.
+7. Turn all off: no more requests to `gibs.earthdata.nasa.gov` for `GHRSST`.
 
 ## Aurora
 

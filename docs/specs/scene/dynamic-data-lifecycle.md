@@ -108,6 +108,9 @@ Four layers are wired today. Clouds use a best-current GEO IR composition (GIBS 
 |------------------------|--------------------|------|-----------|-----------------|
 | Layer `globalCloudsIr` (user-facing **Clouds**) | `global-clouds-ir-v1` | `equirectRaster` | Best-current GEO IR composite: GIBS GOES-East/West + Himawari Band13, EUMETView `msg_fes:ir108`, ring `mumi:worldcloudmap_ir108` backstop; explicit per-sector `TIME` | 8 min |
 | Layer `precipitation` (**Rain and snow**) | `nasa-imerg-precipitation-v1` | `equirectRaster` | None. Archive only, also for the present: GIBS `IMERG_Precipitation_Rate_30min` | 10 min |
+| Layer `seaTemperature` | `nasa-sea-temperature-v1` | `equirectRaster` | None. Archive only, also for the present: GIBS `GHRSST_L4_MUR_Sea_Surface_Temperature`, and its coarser versions | 1 h |
+| Layer `seaTemperatureAnomaly` (**Warmer or colder sea**) | `nasa-sea-temperature-anomaly-v1` | `equirectRaster` | The same, `_Anomalies` | 1 h |
+| Layer `seaIce` | `nasa-sea-ice-v1` | `equirectRaster` | The same: GIBS `GHRSST_L4_MUR_Sea_Ice_Concentration` | 1 h |
 | Layer `volcanoes` | `nasa-eonet-volcanoes-v1` | `pointFeatures` | None. Archive only, also for the present: NASA EONET v3 events, `category=volcanoes` | 1 h |
 | Layer `tropicalStorms` | `gdacs-tropical-storms-v1` | `pointFeatures` | None. Archive only, also for the present: GDACS events and episodes, `TC` | 30 min |
 | Layer `tropicalStorms` | `ecmwf-storm-runs-v1` | `tracks` | None. Archive only, also for the present: ECMWF ensemble storm tracks (BUFR) | 30 min |

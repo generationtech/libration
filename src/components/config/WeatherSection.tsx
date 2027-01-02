@@ -14,15 +14,7 @@
 import { archiveStatusCopy, type ArchiveStatuses } from "../../app/archiveStatus";
 import type { ReactElement } from "react";
 import type { LibrationConfigV2 } from "../../config/v2/librationConfig";
-import {
-  applyLayerOpacityToScene,
-  DEFAULT_AURORA_LAYER_OPACITY,
-  DEFAULT_CLOUDS_LAYER_OPACITY,
-  DEFAULT_PRECIPITATION_LAYER_OPACITY,
-  isSceneLayerEnabled,
-  layerOpacityFromScene,
-  type AdjustableOpacityLayerId,
-} from "../../config/v2/sceneConfig";
+import { isSceneLayerEnabled } from "../../config/v2/sceneConfig";
 import {
   cloudsConfigStatusHintCopy,
   cloudsComponentObservationLines,
@@ -31,9 +23,9 @@ import {
 } from "../../lifecycle/cloudProvenance";
 import { auroraStatusCopy, type AuroraStatus } from "../../lifecycle/auroraStatus";
 import { precipitationStatusCopy, type PrecipitationStatus } from "../../lifecycle/precipitationStatus";
-import { ConfigControlRow } from "./ConfigControlRow";
+import { LayerOpacityRow } from "./LayerOpacityRow";
 import { PrecipitationKey } from "./PrecipitationKey";
-import { patchScene, type UpdateConfig } from "./sceneEdit";
+import type { UpdateConfig } from "./sceneEdit";
 
 export function WeatherSection(props: {
   config: LibrationConfigV2;
@@ -143,61 +135,5 @@ export function WeatherSection(props: {
         not dark. Forecast from the NOAA Space Weather Prediction Center.
       </p>
     </>
-  );
-}
-
-const DEFAULT_OPACITIES: Readonly<Record<AdjustableOpacityLayerId, number>> = {
-  globalCloudsIr: DEFAULT_CLOUDS_LAYER_OPACITY,
-  precipitation: DEFAULT_PRECIPITATION_LAYER_OPACITY,
-  aurora: DEFAULT_AURORA_LAYER_OPACITY,
-};
-
-function LayerOpacityRow({
-  layerId,
-  label,
-  title,
-  config,
-  updateConfig,
-}: {
-  layerId: AdjustableOpacityLayerId;
-  label: string;
-  title: string;
-  config: LibrationConfigV2;
-  updateConfig?: UpdateConfig;
-}): ReactElement {
-  const opacity = layerOpacityFromScene(config.scene, layerId);
-  const set =
-    updateConfig &&
-    ((next: number) =>
-      patchScene(updateConfig, (base) => applyLayerOpacityToScene(base, layerId, next)));
-  return (
-    <ConfigControlRow label={label}>
-      <div className="config-slider">
-        <div className="config-slider__line">
-          <input
-            type="range"
-            className="config-input"
-            min={0}
-            max={1}
-            step={0.05}
-            disabled={!set}
-            aria-label={label}
-            title={title}
-            value={opacity}
-            onChange={set && ((e) => set(Number(e.currentTarget.value)))}
-          />
-          <span className="config-unit">{opacity.toFixed(2)}</span>
-        </div>
-        <button
-          type="button"
-          className="config-input"
-          disabled={!set}
-          title={`Return ${label.toLowerCase()} to its default.`}
-          onClick={set && (() => set(DEFAULT_OPACITIES[layerId]))}
-        >
-          Reset {label.toLowerCase()}
-        </button>
-      </div>
-    </ConfigControlRow>
   );
 }

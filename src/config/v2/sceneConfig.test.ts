@@ -11,6 +11,8 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
+import { SEA_KINDS } from "../../core/seaInColor";
+import { SEA_SOURCE_IDS } from "../../lifecycle/dynamicEquirectSourceCatalog";
 import { describe, expect, it } from "vitest";
 import { createLayerRegistryFromConfig } from "../../app/bootstrap";
 import { DEFAULT_APP_CONFIG, type AppConfig } from "../appConfig";
@@ -139,6 +141,17 @@ describe("SceneConfig (Phase 1)", () => {
     expect(v2.scene?.overlayReadability.perLayer).toBeUndefined();
   });
 
+  it("draws the sea in color below the shading of night, off until asked for", () => {
+    const { layers } = defaultLibrationConfigV2().scene!;
+    const night = layers.find(({ id }) => id === "solarShading")!;
+    for (const kind of SEA_KINDS) {
+      const row = layers.find(({ id }) => id === kind)!;
+      expect(row.enabled).toBe(false);
+      expect(row.order).toBeLessThan(night.order);
+      expect(row.source).toMatchObject({ sourceId: SEA_SOURCE_IDS[kind] });
+    }
+  });
+
   it("partial scene fills missing base map, ordering mode, and stack rows", () => {
     const full = defaultLibrationConfigV2();
     const v2 = normalizeLibrationConfig({
@@ -153,7 +166,7 @@ describe("SceneConfig (Phase 1)", () => {
     } as LibrationConfigV2);
     expect(v2.scene?.orderingMode).toBe("user");
     expect(v2.scene?.baseMap.opacity).toBe(1);
-    expect(v2.scene?.layers).toHaveLength(37);
+    expect(v2.scene?.layers).toHaveLength(40);
     expect(v2.scene?.layers.some((l) => l.id === "lunarEclipse")).toBe(true);
     expect(v2.scene?.layers.some((l) => l.id === "planetaryObjects")).toBe(true);
     expect(v2.scene?.layers.some((l) => l.id === "milkyWay")).toBe(true);

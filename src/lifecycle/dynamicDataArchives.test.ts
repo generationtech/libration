@@ -11,6 +11,8 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
+import type { SeaKind } from "../core/seaInColor";
+import { gibsSeaSteps } from "./gibsSeaColorMaps";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { SatelliteGroupId } from "../core/satellitesPresentation";
@@ -18,7 +20,7 @@ import { SATELLITES_SCENARIO_UTC } from "../dev/satellitesScenario";
 import recordedSatellites from "../dev/satellitesScenario.json";
 import { encodeRgbaPng } from "./cloudsPng";
 import { vectorTile } from "./mapboxVectorTile.testkit";
-import { GLOBAL_CLOUDS_IR_SOURCE_ID, PRECIPITATION_SOURCE_ID } from "./dynamicEquirectSourceCatalog";
+import { GLOBAL_CLOUDS_IR_SOURCE_ID, PRECIPITATION_SOURCE_ID, SEA_SOURCE_IDS } from "./dynamicEquirectSourceCatalog";
 import {
   armDynamicLifecycleConsumers,
   createDynamicDataLifecycleHost,
@@ -195,6 +197,54 @@ describe("live data and the archive", () => {
     expect(view().getArchiveStatus?.(PRECIPITATION_SOURCE_ID)).toBe("shown");
     arm(false);
     expect(view().getPreparedEquirectRaster(PRECIPITATION_SOURCE_ID)).toBeNull();
+    host.dispose();
+    createObjectURL.mockRestore();
+  });
+
+  it("reads the sea from the archive, each kind only while it is on, and drawn with its numbers", async () => {
+    const createObjectURL = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:sea");
+    const urls: string[] = [];
+    const [color] = [...gibsSeaSteps("seaIce").keys()].slice(90);
+    const png = encodeRgbaPng(1, 1, Uint8Array.of(color! >> 16, (color! >> 8) & 255, color! & 255, 255));
+    const newestDay = new Date(NOW - 24 * HOUR).toISOString().slice(0, 10);
+    const host = createDynamicDataLifecycleHost({
+      seaFetchFn: (url) => {
+        urls.push(url);
+        return Promise.resolve(
+          url.endsWith(".xml")
+            ? new Response(`<Domain>${newestDay}</Domain>`, { headers: { "content-type": "text/xml" } })
+            : new Response(png as Uint8Array<ArrayBuffer>, { headers: { "content-type": "image/png" } }),
+        );
+      },
+    });
+    const arm = (seaKinds: readonly SeaKind[]) =>
+      armDynamicLifecycleConsumers(host, {
+        cloudsIrOverlay: false,
+        cloudParticipationOn: false,
+        earthquakes: false,
+        orbitalTracks: false,
+        seaKinds,
+        productTimeLiveEnough: true,
+        followedTime: () => ({ utcMs: NOW, speed: 1 }),
+      });
+    const iceNow = () =>
+      host
+        .attachForProductInstant(NOW, { wallClockUtcMs: Date.now() })
+        .getPreparedEquirectRaster(SEA_SOURCE_IDS.seaIce);
+    arm([]);
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(urls).toEqual([]);
+    arm(["seaIce"]);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(urls.length).toBeGreaterThan(0);
+    expect(urls.every((url) => url.includes("Sea_Ice_Concentration"))).toBe(true);
+    expect(iceNow()).toMatchObject({
+      src: "blob:sea",
+      validTimeMs: Date.parse(newestDay),
+      seaGrid: { kind: "seaIce" },
+    });
+    arm([]);
+    expect(iceNow()).toBeNull();
     host.dispose();
     createObjectURL.mockRestore();
   });

@@ -18,6 +18,7 @@
  * @see docs/specs/scene/dynamic-data-lifecycle-plan.md
  */
 
+import type { SeaKind } from "../core/seaInColor";
 import type { StormRuns } from "../core/stormRuns";
 import type { StormRecord } from "../core/stormRecord";
 import type { TropicalStormsView } from "./tropicalStormArchive";
@@ -226,6 +227,8 @@ export type DynamicLifecycleConsumerFlags = Readonly<{
   orbitalTracks: boolean;
   aurora?: boolean;
   precipitation?: boolean;
+  /** Those that are shown. */
+  seaKinds?: readonly SeaKind[];
   volcanoes?: boolean;
   tropicalStorms?: boolean;
   wildfires?: boolean;
@@ -238,7 +241,8 @@ export type DynamicLifecycleConsumerFlags = Readonly<{
   productTimeLiveEnough?: boolean;
   /**
    * Reads the shown time. When given, sources with an archive follow it while product time is
-   * not live-enough, and rain, snow, volcanoes, storms, fires, and satellites always. Without it nothing is loaded from an archive.
+   * not live-enough, and rain, snow, the sea, volcanoes, storms, fires, and satellites always.
+   * Without it nothing is loaded from an archive.
    */
   followedTime?: () => FollowedTime;
 }>;
@@ -270,6 +274,8 @@ export type DynamicDataLifecycleHostDeps = Readonly<{
   auroraLiveFetchFn?: LiveHttpFetchFn;
   /** Likewise for rain and snow. */
   precipitationFetchFn?: LiveHttpFetchFn;
+  /** Likewise for the sea in color. */
+  seaFetchFn?: LiveHttpFetchFn;
   /** Likewise for volcanoes. */
   volcanoesFetchFn?: LiveHttpFetchFn;
   /** Likewise for tropical storms and their forecasts. */

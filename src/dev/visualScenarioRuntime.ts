@@ -81,7 +81,7 @@ let runtime: VisualScenarioRuntime = INACTIVE_VISUAL_SCENARIO_RUNTIME;
 let extraOverlayBuilder: VisualScenarioExtraOverlayBuilder | null = null;
 let preparedTracksOverride: PreparedTracksView | null = null;
 let preparedPointFeaturesOverride: PreparedPointFeaturesView | null = null;
-let preparedEquirectOverride: PreparedEquirectRasterView | null = null;
+let preparedEquirectOverrides: readonly PreparedEquirectRasterView[] = [];
 let preparedScalarGridOverride: PreparedScalarGridView | null = null;
 let storms: VisualScenarioStorms | null = null;
 let wildfires: WildfiresView | null = null;
@@ -116,10 +116,10 @@ export function setVisualScenarioPreparedPointFeatures(
   preparedPointFeaturesOverride = view;
 }
 
-export function setVisualScenarioPreparedEquirect(
-  view: PreparedEquirectRasterView | null,
+export function setVisualScenarioPreparedEquirects(
+  views: readonly PreparedEquirectRasterView[],
 ): void {
-  preparedEquirectOverride = view;
+  preparedEquirectOverrides = views;
 }
 
 export function setVisualScenarioPreparedScalarGrid(view: PreparedScalarGridView | null): void {
@@ -163,7 +163,7 @@ export function resetVisualScenarioRuntime(): void {
   extraOverlayBuilder = null;
   preparedTracksOverride = null;
   preparedPointFeaturesOverride = null;
-  preparedEquirectOverride = null;
+  preparedEquirectOverrides = [];
   preparedScalarGridOverride = null;
   watchedFlight = null;
   aircraft = null;
@@ -214,24 +214,21 @@ export function attachVisualScenarioPreparedPointFeatures(
   };
 }
 
-/**
- * DEV hatch: reuse a process-local prepared Clouds view when a visual scenario
- * installed one. Production never sets the override, so this is a no-op.
- */
+/** DEV hatch: the recorded pictures of a visual scenario. Does nothing in production. */
 export function attachVisualScenarioPreparedEquirect(
   attachment: DynamicDataLifecycleAttachment,
 ): DynamicDataLifecycleAttachment {
-  const override = preparedEquirectOverride;
-  if (override === null) {
+  const overrides = preparedEquirectOverrides;
+  if (overrides.length === 0) {
     return attachment;
   }
   return {
     ...attachment,
     getPreparedEquirectRaster(sourceId) {
-      if (sourceId === override.sourceId) {
-        return override;
-      }
-      return attachment.getPreparedEquirectRaster(sourceId);
+      return (
+        overrides.find((view) => view.sourceId === sourceId) ??
+        attachment.getPreparedEquirectRaster(sourceId)
+      );
     },
   };
 }

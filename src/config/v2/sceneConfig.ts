@@ -23,7 +23,6 @@ export * from "./scene/sceneTypes";
 export {
   DEFAULT_AURORA_LAYER_OPACITY,
   DEFAULT_CLOUDS_LAYER_OPACITY,
-  DEFAULT_PRECIPITATION_LAYER_OPACITY,
 } from "./scene/factoryScene";
 export { cloneSceneConfig, normalizeSceneConfig } from "./scene/normalizeScene";
 export {

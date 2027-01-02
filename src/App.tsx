@@ -81,6 +81,7 @@ import {
 import { resolveReferenceFrameCivilTimeZone } from "./core/displayTimeReference";
 import { EARTH_MAP_IDS, type MapPlace } from "./core/earthMap";
 import { shownSatelliteGroups } from "./core/satellitesPresentation";
+import { SEA_KINDS } from "./core/seaInColor";
 import { earthquakeMaxAgeMs } from "./core/earthquakePresentation";
 import { skyEventPlayback } from "./core/skyEvents/skyEvents";
 import { flightTrackableMapObjectId } from "./core/trackableMapObject";
@@ -308,6 +309,7 @@ export default function App() {
       orbitalTracks: isSceneLayerEnabled(scene, "orbitalTracks"),
       aurora: isSceneLayerEnabled(scene, "aurora"),
       precipitation: isSceneLayerEnabled(scene, "precipitation"),
+      seaKinds: SEA_KINDS.filter((kind) => isSceneLayerEnabled(scene, kind)),
       volcanoes: isSceneLayerEnabled(scene, "volcanoes"),
       tropicalStorms: isSceneLayerEnabled(scene, "tropicalStorms"),
       wildfires: isSceneLayerEnabled(scene, "wildfires"),
@@ -891,6 +893,7 @@ export default function App() {
             cloudsProvenance={liveDataStatus.cloudsProvenance}
             auroraStatus={liveDataStatus.aurora}
             precipitationStatus={liveDataStatus.precipitation}
+            seaStatuses={liveDataStatus.sea}
             volcanoStatus={liveDataStatus.volcanoes}
             tropicalStormStatus={liveDataStatus.tropicalStorms}
             wildfireStatus={liveDataStatus.wildfires}

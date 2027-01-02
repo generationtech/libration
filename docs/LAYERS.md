@@ -226,11 +226,12 @@ Ammonia and pollen have no open world source that we found.
 
 ## Sea
 
+**Built:** sea temperature since 1981, where the sea is warmer or colder than usual, and sea ice, both since 2002: a map for each day, the newest one or two days old; opacity, color keys, and the values on click. Ocean currents, as a mean over the year, are under [Earth](#earth).
+
+Could still do: marine heat waves marked as such (M); the ice of a day against the normal edge for that day (M; source not looked for).
+
 | To add | What it would show | Source and finding | State |
 |--------|--------------------|--------------------|-------|
-| Sea temperature | Warm and cold water, day by day | NASA GIBS `GHRSST_L4_MUR_Sea_Surface_Temperature`, open, daily, complete | Ready, S |
-| Warmer or colder than usual | El Niño and marine heat waves | The same, `_Anomalies` | Ready, S |
-| Sea ice | The ice around both poles, growing and shrinking | NASA GIBS `GHRSST_L4_MUR_Sea_Ice_Concentration`, open, daily | Ready, S |
 | Waves | Height, direction, and time between waves; swell crossing an ocean | ECMWF waves, open, CC BY 4.0; 0.4 MB for the height | Ready, after the weather field kind |
 | Currents today | The flow now, with its eddies, beside the yearly mean we have | NOAA [CoastWatch](https://coastwatch.noaa.gov/erddap/griddap/noaacwBLENDEDNRTcurrentsDaily.html), daily, free to use and pass on, relay; or ECMWF's surface currents | Ready, after the weather field kind |
 | Tides | High and low water moving around the oceans; the next ones at a pin | [EOT20](https://doi.org/10.17882/79489), CC BY 4.0: 17 tides on a grid of 0.125°, to be made small and put in the app. Good at sea, rough at a coast | Ready, M |
@@ -301,13 +302,12 @@ For those who listen or transmit by shortwave. A set of its own, off by default.
 
 Most gain for the least work first. Each line is about one work item.
 
-1. **The sea in color:** temperature, warmer or colder than usual, and ice. One build for three layers.
-2. **Fire danger, floods, droughts, resting volcanoes:** each small, from sources we have or that are clear.
-3. **The weather field:** the GRIB reader and the new kind of layer, first with temperature and pressure; then wind, jet stream, waves, and currents. The largest build, and the one that opens the most.
-4. **Clouds in true colors, and lightning.**
-5. **Alerts and setups that take turns,** for the wall screen.
-6. **Computed lines:** equinox and solstice, length of day, twilight lines, tide pull, locator grid.
-7. **Air quality,** at places first.
-8. **Radio,** blackouts first.
+1. **Fire danger, floods, droughts, resting volcanoes:** each small, from sources we have or that are clear.
+2. **The weather field:** the GRIB reader and the new kind of layer, first with temperature and pressure; then wind, jet stream, waves, and currents. The largest build, and the one that opens the most.
+3. **Clouds in true colors, and lightning.**
+4. **Alerts and setups that take turns,** for the wall screen.
+5. **Computed lines:** equinox and solstice, length of day, twilight lines, tide pull, locator grid.
+6. **Air quality,** at places first.
+7. **Radio,** blackouts first.
 
 Everything marked **Ask** waits for the owner's word on its source, whatever its place here.

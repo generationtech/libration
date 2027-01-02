@@ -15,6 +15,7 @@ export const EQUIRECTANGULAR_RASTER_KIND = "equirectangularRaster" as const;
 
 import type { BaseMapPresentationConfig } from "../config/baseMapPresentation";
 import type { RasterDetail } from "../core/rasterDetail";
+import type { SeaGrid } from "../core/seaInColor";
 import type { OverlayReadabilityHints } from "./overlayReadabilityHints";
 import { isOverlayReadabilityHints } from "./overlayReadabilityHints";
 
@@ -40,6 +41,8 @@ export interface EquirectangularRasterPayload {
   emitLoadFailure?: true;
   /** Optional derived legibility hint for static overlays (merged into imageBlit cssFilter upstream). */
   readability?: OverlayReadabilityHints;
+  /** What the picture shows at each place, where it is of the sea, for a click on it. */
+  seaGrid?: SeaGrid;
 }
 
 export function isEquirectangularRasterPayload(

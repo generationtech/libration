@@ -50,6 +50,8 @@ import {
 import { satelliteStatusCopy, type SatelliteStatus } from "../../../lifecycle/satelliteStatus";
 import { wildfireStatusCopy, type WildfireStatus } from "../../../lifecycle/wildfireStatus";
 import { volcanoStatusCopy, type VolcanoStatus } from "../../../lifecycle/volcanoStatus";
+import { SEA_KINDS } from "../../../core/seaInColor";
+import { NO_SEA_STATUSES, seaStatusCopy, type SeaStatuses } from "../../../lifecycle/seaStatus";
 import { ConfigCheckboxRow } from "../ConfigFieldRows";
 import type { EditScene } from "../sceneEdit";
 
@@ -83,7 +85,22 @@ const LAYER_GROUPS: readonly { title: string; keys: readonly SceneContentId[] }[
   { title: "Places and routes", keys: ["cityPins", "cityLabels", "routes", "opposites", "shippingLanes", "flightRoutes"] },
   { title: "Earth", keys: ["climateBands", "oceanCurrents", "tectonicPlates", "countryBorders"] },
   { title: "Time", keys: ["timeZones", "civilDates", "solarMeridians"] },
-  { title: "Live data", keys: ["globalCloudsIr", "precipitation", "tropicalStorms", "aurora", "earthquakes", "volcanoes", "wildfires", "orbitalTracks", "satellites", "liveFlight", "liveAircraft"] },
+  { title: "Live data", keys: [
+      "globalCloudsIr",
+      "precipitation",
+      "tropicalStorms",
+      "aurora",
+      "seaTemperature",
+      "seaTemperatureAnomaly",
+      "seaIce",
+      "earthquakes",
+      "volcanoes",
+      "wildfires",
+      "orbitalTracks",
+      "satellites",
+      "liveFlight",
+      "liveAircraft",
+    ] },
 ];
 
 const LAYER_LABELS: Record<SceneContentId, string> = {
@@ -93,6 +110,9 @@ const LAYER_LABELS: Record<SceneContentId, string> = {
   staticEquirectOverlay: "Map image overlay",
   globalCloudsIr: "Clouds",
   precipitation: "Rain and snow",
+  seaTemperature: "Sea temperature",
+  seaTemperatureAnomaly: "Warmer or colder sea",
+  seaIce: "Sea ice",
   tropicalStorms: "Tropical storms",
   aurora: "Aurora",
   earthquakes: "Earthquakes",
@@ -168,6 +188,12 @@ const LAYER_TITLES: Partial<Record<SceneContentId, string>> = {
     "Clouds from weather satellites. Neighboring areas can be from different times, and the poles are not covered. Its look is set under Weather.",
   precipitation:
     "Where it rains and snows, measured by satellites. The newest image is a few hours old. Its colors are explained under Weather.",
+  seaTemperature:
+    "How warm the surface of the sea is, one map a day since 1981. Click the sea to read it there. Its colors are explained under Sea.",
+  seaTemperatureAnomaly:
+    "Where the sea is warmer or colder than usual for the day of the year, as in an El Niño, since 2002. Best without Sea temperature. Its colors are explained under Sea.",
+  seaIce:
+    "How much of the sea is covered by ice, one map a day since 2002. Its colors are explained under Sea.",
   tropicalStorms:
     "Hurricanes, typhoons, and cyclones: where they are, the way they came, and the ways they may go. Click one for its strength. Its look is set under Weather.",
   liveFlight:
@@ -198,6 +224,7 @@ export type LayerMastersTopicProps = {
   cloudsProvenance?: CloudsProvenance | null;
   auroraStatus?: AuroraStatus | null;
   precipitationStatus?: PrecipitationStatus | null;
+  seaStatuses?: SeaStatuses;
   volcanoStatus?: VolcanoStatus | null;
   tropicalStormStatus?: TropicalStormStatus | null;
   wildfireStatus?: WildfireStatus | null;
@@ -217,6 +244,7 @@ export function LayerMastersTopic({
   cloudsProvenance,
   auroraStatus,
   precipitationStatus,
+  seaStatuses = NO_SEA_STATUSES,
   volcanoStatus,
   tropicalStormStatus,
   wildfireStatus,
@@ -228,6 +256,7 @@ export function LayerMastersTopic({
     productTimeLiveEnough === false &&
     pastLayers.length === 0 &&
     !precipitationStatus &&
+    SEA_KINDS.every((kind) => seaStatuses[kind] === null) &&
     !volcanoStatus &&
     !tropicalStormStatus &&
     !wildfireStatus &&
@@ -302,6 +331,14 @@ export function LayerMastersTopic({
           {precipitationStatusCopy(precipitationStatus)}
         </p>
       ) : null}
+      {SEA_KINDS.map((kind) => {
+        const status = seaStatuses[kind];
+        return status ? (
+          <p key={kind} className="config-section__hint" data-testid={`${kind}-status-hint`}>
+            {seaStatusCopy(kind, status)}
+          </p>
+        ) : null;
+      })}
       {tropicalStormStatus ? (
         <p className="config-section__hint" data-testid="tropical-storm-status-hint">
           {tropicalStormStatusCopy(tropicalStormStatus)}

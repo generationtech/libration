@@ -495,20 +495,19 @@ describe("commitWorkingV2Update", () => {
     const base = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     const { workingV2Ref, derivedAppConfigRef, registryRef } = setupRefs(base);
     const registryBefore = registryRef.current;
-    const [first, second] = workingV2Ref.current!.scene!.layers;
-    expect(first).toBeDefined();
-    expect(second).toBeDefined();
+    const shown = workingV2Ref.current!.scene!.layers.flatMap((row, i) => (row.enabled ? [i] : []));
+    const [first, second] = shown as [number, number];
 
     commitWorkingV2Update(workingV2Ref, derivedAppConfigRef, registryRef, (draft) => {
       const layers = [...draft.scene!.layers];
-      layers[0] = { ...layers[0]!, order: 10 };
-      layers[1] = { ...layers[1]!, order: 0 };
+      layers[first] = { ...layers[first]!, order: 10 };
+      layers[second] = { ...layers[second]!, order: 0 };
       draft.scene = { ...draft.scene!, layers };
     });
 
     expect(registryRef.current).not.toBe(registryBefore);
-    expect(derivedAppConfigRef.current.scene.layers[0]!.order).toBe(10);
-    expect(derivedAppConfigRef.current.scene.layers[1]!.order).toBe(0);
+    expect(derivedAppConfigRef.current.scene.layers[first]!.order).toBe(10);
+    expect(derivedAppConfigRef.current.scene.layers[second]!.order).toBe(0);
   });
 
   it("scene-only layer opacity updates rebuild the layer registry", () => {

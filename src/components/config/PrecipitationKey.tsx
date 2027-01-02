@@ -32,22 +32,22 @@ const percentAt = (mmPerHour: number): number =>
 export function PrecipitationKey(): ReactElement {
   return (
     <div
-      className="config-precipitation-key"
+      className="config-color-key"
       role="img"
       aria-label="Color key: from faint at 0.1 millimeters an hour to bright at 50."
     >
       {KINDS.map(([kind, label]) => (
-        <div key={kind} className="config-precipitation-key__row">
+        <div key={kind} className="config-color-key__row">
           <span>{label}</span>
           <span
-            className="config-precipitation-key__bar"
+            className="config-color-key__bar"
             style={{ backgroundImage: `linear-gradient(to right, ${gradientStops(kind)})` }}
           />
         </div>
       ))}
-      <div className="config-precipitation-key__row">
+      <div className="config-color-key__row">
         <span>mm/h</span>
-        <span className="config-precipitation-key__marks">
+        <span className="config-color-key__marks">
           {MARKS.map((mark) => (
             <span key={mark} style={{ left: `${percentAt(mark)}%` }}>
               {mark}

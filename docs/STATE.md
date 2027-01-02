@@ -1,6 +1,6 @@
 # Development state
 
-Updated: 2027-01-01
+Updated: 2027-01-02
 Status: ACTIVE
 
 ## Active work item
@@ -11,7 +11,7 @@ Status: ACTIVE
 
 Candidates, not yet written up:
 
-- **Map layers, in the order of [`LAYERS.md`](LAYERS.md#suggested-order).** First: the sea in color.
+- **Map layers, in the order of [`LAYERS.md`](LAYERS.md#suggested-order).** First: fire danger, floods, droughts, and resting volcanoes.
 - Aircraft over the oceans from airplanes.live, with the user's own key. First its map and terms must be checked: [Planned: airplanes.live](FUTURE_FEATURES.md#planned-airplaneslive).
 - Tell gas flares and volcanoes from fires in recent data, by a list of places that are always hot (LIB-160).
 - Notices for the Rust packages of the desktop shell, before any desktop release (LIB-155).
@@ -27,11 +27,13 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-161](work/LIB-161-fuller-earthquakes.md) — Fuller earthquakes: up to a month of them, now and at past times, fading with age, colored by depth, and a card on click with what USGS says.
+[LIB-163](work/LIB-163-sea-in-color.md) — The sea in color: how warm it is, where it is warmer or colder than usual, and where it is ice, a map for each day, now and back to 1981, off by default.
 
-Previous: [LIB-160](work/LIB-160-wildfires.md) — Wildfires: where NASA’s satellites saw fire in the 24 hours before the time shown, now and back to July 2002, thinned by strength so that the great ones stand out, off by default.
+Previous: [LIB-161](work/LIB-161-fuller-earthquakes.md) — Fuller earthquakes: up to a month of them, now and at past times, fading with age, colored by depth, and a card on click with what USGS says.
 
-Before that: [LIB-159](work/LIB-159-past-storms.md) — Past tropical storms: every storm since 1980 with its path, from a 203 KB file cut from NOAA's record, so that whole seasons play at any speed.
+Before that: [LIB-160](work/LIB-160-wildfires.md) — Wildfires: where NASA’s satellites saw fire in the 24 hours before the time shown, now and back to July 2002, thinned by strength so that the great ones stand out, off by default.
+
+Then: [LIB-159](work/LIB-159-past-storms.md) — Past tropical storms: every storm since 1980 with its path, from a 203 KB file cut from NOAA's record, so that whole seasons play at any speed.
 
 Then: [LIB-158](work/LIB-158-tropical-storms.md) — Tropical storms: every storm with its path, official forecast, the 51 possible paths of a forecast model, and how likely each place is to be near one, now and back to 2013, off by default.
 

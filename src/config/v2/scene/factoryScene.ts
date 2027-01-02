@@ -112,6 +112,42 @@ import {
   type SceneLayerInstance,
 } from "./sceneTypes";
 
+export const DEFAULT_SEA_LAYER_OPACITY = 0.9;
+
+/**
+ * The sea in color, from NASA. Each is fetched only while it is on. Below the shading of night, as
+ * it takes the place of the sea on the base map.
+ */
+const SEA_TEMPERATURE: SceneLayerInstance = {
+  id: "seaTemperature",
+  family: "environment",
+  type: "environmentRaster",
+  enabled: false,
+  order: -0.3,
+  opacity: DEFAULT_SEA_LAYER_OPACITY,
+  source: { kind: "dynamicEquirectRaster", sourceId: "nasa-sea-temperature-v1" },
+};
+
+const SEA_TEMPERATURE_ANOMALY: SceneLayerInstance = {
+  id: "seaTemperatureAnomaly",
+  family: "environment",
+  type: "environmentRaster",
+  enabled: false,
+  order: -0.2,
+  opacity: DEFAULT_SEA_LAYER_OPACITY,
+  source: { kind: "dynamicEquirectRaster", sourceId: "nasa-sea-temperature-anomaly-v1" },
+};
+
+const SEA_ICE: SceneLayerInstance = {
+  id: "seaIce",
+  family: "environment",
+  type: "environmentRaster",
+  enabled: false,
+  order: -0.1,
+  opacity: DEFAULT_SEA_LAYER_OPACITY,
+  source: { kind: "dynamicEquirectRaster", sourceId: "nasa-sea-ice-v1" },
+};
+
 const SOLAR: SceneLayerInstance = {
   id: "solarShading",
   family: "astronomy",
@@ -631,6 +667,9 @@ const SOLAR_ANALEMMA_ROW: SceneLayerInstance = {
 };
 
 const DEFAULT_STACK: readonly SceneLayerInstance[] = [
+  SEA_TEMPERATURE,
+  SEA_TEMPERATURE_ANOMALY,
+  SEA_ICE,
   SOLAR,
   GRID,
   STATIC_EQUIRECT,
@@ -672,6 +711,9 @@ const DEFAULT_STACK: readonly SceneLayerInstance[] = [
 
 /** Rows whose opacity is a setting, with a default of its own. */
 const OWN_OPACITY: ReadonlySet<string> = new Set<SceneLayerInstance["id"]>([
+  "seaTemperature",
+  "seaTemperatureAnomaly",
+  "seaIce",
   "globalCloudsIr",
   "precipitation",
   "aurora",

@@ -38,7 +38,9 @@ import { TropicalStormsSection } from "./TropicalStormsSection";
 import { SatellitesSection } from "./SatellitesSection";
 import { WildfiresSection } from "./WildfiresSection";
 import { VolcanoesSection } from "./VolcanoesSection";
+import { SeaSection } from "./SeaSection";
 import { WeatherSection } from "./WeatherSection";
+import type { SeaStatuses } from "../../lifecycle/seaStatus";
 import { AdvancedTopic } from "./layersTopics/AdvancedTopic";
 import { AstronomyPathsTopic } from "./layersTopics/AstronomyPathsTopic";
 import { EarthTopic } from "./layersTopics/EarthTopic";
@@ -82,6 +84,7 @@ export type LayersTabProps = {
   cloudsProvenance?: CloudsProvenance | null;
   auroraStatus?: AuroraStatus | null;
   precipitationStatus?: PrecipitationStatus | null;
+  seaStatuses?: SeaStatuses;
   volcanoStatus?: VolcanoStatus | null;
   tropicalStormStatus?: TropicalStormStatus | null;
   wildfireStatus?: WildfireStatus | null;
@@ -104,6 +107,7 @@ const TOPIC_TEST_IDS: Record<LayersTopicId, string> = {
   time: "layers-topic-time",
   earthquakes: "layers-topic-earthquakes",
   weather: "layers-topic-weather",
+  sea: "layers-topic-sea",
   moonAndLibration: "layers-topic-moon-and-libration",
 };
 
@@ -132,6 +136,7 @@ function LayersTopicBody(props: LayersTabProps & { topic: LayersTopicId }): Reac
           cloudsProvenance={props.cloudsProvenance}
           auroraStatus={props.auroraStatus}
           precipitationStatus={props.precipitationStatus}
+          seaStatuses={props.seaStatuses}
           volcanoStatus={props.volcanoStatus}
           wildfireStatus={props.wildfireStatus}
           satelliteStatus={props.satelliteStatus}
@@ -192,6 +197,14 @@ function LayersTopicBody(props: LayersTabProps & { topic: LayersTopicId }): Reac
             wildfireStatus={props.wildfireStatus}
           />
         </>
+      );
+    case "sea":
+      return (
+        <SeaSection
+          config={config}
+          updateConfig={updateConfig}
+          seaStatuses={props.seaStatuses}
+        />
       );
     case "weather":
       return (

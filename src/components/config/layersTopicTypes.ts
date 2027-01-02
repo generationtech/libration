@@ -27,6 +27,7 @@ export type LayersTopicId =
   | "time"
   | "earthquakes"
   | "weather"
+  | "sea"
   | "advanced";
 
 export const LAYERS_TOPIC_IDS: readonly LayersTopicId[] = [
@@ -42,6 +43,7 @@ export const LAYERS_TOPIC_IDS: readonly LayersTopicId[] = [
   "time",
   "earthquakes",
   "weather",
+  "sea",
   "advanced",
 ];
 
@@ -73,6 +75,8 @@ export function labelForLayersTopic(id: LayersTopicId): string {
       return "Earthquakes, volcanoes, fires";
     case "weather":
       return "Weather";
+    case "sea":
+      return "Sea";
     case "advanced":
       return "Advanced";
     default: {
@@ -108,6 +112,8 @@ export function descriptionForLayersTopic(id: LayersTopicId): string {
       return "Recent earthquakes, the volcanoes that are erupting, and fires seen from space.";
     case "weather":
       return "Clouds, rain and snow from satellites, the aurora forecast, and tropical storms.";
+    case "sea":
+      return "How warm the sea is, where it is warmer or colder than usual, and its ice.";
     case "advanced":
       return "How overlays stay readable over bright and dark ground.";
     default: {

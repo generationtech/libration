@@ -424,12 +424,18 @@ export const REGISTER: readonly RegisterEntry[] = [
   {
     id: "gibs",
     group: "live",
-    title: "Rain and snow, and clouds at other times",
-    credit: "NASA GPM IMERG. We acknowledge the use of imagery provided by services from NASA’s Global Imagery Browse Services (GIBS), part of NASA’s Earth Science Data and Information System (ESDIS)",
+    title: "Rain and snow, the sea in color, and clouds at other times",
+    credit: "Rain and snow: NASA GPM IMERG. Sea temperature and ice: GHRSST MUR from NASA JPL, and AVHRR-OI from NOAA. We acknowledge the use of imagery provided by services from NASA’s Global Imagery Browse Services (GIBS), part of NASA’s Earth Science Data and Information System (ESDIS)",
     licence: "public-domain",
     source: "https://nasa-gibs.github.io/gibs-api-docs/",
     changes: "Recolored, with parts made transparent.",
-    files: ["src/dev/precipitationScenario.png"],
+    files: [
+      "src/dev/precipitationScenario.png",
+      "src/dev/seaIceScenario.png",
+      "src/dev/seaTemperatureAnomalyScenario.png",
+      "src/dev/seaTemperatureScenario.png",
+      "src/lifecycle/gibsSeaColorMaps.ts",
+    ],
     origins: ["https://gibs.earthdata.nasa.gov"],
   },
   {

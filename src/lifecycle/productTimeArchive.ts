@@ -29,7 +29,13 @@ const RETRY_AFTER_MS = 30_000;
 /** The shown instant and how fast it moves, in seconds a second. Zero while held. */
 export type FollowedTime = Readonly<{ utcMs: number; speed: number }>;
 
-export type ArchiveSlot = Readonly<{ key: string; fromMs: number; toMs: number }>;
+export type ArchiveSlot = Readonly<{
+  key: string;
+  fromMs: number;
+  toMs: number;
+  /** Shown rather than a slot of the same span that is not. */
+  isDetailed?: true;
+}>;
 
 /** Slots to hold, most wanted first; the first contains the instant. */
 export type ArchivePlan =
@@ -235,10 +241,10 @@ function distance({ fromMs, toMs }: ArchiveSlot, utcMs: number): number {
   return utcMs < fromMs ? fromMs - utcMs : utcMs >= toMs ? utcMs - toMs + 1 : 0;
 }
 
-/** The nearer slot, and of two that both hold the instant, the shorter. */
+/** The nearer slot; of two that both hold the instant, the shorter; of the same span, the detailed. */
 function isCloser<View>(a: Held<View>, b: Held<View>, utcMs: number): boolean {
   const byDistance = distance(a.slot, utcMs) - distance(b.slot, utcMs);
-  return byDistance !== 0
-    ? byDistance < 0
-    : a.slot.toMs - a.slot.fromMs < b.slot.toMs - b.slot.fromMs;
+  if (byDistance !== 0) return byDistance < 0;
+  const byLength = a.slot.toMs - a.slot.fromMs - (b.slot.toMs - b.slot.fromMs);
+  return byLength !== 0 ? byLength < 0 : a.slot.isDetailed === true && !b.slot.isDetailed;
 }
