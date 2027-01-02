@@ -807,6 +807,28 @@ describe("LayersTab topic navigation", () => {
     expect(screen.getByTestId("volcano-status-hint").textContent).toMatch(/^36 volcanoes/);
   });
 
+  it("sets which floods are drawn, and says what is known of them", () => {
+    render(<LayersTabHarness initial={defaultLibrationConfigV2()} />);
+    selectLayersTopic("earthquakes");
+    const severeOnly = screen.getByLabelText("Severe floods only");
+    expect(severeOnly).not.toBeChecked();
+    fireEvent.click(severeOnly);
+    expect(severeOnly).toBeChecked();
+    fireEvent.click(screen.getByLabelText("Countries of floods"));
+    expect(screen.getByLabelText("Countries of floods")).not.toBeChecked();
+    expect(screen.getByLabelText("Color key of floods").children).toHaveLength(3);
+    expect(screen.getByTestId("flood-topic-status").textContent).toMatch(/^Turn on Floods/);
+    cleanup();
+    render(
+      <LayersTab
+        config={defaultLibrationConfigV2()}
+        updateConfig={() => {}}
+        floodStatus={{ hint: "shown", count: 16 }}
+      />,
+    );
+    expect(screen.getByTestId("flood-status-hint").textContent).toMatch(/^16 floods/);
+  });
+
   it("Earthquakes topic exists after Space objects and owns local filters", async () => {
     const user = userEvent.setup();
     render(<LayersTabHarness initial={normalizeLibrationConfig(defaultLibrationConfigV2())} />);
@@ -816,7 +838,7 @@ describe("LayersTab topic navigation", () => {
     selectLayersTopic("earthquakes");
     expect(screen.getByTestId("layers-topic-earthquakes")).toBeInTheDocument();
     expect(
-      screen.getByText(/Recent earthquakes, the volcanoes that are erupting, and fires seen from space\./),
+      screen.getByText(/Recent earthquakes, the volcanoes that are erupting, floods, and fires seen from space\./),
     ).toBeInTheDocument();
     expect(screen.getByLabelText("Minimum magnitude")).toHaveValue("2.5");
     expect(screen.getByLabelText("Maximum age")).toHaveValue("24h");

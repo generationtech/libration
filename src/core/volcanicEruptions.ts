@@ -12,7 +12,7 @@
  */
 /** Eruptions of volcanoes, and which of them go on at a time. */
 
-import { distanceKm, type LonLat } from "./greatCircle";
+import type { LonLat } from "./greatCircle";
 
 export type VolcanicEruption = LonLat & {
   /** Of the volcano, not of the eruption. */
@@ -22,8 +22,6 @@ export type VolcanicEruption = LonLat & {
   /** When it is over; null while it goes on. */
   readonly endMs: number | null;
 };
-
-const KM_PER_LATITUDE_DEG = 111;
 
 /**
  * The eruptions that go on at the instant, one for each volcano, the latest to start first. A list can hold
@@ -48,24 +46,6 @@ export function eruptionsAt(
   return [...byVolcano.values()].sort(
     (a, b) => b.startMs - a.startMs || (a.volcanoId < b.volcanoId ? -1 : 1),
   );
-}
-
-/** The nearest of the eruptions within so many degrees of latitude, or null. */
-export function eruptionNear(
-  eruptions: readonly VolcanicEruption[],
-  at: LonLat,
-  withinDeg: number,
-): VolcanicEruption | null {
-  let nearest: VolcanicEruption | null = null;
-  let nearestKm = withinDeg * KM_PER_LATITUDE_DEG;
-  for (const eruption of eruptions) {
-    const km = distanceKm(at, eruption);
-    if (km <= nearestKm) {
-      nearest = eruption;
-      nearestKm = km;
-    }
-  }
-  return nearest;
 }
 
 const DATE = new Intl.DateTimeFormat("en-GB", {

@@ -35,6 +35,7 @@ import { isLiveFlightPayload } from "../layers/liveFlightPayload";
 import { isTropicalStormsPayload } from "../layers/tropicalStormsPayload";
 import { isSatellitesPayload } from "../layers/satellitesPayload";
 import { isWildfiresPayload } from "../layers/wildfiresPayload";
+import { isFloodsPayload } from "../layers/floodsPayload";
 import { isVolcanoesPayload } from "../layers/volcanoesPayload";
 import { isShippingLanesPayload } from "../layers/shippingLanesPayload";
 import { isFlightRoutesPayload } from "../layers/flightRoutesPayload";
@@ -72,6 +73,7 @@ import { buildLiveFlightRenderPlan } from "./renderPlan/liveFlightPlan";
 import { buildTropicalStormsRenderPlan } from "./renderPlan/tropicalStormsPlan";
 import { buildSatellitesRenderPlan } from "./renderPlan/satellitesPlan";
 import { buildWildfiresRenderPlan } from "./renderPlan/wildfiresPlan";
+import { buildFloodsRenderPlan } from "./renderPlan/floodsPlan";
 import { buildVolcanoesRenderPlan } from "./renderPlan/volcanoesPlan";
 import { buildShippingLanesRenderPlan } from "./renderPlan/shippingLanesPlan";
 import { buildFlightRoutesRenderPlan } from "./renderPlan/flightRoutesPlan";
@@ -662,6 +664,16 @@ export class CanvasRenderBackend implements RenderBackend {
     }
     if (isLiveFlightPayload(layer.data)) {
       return buildLiveFlightRenderPlan({
+        viewportWidthPx: w,
+        viewportHeightPx: h,
+        camera,
+        frame,
+        layerOpacity: layer.opacity,
+        payload: layer.data,
+      });
+    }
+    if (isFloodsPayload(layer.data)) {
+      return buildFloodsRenderPlan({
         viewportWidthPx: w,
         viewportHeightPx: h,
         camera,

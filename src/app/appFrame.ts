@@ -52,8 +52,9 @@ import {
   TIANGONG_CATALOGUE_NUMBER,
 } from "../core/satellites";
 import { isEquirectangularRasterPayload } from "../layers/rasterPayload";
+import { isFloodsPayload } from "../layers/floodsPayload";
 import { isWildfiresPayload } from "../layers/wildfiresPayload";
-import { fireNear, shownFires, type Fire } from "../core/wildfires";
+import { shownFires, type Fire } from "../core/wildfires";
 import { isVolcanoesPayload } from "../layers/volcanoesPayload";
 import type { VolcanicEruption } from "../core/volcanicEruptions";
 import { wrappedLongitudeDeltaDeg } from "../core/longitudeContinuity";
@@ -89,7 +90,10 @@ import type { TimeZoneMap } from "../core/timeZoneMap";
 import type { LayerRegistry } from "../layers/LayerRegistry";
 import { runtimeIdForDynamicPointFeaturesSceneLayer } from "../layers/dynamicPointFeaturesOverlayLayer";
 import { isDynamicPointFeaturesPayload } from "../layers/dynamicPointFeaturesPayload";
-import { describeEarthquake, type EarthquakeText } from "../core/earthquakeDetails";
+import type { CardText } from "../core/cardText";
+import { describeEarthquake } from "../core/earthquakeDetails";
+import { describeFlood } from "../core/floods";
+import { nearestWithin } from "../core/greatCircle";
 import { earthquakeNear } from "../core/earthquakeMarkerHover";
 import { applyEarthquakePointerHoverToPayload } from "../layers/earthquakeHoverAnnotation";
 import type { TimeContext } from "../layers/types";
@@ -579,6 +583,7 @@ function reportClickedPlace(
       drawnEarthquakeAt(layers, clickedPlace, nowMs, scene.width),
       satellite && satelliteTextOf(satellite.drawn, satellite.among, nowMs),
       drawnColorMapGrids(layers),
+      drawnFloodAt(layers, clickedPlace, nowMs),
     ),
     at && { x: (scene.x + at.x) / canvasCssWidth, y: (scene.y + at.y) / canvasCssHeight },
   );
@@ -627,7 +632,7 @@ function drawnEarthquakeAt(
   place: MapPoint,
   nowMs: number,
   sceneWidthPx: number,
-): EarthquakeText | null {
+): CardText | null {
   const earthquakesId = runtimeIdForDynamicPointFeaturesSceneLayer("earthquakes");
   for (const { id, data } of layers) {
     if (id !== earthquakesId || !isDynamicPointFeaturesPayload(data)) continue;
@@ -651,7 +656,23 @@ function drawnFireAt(layers: readonly RenderableLayerState[], place: MapPoint): 
       presentation.strongOnly,
       CLICK_WITHIN_PX / place.withinDeg,
     );
-    return fireNear(fires, place, place.withinDeg * FIRE_REACH);
+    return nearestWithin(fires, place, place.withinDeg * FIRE_REACH);
+  }
+  return null;
+}
+
+/** Likewise the mark of a flood. */
+const FLOOD_REACH = 3;
+
+function drawnFloodAt(
+  layers: readonly RenderableLayerState[],
+  place: MapPoint,
+  nowMs: number,
+): CardText | null {
+  for (const { data } of layers) {
+    if (!isFloodsPayload(data)) continue;
+    const flood = nearestWithin(data.floods, place, place.withinDeg * FLOOD_REACH);
+    return flood && describeFlood(flood, nowMs);
   }
   return null;
 }

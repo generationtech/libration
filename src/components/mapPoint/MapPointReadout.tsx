@@ -12,6 +12,7 @@
  */
 
 import type { ReactElement, RefObject } from "react";
+import type { CardText } from "../../core/cardText";
 import type { FlightQuery } from "../../core/flightNumber";
 import type { MapPointPin, MapPointText } from "../../core/mapPoint";
 import "./MapPointReadout.css";
@@ -38,7 +39,7 @@ export function MapPointReadout(props: {
   onClose: () => void;
   elementRef: RefObject<HTMLDivElement | null>;
 }): ReactElement {
-  const { aircraft, satellite, storm, earthquake, fire, sea, landRisks } = props.text;
+  const { aircraft, satellite, storm, earthquake, flood, fire, sea, landRisks } = props.text;
   const flight = aircraft?.query;
   return (
     <div ref={props.elementRef} className="map-point" style={UNPLACED}>
@@ -68,23 +69,8 @@ export function MapPointReadout(props: {
             </>
           ) : null}
           {props.text.volcano ? <p className="map-point__volcano">{props.text.volcano}</p> : null}
-          {earthquake ? (
-            <>
-              <p className="map-point__earthquake">{earthquake.name}</p>
-              {earthquake.details.map((detail) => (
-                <p key={detail} className="map-point__detail">
-                  {detail}
-                </p>
-              ))}
-              {earthquake.links.map(({ label, href }) => (
-                <p key={href} className="map-point__detail">
-                  <a className="map-point__link" href={href} target="_blank" rel="noreferrer">
-                    {label}
-                  </a>
-                </p>
-              ))}
-            </>
-          ) : null}
+          {earthquake ? <CardPart className="map-point__earthquake" text={earthquake} /> : null}
+          {flood ? <CardPart className="map-point__flood" text={flood} /> : null}
           {fire ? (
             <>
               <p className="map-point__fire">{fire.name}</p>
@@ -157,6 +143,28 @@ export function MapPointReadout(props: {
         </button>
       </section>
     </div>
+  );
+}
+
+/** What is known of a thing that is drawn there, and where to read more. */
+function CardPart(props: { className: string; text: CardText }): ReactElement {
+  const { name, details, links } = props.text;
+  return (
+    <>
+      <p className={props.className}>{name}</p>
+      {details.map((detail) => (
+        <p key={detail} className="map-point__detail">
+          {detail}
+        </p>
+      ))}
+      {links.map(({ label, href }) => (
+        <p key={href} className="map-point__detail">
+          <a className="map-point__link" href={href} target="_blank" rel="noreferrer">
+            {label}
+          </a>
+        </p>
+      ))}
+    </>
   );
 }
 

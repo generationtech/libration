@@ -12,9 +12,9 @@
  */
 
 import { describe, expect, it } from "vitest";
+import { nearestWithin } from "./greatCircle";
 import {
   describeFire,
-  fireNear,
   firesAt,
   shownFires,
   wasFireSeen,
@@ -89,8 +89,8 @@ describe("a clicked fire", () => {
   const fires = firesAt([seen([179.95, 5, 1234, -60], [170, 5, 40, -60])], NOON);
 
   it("is the nearest within reach, across the date line too", () => {
-    expect(fireNear(fires, { lonDeg: -179.9, latDeg: 5 }, 1)).toBe(fires[0]);
-    expect(fireNear(fires, { lonDeg: 175, latDeg: 5 }, 1)).toBeNull();
+    expect(nearestWithin(fires, { lonDeg: -179.9, latDeg: 5 }, 1)).toBe(fires[0]);
+    expect(nearestWithin(fires, { lonDeg: 175, latDeg: 5 }, 1)).toBeNull();
   });
 
   it("is described by its strength and when it was seen", () => {

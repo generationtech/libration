@@ -40,6 +40,7 @@ import { normalizeOppositesPresentation } from "../../../core/oppositesPresentat
 import { normalizeTropicalStormsPresentation } from "../../../core/tropicalStormsPresentation";
 import { normalizeSatellitesPresentation } from "../../../core/satellitesPresentation";
 import { normalizeWildfiresPresentation } from "../../../core/wildfiresPresentation";
+import { normalizeFloodsPresentation } from "../../../core/floodsPresentation";
 import { normalizeVolcanoesPresentation } from "../../../core/volcanoesPresentation";
 import { normalizeShippingLanesPresentation } from "../../../core/shippingLanesPresentation";
 import { normalizeFlightRoutesPresentation } from "../../../core/flightRoutesPresentation";
@@ -175,6 +176,15 @@ export function normalizeLunarLocusPresentation(
   };
 }
 
+const POINT_PARAMETER_NORMALIZERS: ReadonlyMap<string, (raw: unknown) => object> = new Map<
+  string,
+  (raw: unknown) => object
+>([
+  ["usgs-earthquakes-v1", normalizeEarthquakePresentation],
+  ["nasa-eonet-volcanoes-v1", normalizeVolcanoesPresentation],
+  ["gdacs-floods-v1", normalizeFloodsPresentation],
+]);
+
 /** Brings a source's presentation parameters into range; other sources pass through unchanged. */
 export function normalizeLayerSourceParameters(source: LayerSourceConfig): LayerSourceConfig {
   switch (source.kind) {
@@ -182,22 +192,12 @@ export function normalizeLayerSourceParameters(source: LayerSourceConfig): Layer
       const normalize = DERIVED_PARAMETER_NORMALIZERS.get(source.product);
       return normalize ? { ...source, parameters: normalize(source.parameters ?? {}) } : source;
     }
-    case "dynamicPointFeatures":
-      if (source.sourceId === "nasa-eonet-volcanoes-v1") {
-        return {
-          ...source,
-          parameters: { ...source.parameters, ...normalizeVolcanoesPresentation(source.parameters) },
-        };
-      }
-      return source.sourceId === "usgs-earthquakes-v1"
-        ? {
-            ...source,
-            parameters: {
-              ...source.parameters,
-              ...normalizeEarthquakePresentation(source.parameters),
-            },
-          }
+    case "dynamicPointFeatures": {
+      const normalize = POINT_PARAMETER_NORMALIZERS.get(source.sourceId);
+      return normalize
+        ? { ...source, parameters: { ...source.parameters, ...normalize(source.parameters) } }
         : source;
+    }
     case "dynamicTracks": {
       const { pastMinutes: _past, futureMinutes: _future, ...kept } = source.parameters ?? {};
       return {

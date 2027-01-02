@@ -17,6 +17,7 @@ import type { ColorMapStatuses } from "../../lifecycle/colorMapStatus";
 import type { TropicalStormStatus } from "../../lifecycle/tropicalStormStatus";
 import type { SatelliteStatus } from "../../lifecycle/satelliteStatus";
 import type { WildfireStatus } from "../../lifecycle/wildfireStatus";
+import type { FloodStatus } from "../../lifecycle/floodStatus";
 import type { VolcanoStatus } from "../../lifecycle/volcanoStatus";
 import type { ArchiveStatuses } from "../../app/archiveStatus";
 import type { UserPresetsUi } from "../../app/useUserPresets";
@@ -100,6 +101,7 @@ export type ConfigShellProps = {
   precipitationStatus?: PrecipitationStatus | null;
   colorMapStatuses?: ColorMapStatuses;
   volcanoStatus?: VolcanoStatus | null;
+  floodStatus?: FloodStatus | null;
   tropicalStormStatus?: TropicalStormStatus | null;
   wildfireStatus?: WildfireStatus | null;
   satelliteStatus?: SatelliteStatus | null;
@@ -145,6 +147,7 @@ function renderTab(
           precipitationStatus={props.precipitationStatus}
           colorMapStatuses={props.colorMapStatuses}
           volcanoStatus={props.volcanoStatus}
+          floodStatus={props.floodStatus}
           tropicalStormStatus={props.tropicalStormStatus}
           wildfireStatus={props.wildfireStatus}
           satelliteStatus={props.satelliteStatus}

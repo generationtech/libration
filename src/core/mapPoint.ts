@@ -21,9 +21,10 @@ import {
   sceneYFromLatitudeDeg,
   type SceneCamera,
 } from "./sceneCamera";
-import type { EarthquakeText } from "./earthquakeDetails";
+import type { CardText } from "./cardText";
 import { seaOffsetHours } from "./dateLine";
 import type { MapPlace } from "./earthMap";
+import { nearestWithin } from "./greatCircle";
 import { canonicalLongitudeDeg, wrappedLongitudeDeltaDeg } from "./longitudeContinuity";
 import { describeNearPlace, nearestPlace } from "./nearestPlace";
 import type { SatelliteText } from "./satellites";
@@ -36,7 +37,7 @@ import { formatWallClockInTimeZone } from "./timeFormat";
 import type { StormText } from "./tropicalStorms";
 import { timeZonesAt, type TimeZoneGrid } from "./timeZoneGrid";
 import { formatUtcOffset, knownUtcOffsetHours } from "./timeZoneOffset";
-import { describeEruption, eruptionNear, type VolcanicEruption } from "./volcanicEruptions";
+import { describeEruption, type VolcanicEruption } from "./volcanicEruptions";
 import { describeFire, type Fire, type FireText } from "./wildfires";
 
 export type MapPoint = {
@@ -78,7 +79,9 @@ export type MapPointText = {
   /** The volcano drawn there, and since when it is known to erupt. */
   readonly volcano: string | null;
   /** The earthquake drawn there, and what is known of it. */
-  readonly earthquake: EarthquakeText | null;
+  readonly earthquake: CardText | null;
+  /** The flood whose mark is drawn there, and what is known of it. */
+  readonly flood: CardText | null;
   /** The fire drawn there, how strong it is, and when it was seen. */
   readonly fire: FireText | null;
   /** What the drawn layers of the sea say about the place. */
@@ -139,10 +142,11 @@ export function describeMapPoint(
   aircraft: LiveAircraft | null = null,
   storm: StormText | null = null,
   fire: Fire | null = null,
-  earthquake: EarthquakeText | null = null,
+  earthquake: CardText | null = null,
   satellite: SatelliteText | null = null,
   /** Those drawn on the map. */
   colorMapGrids: readonly ColorMapGrid[] = [],
+  flood: CardText | null = null,
 ): MapPointText {
   const angle = (deg: number, positive: string, negative: string): string => {
     const size = Math.abs(deg).toFixed(point.decimals);
@@ -150,7 +154,7 @@ export function describeMapPoint(
   };
   const position = `${angle(point.latDeg, "N", "S")}, ${angle(point.lonDeg, "E", "W")}`;
   const near = nearestPlace(places, point, point.withinDeg);
-  const eruption = eruptionNear(eruptions, point, point.withinDeg * VOLCANO_REACH);
+  const eruption = nearestWithin(eruptions, point, point.withinDeg * VOLCANO_REACH);
   const there = eruption ?? (near?.isThere ? near.place : null);
   const { lonDeg, latDeg } = there ?? point;
   return {
@@ -161,6 +165,7 @@ export function describeMapPoint(
     storm,
     volcano: eruption && describeEruption(eruption),
     earthquake,
+    flood,
     fire: fire && describeFire(fire),
     sea: describeSea(colorMapGrids.filter(isSeaGrid), point),
     landRisks: describeLandRisk(

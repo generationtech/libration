@@ -19,11 +19,32 @@ export type LonLat = { readonly lonDeg: number; readonly latDeg: number };
 
 const RAD = Math.PI / 180;
 const EARTH_RADIUS_KM = 6371;
+const KM_PER_LATITUDE_DEG = 111;
 /** Points this far apart or less look like a curve at any zoom. */
 const STEP_DEG = 0.5;
 
 export function distanceKm(from: LonLat, to: LonLat): number {
   return haversineKm(from.latDeg, from.lonDeg, to.latDeg, to.lonDeg);
+}
+
+/** The nearest of the things within so many degrees of latitude, or null. */
+export function nearestWithin<T extends LonLat>(
+  things: readonly T[],
+  at: LonLat,
+  withinDeg: number,
+): T | null {
+  let nearest: T | null = null;
+  let nearestKm = withinDeg * KM_PER_LATITUDE_DEG;
+  for (const thing of things) {
+    // Most are on another continent, and need no more than this.
+    if (Math.abs(thing.latDeg - at.latDeg) > withinDeg) continue;
+    const km = distanceKm(at, thing);
+    if (km <= nearestKm) {
+      nearest = thing;
+      nearestKm = km;
+    }
+  }
+  return nearest;
 }
 
 /** The way to set out from `from`, clockwise from north, 0 to 360. */

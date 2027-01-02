@@ -5,7 +5,7 @@ Status: ACTIVE
 
 ## Active work item
 
-[LIB-164](work/LIB-164-land-at-risk.md) — Fire danger, drought, floods, and resting volcanoes. Fire danger and drought are built. Next: floods, then resting volcanoes.
+[LIB-164](work/LIB-164-land-at-risk.md) — Fire danger, drought, floods, and resting volcanoes. Fire danger, drought, and floods are built. Next: resting volcanoes.
 
 [LIB-162](work/LIB-162-more-spacecraft.md), more spacecraft, is built and committed. It waits only for its live check with CelesTrak, not before 02:05 UTC on 2027-01-02.
 

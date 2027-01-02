@@ -25,7 +25,7 @@ import {
   armDynamicLifecycleConsumers,
   createDynamicDataLifecycleHost,
 } from "./dynamicDataLifecycleHost";
-import { USGS_EARTHQUAKES_SOURCE_ID, VOLCANOES_SOURCE_ID } from "./dynamicPointFeaturesSourceCatalog";
+import { FLOODS_SOURCE_ID, USGS_EARTHQUAKES_SOURCE_ID, VOLCANOES_SOURCE_ID } from "./dynamicPointFeaturesSourceCatalog";
 import { ISS_ORBITAL_TRACK_SOURCE_ID } from "./dynamicTracksSourceCatalog";
 import { ISS_ORIGIN_PROPERTY } from "./issOrbitalTrackAcquisition";
 import { satelliteOrbitsUrl } from "./satelliteArchive";
@@ -282,6 +282,50 @@ describe("live data and the archive", () => {
     await vi.advanceTimersByTimeAsync(5_000);
     expect(urls).toHaveLength(1);
     expect(ids()).toEqual(["fuego"]);
+    arm(false);
+    expect(ids()).toBeUndefined();
+    host.dispose();
+  });
+
+  it("reads the list of floods in the present too, and only while they are on", async () => {
+    const urls: string[] = [];
+    const host = createDynamicDataLifecycleHost({
+      floodsFetchFn: (url) => {
+        urls.push(url);
+        const properties = {
+          eventtype: "FL",
+          eventid: 7,
+          fromdate: "2020-01-01T00:00:00",
+          todate: "2020-01-02T00:00:00",
+          iscurrent: "true",
+        };
+        return Promise.resolve(
+          Response.json({ features: [{ geometry: { coordinates: [15, 20] }, properties }] }),
+        );
+      },
+    });
+    const arm = (floods: boolean) =>
+      armDynamicLifecycleConsumers(host, {
+        cloudsIrOverlay: false,
+        cloudParticipationOn: false,
+        earthquakes: false,
+        orbitalTracks: false,
+        floods,
+        productTimeLiveEnough: true,
+        followedTime: () => ({ utcMs: NOW, speed: 1 }),
+      });
+    const ids = () =>
+      host
+        .attachForProductInstant(NOW, { wallClockUtcMs: Date.now() })
+        .getPreparedPointFeatures(FLOODS_SOURCE_ID)
+        ?.features.map(({ id }) => id);
+    arm(false);
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(urls).toEqual([]);
+    arm(true);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(urls).toHaveLength(1);
+    expect(ids()).toEqual(["gdacs-7"]);
     arm(false);
     expect(ids()).toBeUndefined();
     host.dispose();

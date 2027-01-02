@@ -48,6 +48,7 @@ import {
   COLOR_MAP_SOURCE_IDS,
 } from "./dynamicEquirectSourceCatalog";
 import {
+  FLOODS_SOURCE_ID,
   USGS_EARTHQUAKES_DEFAULT_REFRESH_INTERVAL_MS,
   USGS_EARTHQUAKES_SOURCE_ID,
   VOLCANOES_SOURCE_ID,
@@ -97,6 +98,7 @@ import { TROPICAL_STORMS_SOURCE_ID, tropicalStormArchiveSource } from "./tropica
 import { SATELLITE_SOURCE_IDS, satelliteArchiveSource } from "./satelliteArchive";
 import { SATELLITE_GROUP_IDS } from "../core/satellitesPresentation";
 import { WILDFIRES_SOURCE_ID, wildfireArchiveSource } from "./wildfireArchive";
+import { floodArchiveSource } from "./floodArchive";
 import { volcanoArchiveSource } from "./volcanoArchive";
 import {
   createProductTimeArchive,
@@ -114,6 +116,7 @@ const ALWAYS_FROM_ARCHIVE: ReadonlySet<DynamicSourceId> = new Set([
   PRECIPITATION_SOURCE_ID,
   ...Object.values(COLOR_MAP_SOURCE_IDS),
   VOLCANOES_SOURCE_ID,
+  FLOODS_SOURCE_ID,
   TROPICAL_STORMS_SOURCE_ID,
   STORM_RUNS_SOURCE_ID,
   WILDFIRES_SOURCE_ID,
@@ -207,6 +210,10 @@ export function createDynamicDataLifecycleHost(
     volcanoArchiveSource({ nowMs: deps.nowMs, fetchFn: deps.volcanoesFetchFn }),
     deps,
   );
+  const floodArchive = createProductTimeArchive(
+    floodArchiveSource({ nowMs: deps.nowMs, fetchFn: deps.floodsFetchFn }),
+    deps,
+  );
   const stormArchive = createProductTimeArchive(
     tropicalStormArchiveSource({
       nowMs: deps.nowMs,
@@ -234,6 +241,7 @@ export function createDynamicDataLifecycleHost(
     ...colorMapArchives,
     [PRECIPITATION_SOURCE_ID, precipitationArchive],
     [VOLCANOES_SOURCE_ID, volcanoArchive],
+    [FLOODS_SOURCE_ID, floodArchive],
     [TROPICAL_STORMS_SOURCE_ID, stormArchive],
     [STORM_RUNS_SOURCE_ID, stormRunArchive],
     [WILDFIRES_SOURCE_ID, wildfireArchive],
@@ -412,10 +420,11 @@ export function createDynamicDataLifecycleHost(
         return cloudOpacityMaterializer.selectForProductInstant(sourceId, instant);
       },
       getPreparedPointFeatures(sourceId) {
-        if (sourceId === VOLCANOES_SOURCE_ID) {
+        if (sourceId === VOLCANOES_SOURCE_ID || sourceId === FLOODS_SOURCE_ID) {
+          const only = sourceId === FLOODS_SOURCE_ID ? floodArchive : volcanoArchive;
           return archiveInUse(sourceId) === null
             ? null
-            : volcanoArchive.viewAt(instant, wallClockUtcMs ?? instant);
+            : only.viewAt(instant, wallClockUtcMs ?? instant);
         }
         const live = () => pointFeaturesMaterializer.selectForProductInstant(sourceId, instant);
         if (sourceId === USGS_EARTHQUAKES_SOURCE_ID && archiveInUse(sourceId) !== null) {
@@ -788,6 +797,7 @@ export function armDynamicLifecycleConsumers(
         ...(flags.precipitation ? [PRECIPITATION_SOURCE_ID] : []),
         ...(flags.colorMapKinds ?? []).map((kind) => COLOR_MAP_SOURCE_IDS[kind]),
         ...(flags.volcanoes ? [VOLCANOES_SOURCE_ID] : []),
+        ...(flags.floods ? [FLOODS_SOURCE_ID] : []),
         ...(flags.tropicalStorms ? [TROPICAL_STORMS_SOURCE_ID, STORM_RUNS_SOURCE_ID] : []),
         ...(flags.wildfires ? [WILDFIRES_SOURCE_ID] : []),
         ...(flags.satelliteGroups ?? []).map((group) => SATELLITE_SOURCE_IDS[group]),

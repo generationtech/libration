@@ -11,9 +11,9 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 import { describe, expect, it } from "vitest";
+import { nearestWithin } from "./greatCircle";
 import {
   describeEruption,
-  eruptionNear,
   eruptionsAt,
   type VolcanicEruption,
 } from "./volcanicEruptions";
@@ -58,13 +58,13 @@ describe("the eruption at a place", () => {
   const stromboli = eruption("Stromboli", "2021-02-16", null, { lonDeg: 15.2, latDeg: 38.8 });
 
   it("is the nearest within reach", () => {
-    expect(eruptionNear([etna, stromboli], { lonDeg: 15.1, latDeg: 38.5 }, 3)).toBe(stromboli);
-    expect(eruptionNear([etna, stromboli], { lonDeg: 20, latDeg: 38 }, 1)).toBeNull();
+    expect(nearestWithin([etna, stromboli], { lonDeg: 15.1, latDeg: 38.5 }, 3)).toBe(stromboli);
+    expect(nearestWithin([etna, stromboli], { lonDeg: 20, latDeg: 38 }, 1)).toBeNull();
   });
 
   it("is found across the date line", () => {
     const tonga = eruption("Tonga", "2021-12-21", null, { lonDeg: 179.9, latDeg: -20 });
-    expect(eruptionNear([tonga], { lonDeg: -179.9, latDeg: -20 }, 1)).toBe(tonga);
+    expect(nearestWithin([tonga], { lonDeg: -179.9, latDeg: -20 }, 1)).toBe(tonga);
   });
 
   it("is described by when it was listed", () => {

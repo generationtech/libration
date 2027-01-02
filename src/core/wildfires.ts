@@ -18,7 +18,7 @@
  * fixed to the Earth, so that nothing jumps while the map moves, and a fire is as strong at any scale.
  */
 
-import { distanceKm, type LonLat } from "./greatCircle";
+import type { LonLat } from "./greatCircle";
 
 const MINUTE_MS = 60_000;
 /** Fires are shown for a day after they were seen: a satellite sees a place about twice in that time. */
@@ -174,24 +174,6 @@ function firstAfter(minutes: Int32Array, after: number): number {
     else high = middle;
   }
   return low;
-}
-
-const KM_PER_LATITUDE_DEG = 111;
-
-/** The nearest of the fires within so many degrees of latitude, or null. */
-export function fireNear(fires: readonly Fire[], at: LonLat, withinDeg: number): Fire | null {
-  let nearest: Fire | null = null;
-  let nearestKm = withinDeg * KM_PER_LATITUDE_DEG;
-  for (const fire of fires) {
-    // Most are on another continent, and need no more than this.
-    if (Math.abs(fire.latDeg - at.latDeg) > withinDeg) continue;
-    const km = distanceKm(at, fire);
-    if (km <= nearestKm) {
-      nearest = fire;
-      nearestKm = km;
-    }
-  }
-  return nearest;
 }
 
 const SEEN = new Intl.DateTimeFormat("en-GB", {

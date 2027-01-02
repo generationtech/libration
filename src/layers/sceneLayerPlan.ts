@@ -46,6 +46,7 @@ import {
   satellitesPresentationFromScene,
   wildfiresPresentationFromScene,
   volcanoesPresentationFromScene,
+  floodsPresentationFromScene,
   shippingLanesPresentationFromScene,
   flightRoutesPresentationFromScene,
   timeZonesPresentationFromScene,
@@ -57,7 +58,7 @@ import {
   sublunarMarkerAppearanceFromScene,
   isSceneLayerEnabled,
 } from "../config/v2/sceneConfig";
-import { VOLCANOES_SOURCE_ID } from "../lifecycle/dynamicPointFeaturesSourceCatalog";
+import { FLOODS_SOURCE_ID, VOLCANOES_SOURCE_ID } from "../lifecycle/dynamicPointFeaturesSourceCatalog";
 import type { DrawnPinNames } from "./cityLabelsPayload";
 import type { SceneLayerSpec } from "./sceneLayerCreators";
 import {
@@ -178,6 +179,18 @@ export function resolveSceneOverlaySpec(
         zIndex,
         opacity,
         presentation: volcanoesPresentationFromScene(config.scene),
+        pinNames: drawnPinNames(config),
+      },
+    };
+  }
+  if (s.kind === "dynamicPointFeatures" && s.sourceId === FLOODS_SOURCE_ID) {
+    return {
+      kind: "floods",
+      input: {
+        sourceId: s.sourceId,
+        zIndex,
+        opacity,
+        presentation: floodsPresentationFromScene(config.scene),
         pinNames: drawnPinNames(config),
       },
     };

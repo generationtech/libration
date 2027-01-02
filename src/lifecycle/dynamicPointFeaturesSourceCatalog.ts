@@ -76,9 +76,24 @@ const VOLCANOES_ENTRY: DynamicPointFeaturesSourceCatalogEntry = {
   spatialNote: "One point for each event, or the middle of the box around it.",
 };
 
+/** Floods at the time shown, from the alerts of GDACS. */
+export const FLOODS_SOURCE_ID: DynamicSourceId = "gdacs-floods-v1";
+
+const FLOODS_ENTRY: DynamicPointFeaturesSourceCatalogEntry = {
+  sourceId: FLOODS_SOURCE_ID,
+  label: "Floods",
+  kind: "pointFeatures",
+  attribution: "Global Disaster Alert and Coordination System (GDACS)",
+  licenseNote:
+    "Free to use with credit. Indicative only, and not to be used for decisions without confirmation.",
+  defaultRefreshIntervalMs: 60 * 60 * 1000,
+  spatialNote: "One point for each flood, in the middle of the area it covers.",
+};
+
 const BY_ID = new Map<DynamicSourceId, DynamicPointFeaturesSourceCatalogEntry>([
   [USGS_EARTHQUAKES_SOURCE_ID, USGS_EARTHQUAKES_ENTRY],
   [VOLCANOES_SOURCE_ID, VOLCANOES_ENTRY],
+  [FLOODS_SOURCE_ID, FLOODS_ENTRY],
 ]);
 
 export function listDynamicPointFeaturesSourceCatalog(): readonly DynamicPointFeaturesSourceCatalogEntry[] {

@@ -16,6 +16,7 @@ import type { PrecipitationStatus } from "../../lifecycle/precipitationStatus";
 import type { TropicalStormStatus } from "../../lifecycle/tropicalStormStatus";
 import type { SatelliteStatus } from "../../lifecycle/satelliteStatus";
 import type { WildfireStatus } from "../../lifecycle/wildfireStatus";
+import type { FloodStatus } from "../../lifecycle/floodStatus";
 import type { VolcanoStatus } from "../../lifecycle/volcanoStatus";
 import type { ArchiveStatuses } from "../../app/archiveStatus";
 import { useState, type ReactElement } from "react";
@@ -37,6 +38,7 @@ import { PlanetaryObjectsSection } from "./PlanetaryObjectsSection";
 import { TropicalStormsSection } from "./TropicalStormsSection";
 import { SatellitesSection } from "./SatellitesSection";
 import { WildfiresSection } from "./WildfiresSection";
+import { FloodsSection } from "./FloodsSection";
 import { VolcanoesSection } from "./VolcanoesSection";
 import { LandRiskSection } from "./LandRiskSection";
 import { SeaSection } from "./SeaSection";
@@ -87,6 +89,7 @@ export type LayersTabProps = {
   precipitationStatus?: PrecipitationStatus | null;
   colorMapStatuses?: ColorMapStatuses;
   volcanoStatus?: VolcanoStatus | null;
+  floodStatus?: FloodStatus | null;
   tropicalStormStatus?: TropicalStormStatus | null;
   wildfireStatus?: WildfireStatus | null;
   satelliteStatus?: SatelliteStatus | null;
@@ -140,6 +143,7 @@ function LayersTopicBody(props: LayersTabProps & { topic: LayersTopicId }): Reac
           precipitationStatus={props.precipitationStatus}
           colorMapStatuses={props.colorMapStatuses}
           volcanoStatus={props.volcanoStatus}
+          floodStatus={props.floodStatus}
           wildfireStatus={props.wildfireStatus}
           satelliteStatus={props.satelliteStatus}
           tropicalStormStatus={props.tropicalStormStatus}
@@ -192,6 +196,11 @@ function LayersTopicBody(props: LayersTabProps & { topic: LayersTopicId }): Reac
             config={config}
             updateConfig={updateConfig}
             volcanoStatus={props.volcanoStatus}
+          />
+          <FloodsSection
+            config={config}
+            updateConfig={updateConfig}
+            floodStatus={props.floodStatus}
           />
           <WildfiresSection
             config={config}

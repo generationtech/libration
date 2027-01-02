@@ -49,6 +49,7 @@ import {
 } from "../../../lifecycle/tropicalStormStatus";
 import { satelliteStatusCopy, type SatelliteStatus } from "../../../lifecycle/satelliteStatus";
 import { wildfireStatusCopy, type WildfireStatus } from "../../../lifecycle/wildfireStatus";
+import { floodStatusCopy, type FloodStatus } from "../../../lifecycle/floodStatus";
 import { volcanoStatusCopy, type VolcanoStatus } from "../../../lifecycle/volcanoStatus";
 import { COLOR_MAP_KINDS } from "../../../core/colorMaps";
 import { NO_COLOR_MAP_STATUSES, colorMapStatusCopy, type ColorMapStatuses } from "../../../lifecycle/colorMapStatus";
@@ -95,6 +96,7 @@ const LAYER_GROUPS: readonly { title: string; keys: readonly SceneContentId[] }[
       "seaIce",
       "earthquakes",
       "volcanoes",
+      "floods",
       "wildfires",
       "fireDanger",
       "drought",
@@ -121,6 +123,7 @@ const LAYER_LABELS: Record<SceneContentId, string> = {
   aurora: "Aurora",
   earthquakes: "Earthquakes",
   volcanoes: "Volcanoes",
+  floods: "Floods",
   wildfires: "Wildfires",
   liveFlight: "Live flight",
   liveAircraft: "All aircraft",
@@ -209,9 +212,11 @@ const LAYER_TITLES: Partial<Record<SceneContentId, string>> = {
   liveAircraft:
     "Every aircraft in the air that OpenSky hears, all over the world. It needs your own free account, which you enter under Extras.",
   volcanoes:
-    "Volcanoes that are erupting at the time shown, now or since 1980. Click one to see how long. Its look is set under Earthquakes, volcanoes, fires.",
+    "Volcanoes that are erupting at the time shown, now or since 1980. Click one to see how long. Its look is set under Earthquakes, volcanoes, floods, fires.",
+  floods:
+    "Where land is flooded at the time shown, now or since 1985. The more people are hit, the larger the mark. Click one to see how long. Its look is set under Earthquakes, volcanoes, floods, fires.",
   wildfires:
-    "Fires that satellites saw in the day before the time shown, now or since 2002. The stronger the fire, the larger its mark. Zoom in for more, and click one for its strength. Its look is set under Earthquakes, volcanoes, fires.",
+    "Fires that satellites saw in the day before the time shown, now or since 2002. The stronger the fire, the larger its mark. Zoom in for more, and click one for its strength. Its look is set under Earthquakes, volcanoes, floods, fires.",
   satellites:
     "Tiangong, Hubble, and groups of satellites that you choose, each over the place beneath it, with the area it can be seen from. Click one for its height. Choose them under Space objects.",
   aurora:
@@ -234,6 +239,7 @@ export type LayerMastersTopicProps = {
   precipitationStatus?: PrecipitationStatus | null;
   colorMapStatuses?: ColorMapStatuses;
   volcanoStatus?: VolcanoStatus | null;
+  floodStatus?: FloodStatus | null;
   tropicalStormStatus?: TropicalStormStatus | null;
   wildfireStatus?: WildfireStatus | null;
   satelliteStatus?: SatelliteStatus | null;
@@ -254,6 +260,7 @@ export function LayerMastersTopic({
   precipitationStatus,
   colorMapStatuses = NO_COLOR_MAP_STATUSES,
   volcanoStatus,
+  floodStatus,
   tropicalStormStatus,
   wildfireStatus,
   satelliteStatus,
@@ -266,6 +273,7 @@ export function LayerMastersTopic({
     !precipitationStatus &&
     COLOR_MAP_KINDS.every((kind) => colorMapStatuses[kind] === null) &&
     !volcanoStatus &&
+    !floodStatus &&
     !tropicalStormStatus &&
     !wildfireStatus &&
     !satelliteStatus;
@@ -365,6 +373,11 @@ export function LayerMastersTopic({
       {volcanoStatus ? (
         <p className="config-section__hint" data-testid="volcano-status-hint">
           {volcanoStatusCopy(volcanoStatus)}
+        </p>
+      ) : null}
+      {floodStatus ? (
+        <p className="config-section__hint" data-testid="flood-status-hint">
+          {floodStatusCopy(floodStatus)}
         </p>
       ) : null}
       {aircraftStatus ? (

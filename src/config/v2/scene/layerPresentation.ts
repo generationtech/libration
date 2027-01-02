@@ -85,6 +85,7 @@ import {
   type VolcanoesPresentation,
   normalizeVolcanoesPresentation,
 } from "../../../core/volcanoesPresentation";
+import { type FloodsPresentation, normalizeFloodsPresentation } from "../../../core/floodsPresentation";
 import {
   normalizeSatellitesPresentation,
   type SatellitesPresentation,
@@ -565,6 +566,18 @@ export function applyVolcanoesPresentationToScene(
     ...patch,
   });
   return mergeLayerParameters(scene, "volcanoes", "dynamicPointFeatures", { ...next });
+}
+
+export function floodsPresentationFromScene(scene: SceneConfig): FloodsPresentation {
+  return normalizeFloodsPresentation(layerParameters(scene, "floods", "dynamicPointFeatures"));
+}
+
+export function applyFloodsPresentationToScene(
+  scene: SceneConfig,
+  patch: { [K in keyof FloodsPresentation]?: unknown },
+): SceneConfig {
+  const next = normalizeFloodsPresentation({ ...floodsPresentationFromScene(scene), ...patch });
+  return mergeLayerParameters(scene, "floods", "dynamicPointFeatures", { ...next });
 }
 
 export function satellitesPresentationFromScene(scene: SceneConfig): SatellitesPresentation {

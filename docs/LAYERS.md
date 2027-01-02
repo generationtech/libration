@@ -30,7 +30,7 @@ Features that belong to no single layer. Each is built once and then used by man
 
 | Feature | What it would do | Size |
 |---------|------------------|------|
-| **Details on click** | A small card for the thing clicked: what, where, when, how strong, source. Aircraft, satellites, earthquakes, storms, volcanoes, and fires have one, the last two with little in it; the ISS does not | S |
+| **Details on click** | A small card for the thing clicked: what, where, when, how strong, source. Aircraft, satellites, earthquakes, storms, floods, volcanoes, and fires have one, the last two with little in it; the ISS does not | S |
 | **Fading by age** | Older events grow fainter, so that the newest stand out. Earthquakes do it; fires next | S |
 | **Legends** | A small key on the map for every layer that uses a color scale or sizes | M |
 | **Alerts** | A notice on the map, with a sound if wanted, for what the user chose: a strong earthquake, a new eruption, a storm near a pin, an aurora likely at a pin, the ISS coming over. Quiet hours. Never offered as a safety warning | L |
@@ -163,11 +163,11 @@ Could still do: the date line as it was before 1995 and 2011 (S); coming clock c
 | Volcanoes | Those that NASA lists as erupting, now and back to 1980 | The resting ones (above). More on the card (M) |
 | Fire danger | How easily a fire would spread, in six classes, for each day since 2024 and eight days ahead; opacity, color key, and the class on click | Days between 2018 and 2024, which the source does not have |
 | Drought | Where drought is likely to harm crops, in three classes, for every ten days since 2010; opacity, color key, and the class on click | Nothing finer: the source is a degree wide |
+| Floods | Those that GDACS lists, now and back to 1985, as a mark in the middle of the area, sized and colored by how badly people are hit; country, days, and a link on click | The water itself. NASA GIBS `VIIRS_Combined_Flood_3-Day` shows it, but is mostly missing data at world scale: only for a near view (M) |
 | Wildfires | Fires of the last 24 hours, sized by strength, now and back to July 2002 | Color by age (S). Telling gas flares and volcanoes from fires (M, in the queue). Smoke (below) |
 
 | To add | What it would show | Source and finding | State |
 |--------|--------------------|--------------------|-------|
-| Floods | Large floods now | GDACS, which the storms use: 13 floods listed. NASA GIBS `VIIRS_Combined_Flood_3-Day` shows the water itself, but is mostly missing data at world scale: only for a near view | Ready, S |
 | Tsunami messages | Warnings and the waves' travel | NOAA `tsunami.gov`, relay. Only with a plain note that it is no warning service | Ask, M |
 | Icebergs | The large named ones | NASA EONET, used already: 2 now | Ready, S |
 
@@ -302,7 +302,7 @@ For those who listen or transmit by shortwave. A set of its own, off by default.
 
 Most gain for the least work first. Each line is about one work item.
 
-1. **Floods, resting volcanoes:** each small, from sources we have or that are clear.
+1. **Resting volcanoes:** small, from a source that is clear.
 2. **The weather field:** the GRIB reader and the new kind of layer, first with temperature and pressure; then wind, jet stream, waves, and currents. The largest build, and the one that opens the most.
 3. **Clouds in true colors, and lightning.**
 4. **Alerts and setups that take turns,** for the wall screen.

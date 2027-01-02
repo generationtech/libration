@@ -22,6 +22,7 @@ import {
 } from "./earthquakesMonthScenario";
 import { SATELLITES_SCENARIO_UTC, buildSatellitesScenario } from "./satellitesScenario";
 import { WILDFIRES_SCENARIO_UTC, buildWildfiresScenario } from "./wildfiresScenario";
+import { FLOODS_SCENARIO_UTC, buildFloodsScenarioView } from "./floodsScenario";
 import { VOLCANOES_SCENARIO_UTC, buildVolcanoesScenarioView } from "./volcanoesScenario";
 import {
   PRECIPITATION_SCENARIO_UTC,
@@ -138,6 +139,7 @@ export const VISUAL_SCENARIO_IDS = [
   "drought",
   "aurora",
   "volcanoes",
+  "floods",
   "tropical-storms",
   "wildfires",
   "satellites",
@@ -201,6 +203,7 @@ export const VISUAL_SCENARIO_UTC = {
   drought: LAND_RISK_SCENARIO_UTC,
   aurora: AURORA_SCENARIO_UTC,
   volcanoes: VOLCANOES_SCENARIO_UTC,
+  floods: FLOODS_SCENARIO_UTC,
   "tropical-storms": TROPICAL_STORMS_SCENARIO_UTC,
   wildfires: WILDFIRES_SCENARIO_UTC,
   satellites: SATELLITES_SCENARIO_UTC,
@@ -401,6 +404,7 @@ function isolateFromLiveNetworkData(draft: LibrationConfigV2): void {
     drought: false,
     aurora: false,
     volcanoes: false,
+    floods: false,
     tropicalStorms: false,
     wildfires: false,
     satellites: false,
@@ -893,6 +897,21 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
           grid: false,
           tectonicPlates: true,
           volcanoes: true,
+          cityPins: false,
+        });
+      }),
+  },
+  floods: {
+    id: "floods",
+    startIsoUtc: VISUAL_SCENARIO_UTC.floods,
+    purpose:
+      "The floods of one day in July 2021, by the list of GDACS: severe ones in China and India, a serious one in Afghanistan, and smaller ones.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC.floods, (draft) => {
+        draft.scene = applyLayerEnablementToScene(draft.scene, {
+          solarShading: true,
+          grid: false,
+          floods: true,
           cityPins: false,
         });
       }),
@@ -1692,8 +1711,10 @@ export function applyVisualScenarioFromLocation(search: string): VisualScenarioR
       : session.kind === "applied" && session.id === "earthquakes-month"
         ? buildEarthquakesMonthScenarioView()
         : session.kind === "applied" && session.id === "volcanoes"
-        ? buildVolcanoesScenarioView()
-        : null,
+          ? buildVolcanoesScenarioView()
+          : session.kind === "applied" && session.id === "floods"
+            ? buildFloodsScenarioView()
+            : null,
   );
   setVisualScenarioPreparedEquirects(
     session.kind === "applied" ? recordedEquirects(session.id) : [],

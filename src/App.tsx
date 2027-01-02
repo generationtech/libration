@@ -311,6 +311,7 @@ export default function App() {
       precipitation: isSceneLayerEnabled(scene, "precipitation"),
       colorMapKinds: COLOR_MAP_KINDS.filter((kind) => isSceneLayerEnabled(scene, kind)),
       volcanoes: isSceneLayerEnabled(scene, "volcanoes"),
+      floods: isSceneLayerEnabled(scene, "floods"),
       tropicalStorms: isSceneLayerEnabled(scene, "tropicalStorms"),
       wildfires: isSceneLayerEnabled(scene, "wildfires"),
       satelliteGroups: isSceneLayerEnabled(scene, "satellites")
@@ -895,6 +896,7 @@ export default function App() {
             precipitationStatus={liveDataStatus.precipitation}
             colorMapStatuses={liveDataStatus.colorMaps}
             volcanoStatus={liveDataStatus.volcanoes}
+            floodStatus={liveDataStatus.floods}
             tropicalStormStatus={liveDataStatus.tropicalStorms}
             wildfireStatus={liveDataStatus.wildfires}
             satelliteStatus={liveDataStatus.satellites}

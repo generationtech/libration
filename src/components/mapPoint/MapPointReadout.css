@@ -55,6 +55,7 @@
 .map-point__storm,
 .map-point__volcano,
 .map-point__earthquake,
+.map-point__flood,
 .map-point__fire,
 .map-point__city,
 .map-point__position {
@@ -62,7 +63,8 @@
 }
 
 .map-point__volcano,
-.map-point__earthquake {
+.map-point__earthquake,
+.map-point__flood {
   max-width: 14rem;
   white-space: normal;
   text-wrap: balance;
@@ -73,12 +75,17 @@
 .map-point__storm ~ .map-point__city,
 .map-point__storm ~ .map-point__position,
 .map-point__volcano ~ .map-point__earthquake,
+.map-point__volcano ~ .map-point__flood,
 .map-point__volcano ~ .map-point__fire,
 .map-point__volcano ~ .map-point__city,
 .map-point__volcano ~ .map-point__position,
+.map-point__earthquake ~ .map-point__flood,
 .map-point__earthquake ~ .map-point__fire,
 .map-point__earthquake ~ .map-point__city,
 .map-point__earthquake ~ .map-point__position,
+.map-point__flood ~ .map-point__fire,
+.map-point__flood ~ .map-point__city,
+.map-point__flood ~ .map-point__position,
 .map-point__fire ~ .map-point__city,
 .map-point__fire ~ .map-point__position,
 .map-point__city ~ .map-point__position {

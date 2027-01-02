@@ -401,12 +401,12 @@ export const REGISTER: readonly RegisterEntry[] = [
   {
     id: "storms",
     group: "live",
-    title: "Tropical storms",
-    credit: "Global Disaster Alert and Coordination System (GDACS), from the bulletins of the warning centers",
+    title: "Tropical storms and floods",
+    credit: "Global Disaster Alert and Coordination System (GDACS), for storms from the bulletins of the warning centers",
     licence: "provider-terms",
     source: "https://www.gdacs.org/",
     note: "Indicative only, and not to be used for decisions without confirmation. Not a warning service.",
-    files: ["src/dev/tropicalStormsScenario.json"],
+    files: ["src/dev/tropicalStormsScenario.json", "src/dev/floodsScenario.ts"],
     origins: ["https://www.gdacs.org"],
   },
   {

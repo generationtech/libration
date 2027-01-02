@@ -13,6 +13,7 @@
 
 /** What the card of a clicked earthquake says: only what USGS says of it. */
 
+import type { CardLink, CardText } from "./cardText";
 import { formatEarthquakeMarkerLabel, type EarthquakeDepthClass, earthquakeDepthClass } from "./earthquakePresentation";
 import { utcHour } from "./tropicalStorms";
 
@@ -22,14 +23,6 @@ export type EarthquakeRecord = {
   readonly depthKm?: number;
   /** As USGS gives them. */
   readonly properties?: Readonly<Record<string, unknown>>;
-};
-
-export type EarthquakeLink = { readonly label: string; readonly href: string };
-
-export type EarthquakeText = {
-  readonly name: string;
-  readonly details: readonly string[];
-  readonly links: readonly EarthquakeLink[];
 };
 
 const USGS_ORIGIN = "https://earthquake.usgs.gov/";
@@ -64,7 +57,7 @@ const DEPTH_WORD: Readonly<Record<EarthquakeDepthClass, string>> = {
   deep: "Deep",
 };
 
-export function describeEarthquake(quake: EarthquakeRecord, utcMs: number): EarthquakeText {
+export function describeEarthquake(quake: EarthquakeRecord, utcMs: number): CardText {
   const { eventTimeMs, depthKm, properties = {} } = quake;
   const number = (key: string): number | null => {
     const value = properties[key];
@@ -101,7 +94,7 @@ export function describeEarthquake(quake: EarthquakeRecord, utcMs: number): Eart
   if (damage) details.push(damage);
   if (text("status") === "automatic") details.push("Not yet checked by a seismologist");
 
-  const links: EarthquakeLink[] = [];
+  const links: CardLink[] = [];
   const page = text("url");
   if (page.startsWith(USGS_ORIGIN)) links.push({ label: "More from USGS", href: page });
   // USGS sets this for any large earthquake at sea. It does not mean that there was a tsunami.

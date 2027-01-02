@@ -230,6 +230,7 @@ export type DynamicLifecycleConsumerFlags = Readonly<{
   /** Those that are shown. */
   colorMapKinds?: readonly ColorMapKind[];
   volcanoes?: boolean;
+  floods?: boolean;
   tropicalStorms?: boolean;
   wildfires?: boolean;
   /** Those that are shown. */
@@ -241,7 +242,7 @@ export type DynamicLifecycleConsumerFlags = Readonly<{
   productTimeLiveEnough?: boolean;
   /**
    * Reads the shown time. When given, sources with an archive follow it while product time is
-   * not live-enough, and rain, snow, the sea, fire danger, drought, volcanoes, storms, fires, and satellites always.
+   * not live-enough, and rain, snow, the sea, fire danger, drought, volcanoes, floods, storms, fires, and satellites always.
    * Without it nothing is loaded from an archive.
    */
   followedTime?: () => FollowedTime;
@@ -278,6 +279,8 @@ export type DynamicDataLifecycleHostDeps = Readonly<{
   colorMapFetchFn?: LiveHttpFetchFn;
   /** Likewise for volcanoes. */
   volcanoesFetchFn?: LiveHttpFetchFn;
+  /** Likewise for floods. */
+  floodsFetchFn?: LiveHttpFetchFn;
   /** Likewise for tropical storms and their forecasts. */
   stormsFetchFn?: LiveHttpFetchFn;
   /** Likewise for wildfires. */

@@ -45,7 +45,7 @@ import {
   resolvePrecipitationStatus,
   type PrecipitationStatus,
 } from "../lifecycle/precipitationStatus";
-import { VOLCANOES_SOURCE_ID } from "../lifecycle/dynamicPointFeaturesSourceCatalog";
+import { FLOODS_SOURCE_ID, VOLCANOES_SOURCE_ID } from "../lifecycle/dynamicPointFeaturesSourceCatalog";
 import {
   resolveTropicalStormStatus,
   type TropicalStormStatus,
@@ -56,6 +56,7 @@ import { shownSatelliteGroups } from "../core/satellitesPresentation";
 import { WILDFIRES_SOURCE_ID } from "../lifecycle/wildfireArchive";
 import { resolveWildfireStatus, type WildfireStatus } from "../lifecycle/wildfireStatus";
 import { TROPICAL_STORMS_SOURCE_ID } from "../lifecycle/tropicalStormArchive";
+import { resolveFloodStatus, type FloodStatus } from "../lifecycle/floodStatus";
 import { resolveVolcanoStatus, type VolcanoStatus } from "../lifecycle/volcanoStatus";
 import type { TimeContext } from "../layers/types";
 import { COLOR_MAP_KINDS, type ColorMapKind } from "../core/colorMaps";
@@ -79,6 +80,8 @@ export type LiveDataStatus = {
   /** Likewise. */
   volcanoes: VolcanoStatus | null;
   /** Likewise. */
+  floods: FloodStatus | null;
+  /** Likewise. */
   tropicalStorms: TropicalStormStatus | null;
   /** Likewise. */
   wildfires: WildfireStatus | null;
@@ -98,6 +101,7 @@ export const NO_LIVE_DATA_STATUS: LiveDataStatus = {
   precipitation: null,
   colorMaps: NO_COLOR_MAP_STATUSES,
   volcanoes: null,
+  floods: null,
   tropicalStorms: null,
   wildfires: null,
   satellites: null,
@@ -208,6 +212,13 @@ export function resolveLiveDataStatus(
         time.now,
       )
     : null;
+  const floods = isSceneLayerEnabled(scene, "floods")
+    ? resolveFloodStatus(
+        data?.getPreparedPointFeatures(FLOODS_SOURCE_ID) ?? null,
+        archiveStatus(FLOODS_SOURCE_ID),
+        time.now,
+      )
+    : null;
   const wildfires = isSceneLayerEnabled(scene, "wildfires")
     ? resolveWildfireStatus(
         data?.getPreparedWildfires?.() ?? null,
@@ -253,6 +264,7 @@ export function resolveLiveDataStatus(
     precipitation,
     colorMaps,
     volcanoes,
+    floods,
     tropicalStorms,
     wildfires,
     satellites,
@@ -277,6 +289,7 @@ export function sameLiveDataStatus(a: LiveDataStatus, b: LiveDataStatus): boolea
       sameFields(a.colorMaps[kind], b.colorMaps[kind], ["hint", "dayMs", "daysBehind"]),
     ) &&
     sameFields(a.volcanoes, b.volcanoes, ["hint", "count"]) &&
+    sameFields(a.floods, b.floods, ["hint", "count"]) &&
     sameFields(a.tropicalStorms, b.tropicalStorms, [
       "hint",
       "storms",
