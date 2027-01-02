@@ -11,6 +11,7 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 import type { VolcanicEruption } from "../core/volcanicEruptions";
+import type { Volcano } from "../core/volcanoList";
 import type { VolcanoesPresentation } from "../core/volcanoesPresentation";
 import type { DrawnPinNames } from "./cityLabelsPayload";
 import type { OverlayReadabilityHints } from "./overlayReadabilityHints";
@@ -21,6 +22,8 @@ export interface VolcanoesPayload {
   kind: typeof VOLCANOES_KIND;
   /** Those that go on at the time shown, one for each volcano, the latest to start first. */
   eruptions: readonly VolcanicEruption[];
+  /** The others, if they are wanted and the list has loaded. */
+  resting: readonly Volcano[];
   pinNames: DrawnPinNames;
   presentation: VolcanoesPresentation;
   readability?: OverlayReadabilityHints;

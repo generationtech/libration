@@ -5,15 +5,13 @@ Status: ACTIVE
 
 ## Active work item
 
-[LIB-164](work/LIB-164-land-at-risk.md) — Fire danger, drought, floods, and resting volcanoes. Fire danger, drought, and floods are built. Next: resting volcanoes.
-
 [LIB-162](work/LIB-162-more-spacecraft.md), more spacecraft, is built and committed. It waits only for its live check with CelesTrak, not before 02:05 UTC on 2027-01-02.
 
 ## Queue
 
 Candidates, not yet written up:
 
-- **Map layers, in the order of [`LAYERS.md`](LAYERS.md#suggested-order).** First, after the active item: the weather field.
+- **Map layers, in the order of [`LAYERS.md`](LAYERS.md#suggested-order).** Next: the weather field.
 - Aircraft over the oceans from airplanes.live, with the user's own key. First its map and terms must be checked: [Planned: airplanes.live](FUTURE_FEATURES.md#planned-airplaneslive).
 - Tell gas flares and volcanoes from fires in recent data, by a list of places that are always hot (LIB-160).
 - Notices for the Rust packages of the desktop shell, before any desktop release (LIB-155).
@@ -29,11 +27,13 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-163](work/LIB-163-sea-in-color.md) — The sea in color: how warm it is, where it is warmer or colder than usual, and where it is ice, a map for each day, now and back to 1981, off by default.
+[LIB-164](work/LIB-164-land-at-risk.md) — Fire danger, drought, floods, and resting volcanoes: where a fire would spread easily, where crops lack rain, where land is flooded, now and at past times, and 1,600 quiet volcanoes as small marks, all off by default.
 
-Previous: [LIB-161](work/LIB-161-fuller-earthquakes.md) — Fuller earthquakes: up to a month of them, now and at past times, fading with age, colored by depth, and a card on click with what USGS says.
+Previous: [LIB-163](work/LIB-163-sea-in-color.md) — The sea in color: how warm it is, where it is warmer or colder than usual, and where it is ice, a map for each day, now and back to 1981, off by default.
 
-Before that: [LIB-160](work/LIB-160-wildfires.md) — Wildfires: where NASA’s satellites saw fire in the 24 hours before the time shown, now and back to July 2002, thinned by strength so that the great ones stand out, off by default.
+Before that: [LIB-161](work/LIB-161-fuller-earthquakes.md) — Fuller earthquakes: up to a month of them, now and at past times, fading with age, colored by depth, and a card on click with what USGS says.
+
+Then: [LIB-160](work/LIB-160-wildfires.md) — Wildfires: where NASA’s satellites saw fire in the 24 hours before the time shown, now and back to July 2002, thinned by strength so that the great ones stand out, off by default.
 
 Then: [LIB-159](work/LIB-159-past-storms.md) — Past tropical storms: every storm since 1980 with its path, from a 203 KB file cut from NOAA's record, so that whole seasons play at any speed.
 

@@ -24,7 +24,7 @@ import {
 import type { CardText } from "./cardText";
 import { seaOffsetHours } from "./dateLine";
 import type { MapPlace } from "./earthMap";
-import { nearestWithin } from "./greatCircle";
+import type { LonLat } from "./greatCircle";
 import { canonicalLongitudeDeg, wrappedLongitudeDeltaDeg } from "./longitudeContinuity";
 import { describeNearPlace, nearestPlace } from "./nearestPlace";
 import type { SatelliteText } from "./satellites";
@@ -37,7 +37,6 @@ import { formatWallClockInTimeZone } from "./timeFormat";
 import type { StormText } from "./tropicalStorms";
 import { timeZonesAt, type TimeZoneGrid } from "./timeZoneGrid";
 import { formatUtcOffset, knownUtcOffsetHours } from "./timeZoneOffset";
-import { describeEruption, type VolcanicEruption } from "./volcanicEruptions";
 import { describeFire, type Fire, type FireText } from "./wildfires";
 
 export type MapPoint = {
@@ -76,8 +75,8 @@ export type MapPointText = {
   readonly satellite: SatelliteText | null;
   /** The storm drawn there, or one that may form there. */
   readonly storm: StormText | null;
-  /** The volcano drawn there, and since when it is known to erupt. */
-  readonly volcano: string | null;
+  /** The volcano drawn there, and what is known of it. */
+  readonly volcano: CardText | null;
   /** The earthquake drawn there, and what is known of it. */
   readonly earthquake: CardText | null;
   /** The flood whose mark is drawn there, and what is known of it. */
@@ -96,8 +95,9 @@ export type MapPointText = {
 
 /** A click means what is this near to it. */
 export const CLICK_WITHIN_PX = 3;
-/** The mark of a volcano reaches further than a click, by so many times. */
-const VOLCANO_REACH = 3;
+
+/** A volcano drawn at a clicked place, which a pin put there is for. */
+export type VolcanoThere = LonLat & { readonly name: string; readonly text: CardText };
 
 /** The place under a point of the scene, or null beyond a pole. */
 export function mapPointAtScenePoint(
@@ -137,8 +137,7 @@ export function describeMapPoint(
   hour12: boolean,
   timeZones: TimeZoneGrid | null,
   places: readonly MapPlace[] = [],
-  /** Those drawn on the map. */
-  eruptions: readonly VolcanicEruption[] = [],
+  volcano: VolcanoThere | null = null,
   aircraft: LiveAircraft | null = null,
   storm: StormText | null = null,
   fire: Fire | null = null,
@@ -154,8 +153,7 @@ export function describeMapPoint(
   };
   const position = `${angle(point.latDeg, "N", "S")}, ${angle(point.lonDeg, "E", "W")}`;
   const near = nearestPlace(places, point, point.withinDeg);
-  const eruption = nearestWithin(eruptions, point, point.withinDeg * VOLCANO_REACH);
-  const there = eruption ?? (near?.isThere ? near.place : null);
+  const there = volcano ?? (near?.isThere ? near.place : null);
   const { lonDeg, latDeg } = there ?? point;
   return {
     position,
@@ -163,7 +161,7 @@ export function describeMapPoint(
     aircraft: aircraft && describeAircraft(aircraft),
     satellite,
     storm,
-    volcano: eruption && describeEruption(eruption),
+    volcano: volcano && volcano.text,
     earthquake,
     flood,
     fire: fire && describeFire(fire),

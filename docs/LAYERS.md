@@ -30,7 +30,7 @@ Features that belong to no single layer. Each is built once and then used by man
 
 | Feature | What it would do | Size |
 |---------|------------------|------|
-| **Details on click** | A small card for the thing clicked: what, where, when, how strong, source. Aircraft, satellites, earthquakes, storms, floods, volcanoes, and fires have one, the last two with little in it; the ISS does not | S |
+| **Details on click** | A small card for the thing clicked: what, where, when, how strong, source. Aircraft, satellites, earthquakes, storms, floods, volcanoes, and fires have one, the last with little in it; the ISS does not | S |
 | **Fading by age** | Older events grow fainter, so that the newest stand out. Earthquakes do it; fires next | S |
 | **Legends** | A small key on the map for every layer that uses a color scale or sizes | M |
 | **Alerts** | A notice on the map, with a sound if wanted, for what the user chose: a strong earthquake, a new eruption, a storm near a pin, an aurora likely at a pin, the ISS coming over. Quiet hours. Never offered as a safety warning | L |
@@ -139,7 +139,6 @@ Tides at real coasts are under [Sea](#sea).
 
 | To add | What it would show | Source and finding | State |
 |--------|--------------------|--------------------|-------|
-| Resting volcanoes | Every volcano of recent ages, small and quiet, under the erupting ones; last eruption on click | NOAA NCEI [volcano locations](https://www.ngdc.noaa.gov/hazel/view/hazards/volcano/loc-search), open: 1,612 with name, height, type, and a class for the last eruption | Ready, S |
 | Great earthquakes of the past | The strongest since records began, by size and depth | USGS catalogue, used already | Ready, S |
 | Plate motion | Arrows for how fast each plate moves | To be computed from published rotations; which ones is not checked | Check, M |
 | Snow on the ground | Snow cover, day by day | NASA GIBS `MODIS_Aqua_L3_NDSI_Snow_Cover_Daily`, open. Clouds and polar night leave gaps. Snow depth from the weather model has none | Ready, S |
@@ -160,7 +159,7 @@ Could still do: the date line as it was before 1995 and 2011 (S); coming clock c
 | Layer | Does now | Could still do |
 |-------|----------|----------------|
 | Earthquakes | The last hour to the last month from USGS, by smallest magnitude; fading by age; color by depth; names, also on hover; on click the depth, shaking, how many felt it, expected damage, tsunami notices, and the USGS page; the past, for any time shown | Color by size (S). The newest few in a list (M). A ring that spreads from a new one (S) |
-| Volcanoes | Those that NASA lists as erupting, now and back to 1980 | The resting ones (above). More on the card (M) |
+| Volcanoes | Those that NASA lists as erupting, now and back to 1980, and, if chosen, 1,600 resting ones. On click: form, height, and last eruption | Names of resting ones when zoomed in (S). A link and the alert level of its observatory (M) |
 | Fire danger | How easily a fire would spread, in six classes, for each day since 2024 and eight days ahead; opacity, color key, and the class on click | Days between 2018 and 2024, which the source does not have |
 | Drought | Where drought is likely to harm crops, in three classes, for every ten days since 2010; opacity, color key, and the class on click | Nothing finer: the source is a degree wide |
 | Floods | Those that GDACS lists, now and back to 1985, as a mark in the middle of the area, sized and colored by how badly people are hit; country, days, and a link on click | The water itself. NASA GIBS `VIIRS_Combined_Flood_3-Day` shows it, but is mostly missing data at world scale: only for a near view (M) |
@@ -302,12 +301,11 @@ For those who listen or transmit by shortwave. A set of its own, off by default.
 
 Most gain for the least work first. Each line is about one work item.
 
-1. **Resting volcanoes:** small, from a source that is clear.
-2. **The weather field:** the GRIB reader and the new kind of layer, first with temperature and pressure; then wind, jet stream, waves, and currents. The largest build, and the one that opens the most.
-3. **Clouds in true colors, and lightning.**
-4. **Alerts and setups that take turns,** for the wall screen.
-5. **Computed lines:** equinox and solstice, length of day, twilight lines, tide pull, locator grid.
-6. **Air quality,** at places first.
-7. **Radio,** blackouts first.
+1. **The weather field:** the GRIB reader and the new kind of layer, first with temperature and pressure; then wind, jet stream, waves, and currents. The largest build, and the one that opens the most.
+2. **Clouds in true colors, and lightning.**
+3. **Alerts and setups that take turns,** for the wall screen.
+4. **Computed lines:** equinox and solstice, length of day, twilight lines, tide pull, locator grid.
+5. **Air quality,** at places first.
+6. **Radio,** blackouts first.
 
 Everything marked **Ask** waits for the owner's word on its source, whatever its place here.

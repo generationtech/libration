@@ -13,6 +13,7 @@
 import { describe, expect, it } from "vitest";
 import type { VolcanicEruption } from "../../core/volcanicEruptions";
 import { normalizeVolcanoesPresentation } from "../../core/volcanoesPresentation";
+import type { Volcano } from "../../core/volcanoList";
 import type { DrawnPinNames } from "../../layers/cityLabelsPayload";
 import { VOLCANOES_KIND } from "../../layers/volcanoesPayload";
 import { buildVolcanoesRenderPlan } from "./volcanoesPlan";
@@ -29,6 +30,7 @@ const itemsFor = (
   eruptions: VolcanicEruption[],
   presentation: Parameters<typeof normalizeVolcanoesPresentation>[0] = {},
   pins: DrawnPinNames["pins"] = [],
+  resting: Volcano[] = [],
 ) =>
   buildVolcanoesRenderPlan({
     viewportWidthPx: 1800,
@@ -37,6 +39,7 @@ const itemsFor = (
     payload: {
       kind: VOLCANOES_KIND,
       eruptions,
+      resting,
       pinNames: { scale: "medium", pins },
       presentation: normalizeVolcanoesPresentation(presentation),
     },
@@ -64,6 +67,26 @@ describe("erupting volcanoes plan", () => {
   it("keeps a cone that lies under the name of a pin", () => {
     const pin = { name: "A long pin name", lonDeg: 14, latDeg: 37.7, hasTime: false };
     expect(countOf(itemsFor([at("Etna", 15, 37.7)], {}, [pin]), "path2d")).toBe(1);
+  });
+
+  it("draws the resting ones first, small, in few paths, and without names", () => {
+    const resting = Array.from({ length: 120 }, (_, i): Volcano => ({
+      id: String(i),
+      name: `Volcano ${i}`,
+      lonDeg: i - 60,
+      latDeg: 10,
+      heightM: null,
+      form: null,
+      lastEruption: null,
+    }));
+    const items = itemsFor([at("Etna", 15, 37.7)], {}, [], resting);
+    expect(items.slice(0, 4).map(({ kind }) => kind)).toEqual([
+      "path2d",
+      "path2d",
+      "path2d",
+      "radialGradientFill",
+    ]);
+    expect(countOf(items, "text")).toBe(1);
   });
 
   it("goes without names when they are off", () => {

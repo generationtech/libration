@@ -113,7 +113,7 @@ export function descriptionForLayersTopic(id: LayersTopicId): string {
     case "time":
       return "Lines where clocks or the date change, and noon and midnight by the Sun.";
     case "earthquakes":
-      return "Recent earthquakes, the volcanoes that are erupting, floods, and fires seen from space.";
+      return "Recent earthquakes, volcanoes that erupt or rest, floods, and fires seen from space.";
     case "weather":
       return "Clouds, rain and snow from satellites, the aurora forecast, and tropical storms.";
     case "sea":

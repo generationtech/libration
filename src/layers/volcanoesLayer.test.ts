@@ -13,18 +13,25 @@
 import { describe, expect, it } from "vitest";
 import { createLayerRegistryFromConfig } from "../app/bootstrap";
 import { DEFAULT_APP_CONFIG } from "../config/appConfig";
-import { applyLayerEnablementToScene } from "../config/v2/sceneConfig";
+import {
+  applyLayerEnablementToScene,
+  applyVolcanoesPresentationToScene,
+} from "../config/v2/sceneConfig";
 import { createTimeContext } from "../core/time";
+import type { Volcano } from "../core/volcanoList";
 import { buildVolcanoesScenarioView, VOLCANOES_SCENARIO_UTC } from "../dev/volcanoesScenario";
 import type { DynamicDataLifecycleAttachment } from "../lifecycle";
 import { VOLCANOES_SOURCE_ID } from "../lifecycle/dynamicPointFeaturesSourceCatalog";
 import { VOLCANOES_LAYER_ID } from "./volcanoesLayer";
-import { isVolcanoesPayload } from "./volcanoesPayload";
+import { isVolcanoesPayload, type VolcanoesPayload } from "./volcanoesPayload";
 
-const layerOf = (enabled: boolean) =>
+const layerOf = (enabled: boolean, showResting = false) =>
   createLayerRegistryFromConfig({
     ...DEFAULT_APP_CONFIG,
-    scene: applyLayerEnablementToScene(DEFAULT_APP_CONFIG.scene, { volcanoes: enabled }),
+    scene: applyVolcanoesPresentationToScene(
+      applyLayerEnablementToScene(DEFAULT_APP_CONFIG.scene, { volcanoes: enabled }),
+      { showResting },
+    ),
   })
     .getActiveLayers()
     .find(({ id }) => id === VOLCANOES_LAYER_ID);
@@ -52,6 +59,33 @@ describe("erupting volcanoes layer", () => {
     expect(eruptionsIn(timeAt(VOLCANOES_SCENARIO_UTC))).toBe(36);
     expect(eruptionsIn(timeAt("2019-01-01T00:00:00Z"))).toBeLessThan(10);
     expect(eruptionsIn(timeAt(VOLCANOES_SCENARIO_UTC, false))).toBe(0);
+  });
+
+  it("adds the resting ones when wanted, also when none erupts, and none twice", () => {
+    const volcano = (id: string): Volcano => ({
+      id,
+      name: id,
+      lonDeg: 0,
+      latDeg: 0,
+      heightM: 1,
+      form: null,
+      lastEruption: null,
+    });
+    const volcanoes = [volcano("211060"), volcano("1")];
+    const shown = (time: ReturnType<typeof timeAt>, wanted: boolean) => {
+      const { visible, data } = layerOf(true, wanted)!.getState({ ...time, volcanoes });
+      const { resting } = data as VolcanoesPayload;
+      return { visible, resting: resting.map(({ id }) => id) };
+    };
+    expect(shown(timeAt(VOLCANOES_SCENARIO_UTC), true).resting).toEqual(["1"]);
+    expect(shown(timeAt(VOLCANOES_SCENARIO_UTC, false), true)).toEqual({
+      visible: true,
+      resting: ["211060", "1"],
+    });
+    expect(shown(timeAt(VOLCANOES_SCENARIO_UTC, false), false)).toEqual({
+      visible: false,
+      resting: [],
+    });
   });
 
   it("is of the kind the map draws as an overlay", () => {

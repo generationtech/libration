@@ -26,6 +26,14 @@ import type { RenderPlan } from "./renderPlanTypes";
 const CONE_EM = 0.44;
 const CRATER_EM = 0.13;
 const GLOW_EM = 1.5;
+/** A resting one is small, and grows a little with the map. */
+const RESTING_EM = 0.17;
+const RESTING_LARGEST_EM = 0.32;
+const RESTING_GROWTH = 0.35;
+const RESTING_COLOR = "#d8cdbf";
+const RESTING_ALPHA = 0.8;
+/** Drawing a path takes longer than its shapes do one by one, once there are thousands in it. */
+const SHAPES_PER_PATH = 50;
 const GLOW_ALPHA = 0.5;
 const CONE_ALPHA = 0.98;
 /** Not that of the cones, which is too deep to read small names in. */
@@ -38,8 +46,8 @@ export function buildVolcanoesRenderPlan(options: MapOverlayOptions<VolcanoesPay
   if (!overlay) {
     return { items: [] };
   }
-  const { screen, w, opacity, labelSizePx: sizePx } = overlay;
-  const { eruptions, pinNames, presentation } = options.payload;
+  const { screen, w, h, opacity, labelSizePx: sizePx } = overlay;
+  const { eruptions, resting, pinNames, presentation } = options.payload;
   const conePx = sizePx * CONE_EM;
   const points = eruptions.flatMap(({ lonDeg, latDeg, name }) =>
     copiesNearView(screen, lonDeg, w).map((x) => ({ x, y: screen.y(latDeg), text: name })),
@@ -55,8 +63,23 @@ export function buildVolcanoesRenderPlan(options: MapOverlayOptions<VolcanoesPay
   const ink = createMapInk(presentation.color, opacity);
   const nameInk = createMapInk(NAME_COLOR, opacity);
   const glowPx = sizePx * GLOW_EM;
+  const restingPx =
+    sizePx *
+    Math.min(RESTING_LARGEST_EM, RESTING_EM * (screen.worldWidthPx / w) ** RESTING_GROWTH);
+  const restingPoints = resting.flatMap(({ lonDeg, latDeg }) => {
+    const y = screen.y(latDeg);
+    return y < -restingPx || y > h + restingPx
+      ? []
+      : copiesNearView(screen, lonDeg, w).map((x) => ({ x, y }));
+  });
   return {
     items: [
+      // Under everything else of the layer, so that those that erupt stand out.
+      ...smallCones(restingPoints, restingPx, {
+        fill: createMapInk(RESTING_COLOR, opacity)(RESTING_ALPHA),
+        stroke: `rgba(20, 14, 10, ${0.7 * opacity})`,
+        strokeWidthPx: Math.max(0.8, sizePx * 0.06),
+      }),
       ...points.map(({ x, y }): RenderPlan["items"][number] => ({
         kind: "radialGradientFill",
         x0: x,
@@ -94,12 +117,40 @@ export function buildVolcanoesRenderPlan(options: MapOverlayOptions<VolcanoesPay
 }
 
 /** A mountain with its top cut off, as wide as it is high. */
+type Point = { readonly x: number; readonly y: number };
+
+function smallCones(
+  points: readonly Point[],
+  radiusPx: number,
+  paint: { readonly fill: string; readonly stroke: string; readonly strokeWidthPx: number },
+): RenderPlan["items"][number][] {
+  const items: RenderPlan["items"][number][] = [];
+  for (let from = 0; from < points.length; from += SHAPES_PER_PATH) {
+    const path = createPathBuilder();
+    for (const { x, y } of points.slice(from, from + SHAPES_PER_PATH)) {
+      addCone(path, x, y, radiusPx, 0);
+    }
+    items.push(createDescriptorPathItem({ pathDescriptor: path.build(), ...paint }));
+  }
+  return items;
+}
+
 function cone(x: number, y: number, radiusPx: number, craterPx: number): RenderPathDescriptor {
   const path = createPathBuilder();
+  addCone(path, x, y, radiusPx, craterPx);
+  return path.build();
+}
+
+function addCone(
+  path: ReturnType<typeof createPathBuilder>,
+  x: number,
+  y: number,
+  radiusPx: number,
+  craterPx: number,
+): void {
   path.moveTo(x - radiusPx * 1.1, y + radiusPx);
   path.lineTo(x - craterPx, y - radiusPx);
   path.lineTo(x + craterPx, y - radiusPx);
   path.lineTo(x + radiusPx * 1.1, y + radiusPx);
   path.closePath();
-  return path.build();
 }

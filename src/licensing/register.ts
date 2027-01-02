@@ -249,6 +249,16 @@ export const REGISTER: readonly RegisterEntry[] = [
     files: ["src/assets/earth/tropical-storms.bin"],
   },
   {
+    id: "volcano-list",
+    group: "data",
+    title: "Volcanoes of the world",
+    credit: "NOAA National Centers for Environmental Information, Global Volcano Locations Database, from Volcanoes of the World by the Global Volcanism Program, Smithsonian Institution",
+    licence: "CC0-1.0",
+    source: "https://catalog.data.gov/dataset/global-volcano-locations-database",
+    changes: "Names are put in their usual order, and last eruptions brought up to date from NASA’s EONET.",
+    files: ["src/assets/earth/volcanoes.bin"],
+  },
+  {
     id: "our-airports",
     group: "data",
     title: "Places of airports",

@@ -43,6 +43,7 @@ import {
   applySolarEclipsePresentationToScene,
   applySublunarMarkerAppearanceToScene,
   applyLayerEnablementToScene,
+  applyVolcanoesPresentationToScene,
 } from "../config/v2/sceneConfig";
 import {
   assertIsNormalizedLibrationConfig,
@@ -139,6 +140,7 @@ export const VISUAL_SCENARIO_IDS = [
   "drought",
   "aurora",
   "volcanoes",
+  "volcanoes-resting",
   "floods",
   "tropical-storms",
   "wildfires",
@@ -203,6 +205,7 @@ export const VISUAL_SCENARIO_UTC = {
   drought: LAND_RISK_SCENARIO_UTC,
   aurora: AURORA_SCENARIO_UTC,
   volcanoes: VOLCANOES_SCENARIO_UTC,
+  "volcanoes-resting": VOLCANOES_SCENARIO_UTC,
   floods: FLOODS_SCENARIO_UTC,
   "tropical-storms": TROPICAL_STORMS_SCENARIO_UTC,
   wildfires: WILDFIRES_SCENARIO_UTC,
@@ -899,6 +902,23 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
           volcanoes: true,
           cityPins: false,
         });
+      }),
+  },
+  "volcanoes-resting": {
+    id: "volcanoes-resting",
+    startIsoUtc: VISUAL_SCENARIO_UTC["volcanoes-resting"],
+    purpose: "All volcanoes of the world, small, under those erupting on one day.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC["volcanoes-resting"], (draft) => {
+        draft.scene = applyVolcanoesPresentationToScene(
+          applyLayerEnablementToScene(draft.scene, {
+            solarShading: true,
+            grid: false,
+            volcanoes: true,
+            cityPins: false,
+          }),
+          { showResting: true },
+        );
       }),
   },
   floods: {
@@ -1710,7 +1730,8 @@ export function applyVisualScenarioFromLocation(search: string): VisualScenarioR
       ? buildEarthquakePresentationPreparedPointFeaturesView()
       : session.kind === "applied" && session.id === "earthquakes-month"
         ? buildEarthquakesMonthScenarioView()
-        : session.kind === "applied" && session.id === "volcanoes"
+        : session.kind === "applied" &&
+            (session.id === "volcanoes" || session.id === "volcanoes-resting")
           ? buildVolcanoesScenarioView()
           : session.kind === "applied" && session.id === "floods"
             ? buildFloodsScenarioView()

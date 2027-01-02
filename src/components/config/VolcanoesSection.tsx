@@ -27,7 +27,7 @@ export function VolcanoesSection(props: {
   volcanoStatus?: VolcanoStatus | null;
 }): ReactElement {
   const { config, updateConfig, volcanoStatus } = props;
-  const { color, showLabels } = volcanoesPresentationFromScene(config.scene);
+  const { color, showLabels, showResting } = volcanoesPresentationFromScene(config.scene);
   const apply =
     updateConfig &&
     ((patch: Partial<VolcanoesPresentation>): void =>
@@ -45,6 +45,17 @@ export function VolcanoesSection(props: {
         checked={showLabels}
         onChange={apply && ((next) => apply({ showLabels: next }))}
       />
+      <ConfigCheckboxRow
+        label="Resting volcanoes"
+        checked={showResting}
+        onChange={apply && ((next) => apply({ showResting: next }))}
+      />
+      {showResting ? (
+        <p className="config-section__hint">
+          Small marks for all others known or thought to have erupted in the last 12,000 years, from
+          NOAA’s list. Click one for its form, height, and last eruption.
+        </p>
+      ) : null}
       <p className="config-section__hint" data-testid="volcano-topic-status">
         {volcanoStatus
           ? volcanoStatusCopy(volcanoStatus)

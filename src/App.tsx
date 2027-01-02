@@ -14,6 +14,7 @@ import { clockSpeed, endNavigation, isClockPaused, seekClock } from "./app/timeN
 import { loadEarthMap } from "./app/earthMapData";
 import { loadStormRecord } from "./app/stormRecordData";
 import { loadTimeZoneGrid, loadTimeZoneMap } from "./app/timeZoneData";
+import { loadVolcanoList } from "./app/volcanoListData";
 import {
   useCallback,
   useEffect,
@@ -338,6 +339,14 @@ export default function App() {
           session.timeZoneMap = map;
         },
         (error: unknown) => console.warn("No time zones on the map:", error),
+      );
+    }
+    if (session.volcanoes === null && isSceneLayerEnabled(scene, "volcanoes")) {
+      loadVolcanoList().then(
+        (volcanoes) => {
+          session.volcanoes = volcanoes;
+        },
+        (error: unknown) => console.warn("No list of volcanoes:", error),
       );
     }
     for (const id of EARTH_MAP_IDS) {

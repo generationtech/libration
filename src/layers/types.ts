@@ -16,6 +16,7 @@ import type { EclipseFrame } from "../core/eclipse/solarEclipseTypes";
 import type { EarthMaps } from "../core/earthMap";
 import type { AircraftSnapshot } from "../core/liveAircraft";
 import type { WatchedFlight } from "../core/watchedFlight";
+import type { Volcano } from "../core/volcanoList";
 import type { TimeZoneMap } from "../core/timeZoneMap";
 import type { DynamicDataLifecycleAttachment } from "../lifecycle/dynamicDataLifecycleHostTypes";
 
@@ -55,6 +56,8 @@ export interface TimeContext {
   timeZoneMap?: TimeZoneMap;
   /** Likewise. */
   earthMaps?: EarthMaps;
+  /** Likewise. */
+  volcanoes?: readonly Volcano[];
   /** The flight the user looked up, if any. */
   watchedFlight?: WatchedFlight;
   /** All aircraft as they were heard last, while they are asked for. */

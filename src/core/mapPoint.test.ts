@@ -12,7 +12,6 @@
  */
 
 import { describe, expect, it } from "vitest";
-import type { VolcanicEruption } from "./volcanicEruptions";
 import type { ColorMapGrid } from "./colorMaps";
 import type { SeaGrid } from "./seaInColor";
 import type { Fire } from "./wildfires";
@@ -183,34 +182,31 @@ describe("an aircraft at the clicked place", () => {
     const point = { lonDeg: 0, latDeg: 0, decimals: 1, withinDeg: 0.5 };
     const aircraft = snapshotOf(aircraftRow()).aircraft[0]!;
     const describe = (of: typeof aircraft | null) =>
-      describeMapPoint(point, 0, false, null, [], [], of).aircraft;
+      describeMapPoint(point, 0, false, null, [], null, of).aircraft;
     expect(describe(aircraft)?.name).toBe("LH 401, Lufthansa");
     expect(describe(null)).toBeNull();
   });
 });
 
 describe("a volcano at the clicked place", () => {
-  const etna: VolcanicEruption = {
-    volcanoId: "211060",
+  const volcano = {
     name: "Etna",
     lonDeg: 15,
     latDeg: 37.73,
-    startMs: Date.UTC(2026, 9, 25),
-    endMs: null,
+    text: { name: "Etna, listed as erupting since 25 Oct 2026", details: [], links: [] },
   };
-  const clickAt = (lonDeg: number, latDeg: number) =>
-    describeMapPoint({ lonDeg, latDeg, decimals: 1, withinDeg: 0.5 }, 0, false, null, [], [etna]);
+  const click = { lonDeg: 15.8, latDeg: 38.2, decimals: 1, withinDeg: 0.5 };
 
-  it("is named with its listing, and the pin goes on the volcano", () => {
-    const text = clickAt(15.8, 38.2);
-    expect(text.volcano).toBe("Etna, listed as erupting since 25 Oct 2026");
+  it("is told, and the pin goes on the volcano", () => {
+    const text = describeMapPoint(click, 0, false, null, [], volcano);
+    expect(text.volcano).toBe(volcano.text);
     expect(text.pin).toEqual({ label: "Etna", lonDeg: 15, latDeg: 37.73 });
   });
 
-  it("is none away from it", () => {
-    const text = clickAt(20, 38);
+  it("is none where none is drawn", () => {
+    const text = describeMapPoint(click, 0, false, null);
     expect(text.volcano).toBeNull();
-    expect(text.pin.lonDeg).toBe(20);
+    expect(text.pin.lonDeg).toBe(15.8);
   });
 });
 
@@ -219,7 +215,7 @@ describe("the sea at the clicked place", () => {
     const ice: SeaGrid = { kind: "seaIce", width: 1, height: 1, steps: Uint8Array.of(81) };
     const click = { lonDeg: 0, latDeg: 80, decimals: 1, withinDeg: 0.5 };
     const textWith = (grids: readonly SeaGrid[]) =>
-      describeMapPoint(click, 0, false, null, [], [], null, null, null, null, null, grids).sea;
+      describeMapPoint(click, 0, false, null, [], null, null, null, null, null, null, grids).sea;
     expect(textWith([ice])).toEqual({ name: "Sea", details: ["Ice covers 80% of the sea here"] });
     expect(textWith([])).toBeNull();
   });
@@ -231,7 +227,7 @@ describe("dry land at the clicked place", () => {
       ({ kind, width: 1, height: 1, steps: Uint8Array.of(step + 1) }) as ColorMapGrid;
     const click = { lonDeg: 20, latDeg: -15, decimals: 1, withinDeg: 0.5 };
     const textWith = (...grids: ColorMapGrid[]) =>
-      describeMapPoint(click, 0, false, null, [], [], null, null, null, null, null, grids);
+      describeMapPoint(click, 0, false, null, [], null, null, null, null, null, null, grids);
     const text = textWith(at("drought", 2), at("fireDanger", 4), at("seaIce", 50));
     expect(text.landRisks).toEqual([
       "High risk that drought harms crops",
@@ -247,7 +243,7 @@ describe("a fire at the clicked place", () => {
 
   it("is described, but the pin stays where the click was, as a fire does not last", () => {
     const click = { lonDeg: 15, latDeg: 38, decimals: 1, withinDeg: 0.5 };
-    const text = describeMapPoint(click, 0, false, null, [], [], null, null, fire);
+    const text = describeMapPoint(click, 0, false, null, [], null, null, null, fire);
     expect(text.fire).toEqual({
       name: "Fire or other heat, 640 MW",
       seen: "Seen 25 Oct, 09:05 UTC",
@@ -260,7 +256,7 @@ describe("a satellite over the clicked place", () => {
   it("is described, but the pin stays where the click was, as it flies on", () => {
     const click = { lonDeg: 15, latDeg: 38, decimals: 1, withinDeg: 0.5 };
     const satellite = { name: "Hubble", details: ["480 km up"] };
-    const text = describeMapPoint(click, 0, false, null, [], [], null, null, null, null, satellite);
+    const text = describeMapPoint(click, 0, false, null, [], null, null, null, null, null, satellite);
     expect(text.satellite).toEqual(satellite);
     expect(text.pin).toMatchObject({ lonDeg: 15, latDeg: 38 });
   });

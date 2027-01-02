@@ -102,7 +102,11 @@ describe("MapPointReadout", () => {
   });
 
   it("puts an erupting volcano before the city near it", () => {
-    const volcano = "Etna, listed as erupting since 25 Oct 2026";
+    const volcano = {
+      name: "Etna, listed as erupting since 25 Oct 2026",
+      details: ["Stratovolcano, 3,350 m high"],
+      links: [],
+    };
     render(
       <MapPointReadout
         text={{ position: "37.7° N, 15.0° E", solarTime: "3:00 PM", clocks: [], city: "Catania", satellite: null, storm: null, volcano, earthquake: null, flood: null, fire: null, sea: null, landRisks: [], aircraft: null, pin }}
@@ -112,7 +116,9 @@ describe("MapPointReadout", () => {
         elementRef={{ current: null }}
       />,
     );
-    expect(screen.getByText(volcano).nextElementSibling?.textContent).toBe("Catania");
+    const detail = screen.getByText(volcano.name).nextElementSibling;
+    expect(detail?.textContent).toBe("Stratovolcano, 3,350 m high");
+    expect(detail?.nextElementSibling?.textContent).toBe("Catania");
   });
 
   it("tells of an earthquake and links to its page", () => {

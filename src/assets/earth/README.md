@@ -103,3 +103,17 @@ The source joins what many countries' weather services say of each storm. The fi
 ```bash
 ./dev npm run earth:storms -- path/to/ibtracs.since1980.list.v04r01.csv
 ```
+
+## `volcanoes.bin`
+
+| | |
+|---|---|
+| Source | The [Global Volcano Locations Database](https://catalog.data.gov/dataset/global-volcano-locations-database) of NOAA's National Centers for Environmental Information, which has it from *Volcanoes of the World* by the Smithsonian Institution's Global Volcanism Program: nine pages of 200 from `https://www.ngdc.noaa.gov/hazel/hazard-service/api/v1/volcanolocs?itemsPerPage=200&page=1` on. The volcanic eruptions since 1980 of [NASA EONET](https://eonet.gsfc.nasa.gov/): `https://eonet.gsfc.nasa.gov/api/v3/events?category=volcanoes&status=all&start=1980-01-01`. Both read on 1 and 2 January 2027 |
+| SHA-256 | The nine pages one after another `e66c48a4ee7193aac40814c6f5c314b42518fb5f38e7d8aba5520e641dd610a9`, eruptions `ceb45086c95a4edc7134778f25ae7e1bde28cba1bc9e19094f1a834c6936e838` |
+| Licence | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), by NOAA's entry in the catalogue of U.S. government data. We name NOAA and the Smithsonian all the same |
+
+The file has 1,610 of the 1,612 volcanoes in the source: its number at the Smithsonian where it has one, name, place, height, form, and a class for its last eruption. Left out are one that is no volcano and one that throws mud. Names are put in their usual order, such as "Nevado del Ruiz". The list of NOAA is older than that of NASA, so 49 volcanoes that NASA has seen erupt since 1980 are set to "1964 or later".
+
+```bash
+./dev npm run earth:volcanoes -- path/to/folder-of-pages path/to/eruptions.json
+```

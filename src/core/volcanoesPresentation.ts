@@ -19,6 +19,8 @@ export const DEFAULT_VOLCANOES_COLOR_RGB = "#ff6a3d";
 export type VolcanoesPresentation = {
   color: string;
   showLabels: boolean;
+  /** Also those that do not erupt at the time shown. */
+  showResting: boolean;
 };
 
 export function normalizeVolcanoesPresentation(raw: unknown): VolcanoesPresentation {
@@ -26,5 +28,6 @@ export function normalizeVolcanoesPresentation(raw: unknown): VolcanoesPresentat
   return {
     color: normalizeAstronomyPathColorCss(o.color, DEFAULT_VOLCANOES_COLOR_RGB),
     showLabels: o.showLabels !== false,
+    showResting: o.showResting === true,
   };
 }

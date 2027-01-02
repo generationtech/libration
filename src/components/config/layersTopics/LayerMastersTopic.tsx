@@ -212,7 +212,7 @@ const LAYER_TITLES: Partial<Record<SceneContentId, string>> = {
   liveAircraft:
     "Every aircraft in the air that OpenSky hears, all over the world. It needs your own free account, which you enter under Extras.",
   volcanoes:
-    "Volcanoes that are erupting at the time shown, now or since 1980. Click one to see how long. Its look is set under Earthquakes, volcanoes, floods, fires.",
+    "Volcanoes that are erupting at the time shown, now or since 1980. Click one to see how long. Its look, and the resting ones, are set under Earthquakes, volcanoes, floods, fires.",
   floods:
     "Where land is flooded at the time shown, now or since 1985. The more people are hit, the larger the mark. Click one to see how long. Its look is set under Earthquakes, volcanoes, floods, fires.",
   wildfires:

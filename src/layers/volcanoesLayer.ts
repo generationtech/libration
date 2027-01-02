@@ -12,6 +12,7 @@
  */
 import { SCENE_LAYER_Z_INDEX_WHEN_UNSCOPED } from "../config/sceneLayerOrder";
 import { eruptionsAt } from "../core/volcanicEruptions";
+import { restingVolcanoes } from "../core/volcanoList";
 import {
   normalizeVolcanoesPresentation,
   type VolcanoesPresentation,
@@ -47,14 +48,19 @@ export function createVolcanoesLayer(options: {
     updatePolicy: { type: "perFrame" },
     getState(time: TimeContext): LayerState {
       const view = time.dynamicDataLifecycle?.getPreparedPointFeatures(sourceId) ?? null;
+      const eruptions = view ? eruptionsAt(eruptionsOfView(view), time.now) : [];
       const data: VolcanoesPayload = {
         kind: VOLCANOES_KIND,
-        eruptions: view ? eruptionsAt(eruptionsOfView(view), time.now) : [],
+        eruptions,
+        resting:
+          presentation.showResting && time.volcanoes
+            ? restingVolcanoes(time.volcanoes, eruptions)
+            : [],
         pinNames,
         presentation,
         readability: overlayReadabilityHintsAt(time),
       };
-      return { visible: data.eruptions.length > 0, opacity, data };
+      return { visible: eruptions.length > 0 || data.resting.length > 0, opacity, data };
     },
   };
 }

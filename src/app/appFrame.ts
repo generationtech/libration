@@ -56,7 +56,7 @@ import { isFloodsPayload } from "../layers/floodsPayload";
 import { isWildfiresPayload } from "../layers/wildfiresPayload";
 import { shownFires, type Fire } from "../core/wildfires";
 import { isVolcanoesPayload } from "../layers/volcanoesPayload";
-import type { VolcanicEruption } from "../core/volcanicEruptions";
+import { describeEruptingVolcano, describeVolcano, type Volcano } from "../core/volcanoList";
 import { wrappedLongitudeDeltaDeg } from "../core/longitudeContinuity";
 import { aircraftNear, aircraftPlaceAt, type LiveAircraft } from "../core/liveAircraft";
 import { describeFormingStorm } from "../core/stormRuns";
@@ -67,6 +67,7 @@ import {
   type MapPoint,
   scenePointOfMapPoint,
   type MapPointText,
+  type VolcanoThere,
 } from "../core/mapPoint";
 import { resolveReferenceCityObserverLocation } from "../core/referenceCityObserver";
 import { createTimeContext } from "../core/time";
@@ -151,6 +152,8 @@ export type AppSession = {
   /** Null until a layer has needed it and it has loaded. */
   timeZoneMap: TimeZoneMap | null;
   earthMaps: EarthMaps;
+  /** Likewise. */
+  volcanoes: readonly Volcano[] | null;
   flightWatch: FlightWatch;
   aircraftWatch: AircraftWatch;
   /** The aircraft that was under the last click, which the readout then goes along with. */
@@ -187,6 +190,7 @@ export function createAppSession(options: {
     view: options.view,
     timeZoneMap: null,
     earthMaps: {},
+    volcanoes: null,
     flightWatch: options.flightWatch,
     aircraftWatch: options.aircraftWatch,
     clickedAircraft: null,
@@ -375,7 +379,7 @@ function buildFrameTime(
   eclipseFrame: EclipseFrame,
   session: AppSession,
 ): TimeContext {
-  const { lifecycleHostRef, timeZoneMap, earthMaps, flightWatch, aircraftWatch } = session;
+  const { lifecycleHostRef, timeZoneMap, earthMaps, volcanoes, flightWatch, aircraftWatch } = session;
   // It is found among what was drawn, and so is known from the next frame on.
   const clickedSatellite =
     session.clickedSatellite?.place === session.view.clickedPlace
@@ -406,6 +410,7 @@ function buildFrameTime(
     eclipseFrame,
     ...(timeZoneMap ? { timeZoneMap } : {}),
     earthMaps,
+    ...(volcanoes ? { volcanoes } : {}),
     ...(flight ? { watchedFlight: flight } : {}),
     ...(snapshot ? { aircraftSnapshot: snapshot } : {}),
     ...(clickedSatellite ? { clickedSatellite } : {}),
@@ -576,7 +581,7 @@ function reportClickedPlace(
       hour12,
       timeZones,
       places,
-      drawnEruptions(layers),
+      drawnVolcanoAt(layers, clickedPlace, session.volcanoes ?? []),
       aircraft,
       drawnStormAt(layers, clickedPlace),
       drawnFireAt(layers, clickedPlace),
@@ -677,8 +682,28 @@ function drawnFloodAt(
   return null;
 }
 
-function drawnEruptions(layers: readonly RenderableLayerState[]): readonly VolcanicEruption[] {
-  return layers.flatMap(({ data }) => (isVolcanoesPayload(data) ? data.eruptions : []));
+/** The cone of an erupting volcano covers the small marks within so many times the reach of a click. */
+const ERUPTING_REACH = 2;
+/** Beside it, the nearest mark of either kind counts. */
+const VOLCANO_REACH = 3;
+
+function drawnVolcanoAt(
+  layers: readonly RenderableLayerState[],
+  place: MapPoint,
+  volcanoes: readonly Volcano[],
+): VolcanoThere | null {
+  for (const { data } of layers) {
+    if (!isVolcanoesPayload(data)) continue;
+    const { eruptions, resting } = data;
+    const found =
+      nearestWithin(eruptions, place, place.withinDeg * ERUPTING_REACH) ??
+      nearestWithin([...eruptions, ...resting], place, place.withinDeg * VOLCANO_REACH);
+    if (found === null) return null;
+    const text =
+      "startMs" in found ? describeEruptingVolcano(found, volcanoes) : describeVolcano(found);
+    return { ...found, text };
+  }
+  return null;
 }
 
 function resolveEventNoticeTexts(

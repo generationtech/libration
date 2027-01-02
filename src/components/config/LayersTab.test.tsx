@@ -796,6 +796,12 @@ describe("LayersTab topic navigation", () => {
     fireEvent.click(names);
     expect(names).not.toBeChecked();
     expect(screen.getByTestId("volcano-topic-status").textContent).toMatch(/^Turn on Volcanoes/);
+    const resting = screen.getByLabelText("Resting volcanoes");
+    expect(resting).not.toBeChecked();
+    expect(screen.queryByText(/^Small marks for all others/)).toBeNull();
+    fireEvent.click(resting);
+    expect(resting).toBeChecked();
+    expect(screen.getByText(/^Small marks for all others/)).toBeInTheDocument();
     cleanup();
     render(
       <LayersTab
@@ -838,7 +844,7 @@ describe("LayersTab topic navigation", () => {
     selectLayersTopic("earthquakes");
     expect(screen.getByTestId("layers-topic-earthquakes")).toBeInTheDocument();
     expect(
-      screen.getByText(/Recent earthquakes, the volcanoes that are erupting, floods, and fires seen from space\./),
+      screen.getByText(/Recent earthquakes, volcanoes that erupt or rest, floods, and fires seen from space\./),
     ).toBeInTheDocument();
     expect(screen.getByLabelText("Minimum magnitude")).toHaveValue("2.5");
     expect(screen.getByLabelText("Maximum age")).toHaveValue("24h");
