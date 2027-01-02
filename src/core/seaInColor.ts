@@ -17,6 +17,7 @@
  */
 
 import type { Rgba } from "./precipitationColor";
+import { stepAt, type StepGrid } from "./stepGrid";
 
 export const SEA_KINDS = ["seaTemperature", "seaTemperatureAnomaly", "seaIce"] as const;
 /** Also the id of its scene layer. */
@@ -95,25 +96,7 @@ export function seaColor(kind: SeaKind, value: number): Rgba {
   return [mix(0), mix(1), mix(2), mix(3)];
 }
 
-/** The steps all over the world, from 180° W and 90° N on. Each is one more than its number; 0 is none. */
-export type SeaGrid = Readonly<{
-  kind: SeaKind;
-  width: number;
-  height: number;
-  steps: Uint8Array;
-}>;
-
-/** The step at a place, or null on land and where nothing is known. */
-export function seaStepAt(
-  { width, height, steps }: SeaGrid,
-  { lonDeg, latDeg }: { readonly lonDeg: number; readonly latDeg: number },
-): number | null {
-  const east = (((lonDeg + 180) % 360) + 360) % 360;
-  const column = Math.min(width - 1, Math.floor((east / 360) * width));
-  const row = Math.min(height - 1, Math.max(0, Math.floor(((90 - latDeg) / 180) * height)));
-  const step = steps[row * width + column] ?? 0;
-  return step === 0 ? null : step - 1;
-}
+export type SeaGrid = StepGrid<SeaKind>;
 
 export type SeaText = Readonly<{ name: string; details: readonly string[] }>;
 
@@ -125,7 +108,7 @@ export function describeSea(
   let name: string | null = null;
   const details: string[] = [];
   for (const grid of grids) {
-    const step = seaStepAt(grid, place);
+    const step = stepAt(grid, place);
     if (step === null) continue;
     switch (grid.kind) {
       case "seaTemperature":

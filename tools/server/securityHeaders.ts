@@ -16,9 +16,11 @@
 export const LIVE_DATA_ORIGINS: readonly string[] = [
   "https://api.wheretheiss.at",
   "https://celestrak.org",
+  "https://drought.emergency.copernicus.eu",
   "https://earthquake.usgs.gov",
   "https://eonet.gsfc.nasa.gov",
   "https://gibs.earthdata.nasa.gov",
+  "https://maps.effis.emergency.copernicus.eu",
   "https://services.swpc.noaa.gov",
   "https://storage.googleapis.com",
   "https://view.eumetsat.int",

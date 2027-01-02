@@ -122,7 +122,7 @@ export function createDynamicEquirectRasterOverlayLayer(
           nightVeil01: frame.globalReadabilityVeil01,
           overlayReadabilityLiftScale01: frame.substrateOverlayReadabilityLiftScale01,
         },
-        ...(prepared.seaGrid !== undefined ? { seaGrid: prepared.seaGrid } : {}),
+        ...(prepared.colorMapGrid !== undefined ? { colorMapGrid: prepared.colorMapGrid } : {}),
       };
       return {
         visible: true,

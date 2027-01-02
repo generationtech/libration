@@ -15,7 +15,7 @@
  * Reads and edits what the Config panel exposes for each layer. Every edit returns a new scene.
  */
 
-import type { SeaKind } from "../../../core/seaInColor";
+import type { ColorMapKind } from "../../../core/colorMaps";
 import { DEFAULT_SOLAR_ANALEMMA_STROKE_RGB } from "../../../core/astronomyOverlayStrokeAppearance";
 import {
   type EarthquakePresentation,
@@ -140,6 +140,7 @@ import {
   DEFAULT_AURORA_LAYER_OPACITY,
   DEFAULT_CLOUDS_LAYER_OPACITY,
   DEFAULT_PRECIPITATION_LAYER_OPACITY,
+  DEFAULT_LAND_RISK_LAYER_OPACITY,
   DEFAULT_SEA_LAYER_OPACITY,
 } from "./factoryScene";
 import {
@@ -246,10 +247,12 @@ export const LAYER_OPACITY_DEFAULTS: Readonly<Record<AdjustableOpacityLayerId, n
   seaTemperature: DEFAULT_SEA_LAYER_OPACITY,
   seaTemperatureAnomaly: DEFAULT_SEA_LAYER_OPACITY,
   seaIce: DEFAULT_SEA_LAYER_OPACITY,
+  fireDanger: DEFAULT_LAND_RISK_LAYER_OPACITY,
+  drought: DEFAULT_LAND_RISK_LAYER_OPACITY,
 };
 
 /** Layers whose opacity is a setting of its own. */
-export type AdjustableOpacityLayerId = "globalCloudsIr" | "precipitation" | "aurora" | SeaKind;
+export type AdjustableOpacityLayerId = "globalCloudsIr" | "precipitation" | "aurora" | ColorMapKind;
 
 export function layerOpacityFromScene(scene: SceneConfig, id: AdjustableOpacityLayerId): number {
   return clampLayerOpacity(id, scene.layers.find((row) => row.id === id)?.opacity);

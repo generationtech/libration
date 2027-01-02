@@ -770,6 +770,7 @@ describe("LayersTab topic navigation", () => {
       "earthquakes",
       "weather",
       "sea",
+      "landRisk",
       "advanced",
     ]);
     const illuminationBefore = screen.getByTestId("illumination-state").textContent;

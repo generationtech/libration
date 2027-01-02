@@ -158,6 +158,8 @@ export type SceneConfig = {
 };
 
 export const SCENE_STACK_LAYER_IDS = [
+  "drought",
+  "fireDanger",
   "seaTemperature",
   "seaTemperatureAnomaly",
   "seaIce",

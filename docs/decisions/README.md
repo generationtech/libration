@@ -70,6 +70,7 @@ An ADR belongs here when a future developer could plausibly reconsider the decis
 | [0062](0062-fires-thinned-by-strength-on-a-fixed-grid.md) | Fires are thinned by strength on a grid fixed to the Earth | Accepted |
 | [0063](0063-satellites-only-while-their-orbits-are-good.md) | Satellites are shown only while their orbits are good | Accepted |
 | [0064](0064-the-sea-in-three-layers-of-our-own-colors.md) | The sea is three layers, read from daily maps and painted in our own colors | Accepted |
+| [0065](0065-copernicus-maps-of-fire-danger-and-drought.md) | Fire danger and drought are maps from Copernicus, painted like the sea | Accepted |
 
 Format: `NNNN-short-title.md`, with Context, Decision, Consequences, and Status.
 

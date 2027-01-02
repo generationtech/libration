@@ -17,7 +17,7 @@
  * @see docs/specs/scene/dynamic-data-lifecycle-plan.md
  */
 
-import type { SeaGrid } from "../core/seaInColor";
+import type { ColorMapGrid } from "../core/colorMaps";
 import {
   isValidDynamicSourceId,
   selectNearestSnapshotMetaByValidTime,
@@ -52,8 +52,8 @@ export type PreparedEquirectRasterView = Readonly<{
   cloudProviderKind?: EquirectRasterSnapshotBody["cloudProviderKind"];
   cloudComposite?: CloudsCompositeMeta;
   cloudHighlightApplied?: boolean;
-  /** What the picture shows at each place, where it is of the sea. */
-  seaGrid?: SeaGrid;
+  /** What the picture shows at each place, where it is in steps. */
+  colorMapGrid?: ColorMapGrid;
   /** DEV visual-scenario hatch; production views omit this. */
   devAllowFixturePaint?: boolean;
 }>;

@@ -16,36 +16,34 @@ import type { SeaKind } from "../core/seaInColor";
 import { encodeRgbaPng } from "./cloudsPng";
 import { gibsSeaSteps } from "./gibsSeaColorMaps";
 import type { ArchiveSlot } from "./productTimeArchive";
-import { seaArchiveSource } from "./seaArchive";
+import { colorMapArchiveSource } from "./colorMapArchive";
+import { createSeaMapLoader, paintSeaMap, seaMapUrl } from "./seaArchiveImages";
 import {
-  SEA_DAY_MS,
-  createSeaMapLoader,
-  paintSeaMap,
-  seaMapUrl,
-  type PaintSeaRequest,
-  type PaintedSea,
-  type SeaMapRequest,
-} from "./seaArchiveImages";
+  MAP_DAY_MS,
+  type ColorMapRequest,
+  type PaintMapRequest,
+  type PaintedMap,
+} from "./worldPicture";
 
 const NOW = Date.UTC(2027, 0, 1, 20);
 const TODAY = Date.UTC(2027, 0, 1);
 const THEN = Date.UTC(2015, 10, 20, 9);
 const THAT_DAY = Date.UTC(2015, 10, 20);
 const { signal } = new AbortController();
-const PAINTED: PaintedSea = {
+const PAINTED: PaintedMap = {
   png: new Uint8Array([1]),
   grid: { kind: "seaTemperature", width: 1, height: 1, steps: Uint8Array.of(1) },
 };
 
 const planOf = (utcMs: number, speed = 1, kind: SeaKind = "seaTemperature") =>
-  seaArchiveSource(kind).plan({ utcMs, speed }, NOW);
+  colorMapArchiveSource(kind).plan({ utcMs, speed }, NOW);
 const slotsOf = (...args: Parameters<typeof planOf>): readonly ArchiveSlot[] => {
   const plan = planOf(...args);
   if ("none" in plan) throw new Error(plan.none);
   return plan.slots;
 };
 const days = (...args: Parameters<typeof planOf>) =>
-  slotsOf(...args).map(({ fromMs, toMs }) => (toMs - fromMs) / SEA_DAY_MS);
+  slotsOf(...args).map(({ fromMs, toMs }) => (toMs - fromMs) / MAP_DAY_MS);
 
 describe("which maps of the sea are wanted", () => {
   it("is a quick and then a detailed one of the same day while time stands still or runs as usual", () => {
@@ -71,16 +69,16 @@ describe("which maps of the sea are wanted", () => {
   it("is none outside the record, or faster than maps arrive", () => {
     expect(planOf(Date.UTC(1981, 7, 31))).toEqual({ none: "before" });
     expect(planOf(Date.UTC(2002, 7, 31), 1, "seaIce")).toEqual({ none: "before" });
-    expect(planOf(NOW + SEA_DAY_MS)).toEqual({ none: "future" });
+    expect(planOf(NOW + MAP_DAY_MS)).toEqual({ none: "future" });
     expect(planOf(THEN, 2_592_000)).toEqual({ none: "fast" });
   });
 });
 
 describe("the map handed on", () => {
   const view = async (slot: ArchiveSlot, hasDetailed = true) => {
-    const asked: SeaMapRequest[] = [];
+    const asked: ColorMapRequest[] = [];
     const revokeObjectURL = vi.fn();
-    const source = seaArchiveSource("seaTemperature", {
+    const source = colorMapArchiveSource("seaTemperature", {
       nowMs: () => NOW,
       loadMap: async (request) => {
         asked.push(request);
@@ -98,7 +96,7 @@ describe("the map handed on", () => {
       src: "blob:sea",
       validTimeMs: THAT_DAY,
       origin: "archive",
-      seaGrid: PAINTED.grid,
+      colorMapGrid: PAINTED.grid,
     });
     source.discard?.(shown!);
     expect(revokeObjectURL).toHaveBeenCalledWith("blob:sea");
@@ -113,7 +111,7 @@ describe("the map handed on", () => {
 
 describe("finding the map", () => {
   function setup(newest: string, isHeld: (dayMs: number) => boolean = () => true) {
-    const asked: PaintSeaRequest[] = [];
+    const asked: PaintMapRequest<SeaKind>[] = [];
     const urls: string[] = [];
     const load = createSeaMapLoader(
       async (request) => {
@@ -127,7 +125,7 @@ describe("finding the map", () => {
     );
     return { load, asked, urls };
   }
-  const request = (atMs: number, wallMs = NOW): SeaMapRequest => ({
+  const request = (atMs: number, wallMs = NOW): ColorMapRequest<SeaKind> => ({
     kind: "seaTemperature",
     atMs,
     wallMs,
@@ -138,7 +136,7 @@ describe("finding the map", () => {
     const { load, asked, urls } = setup("2026-12-23/2026-12-31/P1D");
     for (let hour = 0; hour < 3; hour++) {
       const map = await load(request(NOW, NOW + hour * 3_600_000), signal);
-      expect(map?.dayMs).toBe(TODAY - SEA_DAY_MS);
+      expect(map?.dayMs).toBe(TODAY - MAP_DAY_MS);
     }
     expect(asked).toHaveLength(1);
     expect(urls[0]).toContain("/GHRSST_L4_MUR25_Sea_Surface_Temperature/default/2km/all/2026-12-22--2027-01-01.xml");
@@ -151,8 +149,8 @@ describe("finding the map", () => {
   });
 
   it("takes the day before for a missing one, but looks no further than three days", async () => {
-    const gap = setup("", (dayMs) => dayMs <= THAT_DAY - 2 * SEA_DAY_MS);
-    expect((await gap.load(request(THEN), signal))?.dayMs).toBe(THAT_DAY - 2 * SEA_DAY_MS);
+    const gap = setup("", (dayMs) => dayMs <= THAT_DAY - 2 * MAP_DAY_MS);
+    expect((await gap.load(request(THEN), signal))?.dayMs).toBe(THAT_DAY - 2 * MAP_DAY_MS);
     const empty = setup("", () => false);
     expect(await empty.load(request(THEN), signal)).toBeNull();
     expect(empty.asked).toHaveLength(4);
@@ -179,14 +177,14 @@ describe("finding the map", () => {
 });
 
 describe("one map from NASA", () => {
-  const day: PaintSeaRequest = { kind: "seaIce", dayMs: THAT_DAY, detailed: false };
+  const day: PaintMapRequest<SeaKind> = { kind: "seaIce", dayMs: THAT_DAY, detailed: false };
   const answering = (rgba: number[]) => async () =>
     new Response(encodeRgbaPng(1, 1, Uint8Array.from(rgba)) as Uint8Array<ArrayBuffer>, {
       headers: { "content-type": "image/png" },
     });
 
   it("is asked for by day, at two sizes, from the record that has it", () => {
-    const paramsOf = (request: PaintSeaRequest) => new URL(seaMapUrl(request)).searchParams;
+    const paramsOf = (request: PaintMapRequest<SeaKind>) => new URL(seaMapUrl(request)).searchParams;
     expect(paramsOf(day).get("TIME")).toBe("2015-11-20");
     expect(paramsOf(day).get("LAYERS")).toBe("GHRSST_L4_MUR25_Sea_Ice_Concentration");
     expect(paramsOf(day).get("WIDTH")).toBe("1440");

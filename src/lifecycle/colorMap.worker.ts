@@ -11,12 +11,12 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
-/** Paints maps of the sea away from the thread that draws the map. */
+/** Paints maps of the sea and of dry land away from the thread that draws the map. */
 
 import { serveArchiveJobs } from "./archiveWorker";
-import { paintSeaMap } from "./seaArchiveImages";
+import { paintColorMap } from "./colorMapImages";
 
-serveArchiveJobs(paintSeaMap, ({ png, grid }) => [
+serveArchiveJobs(paintColorMap, ({ png, grid }) => [
   png.buffer as ArrayBuffer,
   grid.steps.buffer as ArrayBuffer,
 ]);

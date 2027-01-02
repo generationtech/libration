@@ -15,9 +15,8 @@
 
 import type { SeaKind } from "../core/seaInColor";
 import type { PreparedEquirectRasterView } from "../lifecycle/dynamicEquirectMaterializer";
-import { SEA_SOURCE_IDS } from "../lifecycle/dynamicEquirectSourceCatalog";
 import { paintSea } from "../lifecycle/seaImage";
-import { pngDataUrl, readPngDataUrl } from "./recordedPng";
+import { recordedColorMap } from "./recordedColorMap";
 import recordedIce from "./seaIceScenario.png?inline";
 import recordedAnomaly from "./seaTemperatureAnomalyScenario.png?inline";
 import recordedTemperature from "./seaTemperatureScenario.png?inline";
@@ -34,20 +33,7 @@ const RECORDED: Readonly<Record<SeaKind, string>> = {
 export function buildSeaScenarioViews(
   kinds: readonly SeaKind[],
 ): readonly PreparedEquirectRasterView[] {
-  return kinds.map((kind) => {
-    const { width, height, rgba } = readPngDataUrl(RECORDED[kind]);
-    const seaGrid = paintSea(kind, { width, height, rgba });
-    return {
-      sourceId: SEA_SOURCE_IDS[kind],
-      versionId: `${kind}-recorded`,
-      src: pngDataUrl(width, height, rgba),
-      validTimeMs: DAY_MS,
-      acquiredAtMs: DAY_MS,
-      freshness: "ready",
-      contentType: "image/png",
-      origin: "fixture",
-      devAllowFixturePaint: true,
-      seaGrid,
-    };
-  });
+  return kinds.map((kind) =>
+    recordedColorMap(kind, RECORDED[kind], DAY_MS, (source) => paintSea(kind, source)),
+  );
 }

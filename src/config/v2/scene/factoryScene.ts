@@ -112,6 +112,32 @@ import {
   type SceneLayerInstance,
 } from "./sceneTypes";
 
+export const DEFAULT_LAND_RISK_LAYER_OPACITY = 0.8;
+
+/**
+ * How dry the land is, from Copernicus. Each is fetched only while it is on. Below the shading of
+ * night, as it colors the ground itself.
+ */
+const DROUGHT: SceneLayerInstance = {
+  id: "drought",
+  family: "environment",
+  type: "environmentRaster",
+  enabled: false,
+  order: -0.5,
+  opacity: DEFAULT_LAND_RISK_LAYER_OPACITY,
+  source: { kind: "dynamicEquirectRaster", sourceId: "copernicus-drought-v1" },
+};
+
+const FIRE_DANGER: SceneLayerInstance = {
+  id: "fireDanger",
+  family: "environment",
+  type: "environmentRaster",
+  enabled: false,
+  order: -0.4,
+  opacity: DEFAULT_LAND_RISK_LAYER_OPACITY,
+  source: { kind: "dynamicEquirectRaster", sourceId: "copernicus-fire-danger-v1" },
+};
+
 export const DEFAULT_SEA_LAYER_OPACITY = 0.9;
 
 /**
@@ -667,6 +693,8 @@ const SOLAR_ANALEMMA_ROW: SceneLayerInstance = {
 };
 
 const DEFAULT_STACK: readonly SceneLayerInstance[] = [
+  DROUGHT,
+  FIRE_DANGER,
   SEA_TEMPERATURE,
   SEA_TEMPERATURE_ANOMALY,
   SEA_ICE,
@@ -711,6 +739,8 @@ const DEFAULT_STACK: readonly SceneLayerInstance[] = [
 
 /** Rows whose opacity is a setting, with a default of its own. */
 const OWN_OPACITY: ReadonlySet<string> = new Set<SceneLayerInstance["id"]>([
+  "drought",
+  "fireDanger",
   "seaTemperature",
   "seaTemperatureAnomaly",
   "seaIce",

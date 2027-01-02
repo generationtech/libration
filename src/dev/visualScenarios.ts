@@ -27,6 +27,7 @@ import {
   PRECIPITATION_SCENARIO_UTC,
   buildPrecipitationScenarioView,
 } from "./precipitationScenario";
+import { LAND_RISK_SCENARIO_UTC, buildLandRiskScenarioView } from "./landRiskScenario";
 import { SEA_SCENARIO_UTC, buildSeaScenarioViews } from "./seaScenario";
 import {
   applyEarthquakePresentationToScene,
@@ -133,6 +134,8 @@ export const VISUAL_SCENARIO_IDS = [
   "precipitation",
   "sea-temperature",
   "sea-warmer-colder",
+  "fire-danger",
+  "drought",
   "aurora",
   "volcanoes",
   "tropical-storms",
@@ -194,6 +197,8 @@ export const VISUAL_SCENARIO_UTC = {
   precipitation: PRECIPITATION_SCENARIO_UTC,
   "sea-temperature": SEA_SCENARIO_UTC,
   "sea-warmer-colder": SEA_SCENARIO_UTC,
+  "fire-danger": LAND_RISK_SCENARIO_UTC,
+  drought: LAND_RISK_SCENARIO_UTC,
   aurora: AURORA_SCENARIO_UTC,
   volcanoes: VOLCANOES_SCENARIO_UTC,
   "tropical-storms": TROPICAL_STORMS_SCENARIO_UTC,
@@ -376,6 +381,10 @@ function recordedEquirects(id: string): readonly PreparedEquirectRasterView[] {
       return buildSeaScenarioViews(["seaTemperature", "seaIce"]);
     case "sea-warmer-colder":
       return buildSeaScenarioViews(["seaTemperatureAnomaly", "seaIce"]);
+    case "fire-danger":
+      return [buildLandRiskScenarioView("fireDanger")];
+    case "drought":
+      return [buildLandRiskScenarioView("drought")];
     default:
       return [];
   }
@@ -388,6 +397,8 @@ function isolateFromLiveNetworkData(draft: LibrationConfigV2): void {
     seaTemperature: false,
     seaTemperatureAnomaly: false,
     seaIce: false,
+    fireDanger: false,
+    drought: false,
     aurora: false,
     volcanoes: false,
     tropicalStorms: false,
@@ -808,6 +819,34 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
           solarShading: true,
           grid: false,
           precipitation: true,
+          cityPins: false,
+        });
+      }),
+  },
+  "fire-danger": {
+    id: "fire-danger",
+    startIsoUtc: VISUAL_SCENARIO_UTC["fire-danger"],
+    purpose: "Fire danger on 25 July 2024: strong in the western USA, southern Africa, and Central Asia, clear where it was low.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC["fire-danger"], (draft) => {
+        draft.scene = applyLayerEnablementToScene(draft.scene, {
+          solarShading: true,
+          grid: false,
+          fireDanger: true,
+          cityPins: false,
+        });
+      }),
+  },
+  drought: {
+    id: "drought",
+    startIsoUtc: VISUAL_SCENARIO_UTC["drought"],
+    purpose: "Where drought was likely to harm crops in the ten days from 21 July 2024.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC["drought"], (draft) => {
+        draft.scene = applyLayerEnablementToScene(draft.scene, {
+          solarShading: true,
+          grid: false,
+          drought: true,
           cityPins: false,
         });
       }),

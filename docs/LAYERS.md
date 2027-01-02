@@ -161,13 +161,13 @@ Could still do: the date line as it was before 1995 and 2011 (S); coming clock c
 |-------|----------|----------------|
 | Earthquakes | The last hour to the last month from USGS, by smallest magnitude; fading by age; color by depth; names, also on hover; on click the depth, shaking, how many felt it, expected damage, tsunami notices, and the USGS page; the past, for any time shown | Color by size (S). The newest few in a list (M). A ring that spreads from a new one (S) |
 | Volcanoes | Those that NASA lists as erupting, now and back to 1980 | The resting ones (above). More on the card (M) |
+| Fire danger | How easily a fire would spread, in six classes, for each day since 2024 and eight days ahead; opacity, color key, and the class on click | Days between 2018 and 2024, which the source does not have |
+| Drought | Where drought is likely to harm crops, in three classes, for every ten days since 2010; opacity, color key, and the class on click | Nothing finer: the source is a degree wide |
 | Wildfires | Fires of the last 24 hours, sized by strength, now and back to July 2002 | Color by age (S). Telling gas flares and volcanoes from fires (M, in the queue). Smoke (below) |
 
 | To add | What it would show | Source and finding | State |
 |--------|--------------------|--------------------|-------|
-| Fire danger | Where it is hot, dry, and windy enough for fires to spread, today and some days ahead | [GWIS](https://gwis.jrc.ec.europa.eu/) `ecmwf.fwi`, CC BY 4.0, open. A full world picture came back at once. It needs our colors | Ready, S |
 | Floods | Large floods now | GDACS, which the storms use: 13 floods listed. NASA GIBS `VIIRS_Combined_Flood_3-Day` shows the water itself, but is mostly missing data at world scale: only for a near view | Ready, S |
-| Drought | Long droughts now | GDACS: 7 listed. A full world index is not checked; the US Drought Monitor is open but only for the United States | Ready, S |
 | Tsunami messages | Warnings and the waves' travel | NOAA `tsunami.gov`, relay. Only with a plain note that it is no warning service | Ask, M |
 | Icebergs | The large named ones | NASA EONET, used already: 2 now | Ready, S |
 
@@ -302,7 +302,7 @@ For those who listen or transmit by shortwave. A set of its own, off by default.
 
 Most gain for the least work first. Each line is about one work item.
 
-1. **Fire danger, floods, droughts, resting volcanoes:** each small, from sources we have or that are clear.
+1. **Floods, resting volcanoes:** each small, from sources we have or that are clear.
 2. **The weather field:** the GRIB reader and the new kind of layer, first with temperature and pressure; then wind, jet stream, waves, and currents. The largest build, and the one that opens the most.
 3. **Clouds in true colors, and lightning.**
 4. **Alerts and setups that take turns,** for the wall screen.

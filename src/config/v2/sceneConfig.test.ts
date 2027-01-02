@@ -11,8 +11,8 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
-import { SEA_KINDS } from "../../core/seaInColor";
-import { SEA_SOURCE_IDS } from "../../lifecycle/dynamicEquirectSourceCatalog";
+import { COLOR_MAP_KINDS } from "../../core/colorMaps";
+import { COLOR_MAP_SOURCE_IDS } from "../../lifecycle/dynamicEquirectSourceCatalog";
 import { describe, expect, it } from "vitest";
 import { createLayerRegistryFromConfig } from "../../app/bootstrap";
 import { DEFAULT_APP_CONFIG, type AppConfig } from "../appConfig";
@@ -141,14 +141,14 @@ describe("SceneConfig (Phase 1)", () => {
     expect(v2.scene?.overlayReadability.perLayer).toBeUndefined();
   });
 
-  it("draws the sea in color below the shading of night, off until asked for", () => {
+  it("draws maps of the sea and of dry land below the shading of night, off until asked for", () => {
     const { layers } = defaultLibrationConfigV2().scene!;
     const night = layers.find(({ id }) => id === "solarShading")!;
-    for (const kind of SEA_KINDS) {
+    for (const kind of COLOR_MAP_KINDS) {
       const row = layers.find(({ id }) => id === kind)!;
       expect(row.enabled).toBe(false);
       expect(row.order).toBeLessThan(night.order);
-      expect(row.source).toMatchObject({ sourceId: SEA_SOURCE_IDS[kind] });
+      expect(row.source).toMatchObject({ sourceId: COLOR_MAP_SOURCE_IDS[kind] });
     }
   });
 
@@ -166,7 +166,7 @@ describe("SceneConfig (Phase 1)", () => {
     } as LibrationConfigV2);
     expect(v2.scene?.orderingMode).toBe("user");
     expect(v2.scene?.baseMap.opacity).toBe(1);
-    expect(v2.scene?.layers).toHaveLength(40);
+    expect(v2.scene?.layers).toHaveLength(42);
     expect(v2.scene?.layers.some((l) => l.id === "lunarEclipse")).toBe(true);
     expect(v2.scene?.layers.some((l) => l.id === "planetaryObjects")).toBe(true);
     expect(v2.scene?.layers.some((l) => l.id === "milkyWay")).toBe(true);

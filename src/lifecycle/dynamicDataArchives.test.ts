@@ -11,7 +11,7 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
-import type { SeaKind } from "../core/seaInColor";
+import type { ColorMapKind } from "../core/colorMaps";
 import { gibsSeaSteps } from "./gibsSeaColorMaps";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -20,7 +20,7 @@ import { SATELLITES_SCENARIO_UTC } from "../dev/satellitesScenario";
 import recordedSatellites from "../dev/satellitesScenario.json";
 import { encodeRgbaPng } from "./cloudsPng";
 import { vectorTile } from "./mapboxVectorTile.testkit";
-import { GLOBAL_CLOUDS_IR_SOURCE_ID, PRECIPITATION_SOURCE_ID, SEA_SOURCE_IDS } from "./dynamicEquirectSourceCatalog";
+import { GLOBAL_CLOUDS_IR_SOURCE_ID, PRECIPITATION_SOURCE_ID, COLOR_MAP_SOURCE_IDS } from "./dynamicEquirectSourceCatalog";
 import {
   armDynamicLifecycleConsumers,
   createDynamicDataLifecycleHost,
@@ -208,7 +208,7 @@ describe("live data and the archive", () => {
     const png = encodeRgbaPng(1, 1, Uint8Array.of(color! >> 16, (color! >> 8) & 255, color! & 255, 255));
     const newestDay = new Date(NOW - 24 * HOUR).toISOString().slice(0, 10);
     const host = createDynamicDataLifecycleHost({
-      seaFetchFn: (url) => {
+      colorMapFetchFn: (url) => {
         urls.push(url);
         return Promise.resolve(
           url.endsWith(".xml")
@@ -217,20 +217,20 @@ describe("live data and the archive", () => {
         );
       },
     });
-    const arm = (seaKinds: readonly SeaKind[]) =>
+    const arm = (colorMapKinds: readonly ColorMapKind[]) =>
       armDynamicLifecycleConsumers(host, {
         cloudsIrOverlay: false,
         cloudParticipationOn: false,
         earthquakes: false,
         orbitalTracks: false,
-        seaKinds,
+        colorMapKinds,
         productTimeLiveEnough: true,
         followedTime: () => ({ utcMs: NOW, speed: 1 }),
       });
     const iceNow = () =>
       host
         .attachForProductInstant(NOW, { wallClockUtcMs: Date.now() })
-        .getPreparedEquirectRaster(SEA_SOURCE_IDS.seaIce);
+        .getPreparedEquirectRaster(COLOR_MAP_SOURCE_IDS.seaIce);
     arm([]);
     await vi.advanceTimersByTimeAsync(2_000);
     expect(urls).toEqual([]);
@@ -241,7 +241,7 @@ describe("live data and the archive", () => {
     expect(iceNow()).toMatchObject({
       src: "blob:sea",
       validTimeMs: Date.parse(newestDay),
-      seaGrid: { kind: "seaIce" },
+      colorMapGrid: { kind: "seaIce" },
     });
     arm([]);
     expect(iceNow()).toBeNull();

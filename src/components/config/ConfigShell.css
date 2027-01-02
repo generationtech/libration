@@ -630,6 +630,29 @@ input[type="range"].config-input:disabled {
   transform: translateX(-50%);
 }
 
+.config-class-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin: 0.5rem 0 0.75rem;
+  padding: 0;
+  font-size: 0.75rem;
+  list-style: none;
+}
+
+.config-class-key > li {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.config-class-key__swatch {
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 1px solid #ffffff59;
+  border-radius: 2px;
+}
+
 .config-slider > button {
   justify-self: start;
 }

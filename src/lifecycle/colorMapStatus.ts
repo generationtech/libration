@@ -11,36 +11,39 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
-/** What the Config panel says about the sea in color. */
+/** What the Config panel says about the maps of the sea and of dry land. */
 
-import type { SeaKind } from "../core/seaInColor";
+import { colorMapStartMs, type ColorMapKind } from "../core/colorMaps";
 import type { PreparedEquirectRasterView } from "./dynamicEquirectMaterializer";
 import type { ArchiveStatus } from "./productTimeArchive";
 
-export type SeaStatus = Readonly<{
+export type ColorMapStatus = Readonly<{
   hint: ArchiveStatus | "recorded";
-  /** The day shown; null when nothing is. */
+  /** The day shown, or the first of the ten that a map of drought is of; null when nothing is. */
   dayMs: number | null;
-  /** Whole days from that one to the one of the time shown. Negative at high speed. */
+  /** Whole days from that one to the one the map of the time shown would have. Negative at high speed. */
   daysBehind: number;
 }>;
 
 /** Null where the layer is off. */
-export type SeaStatuses = Readonly<Record<SeaKind, SeaStatus | null>>;
+export type ColorMapStatuses = Readonly<Record<ColorMapKind, ColorMapStatus | null>>;
 
-export const NO_SEA_STATUSES: SeaStatuses = {
+export const NO_COLOR_MAP_STATUSES: ColorMapStatuses = {
   seaTemperature: null,
   seaTemperatureAnomaly: null,
   seaIce: null,
+  fireDanger: null,
+  drought: null,
 };
 
 const DAY_MS = 24 * 3_600_000;
 
-export function resolveSeaStatus(
+export function resolveColorMapStatus(
+  kind: ColorMapKind,
   view: PreparedEquirectRasterView | null,
   archive: ArchiveStatus | null,
   productUtcMs: number,
-): SeaStatus {
+): ColorMapStatus {
   if (view === null) {
     const hint = archive === null || archive === "shown" ? "loading" : archive;
     return { hint, dayMs: null, daysBehind: 0 };
@@ -48,18 +51,41 @@ export function resolveSeaStatus(
   return {
     hint: view.origin === "fixture" ? "recorded" : "shown",
     dayMs: view.validTimeMs,
-    daysBehind: Math.floor(productUtcMs / DAY_MS) - Math.floor(view.validTimeMs / DAY_MS),
+    daysBehind: Math.round((colorMapStartMs(kind, productUtcMs) - view.validTimeMs) / DAY_MS),
   };
 }
 
-const WORDS: Readonly<Record<SeaKind, Readonly<{ title: string; name: string; since: string }>>> = {
-  seaTemperature: { title: "Sea temperature", name: "sea temperature", since: "September 1981" },
+type Words = Readonly<{
+  title: string;
+  name: string;
+  since: string;
+  source: string;
+  /** Said of a time that is too far ahead, where the next days are known. */
+  future?: string;
+}>;
+
+const WORDS: Readonly<Record<ColorMapKind, Words>> = {
+  seaTemperature: { title: "Sea temperature", name: "sea temperature", since: "September 1981", source: "NASA" },
   seaTemperatureAnomaly: {
     title: "Warmer or colder sea",
     name: "map of warmer and colder sea",
     since: "September 2002",
+    source: "NASA",
   },
-  seaIce: { title: "Sea ice", name: "sea ice", since: "September 2002" },
+  seaIce: { title: "Sea ice", name: "sea ice", since: "September 2002", source: "NASA" },
+  fireDanger: {
+    title: "Fire danger",
+    name: "fire danger",
+    since: "January 2024",
+    source: "Copernicus",
+    future: "Fire danger is forecast for the next eight days, and no further.",
+  },
+  drought: {
+    title: "Drought",
+    name: "risk of drought",
+    since: "January 2010",
+    source: "Copernicus",
+  },
 };
 
 const dayFormat = new Intl.DateTimeFormat("en-US", {
@@ -69,13 +95,13 @@ const dayFormat = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 });
 
-export function seaStatusCopy(kind: SeaKind, status: SeaStatus): string {
+export function colorMapStatusCopy(kind: ColorMapKind, status: ColorMapStatus): string {
   const { hint, dayMs, daysBehind } = status;
-  const { title, name, since } = WORDS[kind];
+  const { title, name, since, source, future } = WORDS[kind];
   const Name = `${name[0]!.toUpperCase()}${name.slice(1)}`;
   switch (hint) {
     case "shown": {
-      const of = `${Name} of ${dayFormat.format(dayMs ?? 0)}`;
+      const of = `${Name} ${kind === "drought" ? "in the ten days from" : "of"} ${dayFormat.format(dayMs ?? 0)}`;
       if (daysBehind === 0) return `${of}.`;
       const days = Math.abs(daysBehind);
       return `${of}, ${days} ${days === 1 ? "day" : "days"} ${daysBehind > 0 ? "before" : "after"} the time shown.`;
@@ -85,13 +111,13 @@ export function seaStatusCopy(kind: SeaKind, status: SeaStatus): string {
     case "loading":
       return `Loading the ${name}…`;
     case "error":
-      return `NASA’s ${name} could not be read. Trying again shortly.`;
+      return `The ${name} could not be read from ${source}. Trying again shortly.`;
     case "missing":
-      return `NASA has no ${name} for this time.`;
+      return `${source} has no ${name} for this time.`;
     case "before":
       return `${Name} is known from ${since} on.`;
     case "future":
-      return `${Name} cannot be shown for a time that has not happened yet.`;
+      return future ?? `${Name} cannot be shown for a time that has not happened yet.`;
     case "fast":
       return `${Name} is not shown at this speed.`;
   }

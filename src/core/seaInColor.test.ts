@@ -18,11 +18,11 @@ import {
   SEA_STEPS,
   describeSea,
   seaColor,
-  seaStepAt,
   seaValue,
   type SeaGrid,
   type SeaKind,
 } from "./seaInColor";
+import { stepAt } from "./stepGrid";
 
 const HERE = { lonDeg: -90, latDeg: 45 };
 /** One step west of Greenwich and north of the equator, and none elsewhere. */
@@ -68,10 +68,10 @@ describe("the colors of the sea", () => {
 describe("the sea at a place", () => {
   it("is found across the date line and at the poles, and is null on land", () => {
     const grid = gridOf("seaIce", 80);
-    expect(seaStepAt(grid, HERE)).toBe(80);
-    expect(seaStepAt(grid, { lonDeg: 270, latDeg: 90 })).toBe(80);
-    expect(seaStepAt(grid, { lonDeg: 90, latDeg: 45 })).toBeNull();
-    expect(seaStepAt(grid, { lonDeg: 180, latDeg: -90 })).toBeNull();
+    expect(stepAt(grid, HERE)).toBe(80);
+    expect(stepAt(grid, { lonDeg: 270, latDeg: 90 })).toBe(80);
+    expect(stepAt(grid, { lonDeg: 90, latDeg: 45 })).toBeNull();
+    expect(stepAt(grid, { lonDeg: 180, latDeg: -90 })).toBeNull();
   });
 
   it("is told by the layers that are drawn", () => {

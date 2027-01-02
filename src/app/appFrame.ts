@@ -30,7 +30,7 @@ import {
   solarEclipsePresentationFromScene,
   type SceneConfig,
 } from "../config/v2/sceneConfig";
-import type { SeaGrid } from "../core/seaInColor";
+import type { ColorMapGrid } from "../core/colorMaps";
 import { collectProductEventNotices } from "../core/collectProductEventNotices";
 import { displayTimeModeFromTopBandTimeMode } from "../core/displayTimeMode";
 import { resolveReferenceFrameCivilTimeZone } from "../core/displayTimeReference";
@@ -578,7 +578,7 @@ function reportClickedPlace(
       drawnFireAt(layers, clickedPlace),
       drawnEarthquakeAt(layers, clickedPlace, nowMs, scene.width),
       satellite && satelliteTextOf(satellite.drawn, satellite.among, nowMs),
-      drawnSeaGrids(layers),
+      drawnColorMapGrids(layers),
     ),
     at && { x: (scene.x + at.x) / canvasCssWidth, y: (scene.y + at.y) / canvasCssHeight },
   );
@@ -594,9 +594,9 @@ function satelliteTextOf(
   return describeSatellite(satellite, place, nowMs, ships);
 }
 
-function drawnSeaGrids(layers: readonly RenderableLayerState[]): SeaGrid[] {
+function drawnColorMapGrids(layers: readonly RenderableLayerState[]): ColorMapGrid[] {
   return layers.flatMap(({ data }) =>
-    isEquirectangularRasterPayload(data) && data.seaGrid ? [data.seaGrid] : [],
+    isEquirectangularRasterPayload(data) && data.colorMapGrid ? [data.colorMapGrid] : [],
   );
 }
 

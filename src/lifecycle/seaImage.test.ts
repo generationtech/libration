@@ -12,7 +12,8 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { SEA_KINDS, SEA_STEPS, seaColor, seaStepAt, seaValue } from "../core/seaInColor";
+import { SEA_KINDS, SEA_STEPS, seaColor, seaValue } from "../core/seaInColor";
+import { stepAt } from "../core/stepGrid";
 import { gibsSeaSteps } from "./gibsSeaColorMaps";
 import { paintSea } from "./seaImage";
 
@@ -55,9 +56,9 @@ describe("the painted sea", () => {
     }
     const grid = paintSea("seaTemperature", { width, height, rgba });
     expect([grid.width, grid.height]).toEqual([1440, 720]);
-    expect(seaStepAt(grid, { lonDeg: 10.2, latDeg: 39.8 })).toBe(7);
-    expect(seaStepAt(grid, { lonDeg: 19.8, latDeg: 30.2 })).toBe(7);
-    expect(seaStepAt(grid, { lonDeg: 9.7, latDeg: 35 })).toBeNull();
-    expect(seaStepAt(grid, { lonDeg: 15, latDeg: 40.3 })).toBeNull();
+    expect(stepAt(grid, { lonDeg: 10.2, latDeg: 39.8 })).toBe(7);
+    expect(stepAt(grid, { lonDeg: 19.8, latDeg: 30.2 })).toBe(7);
+    expect(stepAt(grid, { lonDeg: 9.7, latDeg: 35 })).toBeNull();
+    expect(stepAt(grid, { lonDeg: 15, latDeg: 40.3 })).toBeNull();
   });
 });

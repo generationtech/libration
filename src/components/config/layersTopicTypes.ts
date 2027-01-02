@@ -28,6 +28,7 @@ export type LayersTopicId =
   | "earthquakes"
   | "weather"
   | "sea"
+  | "landRisk"
   | "advanced";
 
 export const LAYERS_TOPIC_IDS: readonly LayersTopicId[] = [
@@ -44,6 +45,7 @@ export const LAYERS_TOPIC_IDS: readonly LayersTopicId[] = [
   "earthquakes",
   "weather",
   "sea",
+  "landRisk",
   "advanced",
 ];
 
@@ -77,6 +79,8 @@ export function labelForLayersTopic(id: LayersTopicId): string {
       return "Weather";
     case "sea":
       return "Sea";
+    case "landRisk":
+      return "Fire danger and drought";
     case "advanced":
       return "Advanced";
     default: {
@@ -114,6 +118,8 @@ export function descriptionForLayersTopic(id: LayersTopicId): string {
       return "Clouds, rain and snow from satellites, the aurora forecast, and tropical storms.";
     case "sea":
       return "How warm the sea is, where it is warmer or colder than usual, and its ice.";
+    case "landRisk":
+      return "Where a fire would spread easily, and where drought harms crops.";
     case "advanced":
       return "How overlays stay readable over bright and dark ground.";
     default: {

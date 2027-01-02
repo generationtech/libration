@@ -50,8 +50,8 @@ import {
 import { satelliteStatusCopy, type SatelliteStatus } from "../../../lifecycle/satelliteStatus";
 import { wildfireStatusCopy, type WildfireStatus } from "../../../lifecycle/wildfireStatus";
 import { volcanoStatusCopy, type VolcanoStatus } from "../../../lifecycle/volcanoStatus";
-import { SEA_KINDS } from "../../../core/seaInColor";
-import { NO_SEA_STATUSES, seaStatusCopy, type SeaStatuses } from "../../../lifecycle/seaStatus";
+import { COLOR_MAP_KINDS } from "../../../core/colorMaps";
+import { NO_COLOR_MAP_STATUSES, colorMapStatusCopy, type ColorMapStatuses } from "../../../lifecycle/colorMapStatus";
 import { ConfigCheckboxRow } from "../ConfigFieldRows";
 import type { EditScene } from "../sceneEdit";
 
@@ -96,6 +96,8 @@ const LAYER_GROUPS: readonly { title: string; keys: readonly SceneContentId[] }[
       "earthquakes",
       "volcanoes",
       "wildfires",
+      "fireDanger",
+      "drought",
       "orbitalTracks",
       "satellites",
       "liveFlight",
@@ -113,6 +115,8 @@ const LAYER_LABELS: Record<SceneContentId, string> = {
   seaTemperature: "Sea temperature",
   seaTemperatureAnomaly: "Warmer or colder sea",
   seaIce: "Sea ice",
+  fireDanger: "Fire danger",
+  drought: "Drought",
   tropicalStorms: "Tropical storms",
   aurora: "Aurora",
   earthquakes: "Earthquakes",
@@ -192,6 +196,10 @@ const LAYER_TITLES: Partial<Record<SceneContentId, string>> = {
     "How warm the surface of the sea is, one map a day since 1981. Click the sea to read it there. Its colors are explained under Sea.",
   seaTemperatureAnomaly:
     "Where the sea is warmer or colder than usual for the day of the year, as in an El Niño, since 2002. Best without Sea temperature. Its colors are explained under Sea.",
+  fireDanger:
+    "How easily a fire would spread in the weather of the day, one map a day since 2024 and a forecast for the days to come. Its colors are explained under Fire danger and drought.",
+  drought:
+    "Where drought is likely to harm crops, one map for every ten days since 2010. Its colors are explained under Fire danger and drought.",
   seaIce:
     "How much of the sea is covered by ice, one map a day since 2002. Its colors are explained under Sea.",
   tropicalStorms:
@@ -224,7 +232,7 @@ export type LayerMastersTopicProps = {
   cloudsProvenance?: CloudsProvenance | null;
   auroraStatus?: AuroraStatus | null;
   precipitationStatus?: PrecipitationStatus | null;
-  seaStatuses?: SeaStatuses;
+  colorMapStatuses?: ColorMapStatuses;
   volcanoStatus?: VolcanoStatus | null;
   tropicalStormStatus?: TropicalStormStatus | null;
   wildfireStatus?: WildfireStatus | null;
@@ -244,7 +252,7 @@ export function LayerMastersTopic({
   cloudsProvenance,
   auroraStatus,
   precipitationStatus,
-  seaStatuses = NO_SEA_STATUSES,
+  colorMapStatuses = NO_COLOR_MAP_STATUSES,
   volcanoStatus,
   tropicalStormStatus,
   wildfireStatus,
@@ -256,7 +264,7 @@ export function LayerMastersTopic({
     productTimeLiveEnough === false &&
     pastLayers.length === 0 &&
     !precipitationStatus &&
-    SEA_KINDS.every((kind) => seaStatuses[kind] === null) &&
+    COLOR_MAP_KINDS.every((kind) => colorMapStatuses[kind] === null) &&
     !volcanoStatus &&
     !tropicalStormStatus &&
     !wildfireStatus &&
@@ -331,11 +339,11 @@ export function LayerMastersTopic({
           {precipitationStatusCopy(precipitationStatus)}
         </p>
       ) : null}
-      {SEA_KINDS.map((kind) => {
-        const status = seaStatuses[kind];
+      {COLOR_MAP_KINDS.map((kind) => {
+        const status = colorMapStatuses[kind];
         return status ? (
           <p key={kind} className="config-section__hint" data-testid={`${kind}-status-hint`}>
-            {seaStatusCopy(kind, status)}
+            {colorMapStatusCopy(kind, status)}
           </p>
         ) : null;
       })}

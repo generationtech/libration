@@ -45,7 +45,7 @@ import {
   GLOBAL_CLOUDS_IR_DEFAULT_REFRESH_INTERVAL_MS,
   GLOBAL_CLOUDS_IR_SOURCE_ID,
   PRECIPITATION_SOURCE_ID,
-  SEA_SOURCE_IDS,
+  COLOR_MAP_SOURCE_IDS,
 } from "./dynamicEquirectSourceCatalog";
 import {
   USGS_EARTHQUAKES_DEFAULT_REFRESH_INTERVAL_MS,
@@ -90,8 +90,8 @@ import {
 import { cloudsArchiveSource } from "./cloudsArchive";
 import { issArchiveSource } from "./issArchive";
 import { precipitationArchiveSource } from "./precipitationArchive";
-import { SEA_KINDS } from "../core/seaInColor";
-import { seaArchiveSource } from "./seaArchive";
+import { COLOR_MAP_KINDS } from "../core/colorMaps";
+import { colorMapArchiveSource } from "./colorMapArchive";
 import { STORM_RUNS_SOURCE_ID, stormRunArchiveSource } from "./stormRunArchive";
 import { TROPICAL_STORMS_SOURCE_ID, tropicalStormArchiveSource } from "./tropicalStormArchive";
 import { SATELLITE_SOURCE_IDS, satelliteArchiveSource } from "./satelliteArchive";
@@ -112,7 +112,7 @@ const AURORA_SNAPSHOT_RETENTION = 8;
 /** Sources with no live feed: their archive serves the present too. */
 const ALWAYS_FROM_ARCHIVE: ReadonlySet<DynamicSourceId> = new Set([
   PRECIPITATION_SOURCE_ID,
-  ...Object.values(SEA_SOURCE_IDS),
+  ...Object.values(COLOR_MAP_SOURCE_IDS),
   VOLCANOES_SOURCE_ID,
   TROPICAL_STORMS_SOURCE_ID,
   STORM_RUNS_SOURCE_ID,
@@ -194,11 +194,11 @@ export function createDynamicDataLifecycleHost(
     precipitationArchiveSource({ nowMs: deps.nowMs, fetchFn: deps.precipitationFetchFn }),
     deps,
   );
-  const seaArchives = new Map(
-    SEA_KINDS.map((kind) => [
-      SEA_SOURCE_IDS[kind],
+  const colorMapArchives = new Map(
+    COLOR_MAP_KINDS.map((kind) => [
+      COLOR_MAP_SOURCE_IDS[kind],
       createProductTimeArchive(
-        seaArchiveSource(kind, { nowMs: deps.nowMs, fetchFn: deps.seaFetchFn }),
+        colorMapArchiveSource(kind, { nowMs: deps.nowMs, fetchFn: deps.colorMapFetchFn }),
         deps,
       ),
     ]),
@@ -231,7 +231,7 @@ export function createDynamicDataLifecycleHost(
   );
   const archives = new Map<DynamicSourceId, ProductTimeArchive<unknown>>([
     ...satelliteArchives,
-    ...seaArchives,
+    ...colorMapArchives,
     [PRECIPITATION_SOURCE_ID, precipitationArchive],
     [VOLCANOES_SOURCE_ID, volcanoArchive],
     [TROPICAL_STORMS_SOURCE_ID, stormArchive],
@@ -393,7 +393,7 @@ export function createDynamicDataLifecycleHost(
       getArchiveStatus: archiveStatus,
       getPreparedEquirectRaster(sourceId) {
         const only =
-          sourceId === PRECIPITATION_SOURCE_ID ? precipitationArchive : seaArchives.get(sourceId);
+          sourceId === PRECIPITATION_SOURCE_ID ? precipitationArchive : colorMapArchives.get(sourceId);
         if (only !== undefined) {
           return archiveInUse(sourceId) === null
             ? null
@@ -786,7 +786,7 @@ export function armDynamicLifecycleConsumers(
       [
         ...(liveEnough ? [] : past),
         ...(flags.precipitation ? [PRECIPITATION_SOURCE_ID] : []),
-        ...(flags.seaKinds ?? []).map((kind) => SEA_SOURCE_IDS[kind]),
+        ...(flags.colorMapKinds ?? []).map((kind) => COLOR_MAP_SOURCE_IDS[kind]),
         ...(flags.volcanoes ? [VOLCANOES_SOURCE_ID] : []),
         ...(flags.tropicalStorms ? [TROPICAL_STORMS_SOURCE_ID, STORM_RUNS_SOURCE_ID] : []),
         ...(flags.wildfires ? [WILDFIRES_SOURCE_ID] : []),

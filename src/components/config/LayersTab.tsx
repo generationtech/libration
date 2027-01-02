@@ -38,9 +38,10 @@ import { TropicalStormsSection } from "./TropicalStormsSection";
 import { SatellitesSection } from "./SatellitesSection";
 import { WildfiresSection } from "./WildfiresSection";
 import { VolcanoesSection } from "./VolcanoesSection";
+import { LandRiskSection } from "./LandRiskSection";
 import { SeaSection } from "./SeaSection";
 import { WeatherSection } from "./WeatherSection";
-import type { SeaStatuses } from "../../lifecycle/seaStatus";
+import type { ColorMapStatuses } from "../../lifecycle/colorMapStatus";
 import { AdvancedTopic } from "./layersTopics/AdvancedTopic";
 import { AstronomyPathsTopic } from "./layersTopics/AstronomyPathsTopic";
 import { EarthTopic } from "./layersTopics/EarthTopic";
@@ -84,7 +85,7 @@ export type LayersTabProps = {
   cloudsProvenance?: CloudsProvenance | null;
   auroraStatus?: AuroraStatus | null;
   precipitationStatus?: PrecipitationStatus | null;
-  seaStatuses?: SeaStatuses;
+  colorMapStatuses?: ColorMapStatuses;
   volcanoStatus?: VolcanoStatus | null;
   tropicalStormStatus?: TropicalStormStatus | null;
   wildfireStatus?: WildfireStatus | null;
@@ -108,6 +109,7 @@ const TOPIC_TEST_IDS: Record<LayersTopicId, string> = {
   earthquakes: "layers-topic-earthquakes",
   weather: "layers-topic-weather",
   sea: "layers-topic-sea",
+  landRisk: "layers-topic-land-risk",
   moonAndLibration: "layers-topic-moon-and-libration",
 };
 
@@ -136,7 +138,7 @@ function LayersTopicBody(props: LayersTabProps & { topic: LayersTopicId }): Reac
           cloudsProvenance={props.cloudsProvenance}
           auroraStatus={props.auroraStatus}
           precipitationStatus={props.precipitationStatus}
-          seaStatuses={props.seaStatuses}
+          colorMapStatuses={props.colorMapStatuses}
           volcanoStatus={props.volcanoStatus}
           wildfireStatus={props.wildfireStatus}
           satelliteStatus={props.satelliteStatus}
@@ -203,7 +205,15 @@ function LayersTopicBody(props: LayersTabProps & { topic: LayersTopicId }): Reac
         <SeaSection
           config={config}
           updateConfig={updateConfig}
-          seaStatuses={props.seaStatuses}
+          colorMapStatuses={props.colorMapStatuses}
+        />
+      );
+    case "landRisk":
+      return (
+        <LandRiskSection
+          config={config}
+          updateConfig={updateConfig}
+          colorMapStatuses={props.colorMapStatuses}
         />
       );
     case "weather":

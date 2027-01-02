@@ -17,7 +17,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { defaultLibrationConfigV2, type LibrationConfigV2 } from "../../config/v2/librationConfig";
 import { applyLayerEnablementToScene, layerOpacityFromScene } from "../../config/v2/sceneConfig";
-import { NO_SEA_STATUSES } from "../../lifecycle/seaStatus";
+import { NO_COLOR_MAP_STATUSES } from "../../lifecycle/colorMapStatus";
 import { SeaSection } from "./SeaSection";
 
 afterEach(cleanup);
@@ -45,11 +45,11 @@ describe("the Sea topic", () => {
   });
 
   it("says which day is shown, or how to turn the layer on", () => {
-    const seaStatuses = {
-      ...NO_SEA_STATUSES,
+    const colorMapStatuses = {
+      ...NO_COLOR_MAP_STATUSES,
       seaTemperature: { hint: "shown" as const, dayMs: Date.UTC(2026, 11, 31), daysBehind: 0 },
     };
-    render(<SeaSection config={defaultLibrationConfigV2()} seaStatuses={seaStatuses} />);
+    render(<SeaSection config={defaultLibrationConfigV2()} colorMapStatuses={colorMapStatuses} />);
     expect(screen.getByTestId("seaTemperature-topic-status").textContent).toBe(
       "Sea temperature of December 31, 2026.",
     );
@@ -63,13 +63,13 @@ describe("the Sea topic", () => {
       scene: applyLayerEnablementToScene(config.scene, { seaTemperature: true, seaTemperatureAnomaly }),
     });
     const shown = { hint: "shown" as const, dayMs: Date.UTC(2026, 11, 31), daysBehind: 0 };
-    const both = { ...NO_SEA_STATUSES, seaTemperature: shown, seaTemperatureAnomaly: shown };
+    const both = { ...NO_COLOR_MAP_STATUSES, seaTemperature: shown, seaTemperatureAnomaly: shown };
     const tooEarly = { ...both, seaTemperatureAnomaly: { ...shown, hint: "before" as const, dayMs: null } };
-    const { rerender } = render(<SeaSection config={withLayers(false)} seaStatuses={both} />);
+    const { rerender } = render(<SeaSection config={withLayers(false)} colorMapStatuses={both} />);
     expect(screen.queryByTestId("sea-mixed-hint")).toBeNull();
-    rerender(<SeaSection config={withLayers(true)} seaStatuses={tooEarly} />);
+    rerender(<SeaSection config={withLayers(true)} colorMapStatuses={tooEarly} />);
     expect(screen.queryByTestId("sea-mixed-hint")).toBeNull();
-    rerender(<SeaSection config={withLayers(true)} seaStatuses={both} />);
+    rerender(<SeaSection config={withLayers(true)} colorMapStatuses={both} />);
     expect(screen.getByTestId("sea-mixed-hint")).toBeTruthy();
   });
 });

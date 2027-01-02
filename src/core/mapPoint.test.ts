@@ -13,6 +13,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { VolcanicEruption } from "./volcanicEruptions";
+import type { ColorMapGrid } from "./colorMaps";
 import type { SeaGrid } from "./seaInColor";
 import type { Fire } from "./wildfires";
 import { aircraftRow, snapshotOf } from "./liveAircraft.testSupport";
@@ -221,6 +222,23 @@ describe("the sea at the clicked place", () => {
       describeMapPoint(click, 0, false, null, [], [], null, null, null, null, null, grids).sea;
     expect(textWith([ice])).toEqual({ name: "Sea", details: ["Ice covers 80% of the sea here"] });
     expect(textWith([])).toBeNull();
+  });
+});
+
+describe("dry land at the clicked place", () => {
+  it("is told beside the sea, by the layers that are drawn", () => {
+    const at = (kind: "fireDanger" | "drought" | "seaIce", step: number) =>
+      ({ kind, width: 1, height: 1, steps: Uint8Array.of(step + 1) }) as ColorMapGrid;
+    const click = { lonDeg: 20, latDeg: -15, decimals: 1, withinDeg: 0.5 };
+    const textWith = (...grids: ColorMapGrid[]) =>
+      describeMapPoint(click, 0, false, null, [], [], null, null, null, null, null, grids);
+    const text = textWith(at("drought", 2), at("fireDanger", 4), at("seaIce", 50));
+    expect(text.landRisks).toEqual([
+      "High risk that drought harms crops",
+      "Extreme fire danger",
+    ]);
+    expect(text.sea?.details).toHaveLength(1);
+    expect(textWith().landRisks).toEqual([]);
   });
 });
 

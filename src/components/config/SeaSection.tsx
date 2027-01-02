@@ -11,12 +11,12 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
-import { Fragment, type ReactElement } from "react";
+import type { ReactElement } from "react";
 import type { LibrationConfigV2 } from "../../config/v2/librationConfig";
 import { isSceneLayerEnabled } from "../../config/v2/sceneConfig";
 import type { SeaKind } from "../../core/seaInColor";
-import { NO_SEA_STATUSES, seaStatusCopy, type SeaStatuses } from "../../lifecycle/seaStatus";
-import { LayerOpacityRow } from "./LayerOpacityRow";
+import { NO_COLOR_MAP_STATUSES, type ColorMapStatuses } from "../../lifecycle/colorMapStatus";
+import { ColorMapPart } from "./ColorMapPart";
 import { SeaKey } from "./SeaKey";
 import type { UpdateConfig } from "./sceneEdit";
 
@@ -43,39 +43,27 @@ const PARTS: readonly Readonly<{ kind: SeaKind; title: string; about: string }>[
 export function SeaSection({
   config,
   updateConfig,
-  seaStatuses = NO_SEA_STATUSES,
+  colorMapStatuses = NO_COLOR_MAP_STATUSES,
 }: {
   config: LibrationConfigV2;
   updateConfig?: UpdateConfig;
-  seaStatuses?: SeaStatuses;
+  colorMapStatuses?: ColorMapStatuses;
 }): ReactElement {
   const isShown = (kind: SeaKind) =>
-    isSceneLayerEnabled(config.scene, kind) && seaStatuses[kind]?.dayMs != null;
+    isSceneLayerEnabled(config.scene, kind) && colorMapStatuses[kind]?.dayMs != null;
   const areMixed = isShown("seaTemperature") && isShown("seaTemperatureAnomaly");
   return (
     <>
-      {PARTS.map(({ kind, title, about }) => {
-        const status = seaStatuses[kind];
-        return (
-          <Fragment key={kind}>
-            <h3 className="config-section__title config-section__title--sub">{title}</h3>
-            <LayerOpacityRow
-              layerId={kind}
-              label={`${title} opacity`}
-              title={`How solid the colors of ${title.toLowerCase()} look.`}
-              config={config}
-              updateConfig={updateConfig}
-            />
-            <SeaKey kind={kind} />
-            <p className="config-section__hint">{about}</p>
-            <p className="config-section__hint" data-testid={`${kind}-topic-status`}>
-              {status
-                ? seaStatusCopy(kind, status)
-                : `Turn on ${title} under Show or hide to load the newest map.`}
-            </p>
-          </Fragment>
-        );
-      })}
+      {PARTS.map((part) => (
+        <ColorMapPart
+          key={part.kind}
+          {...part}
+          colorKey={<SeaKey kind={part.kind} />}
+          config={config}
+          updateConfig={updateConfig}
+          status={colorMapStatuses[part.kind]}
+        />
+      ))}
       {areMixed ? (
         <p className="config-section__hint" data-testid="sea-mixed-hint">
           Sea temperature and Warmer or colder sea are both on, so their colors mix. Turn one off to

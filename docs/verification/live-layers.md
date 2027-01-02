@@ -1,10 +1,10 @@
-# Clouds, rain and snow, the sea, aurora, volcanoes, tropical storms, wildfires, earthquakes, ISS, and satellites
+# Clouds, rain and snow, the sea, fire danger, drought, aurora, volcanoes, tropical storms, wildfires, earthquakes, ISS, and satellites
 
 Feature checklist for [visual verification](../VISUAL_VERIFICATION.md). Scenario ids are defined in [`scenarios.md`](scenarios.md); `http://localhost:1420/?scenario=<id>` below is `./dev shot <id>` in the harness.
 
 ## Ordinary-mode live dynamic layers
 
-DEV `?scenario=` fixtures force Clouds, Rain and snow, the three layers of the sea, Aurora, Volcanoes, Tropical storms, Wildfires, Earthquakes, ISS orbital track, Satellites, and cloud participation **off**, except the named presentation scenarios that turn their own overlay on (`clouds`, `precipitation`, `sea-temperature`, `sea-warmer-colder`, `aurora`, `volcanoes`, `tropical-storms`, `wildfires`, `earthquake-presentation`, `iss-presentation`, `satellites`). That isolation is intentional and applies only when a scenario is applied.
+DEV `?scenario=` fixtures force Clouds, Rain and snow, the three layers of the sea, Fire danger, Drought, Aurora, Volcanoes, Tropical storms, Wildfires, Earthquakes, ISS orbital track, Satellites, and cloud participation **off**, except the named presentation scenarios that turn their own overlay on (`clouds`, `precipitation`, `sea-temperature`, `sea-warmer-colder`, `fire-danger`, `drought`, `aurora`, `volcanoes`, `tropical-storms`, `wildfires`, `earthquake-presentation`, `iss-presentation`, `satellites`). That isolation is intentional and applies only when a scenario is applied.
 
 To verify those overlays live, use **ordinary non-scenario** current-time mode with the network enabled (`./dev shot --online`, no scenario, enabling the overlay through `--do` steps or a `visual-run --online` script). Enable one Show or hide checkbox at a time, wait for acquisition, then confirm a visible map change without toggling unrelated controls. Classify each source as live-provider success, stale live, or unavailable. Production must never look live when the data is a fixture. Clouds status must use an observation-age range (for example `Clouds · observations 5–17 min old`), not “live · now”. Disable must remove the presentation; re-enable must show it again.
 
@@ -64,6 +64,17 @@ Scenarios `sea-temperature` and `sea-warmer-colder` have recorded maps. Live, in
 5. 1998-01-15 shows the temperature only; 1975 and 2031 show none and say why.
 6. At 1 day/s Sea ice changes every 4 days without a blank between the maps.
 7. Turn all off: no more requests to `gibs.earthdata.nasa.gov` for `GHRSST`.
+
+## Fire danger and drought
+
+Scenarios `fire-danger` and `drought` have recorded maps. Live, in ordinary current time with the network on:
+
+1. Config → Layers → Show or hide → Fire danger. Colors come within a few seconds and sharpen once. Layers → Fire danger and drought names the day, and has the opacity and the key.
+2. Demo time five days ahead: the map changes to the forecast of that day. Two weeks ahead shows none and says why.
+3. Drought: the day named is four to six weeks before the time shown. Ahead of now there is none.
+4. With both on, a line says that one covers the other. Click the land: the card has a line for each.
+5. 2022-08-11 shows Drought only: fire danger starts in 2024 and asks for nothing.
+6. Turn both off: no more requests to `emergency.copernicus.eu`.
 
 ## Aurora
 
