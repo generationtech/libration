@@ -78,7 +78,7 @@ const LIVE_LAYER_KEYS = new Set<SceneContentId>([
 const LAYER_GROUPS: readonly { title: string; keys: readonly SceneContentId[] }[] = [
   {
     title: "Map",
-    keys: ["baseMap", "solarShading", "grid", "staticEquirectOverlay"],
+    keys: ["baseMap", "solarShading", "grid", "locatorGrid", "staticEquirectOverlay"],
   },
   {
     title: "Sun and Moon",
@@ -91,6 +91,10 @@ const LAYER_GROUPS: readonly { title: string; keys: readonly SceneContentId[] }[
       "lunarHorizon",
       "solarEclipse",
       "lunarEclipse",
+      "twilightLines",
+      "seasonLines",
+      "dayLength",
+      "tidalPull",
     ],
   },
   { title: "Planets and stars", keys: ["planetaryObjects", "milkyWay"] },
@@ -165,6 +169,11 @@ const LAYER_LABELS: Record<SceneContentId, string> = {
   lunarLocus: "Lunar locus",
   countryBorders: "Country borders",
   climateBands: "Climate bands",
+  dayLength: "Length of day",
+  tidalPull: "Pull of the tide",
+  locatorGrid: "Locator grid",
+  twilightLines: "Twilight lines",
+  seasonLines: "Solstice and equinox lines",
   tectonicPlates: "Tectonic plates",
   oceanCurrents: "Ocean currents",
   cityLabels: "City labels",
@@ -190,6 +199,15 @@ const LAYER_TITLES: Partial<Record<SceneContentId, string>> = {
     "Borders on land as they are today. Dashed where they are disputed or were never fixed.",
   climateBands:
     "The tropical, temperate, and polar parts of the world, by how high the Sun can stand. For climates by weather, choose the Köppen base map.",
+  dayLength:
+    "How many hours the Sun is up on the day shown, from pole to pole, and where it does not set or does not rise.",
+  tidalPull:
+    "How high Sun and Moon would raise a still sea that covered the whole Earth. This is their pull, not the water at a coast.",
+  locatorGrid:
+    "The letters and numbers by which radio amateurs say where they are. Zoom in for the squares.",
+  twilightLines: "Where the Sun rises and sets right now, and where each twilight begins and ends.",
+  seasonLines:
+    "Where day and night meet today, and where they meet on the longest and shortest day and when both are equal.",
   tectonicPlates:
     "Where the plates of Earth part, meet, and slide past each other. Teeth point from the plate that goes under to the one that stays up.",
   oceanCurrents:

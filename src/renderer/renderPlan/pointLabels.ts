@@ -22,6 +22,25 @@ export type LabelBox = {
   readonly bottom: number;
 };
 
+export function hasRoom(box: LabelBox, taken: readonly LabelBox[], clearPx: number): boolean {
+  return taken.every(
+    (other) =>
+      other.left > box.right + clearPx ||
+      other.right < box.left - clearPx ||
+      other.top > box.bottom + clearPx ||
+      other.bottom < box.top - clearPx,
+  );
+}
+
+/** Adds a box to what is taken, or is false when something is already there. */
+export function takeRoom(box: LabelBox, taken: LabelBox[], clearPx: number): boolean {
+  const isFree = hasRoom(box, taken, clearPx);
+  if (isFree) {
+    taken.push(box);
+  }
+  return isFree;
+}
+
 export type LabelledPoint = { readonly x: number; readonly y: number; readonly text: string };
 
 export type PlacedPoint<P extends LabelledPoint> = P & {

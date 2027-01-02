@@ -37,6 +37,11 @@ import {
   lunarHorizonPresentationFromScene,
   countryBordersPresentationFromScene,
   climateBandsPresentationFromScene,
+  dayLengthPresentationFromScene,
+  tidalPullPresentationFromScene,
+  locatorGridPresentationFromScene,
+  twilightLinesPresentationFromScene,
+  seasonLinesPresentationFromScene,
   tectonicPlatesPresentationFromScene,
   oceanCurrentsPresentationFromScene,
   cityLabelsPresentationFromScene,
@@ -510,6 +515,55 @@ function resolveDerivedOverlaySpec(
           zIndex,
           opacity,
           presentation: climateBandsPresentationFromScene(config.scene),
+        },
+      };
+    case "dayLength":
+      return {
+        kind: "dayLength",
+        input: {
+          zIndex,
+          opacity,
+          presentation: dayLengthPresentationFromScene(config.scene),
+          pinNames: drawnPinNames(config),
+        },
+      };
+    case "tidalPull":
+      return {
+        kind: "tidalPull",
+        input: {
+          zIndex,
+          opacity,
+          presentation: tidalPullPresentationFromScene(config.scene),
+          pinNames: drawnPinNames(config),
+        },
+      };
+    case "locatorGrid":
+      return {
+        kind: "locatorGrid",
+        input: {
+          zIndex,
+          opacity,
+          presentation: locatorGridPresentationFromScene(config.scene),
+        },
+      };
+    case "twilightLines":
+      return {
+        kind: "twilightLines",
+        input: {
+          zIndex,
+          opacity,
+          presentation: twilightLinesPresentationFromScene(config.scene),
+          pinNames: drawnPinNames(config),
+        },
+      };
+    case "seasonLines":
+      return {
+        kind: "seasonLines",
+        input: {
+          zIndex,
+          opacity,
+          presentation: seasonLinesPresentationFromScene(config.scene),
+          pinNames: drawnPinNames(config),
         },
       };
     case "tectonicPlates":

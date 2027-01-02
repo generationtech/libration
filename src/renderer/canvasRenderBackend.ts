@@ -25,6 +25,11 @@ import { isCivilDatesPayload } from "../layers/civilDatesPayload";
 import { isSolarMeridiansPayload } from "../layers/solarMeridiansPayload";
 import { isCountryBordersPayload } from "../layers/countryBordersPayload";
 import { isClimateBandsPayload } from "../layers/climateBandsPayload";
+import { isDayLengthPayload } from "../layers/dayLengthPayload";
+import { isTidalPullPayload } from "../layers/tidalPullPayload";
+import { isLocatorGridPayload } from "../layers/locatorGridPayload";
+import { isTwilightLinesPayload } from "../layers/twilightLinesPayload";
+import { isSeasonLinesPayload } from "../layers/seasonLinesPayload";
 import { isTectonicPlatesPayload } from "../layers/tectonicPlatesPayload";
 import { isOceanCurrentsPayload } from "../layers/oceanCurrentsPayload";
 import { isCityLabelsPayload } from "../layers/cityLabelsPayload";
@@ -66,6 +71,11 @@ import { buildCivilDatesRenderPlan } from "./renderPlan/civilDatesPlan";
 import { buildSolarMeridiansRenderPlan } from "./renderPlan/solarMeridiansPlan";
 import { buildCountryBordersRenderPlan } from "./renderPlan/countryBordersPlan";
 import { buildClimateBandsRenderPlan } from "./renderPlan/climateBandsPlan";
+import { buildDayLengthRenderPlan } from "./renderPlan/dayLengthPlan";
+import { buildTidalPullRenderPlan } from "./renderPlan/tidalPullPlan";
+import { buildLocatorGridRenderPlan } from "./renderPlan/locatorGridPlan";
+import { buildTwilightLinesRenderPlan } from "./renderPlan/twilightLinesPlan";
+import { buildSeasonLinesRenderPlan } from "./renderPlan/seasonLinesPlan";
 import { buildTectonicPlatesRenderPlan } from "./renderPlan/tectonicPlatesPlan";
 import { buildOceanCurrentsRenderPlan } from "./renderPlan/oceanCurrentsPlan";
 import { buildCityLabelsRenderPlan } from "./renderPlan/cityLabelsPlan";
@@ -610,6 +620,56 @@ export class CanvasRenderBackend implements RenderBackend {
     }
     if (isClimateBandsPayload(layer.data)) {
       return buildClimateBandsRenderPlan({
+        viewportWidthPx: w,
+        viewportHeightPx: h,
+        camera,
+        frame,
+        layerOpacity: layer.opacity,
+        payload: layer.data,
+      });
+    }
+    if (isDayLengthPayload(layer.data)) {
+      return buildDayLengthRenderPlan({
+        viewportWidthPx: w,
+        viewportHeightPx: h,
+        camera,
+        frame,
+        layerOpacity: layer.opacity,
+        payload: layer.data,
+      });
+    }
+    if (isTidalPullPayload(layer.data)) {
+      return buildTidalPullRenderPlan({
+        viewportWidthPx: w,
+        viewportHeightPx: h,
+        camera,
+        frame,
+        layerOpacity: layer.opacity,
+        payload: layer.data,
+      });
+    }
+    if (isLocatorGridPayload(layer.data)) {
+      return buildLocatorGridRenderPlan({
+        viewportWidthPx: w,
+        viewportHeightPx: h,
+        camera,
+        frame,
+        layerOpacity: layer.opacity,
+        payload: layer.data,
+      });
+    }
+    if (isTwilightLinesPayload(layer.data)) {
+      return buildTwilightLinesRenderPlan({
+        viewportWidthPx: w,
+        viewportHeightPx: h,
+        camera,
+        frame,
+        layerOpacity: layer.opacity,
+        payload: layer.data,
+      });
+    }
+    if (isSeasonLinesPayload(layer.data)) {
+      return buildSeasonLinesRenderPlan({
         viewportWidthPx: w,
         viewportHeightPx: h,
         camera,

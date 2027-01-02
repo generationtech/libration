@@ -51,6 +51,7 @@ import {
   applySolarEclipsePresentationToScene,
   applySublunarMarkerAppearanceToScene,
   applyLayerEnablementToScene,
+  applyTwilightLinesPresentationToScene,
   applyFlowPresentationToScene,
   applyVolcanoesPresentationToScene,
 } from "../config/v2/sceneConfig";
@@ -131,6 +132,11 @@ export const VISUAL_SCENARIO_IDS = [
   "civil-dates",
   "solar-noon-midnight",
   "climate-bands",
+  "twilight-lines",
+  "season-lines",
+  "day-length",
+  "tidal-pull",
+  "locator-grid",
   "ocean-currents",
   "tectonic-plates",
   "country-borders",
@@ -205,6 +211,11 @@ export const VISUAL_SCENARIO_UTC = {
   "ocean-currents": "2026-04-10T17:00:00.000Z",
   "tectonic-plates": "2026-04-10T04:00:00.000Z",
   "climate-bands": "2026-06-21T12:00:00.000Z",
+  "twilight-lines": "2026-02-10T08:30:00.000Z",
+  "season-lines": "2026-05-05T15:00:00.000Z",
+  "day-length": "2026-07-20T12:00:00.000Z",
+  "tidal-pull": "2026-08-12T17:00:00.000Z",
+  "locator-grid": "2026-06-15T11:00:00.000Z",
   "country-borders": "2026-04-10T12:00:00.000Z",
   "city-labels": "2026-04-10T12:00:00.000Z",
   "own-routes": "2026-04-10T12:00:00.000Z",
@@ -687,6 +698,73 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
           cityPins: false,
         });
       }),
+  },
+  "twilight-lines": {
+    id: "twilight-lines",
+    startIsoUtc: VISUAL_SCENARIO_UTC["twilight-lines"],
+    purpose: "Sunrise, sunset, and the ends of each twilight with their names, and the gray line tinted.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC["twilight-lines"], (draft) => {
+        draft.scene = applyLayerEnablementToScene(draft.scene, {
+          solarShading: true,
+          grid: false,
+          twilightLines: true,
+        });
+        draft.scene = applyTwilightLinesPresentationToScene(draft.scene, { showTint: true });
+      }),
+  },
+  "season-lines": {
+    id: "season-lines",
+    startIsoUtc: VISUAL_SCENARIO_UTC["season-lines"],
+    purpose: "Today's day and night line beside those of the solstices and equinoxes, in early May.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC["season-lines"], (draft) => {
+        draft.scene = applyLayerEnablementToScene(draft.scene, {
+          solarShading: true,
+          grid: false,
+          seasonLines: true,
+        });
+      }),
+  },
+  "day-length": {
+    id: "day-length",
+    startIsoUtc: VISUAL_SCENARIO_UTC["day-length"],
+    purpose: "Lines of equal daylight in July: the Sun does not set in the far north.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC["day-length"], (draft) => {
+        draft.scene = applyLayerEnablementToScene(draft.scene, {
+          solarShading: true,
+          grid: false,
+          dayLength: true,
+        });
+      }),
+  },
+  "tidal-pull": {
+    id: "tidal-pull",
+    startIsoUtc: VISUAL_SCENARIO_UTC["tidal-pull"],
+    purpose: "The pull of the tide with Sun and Moon in line, at the solar eclipse of August 2026.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC["tidal-pull"], (draft) => {
+        draft.scene = applyLayerEnablementToScene(draft.scene, {
+          solarShading: true,
+          grid: false,
+          tidalPull: true,
+        });
+      }),
+  },
+  "locator-grid": {
+    id: "locator-grid",
+    startIsoUtc: VISUAL_SCENARIO_UTC["locator-grid"],
+    purpose: "The locator grid over Europe, near enough for the squares to have names.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC["locator-grid"], (draft) => {
+        draft.scene = applyLayerEnablementToScene(draft.scene, {
+          solarShading: true,
+          grid: false,
+          locatorGrid: true,
+        });
+      }),
+    mapView: "zoom=8&at=49,10",
   },
   "ocean-currents": {
     id: "ocean-currents",

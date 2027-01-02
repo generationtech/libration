@@ -85,7 +85,7 @@ export type MapPointText = {
   readonly fire: FireText | null;
   /** What the drawn layers of the sea say about the place. */
   readonly sea: SeaText | null;
-  /** What the drawn layers of the weather say about the place, a line for each. */
+  /** What the drawn layers of the weather, of daylight and tides, and of locators say about the place, a line for each. */
   readonly weather: readonly string[];
   /** What the drawn layers of fire danger and drought say about the place, a line for each. */
   readonly landRisks: readonly string[];

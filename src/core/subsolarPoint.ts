@@ -44,6 +44,12 @@ export function sunEclipticLongitudeDeg(utcMs: number): number {
   return ((lambdaDeg % 360) + 360) % 360;
 }
 
+/** From the Earth to the Sun, in the mean distance between them. */
+export function sunDistanceAu(utcMs: number): number {
+  const g = ((357.528 + 0.9856003 * (julianDate(utcMs) - 2451545.0)) * Math.PI) / 180;
+  return 1.00014 - 0.01671 * Math.cos(g) - 0.00014 * Math.cos(2 * g);
+}
+
 /** Tilt of Earth's axis from the ecliptic, without nutation. */
 export function obliquityDeg(utcMs: number): number {
   return 23.439 - 4e-7 * (julianDate(utcMs) - 2451545.0);

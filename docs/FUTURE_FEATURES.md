@@ -275,7 +275,6 @@ Families already in the bundled catalog are listed in [`docs/implementation/maps
 
 - graticule overlay.
 - satellite ground-track static references.
-- daylight terminator reference lines.
 
 ### Derived overlays
 
@@ -285,7 +284,6 @@ Families already in the bundled catalog are listed in [`docs/implementation/maps
 - moon phase beyond the existing sublunar-marker phase representation.
 - **Symbolic lunar surface / apparent face orientation** — see [Symbolic lunar surface and face orientation](#symbolic-lunar-surface-and-face-orientation). Replaces the earlier “apparent lunar orientation / lunar north rotation” one-liner. LIB-011 marker-frame rotation is not this item.
 - analemma variants.
-- equinox and solstice reference overlays.
 - **Eclipse System** — see [Eclipse System](#eclipse-system). Replaces the earlier “eclipse path overlays” one-liner. E1–E6 are production. Deferred extras remain unapproved. Architecture in [`docs/specs/scene/eclipse-system.md`](specs/scene/eclipse-system.md).
 - moonlight strength or Moon altitude contours — see [Lunar visibility and moonlight geometry](#lunar-visibility-and-moonlight-geometry).
 - lunar standstill envelopes (related to the nodal cycle already visible as lunar-locus amplitude change; not a production control today). See also [Lunar nodes and eclipse relationships](#lunar-nodes-and-eclipse-relationships).

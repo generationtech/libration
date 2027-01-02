@@ -94,6 +94,8 @@ export function mapTextItem(
     opacity: number;
     align?: RenderTextItem["textAlign"];
     baseline?: RenderTextItem["textBaseline"];
+    /** Clockwise, around the place given. */
+    rotationRad?: number;
   },
 ): RenderTextItem {
   return {
@@ -112,6 +114,7 @@ export function mapTextItem(
     textAlign: style.align ?? "center",
     textBaseline: style.baseline ?? "middle",
     stroke: sceneLabelEdge(style.sizePx, 0.62 * style.opacity),
+    ...(style.rotationRad ? { rotationRad: style.rotationRad } : {}),
   };
 }
 

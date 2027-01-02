@@ -21,6 +21,7 @@ export type LayersTopicId =
   | "eclipse"
   | "moonAndLibration"
   | "astronomyPaths"
+  | "daylight"
   | "spaceObjects"
   | "places"
   | "earth"
@@ -38,6 +39,7 @@ export const LAYERS_TOPIC_IDS: readonly LayersTopicId[] = [
   "eclipse",
   "moonAndLibration",
   "astronomyPaths",
+  "daylight",
   "spaceObjects",
   "places",
   "earth",
@@ -65,6 +67,8 @@ export function labelForLayersTopic(id: LayersTopicId): string {
       return "Moon & libration";
     case "astronomyPaths":
       return "Astronomy paths";
+    case "daylight":
+      return "Daylight and tides";
     case "spaceObjects":
       return "Space objects";
     case "places":
@@ -104,10 +108,12 @@ export function descriptionForLayersTopic(id: LayersTopicId): string {
       return "The size of the Moon and its libration mark.";
     case "astronomyPaths":
       return "The lunar ground track, the lunar locus, and the solar analemma.";
+    case "daylight":
+      return "Lines of twilight and of the seasons, the length of the day, and the pull of the tide.";
     case "spaceObjects":
       return "The ISS, other satellites, the planets, and the Milky Way.";
     case "places":
-      return "City names, your routes, the places opposite your pins, shipping lanes, and flight routes. Pins and routes are made in the Pins tab.";
+      return "City names, your routes, the places opposite your pins, shipping lanes, flight routes, and the locator grid. Pins and routes are made in the Pins tab.";
     case "earth":
       return "Climate bands, ocean currents, tectonic plates, and country borders.";
     case "time":

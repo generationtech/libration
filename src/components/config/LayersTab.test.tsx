@@ -763,6 +763,7 @@ describe("LayersTab topic navigation", () => {
       "eclipse",
       "moonAndLibration",
       "astronomyPaths",
+      "daylight",
       "spaceObjects",
       "places",
       "earth",

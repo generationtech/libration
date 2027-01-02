@@ -84,6 +84,29 @@ export function moonEclipticLongitudeDeg(utcMs: number): number {
   return ((lambda % 360) + 360) % 360;
 }
 
+/** From the middle of the Earth to that of the Moon, by the largest terms of the same series. */
+export function moonDistanceKm(utcMs: number): number {
+  const T = julianCenturiesFromJ2000(utcMs);
+  const rad = Math.PI / 180;
+  const D = (297.8501921 + 445267.1114034 * T) * rad;
+  const M = (357.5291092 + 35999.0502909 * T) * rad;
+  const Mp = (134.9633964 + 477198.8675055 * T) * rad;
+  return (
+    385000.56 -
+    20905.355 * Math.cos(Mp) -
+    3699.111 * Math.cos(2 * D - Mp) -
+    2955.968 * Math.cos(2 * D) -
+    569.925 * Math.cos(2 * Mp) +
+    246.158 * Math.cos(2 * D - 2 * Mp) -
+    204.586 * Math.cos(2 * D - M) -
+    170.733 * Math.cos(2 * D + Mp) -
+    152.138 * Math.cos(2 * D - M - Mp) -
+    129.62 * Math.cos(M - Mp) +
+    108.743 * Math.cos(D) +
+    104.755 * Math.cos(M + Mp)
+  );
+}
+
 function julianCenturiesFromJ2000(utcMs: number): number {
   const JD = julianDate(utcMs);
   return (JD - 2451545.0) / LUNAR_MODEL_JULIAN_CENTURY_DAYS;

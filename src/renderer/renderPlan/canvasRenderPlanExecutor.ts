@@ -68,16 +68,23 @@ function drawText(ctx: CanvasRenderingContext2D, item: RenderTextItem): void {
   } else {
     ctx.letterSpacing = "0";
   }
+  let { x, y } = item;
+  if (item.rotationRad) {
+    ctx.translate(x, y);
+    ctx.rotate(item.rotationRad);
+    x = 0;
+    y = 0;
+  }
   if (item.stroke) {
     clearTextShadow(ctx);
     ctx.lineJoin = item.stroke.lineJoin ?? "round";
     ctx.miterLimit = item.stroke.miterLimit ?? 2;
     ctx.lineWidth = item.stroke.widthPx;
     ctx.strokeStyle = item.stroke.color;
-    ctx.strokeText(item.text, item.x, item.y);
+    ctx.strokeText(item.text, x, y);
   }
   applyTextShadow(ctx, item.shadow);
-  ctx.fillText(item.text, item.x, item.y);
+  ctx.fillText(item.text, x, y);
   ctx.restore();
 }
 

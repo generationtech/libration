@@ -67,15 +67,16 @@ Any family could also be laid over another with its own opacity, population firs
 
 | Layer | Does now | Could still do |
 |-------|----------|----------------|
-| Day, night, and twilight | Shades by the Sun's true height, with all three twilights in one smooth change; city lights of adjustable strength; moonlight off, natural, enhanced, or illustrative; the dimming of a solar eclipse | Thin lines where each twilight ends (S). How dark the night is, as a setting (S). A softer or harder edge (S) |
+| Day, night, and twilight | Shades by the Sun's true height, with all three twilights in one smooth change; city lights of adjustable strength; moonlight off, natural, enhanced, or illustrative; the dimming of a solar eclipse | How dark the night is, as a setting (S). A softer or harder edge (S) |
 | Sun overhead, year figure | The place under the Sun; its figure over a year, for the time shown or a fixed hour | – |
 | Climate bands | Equator, tropics, and polar circles, with a tint and names | – |
 | Solar noon and midnight | Both meridians, with names | – |
+| Twilight lines | Sunrise, sunset, and where each of the three twilights ends, with names; a tint for the gray line | – |
+| Solstice and equinox lines | Today's day and night line beside those of the turning days, at the same time of day | – |
+| Length of day | A line for every hour of daylight; where the Sun does not rise or set | – |
 
 | To add | What it would show | State |
 |--------|--------------------|-------|
-| Equinox and solstice lines | Where day and night meet on the four turning days, beside today's line | Ready, S. Computed |
-| Length of day | Bands of equal daylight for the date; where the Sun does not rise or set | Ready, S. Computed |
 | Sunshine on solar panels | How strong the sunlight is at each place for the Sun's height, clouds left out | Ready, S. Computed |
 
 ## Moon and eclipses
@@ -88,10 +89,7 @@ Any family could also be laid over another with its own opacity, population firs
 | Moon's path, month figure | Path before and after; the monthly figure with its nodes | The limits of the 18.6-year cycle (S) |
 | Moonrise and moonset line | Where the Moon is rising or setting; where it lights a dark sky | Lines of equal Moon height or moonlight (S) |
 | Solar and lunar eclipses | Live shadow, forecast path, beam, visibility, and times for the reference city | See [Eclipse System](FUTURE_FEATURES.md#eclipse-system) |
-
-| To add | What it would show | State |
-|--------|--------------------|-------|
-| The pull of the tide | The two bulges that Sun and Moon raise, and spring and neap tides as they line up. This is the force, not the water at a coast | Ready, S. Computed |
+| Pull of the tide | How high Sun and Moon would raise a sea that covered the Earth, with both peaks, and whether the tides are spring or neap. This is the force, not the water at a coast | – |
 
 Tides at real coasts are under [Sea](#sea).
 
@@ -274,6 +272,13 @@ The first four rows below use the same data as the satellites above: [CelesTrak]
 
 For those who listen or transmit by shortwave. A set of its own, off by default.
 
+**Built**
+
+| Layer | Does now | Could still do |
+|-------|----------|----------------|
+| Locator grid | The fields by which radio amateurs say where they are, their squares from closer in, and the full locator of a place on its card | – |
+| Gray line | Where the Sun rises and sets, when far shortwave is at its best: a tint of the twilight lines | – |
+
 | To add | What it would show | Source and finding | State |
 |--------|--------------------|--------------------|-------|
 | Shortwave blackouts | Where a solar flare swallows shortwave, by frequency | NOAA SWPC `drap_global_frequencies.txt`, open, public domain, 42 KB: a grid like the aurora's | Ready, S |
@@ -282,10 +287,8 @@ For those who listen or transmit by shortwave. A set of its own, off by default.
 | Who hears whom | Lines between weak-signal stations of the last minutes, by band | [WSPR Live](https://wspr.live/), open, non-commercial, 20 requests a minute; 30,014 reports in 10 minutes, so only a part can be drawn | Ready for personal use, M |
 | Other digital modes | The same for FT8 and others | PSK Reporter, by a live stream; no terms found | Ask, L |
 | Stations in parks and on summits | Amateurs on the air outdoors, with frequency and park or peak | Parks: open, 211 at the time; no terms for programs found. Summits: a new interface whose terms must be read | Ask, M |
-| Locator grid | The letters and numbers that radio amateurs use for places | Computed | Ready, S |
 | Radio zones and call sign areas | The zones used in contests; the first letters of call signs by country | Outlines not checked | Check |
 | Own station and log | Lines to the stations in a log file that stays on the user's computer | The user's own file | Ready, M |
-| Gray line | Where the Sun rises and sets, when far shortwave is at its best | Computed: the twilight lines above | Ready, S |
 
 ## For fun
 
@@ -299,8 +302,7 @@ For those who listen or transmit by shortwave. A set of its own, off by default.
 
 Most gain for the least work first. Each line is about one work item.
 
-1. **Computed lines:** equinox and solstice, length of day, twilight lines, tide pull, locator grid.
-2. **Air quality,** at places first.
-3. **Radio,** blackouts first.
+1. **Air quality,** at places first.
+2. **Radio,** blackouts first.
 
 Everything marked **Ask** waits for the owner's word on its source, whatever its place here.

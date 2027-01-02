@@ -116,6 +116,8 @@ export interface RenderTextItem {
   stroke?: RenderTextStrokeStyle;
   /** Multiplies globalAlpha for this draw (default 1). */
   opacity?: number;
+  /** Turned clockwise around its anchor, as along a line on the map. */
+  rotationRad?: number;
 }
 
 /**

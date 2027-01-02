@@ -163,6 +163,18 @@ Scenario `climate-bands`; switch it on under Config → Layers → Show or hide.
 - Names stand on their lines and clear of the clock, and can be seen with the settings open.
 - The tints end at the lines, and the map reads through them.
 
+## Computed lines (LIB-172)
+
+Scenarios `twilight-lines`, `season-lines`, `day-length`, `tidal-pull`, `locator-grid`; switch them on under Config → Layers → Show or hide. Settings: Daylight and tides; those of the locator grid are under Places.
+
+- Names stand along their lines, never upside down, clear of each other and of the pins.
+- Twilight lines follow the edges of the shading in June, in December, and near an equinox.
+- On the day of a solstice or equinox its line and today's are one, with one name.
+- At an equinox no 12 h line is on the map outside the polar regions: the day is a little longer everywhere.
+- The tide peaks are higher at new and full Moon than at half Moon, and go around with the Moon.
+- Zoomed in, the locator grid shows squares, then their names.
+- A click on the map tells daylight, tide pull, and locator while the layer is on.
+
 ## Ocean currents (LIB-143)
 
 Scenario `ocean-currents`; switch it on under Config → Layers → Show or hide.

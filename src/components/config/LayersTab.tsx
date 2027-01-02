@@ -51,6 +51,7 @@ import { AdvancedTopic } from "./layersTopics/AdvancedTopic";
 import { AstronomyPathsTopic } from "./layersTopics/AstronomyPathsTopic";
 import { EarthTopic } from "./layersTopics/EarthTopic";
 import { PlacesTopic } from "./layersTopics/PlacesTopic";
+import { DaylightTopic } from "./layersTopics/DaylightTopic";
 import { TimeTopic } from "./layersTopics/TimeTopic";
 import { IlluminationTopic } from "./layersTopics/IlluminationTopic";
 import { LayerMastersTopic } from "./layersTopics/LayerMastersTopic";
@@ -111,6 +112,7 @@ const TOPIC_TEST_IDS: Record<LayersTopicId, string> = {
   layerMasters: "layers-topic-layer-masters",
   eclipse: "layers-topic-eclipse",
   astronomyPaths: "layers-topic-astronomy-paths",
+  daylight: "layers-topic-daylight",
   spaceObjects: "layers-topic-space-objects",
   places: "layers-topic-places",
   earth: "layers-topic-earth",
@@ -163,6 +165,8 @@ function LayersTopicBody(props: LayersTabProps & { topic: LayersTopicId }): Reac
       return <EclipseSystemSection config={config} updateConfig={updateConfig} />;
     case "astronomyPaths":
       return <AstronomyPathsTopic scene={scene} edit={edit} />;
+    case "daylight":
+      return <DaylightTopic scene={scene} edit={edit} />;
     case "places":
       return <PlacesTopic scene={scene} edit={edit} />;
     case "earth":

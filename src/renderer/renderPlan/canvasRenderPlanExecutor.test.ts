@@ -65,6 +65,8 @@ function createMockCanvas2DContext(): CanvasRenderingContext2D {
     createRadialGradient: vi.fn(() => gradient),
     arc: vi.fn(),
     clip: vi.fn(),
+    translate: vi.fn(),
+    rotate: vi.fn(),
     imageSmoothingEnabled: true,
     imageSmoothingQuality: "low",
   };
@@ -138,6 +140,28 @@ describe("executeRenderPlanOnCanvas", () => {
     expect(ctx.strokeText).toHaveBeenCalledWith("Tokyo", 5, 6);
     expect(ctx.fillText).toHaveBeenCalledTimes(1);
     expect(ctx.fillText).toHaveBeenCalledWith("Tokyo", 5, 6);
+  });
+
+  it("turns text around its anchor", () => {
+    const ctx = createMockCanvas2DContext();
+    executeRenderPlanOnCanvas(ctx, {
+      items: [
+        {
+          kind: "text",
+          x: 5,
+          y: 6,
+          text: "Sunset",
+          fill: "#fff",
+          font: testCanvasFont({ sizePx: 12, weight: 500 }),
+          textAlign: "center",
+          textBaseline: "middle",
+          rotationRad: 0.5,
+        },
+      ],
+    });
+    expect(ctx.translate).toHaveBeenCalledWith(5, 6);
+    expect(ctx.rotate).toHaveBeenCalledWith(0.5);
+    expect(ctx.fillText).toHaveBeenCalledWith("Sunset", 0, 0);
   });
 
   it("draws rect fill and line stroke mechanically", () => {

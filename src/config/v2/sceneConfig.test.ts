@@ -44,6 +44,16 @@ import {
   applySolarMeridiansPresentationToScene,
   solarMeridiansPresentationFromScene,
   applyClimateBandsPresentationToScene,
+  applyTwilightLinesPresentationToScene,
+  twilightLinesPresentationFromScene,
+  applySeasonLinesPresentationToScene,
+  seasonLinesPresentationFromScene,
+  applyDayLengthPresentationToScene,
+  dayLengthPresentationFromScene,
+  applyTidalPullPresentationToScene,
+  tidalPullPresentationFromScene,
+  applyLocatorGridPresentationToScene,
+  locatorGridPresentationFromScene,
   climateBandsPresentationFromScene,
   applyOceanCurrentsPresentationToScene,
   oceanCurrentsPresentationFromScene,
@@ -166,7 +176,7 @@ describe("SceneConfig (Phase 1)", () => {
     } as LibrationConfigV2);
     expect(v2.scene?.orderingMode).toBe("user");
     expect(v2.scene?.baseMap.opacity).toBe(1);
-    expect(v2.scene?.layers).toHaveLength(51);
+    expect(v2.scene?.layers).toHaveLength(56);
     expect(v2.scene?.layers.some((l) => l.id === "lunarEclipse")).toBe(true);
     expect(v2.scene?.layers.some((l) => l.id === "planetaryObjects")).toBe(true);
     expect(v2.scene?.layers.some((l) => l.id === "milkyWay")).toBe(true);
@@ -1039,6 +1049,62 @@ describe("SceneConfig (Phase 1)", () => {
       showTint: false,
     });
   });
+
+  it.each([
+    [
+      "twilightLines",
+      applyTwilightLinesPresentationToScene,
+      twilightLinesPresentationFromScene,
+      { strokeColor: 7, showTint: true },
+      { strokeColor: "#ffd9a0", strokeThickness: "normal", showNames: true, showTint: true },
+    ],
+    [
+      "seasonLines",
+      applySeasonLinesPresentationToScene,
+      seasonLinesPresentationFromScene,
+      { juneColor: 7, showNames: false },
+      { juneColor: "#ffb46a", decemberColor: "#8cc4ff", strokeThickness: "normal", showNames: false },
+    ],
+    [
+      "dayLength",
+      applyDayLengthPresentationToScene,
+      dayLengthPresentationFromScene,
+      { longColor: 7, showTint: false },
+      {
+        longColor: "#ffc86a",
+        shortColor: "#8cb4ff",
+        strokeThickness: "normal",
+        showNames: true,
+        showTint: false,
+      },
+    ],
+    [
+      "tidalPull",
+      applyTidalPullPresentationToScene,
+      tidalPullPresentationFromScene,
+      { strokeColor: 7, showTint: false },
+      { strokeColor: "#7fe0d4", strokeThickness: "normal", showNames: true, showTint: false },
+    ],
+    [
+      "locatorGrid",
+      applyLocatorGridPresentationToScene,
+      locatorGridPresentationFromScene,
+      { strokeColor: 7, showNames: false },
+      { strokeColor: "#d9e6c8", strokeThickness: "normal", showNames: false },
+    ],
+  ] as const)(
+    "adds %s off to a scene saved before it existed, and repairs its values",
+    (id, apply, presentationFrom, patch, expected) => {
+      const base = defaultLibrationConfigV2();
+      const added = normalizeLibrationConfig({
+        ...base,
+        scene: { ...base.scene, layers: base.scene.layers.filter((row) => row.id !== id) },
+      });
+      expect(isSceneLayerEnabled(added.scene, id)).toBe(false);
+      const repaired = normalizeLibrationConfig({ ...base, scene: apply(base.scene, patch) });
+      expect(presentationFrom(repaired.scene)).toEqual(expected);
+    },
+  );
 
   it("adds oceanCurrents off to a scene saved before it existed, and repairs its values", () => {
     const base = defaultLibrationConfigV2();

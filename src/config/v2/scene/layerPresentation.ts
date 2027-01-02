@@ -58,6 +58,26 @@ import {
   normalizeClimateBandsPresentation,
 } from "../../../core/climateBandsPresentation";
 import {
+  type DayLengthPresentation,
+  normalizeDayLengthPresentation,
+} from "../../../core/dayLengthPresentation";
+import {
+  type TidalPullPresentation,
+  normalizeTidalPullPresentation,
+} from "../../../core/tidalPullPresentation";
+import {
+  type LocatorGridPresentation,
+  normalizeLocatorGridPresentation,
+} from "../../../core/locatorGridPresentation";
+import {
+  type TwilightLinesPresentation,
+  normalizeTwilightLinesPresentation,
+} from "../../../core/twilightLinesPresentation";
+import {
+  type SeasonLinesPresentation,
+  normalizeSeasonLinesPresentation,
+} from "../../../core/seasonLinesPresentation";
+import {
   type TectonicPlatesPresentation,
   normalizeTectonicPlatesPresentation,
 } from "../../../core/tectonicPlatesPresentation";
@@ -519,6 +539,81 @@ export function applyClimateBandsPresentationToScene(
     ...patch,
   });
   return mergeLayerParameters(scene, "climateBands", "derived", { ...next });
+}
+
+export function dayLengthPresentationFromScene(scene: SceneConfig): DayLengthPresentation {
+  return normalizeDayLengthPresentation(layerParameters(scene, "dayLength", "derived"));
+}
+
+export function applyDayLengthPresentationToScene(
+  scene: SceneConfig,
+  patch: { [K in keyof DayLengthPresentation]?: unknown },
+): SceneConfig {
+  const next = normalizeDayLengthPresentation({
+    ...dayLengthPresentationFromScene(scene),
+    ...patch,
+  });
+  return mergeLayerParameters(scene, "dayLength", "derived", { ...next });
+}
+
+export function tidalPullPresentationFromScene(scene: SceneConfig): TidalPullPresentation {
+  return normalizeTidalPullPresentation(layerParameters(scene, "tidalPull", "derived"));
+}
+
+export function applyTidalPullPresentationToScene(
+  scene: SceneConfig,
+  patch: { [K in keyof TidalPullPresentation]?: unknown },
+): SceneConfig {
+  const next = normalizeTidalPullPresentation({
+    ...tidalPullPresentationFromScene(scene),
+    ...patch,
+  });
+  return mergeLayerParameters(scene, "tidalPull", "derived", { ...next });
+}
+
+export function locatorGridPresentationFromScene(scene: SceneConfig): LocatorGridPresentation {
+  return normalizeLocatorGridPresentation(layerParameters(scene, "locatorGrid", "derived"));
+}
+
+export function applyLocatorGridPresentationToScene(
+  scene: SceneConfig,
+  patch: { [K in keyof LocatorGridPresentation]?: unknown },
+): SceneConfig {
+  const next = normalizeLocatorGridPresentation({
+    ...locatorGridPresentationFromScene(scene),
+    ...patch,
+  });
+  return mergeLayerParameters(scene, "locatorGrid", "derived", { ...next });
+}
+
+export function twilightLinesPresentationFromScene(scene: SceneConfig): TwilightLinesPresentation {
+  return normalizeTwilightLinesPresentation(layerParameters(scene, "twilightLines", "derived"));
+}
+
+export function applyTwilightLinesPresentationToScene(
+  scene: SceneConfig,
+  patch: { [K in keyof TwilightLinesPresentation]?: unknown },
+): SceneConfig {
+  const next = normalizeTwilightLinesPresentation({
+    ...twilightLinesPresentationFromScene(scene),
+    ...patch,
+  });
+  return mergeLayerParameters(scene, "twilightLines", "derived", { ...next });
+}
+
+export function seasonLinesPresentationFromScene(scene: SceneConfig): SeasonLinesPresentation {
+  return normalizeSeasonLinesPresentation(layerParameters(scene, "seasonLines", "derived"));
+}
+
+export function applySeasonLinesPresentationToScene(
+  scene: SceneConfig,
+  patch: { [K in keyof SeasonLinesPresentation]?: unknown },
+): SceneConfig {
+  const next = normalizeSeasonLinesPresentation({
+    ...seasonLinesPresentationFromScene(scene),
+    ...patch,
+  });
+  return mergeLayerParameters(scene, "seasonLines", "derived", { ...next });
 }
 
 export function tectonicPlatesPresentationFromScene(scene: SceneConfig): TectonicPlatesPresentation {

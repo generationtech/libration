@@ -17,7 +17,7 @@ import { createMapInk, MAP_LABEL_CHARACTER_EM, mapLineItems, mapTextItem } from 
 import { type MapOverlay, type MapOverlayOptions, openMapOverlay } from "./mapOverlay";
 import { addMapLineMarks } from "./mapPaths";
 import { copiesNearView, pinNameBoxes } from "./pinNameBoxes";
-import type { LabelBox } from "./pointLabels";
+import { type LabelBox, takeRoom } from "./pointLabels";
 import type { RenderPlan } from "./renderPlanTypes";
 
 type Items = RenderPlan["items"][number][];
@@ -150,19 +150,4 @@ function valueItems(
     });
   }
   return items;
-}
-
-/** False when something is already there. */
-function takeRoom(box: LabelBox, taken: LabelBox[], clearPx: number): boolean {
-  const isFree = taken.every(
-    (other) =>
-      other.left > box.right + clearPx ||
-      other.right < box.left - clearPx ||
-      other.top > box.bottom + clearPx ||
-      other.bottom < box.top - clearPx,
-  );
-  if (isFree) {
-    taken.push(box);
-  }
-  return isFree;
 }

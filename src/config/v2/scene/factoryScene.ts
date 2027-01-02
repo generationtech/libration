@@ -68,6 +68,11 @@ import { normalizeCivilDatesPresentation } from "../../../core/civilDatesPresent
 import { normalizeSolarMeridiansPresentation } from "../../../core/solarMeridiansPresentation";
 import { normalizeCountryBordersPresentation } from "../../../core/countryBordersPresentation";
 import { normalizeClimateBandsPresentation } from "../../../core/climateBandsPresentation";
+import { normalizeDayLengthPresentation } from "../../../core/dayLengthPresentation";
+import { normalizeTidalPullPresentation } from "../../../core/tidalPullPresentation";
+import { normalizeLocatorGridPresentation } from "../../../core/locatorGridPresentation";
+import { normalizeTwilightLinesPresentation } from "../../../core/twilightLinesPresentation";
+import { normalizeSeasonLinesPresentation } from "../../../core/seasonLinesPresentation";
 import { normalizeTectonicPlatesPresentation } from "../../../core/tectonicPlatesPresentation";
 import { normalizeOceanCurrentsPresentation } from "../../../core/oceanCurrentsPresentation";
 import { normalizeCityLabelsPresentation } from "../../../core/cityLabelsPresentation";
@@ -583,6 +588,71 @@ const SOLAR_MERIDIANS: SceneLayerInstance = {
   },
 };
 
+const DAY_LENGTH: SceneLayerInstance = {
+  id: "dayLength",
+  family: "astronomy",
+  type: "astronomyVector",
+  enabled: false,
+  order: 2.522,
+  source: {
+    kind: "derived",
+    product: "dayLength",
+    parameters: { ...normalizeDayLengthPresentation(undefined) },
+  },
+};
+
+const TIDAL_PULL: SceneLayerInstance = {
+  id: "tidalPull",
+  family: "astronomy",
+  type: "astronomyVector",
+  enabled: false,
+  order: 2.524,
+  source: {
+    kind: "derived",
+    product: "tidalPull",
+    parameters: { ...normalizeTidalPullPresentation(undefined) },
+  },
+};
+
+const LOCATOR_GRID: SceneLayerInstance = {
+  id: "locatorGrid",
+  family: "reference",
+  type: "referenceGrid",
+  enabled: false,
+  order: 2.53,
+  source: {
+    kind: "derived",
+    product: "locatorGrid",
+    parameters: { ...normalizeLocatorGridPresentation(undefined) },
+  },
+};
+
+const TWILIGHT_LINES: SceneLayerInstance = {
+  id: "twilightLines",
+  family: "astronomy",
+  type: "astronomyVector",
+  enabled: false,
+  order: 2.64,
+  source: {
+    kind: "derived",
+    product: "twilightLines",
+    parameters: { ...normalizeTwilightLinesPresentation(undefined) },
+  },
+};
+
+const SEASON_LINES: SceneLayerInstance = {
+  id: "seasonLines",
+  family: "astronomy",
+  type: "astronomyVector",
+  enabled: false,
+  order: 2.645,
+  source: {
+    kind: "derived",
+    product: "seasonLines",
+    parameters: { ...normalizeSeasonLinesPresentation(undefined) },
+  },
+};
+
 const COUNTRY_BORDERS: SceneLayerInstance = {
   id: "countryBorders",
   family: "reference",
@@ -823,6 +893,11 @@ const DEFAULT_STACK: readonly SceneLayerInstance[] = [
   CIVIL_DATES,
   SOLAR_MERIDIANS,
   CLIMATE_BANDS,
+  DAY_LENGTH,
+  TIDAL_PULL,
+  LOCATOR_GRID,
+  TWILIGHT_LINES,
+  SEASON_LINES,
   OCEAN_CURRENTS,
   TECTONIC_PLATES,
   COUNTRY_BORDERS,

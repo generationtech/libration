@@ -15,11 +15,13 @@ import type { ReactElement } from "react";
 import {
   applyCityLabelsPresentationToScene,
   applyFlightRoutesPresentationToScene,
+  applyLocatorGridPresentationToScene,
   applyOppositesPresentationToScene,
   applyRoutesPresentationToScene,
   applyShippingLanesPresentationToScene,
   cityLabelsPresentationFromScene,
   flightRoutesPresentationFromScene,
+  locatorGridPresentationFromScene,
   oppositesPresentationFromScene,
   routesPresentationFromScene,
   shippingLanesPresentationFromScene,
@@ -46,6 +48,7 @@ export function PlacesTopic(props: { scene: SceneConfig; edit?: EditScene }): Re
   const lanes = shippingLanesPresentationFromScene(scene);
   const flights = flightRoutesPresentationFromScene(scene);
   const cities = cityLabelsPresentationFromScene(scene);
+  const locators = locatorGridPresentationFromScene(scene);
   return (
     <>
       <ConfigColorRow
@@ -172,6 +175,24 @@ export function PlacesTopic(props: { scene: SceneConfig; edit?: EditScene }): Re
           edit &&
           ((showNames) => edit((s) => applyFlightRoutesPresentationToScene(s, { showNames })))
         }
+      />
+      <ConfigColorRow
+        label="Locator grid color"
+        value={locators.strokeColor}
+        onChange={edit && ((strokeColor) => edit((s) => applyLocatorGridPresentationToScene(s, { strokeColor })))}
+      />
+      <ConfigSelectRow
+        label="Locator grid thickness"
+        value={locators.strokeThickness}
+        options={capitalizedOptions(ASTRONOMY_PATH_THICKNESS_IDS)}
+        onChange={
+          edit && ((strokeThickness) => edit((s) => applyLocatorGridPresentationToScene(s, { strokeThickness })))
+        }
+      />
+      <ConfigCheckboxRow
+        label="Locator names"
+        checked={locators.showNames}
+        onChange={edit && ((showNames) => edit((s) => applyLocatorGridPresentationToScene(s, { showNames })))}
       />
     </>
   );

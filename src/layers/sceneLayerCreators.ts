@@ -25,6 +25,11 @@ import { createCivilDatesLayer } from "./civilDatesLayer";
 import { createSolarMeridiansLayer } from "./solarMeridiansLayer";
 import { createCountryBordersLayer } from "./countryBordersLayer";
 import { createClimateBandsLayer } from "./climateBandsLayer";
+import { createDayLengthLayer } from "./dayLengthLayer";
+import { createTidalPullLayer } from "./tidalPullLayer";
+import { createLocatorGridLayer } from "./locatorGridLayer";
+import { createTwilightLinesLayer } from "./twilightLinesLayer";
+import { createSeasonLinesLayer } from "./seasonLinesLayer";
 import { createTectonicPlatesLayer } from "./tectonicPlatesLayer";
 import { createOceanCurrentsLayer } from "./oceanCurrentsLayer";
 import { createCityLabelsLayer } from "./cityLabelsLayer";
@@ -114,6 +119,11 @@ const SCENE_LAYER_CREATORS = {
   lunarGroundTrack: createLunarGroundTrackLayer,
   countryBorders: createCountryBordersLayer,
   climateBands: createClimateBandsLayer,
+  dayLength: createDayLengthLayer,
+  tidalPull: createTidalPullLayer,
+  locatorGrid: createLocatorGridLayer,
+  twilightLines: createTwilightLinesLayer,
+  seasonLines: createSeasonLinesLayer,
   tectonicPlates: createTectonicPlatesLayer,
   oceanCurrents: createOceanCurrentsLayer,
   cityLabels: createCityLabelsLayer,

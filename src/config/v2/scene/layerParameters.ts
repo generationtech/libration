@@ -32,6 +32,11 @@ import { normalizeCivilDatesPresentation } from "../../../core/civilDatesPresent
 import { normalizeSolarMeridiansPresentation } from "../../../core/solarMeridiansPresentation";
 import { normalizeCountryBordersPresentation } from "../../../core/countryBordersPresentation";
 import { normalizeClimateBandsPresentation } from "../../../core/climateBandsPresentation";
+import { normalizeDayLengthPresentation } from "../../../core/dayLengthPresentation";
+import { normalizeTidalPullPresentation } from "../../../core/tidalPullPresentation";
+import { normalizeLocatorGridPresentation } from "../../../core/locatorGridPresentation";
+import { normalizeTwilightLinesPresentation } from "../../../core/twilightLinesPresentation";
+import { normalizeSeasonLinesPresentation } from "../../../core/seasonLinesPresentation";
 import { normalizeTectonicPlatesPresentation } from "../../../core/tectonicPlatesPresentation";
 import { normalizeOceanCurrentsPresentation } from "../../../core/oceanCurrentsPresentation";
 import { normalizeCityLabelsPresentation } from "../../../core/cityLabelsPresentation";
@@ -107,6 +112,11 @@ const DERIVED_PARAMETER_NORMALIZERS: ReadonlyMap<string, (p: Parameters) => Para
   ["milkyWay", (p) => milkyWayPresentationToParameters(normalizeMilkyWayPresentation(p))],
   ["countryBorders", (p) => ({ ...p, ...normalizeCountryBordersPresentation(p) })],
   ["climateBands", (p) => ({ ...p, ...normalizeClimateBandsPresentation(p) })],
+  ["dayLength", (p) => ({ ...p, ...normalizeDayLengthPresentation(p) })],
+  ["tidalPull", (p) => ({ ...p, ...normalizeTidalPullPresentation(p) })],
+  ["locatorGrid", (p) => ({ ...p, ...normalizeLocatorGridPresentation(p) })],
+  ["twilightLines", (p) => ({ ...p, ...normalizeTwilightLinesPresentation(p) })],
+  ["seasonLines", (p) => ({ ...p, ...normalizeSeasonLinesPresentation(p) })],
   ["tectonicPlates", (p) => ({ ...p, ...normalizeTectonicPlatesPresentation(p) })],
   ["oceanCurrents", (p) => ({ ...p, ...normalizeOceanCurrentsPresentation(p) })],
   ["cityLabels", (p) => ({ ...p, ...normalizeCityLabelsPresentation(p) })],

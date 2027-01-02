@@ -54,6 +54,9 @@ import {
 import { isEquirectangularRasterPayload } from "../layers/rasterPayload";
 import { isFloodsPayload } from "../layers/floodsPayload";
 import { isAirPressurePayload } from "../layers/airPressurePayload";
+import { isDayLengthPayload } from "../layers/dayLengthPayload";
+import { isLocatorGridPayload } from "../layers/locatorGridPayload";
+import { isTidalPullPayload } from "../layers/tidalPullPayload";
 import { isFlowPayload, type FlowPayload } from "../layers/flowPayload";
 import { isWildfiresPayload } from "../layers/wildfiresPayload";
 import { shownFires, type Fire } from "../core/wildfires";
@@ -101,6 +104,10 @@ import { describeEarthquake } from "../core/earthquakeDetails";
 import { describeFlood } from "../core/floods";
 import { airPressureText } from "../core/airPressure";
 import { windText } from "../core/wind";
+import { dayLengthText } from "../core/dayLength";
+import { locator } from "../core/locatorGrid";
+import { subsolarPoint } from "../core/subsolarPoint";
+import { tidalPullText } from "../core/tidalPull";
 import { seaCurrentText, wavesText } from "../core/seaState";
 import { airTemperatureText } from "../core/airTemperature";
 import { fieldValueAt, type NumberField } from "../core/numberField";
@@ -628,7 +635,7 @@ function reportClickedPlace(
       satellite && satelliteTextOf(satellite.drawn, satellite.among, nowMs),
       drawnColorMapGrids(layers),
       drawnFloodAt(layers, clickedPlace, nowMs),
-      drawnWeatherAt(layers, clickedPlace),
+      [...drawnWeatherAt(layers, clickedPlace), ...drawnComputedAt(layers, clickedPlace, nowMs)],
     ),
     canvasPointOf(clickedPlace, session.view),
   );
@@ -674,6 +681,19 @@ function drawnWeatherAt(layers: readonly RenderableLayerState[], place: MapPoint
     return isEquirectangularRasterPayload(data) && data.airTemperature
       ? [airTemperatureText(at(data.airTemperature))]
       : [];
+  });
+}
+
+/** What the drawn layers that are computed from the time alone say about the place, a line for each. */
+function drawnComputedAt(
+  layers: readonly RenderableLayerState[],
+  place: MapPoint,
+  nowMs: number,
+): string[] {
+  return layers.flatMap(({ data }) => {
+    if (isDayLengthPayload(data)) return [dayLengthText(place.latDeg, subsolarPoint(nowMs).latDeg)];
+    if (isTidalPullPayload(data)) return [tidalPullText(nowMs, place)];
+    return isLocatorGridPayload(data) ? [`Locator ${locator(place)}`] : [];
   });
 }
 

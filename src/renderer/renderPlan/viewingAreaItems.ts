@@ -47,8 +47,27 @@ export function viewingAreaEdge({ edge, pole }: ViewingArea, screen: MapScreen, 
   return path.build();
 }
 
-function areaInside({ edge, pole }: ViewingArea, screen: MapScreen): RenderPathDescriptor {
+function areaInside(area: ViewingArea, screen: MapScreen): RenderPathDescriptor {
   const path = createPathBuilder();
+  addArea(path, area, screen);
+  return path.build();
+}
+
+/** What lies in one area and not in another that is wholly in it. */
+export function areaBetween(outer: ViewingArea, inner: ViewingArea, screen: MapScreen): RenderPathDescriptor {
+  const path = createPathBuilder();
+  addArea(path, outer, screen);
+  // Going around the other way, it takes its part out of what is filled.
+  addArea(path, { ...inner, edge: backward(inner.edge) }, screen);
+  return path.build();
+}
+
+function backward(points: Float64Array): Float64Array {
+  const last = points.length - 2;
+  return points.map((_, i) => points[last - (i & ~1) + (i & 1)]!);
+}
+
+function addArea(path: PathBuilder, { edge, pole }: ViewingArea, screen: MapScreen): void {
   const shifts = copiesOf(edge, screen);
   if (pole === null) {
     for (const shift of shifts) {
@@ -65,7 +84,6 @@ function areaInside({ edge, pole }: ViewingArea, screen: MapScreen): RenderPathD
     path.lineTo(screen.x(edge[0]!) + inOrder[0]!, y);
     path.closePath();
   }
-  return path.build();
 }
 
 /** Where the copies of a line on the worlds in view are, as shifts in pixels. */
