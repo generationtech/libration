@@ -14,20 +14,20 @@
 import type { ReactElement } from "react";
 import type { LibrationConfigV2 } from "../../config/v2/librationConfig";
 import {
-  applyWindPresentationToScene,
-  windPresentationFromScene,
+  applyFlowPresentationToScene,
+  flowPresentationFromScene,
 } from "../../config/v2/sceneConfig";
-import { WIND_KINDS, type WindKind } from "../../core/wind";
-import { WIND_DENSITY_IDS, type WindPresentation } from "../../core/windPresentation";
+import type { FlowKind } from "../../core/flow";
+import { FLOW_DENSITY_IDS, type FlowPresentation } from "../../core/flowPresentation";
 import { weatherStatusCopy, type WeatherStatuses } from "../../lifecycle/weatherStatus";
 import { ConfigCheckboxRow, ConfigSelectRow, capitalizedOptions } from "./ConfigFieldRows";
 import { LayerOpacityRow } from "./LayerOpacityRow";
 import { patchScene, type UpdateConfig } from "./sceneEdit";
-import { WindKey } from "./WindKey";
+import { FlowKey } from "./FlowKey";
 
-const DENSITY_OPTIONS = capitalizedOptions(WIND_DENSITY_IDS);
+const DENSITY_OPTIONS = capitalizedOptions(FLOW_DENSITY_IDS);
 
-const TEXTS: Readonly<Record<WindKind, Readonly<{ name: string; about: string }>>> = {
+const TEXTS: Readonly<Record<FlowKind, Readonly<{ name: string; about: string }>>> = {
   wind: {
     name: "Wind",
     about:
@@ -40,34 +40,25 @@ const TEXTS: Readonly<Record<WindKind, Readonly<{ name: string; about: string }>
   },
 };
 
-/** The parts of the Weather settings about the wind near the ground and about the jet stream. */
-export function WindParts(props: {
-  config: LibrationConfigV2;
-  updateConfig?: UpdateConfig;
-  statuses?: WeatherStatuses;
-}): ReactElement {
-  return (
-    <>
-      {WIND_KINDS.map((kind) => (
-        <WindPart key={kind} kind={kind} {...props} />
-      ))}
-    </>
-  );
-}
-
-function WindPart({
+/** The part of the settings about one of the layers that arrows show. */
+export function FlowPart({
   kind,
   config,
   updateConfig,
   statuses,
-}: Parameters<typeof WindParts>[0] & { kind: WindKind }): ReactElement {
-  const { density, isMoving } = windPresentationFromScene(config.scene, kind);
+}: {
+  kind: FlowKind;
+  config: LibrationConfigV2;
+  updateConfig?: UpdateConfig;
+  statuses?: WeatherStatuses;
+}): ReactElement {
+  const { density, isMoving } = flowPresentationFromScene(config.scene, kind);
   const { name, about } = TEXTS[kind];
   const status = statuses?.[kind];
   const apply =
     updateConfig &&
-    ((patch: { [K in keyof WindPresentation]?: unknown }): void =>
-      patchScene(updateConfig, (base) => applyWindPresentationToScene(base, kind, patch)));
+    ((patch: { [K in keyof FlowPresentation]?: unknown }): void =>
+      patchScene(updateConfig, (base) => applyFlowPresentationToScene(base, kind, patch)));
   return (
     <>
       <h3 className="config-section__title config-section__title--sub">{name}</h3>
@@ -90,7 +81,7 @@ function WindPart({
         checked={isMoving}
         onChange={apply && ((next) => apply({ isMoving: next }))}
       />
-      <WindKey kind={kind} />
+      <FlowKey kind={kind} />
       <p className="config-section__hint" data-testid={`${kind}-topic-status`}>
         {status
           ? weatherStatusCopy(kind, status)

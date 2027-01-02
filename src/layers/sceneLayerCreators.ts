@@ -48,7 +48,7 @@ import { createLiveFlightLayer } from "./liveFlightLayer";
 import { createTropicalStormsLayer } from "./tropicalStormsLayer";
 import { createSatellitesLayer } from "./satellitesLayer";
 import { createAirPressureLayer } from "./airPressureLayer";
-import { createJetStreamLayer, createWindLayer } from "./windLayer";
+import { createJetStreamLayer, createWindLayer } from "./flowLayer";
 import { createWildfiresLayer } from "./wildfiresLayer";
 import { createFloodsLayer } from "./floodsLayer";
 import { createVolcanoesLayer } from "./volcanoesLayer";

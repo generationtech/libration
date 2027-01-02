@@ -58,7 +58,7 @@ describe("a map of the wind", () => {
     const map = await load({ kind: "wind", ...when, hasGusts: true }, signal);
     expect(asked).toEqual([["windEast", "windNorth"], ["gust"]]);
     if (map?.kind !== "wind") throw new Error("no wind");
-    const { east, north } = map.wind;
+    const { east, north } = map.flow;
     expect([east, north, map.gust].map((field) => [field!.width, field!.height, field!.values[0]])).toEqual([
       [2, 3, 3],
       [2, 3, 4],

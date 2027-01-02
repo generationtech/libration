@@ -104,10 +104,10 @@ import {
   AIR_PRESSURE_SOURCE_ID,
   airPressureArchiveSource,
   airTemperatureArchiveSource,
-  WIND_SOURCE_IDS,
-  windArchiveSource,
+  FLOW_SOURCE_IDS,
+  flowArchiveSource,
 } from "./weatherArchive";
-import { WIND_KINDS } from "../core/wind";
+import { FLOW_KINDS } from "../core/flow";
 import { volcanoArchiveSource } from "./volcanoArchive";
 import {
   createProductTimeArchive,
@@ -125,7 +125,7 @@ const ALWAYS_FROM_ARCHIVE: ReadonlySet<DynamicSourceId> = new Set([
   PRECIPITATION_SOURCE_ID,
   AIR_TEMPERATURE_SOURCE_ID,
   AIR_PRESSURE_SOURCE_ID,
-  ...Object.values(WIND_SOURCE_IDS),
+  ...Object.values(FLOW_SOURCE_IDS),
   ...Object.values(COLOR_MAP_SOURCE_IDS),
   VOLCANOES_SOURCE_ID,
   FLOODS_SOURCE_ID,
@@ -226,11 +226,11 @@ export function createDynamicDataLifecycleHost(
     airPressureArchiveSource({ nowMs: deps.nowMs, fetchFn: deps.weatherFetchFn }),
     deps,
   );
-  const windArchives = new Map(
-    WIND_KINDS.map((kind) => [
-      WIND_SOURCE_IDS[kind],
+  const flowArchives = new Map(
+    FLOW_KINDS.map((kind) => [
+      FLOW_SOURCE_IDS[kind],
       createProductTimeArchive(
-        windArchiveSource(kind, { nowMs: deps.nowMs, fetchFn: deps.weatherFetchFn }),
+        flowArchiveSource(kind, { nowMs: deps.nowMs, fetchFn: deps.weatherFetchFn }),
         deps,
       ),
     ]),
@@ -275,7 +275,7 @@ export function createDynamicDataLifecycleHost(
     ...satelliteArchives,
     ...equirectArchives,
     [AIR_PRESSURE_SOURCE_ID, airPressureArchive],
-    ...windArchives,
+    ...flowArchives,
     [VOLCANOES_SOURCE_ID, volcanoArchive],
     [FLOODS_SOURCE_ID, floodArchive],
     [TROPICAL_STORMS_SOURCE_ID, stormArchive],
@@ -485,11 +485,11 @@ export function createDynamicDataLifecycleHost(
           ? null
           : airPressureArchive.viewAt(instant, wallClockUtcMs ?? instant);
       },
-      getPreparedWind(kind) {
-        const sourceId = WIND_SOURCE_IDS[kind];
+      getPreparedFlow(kind) {
+        const sourceId = FLOW_SOURCE_IDS[kind];
         return archiveInUse(sourceId) === null
           ? null
-          : windArchives.get(sourceId)!.viewAt(instant, wallClockUtcMs ?? instant);
+          : flowArchives.get(sourceId)!.viewAt(instant, wallClockUtcMs ?? instant);
       },
       getPreparedWildfires() {
         return archiveInUse(WILDFIRES_SOURCE_ID) === null
@@ -844,7 +844,7 @@ export function armDynamicLifecycleConsumers(
         ...(flags.colorMapKinds ?? []).map((kind) => COLOR_MAP_SOURCE_IDS[kind]),
         ...(flags.airTemperature ? [AIR_TEMPERATURE_SOURCE_ID] : []),
         ...(flags.airPressure ? [AIR_PRESSURE_SOURCE_ID] : []),
-        ...(flags.windKinds ?? []).map((kind) => WIND_SOURCE_IDS[kind]),
+        ...(flags.flowKinds ?? []).map((kind) => FLOW_SOURCE_IDS[kind]),
         ...(flags.volcanoes ? [VOLCANOES_SOURCE_ID] : []),
         ...(flags.floods ? [FLOODS_SOURCE_ID] : []),
         ...(flags.tropicalStorms ? [TROPICAL_STORMS_SOURCE_ID, STORM_RUNS_SOURCE_ID] : []),

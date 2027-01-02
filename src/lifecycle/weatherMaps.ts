@@ -15,7 +15,7 @@
 
 import type { Isobar, PressureCenter } from "../core/airPressure";
 import { thinField, type NumberField } from "../core/numberField";
-import type { WindField, WindKind } from "../core/wind";
+import type { FlowField, FlowKind } from "../core/flow";
 import { isobarsOf, pressureCentersOf } from "./airPressureMap";
 import { paintAirTemperature } from "./airTemperatureImage";
 import type { LoadInWorker } from "./archiveWorker";
@@ -40,15 +40,15 @@ export type AirPressureMap = Readonly<{
   /** Likewise. */
   field: NumberField;
 }>;
-export type WindMap = Readonly<{
-  kind: WindKind;
-  wind: WindField;
+export type FlowMap = Readonly<{
+  kind: FlowKind;
+  flow: FlowField;
   /** The strongest wind of the hours around the time; null where it is not known or was not asked for. */
   gust: NumberField | null;
 }>;
 
 /** With the start of the forecast it is from, or null when it is from none. */
-export type WeatherMap = (AirTemperatureMap | AirPressureMap | WindMap) &
+export type WeatherMap = (AirTemperatureMap | AirPressureMap | FlowMap) &
   Readonly<{ runMs: number | null }>;
 
 export type WeatherMapRequest = Readonly<{
@@ -92,7 +92,7 @@ function drawn(
   kind: WeatherMapKind,
   [field, second]: readonly NumberField[],
   gust: NumberField | null,
-): AirTemperatureMap | AirPressureMap | WindMap {
+): AirTemperatureMap | AirPressureMap | FlowMap {
   const thinned = thinField(field!, THINNING);
   switch (kind) {
     case "airTemperature":
@@ -108,7 +108,7 @@ function drawn(
     case "jetStream":
       return {
         kind,
-        wind: { east: thinned, north: thinField(second!, THINNING) },
+        flow: { east: thinned, north: thinField(second!, THINNING) },
         gust: gust && thinField(gust, THINNING),
       };
   }
@@ -130,7 +130,7 @@ function arraysOf(map: WeatherMap): ArrayBufferView[] {
       ];
     case "wind":
     case "jetStream":
-      return [map.wind.east, map.wind.north, ...(map.gust ? [map.gust] : [])].map(
+      return [map.flow.east, map.flow.north, ...(map.gust ? [map.gust] : [])].map(
         ({ values }) => values,
       );
   }

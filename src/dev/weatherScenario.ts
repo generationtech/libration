@@ -18,8 +18,8 @@ import { isobarsOf, pressureCentersOf } from "../lifecycle/airPressureMap";
 import { paintAirTemperature } from "../lifecycle/airTemperatureImage";
 import type { PreparedEquirectRasterView } from "../lifecycle/dynamicEquirectMaterializer";
 import { AIR_TEMPERATURE_SOURCE_ID } from "../lifecycle/dynamicEquirectSourceCatalog";
-import type { WindKind } from "../core/wind";
-import type { AirPressureView, WindView } from "../lifecycle/weatherArchive";
+import type { FlowKind } from "../core/flow";
+import type { AirPressureView, FlowView } from "../lifecycle/weatherArchive";
 import { bytesAsDataUrl, readPngDataUrl } from "./recordedPng";
 import recorded from "./weatherScenario.png?inline";
 import recordedWind from "./windScenario.png?inline";
@@ -77,14 +77,14 @@ export function buildAirTemperatureScenarioView(): PreparedEquirectRasterView {
 const WIND_HEIGHT = 181;
 const WIND_STEP = { wind: 0.5, jetStream: 1 } as const;
 
-export function buildWindScenario(kind: WindKind): WindView {
+export function buildFlowScenario(kind: FlowKind): FlowView {
   return (windViews[kind] ??= readWind(kind));
 }
 
 /** The paths of the arrows are kept with the field, which must be the same in each frame. */
-const windViews: Partial<Record<WindKind, WindView>> = {};
+const windViews: Partial<Record<FlowKind, FlowView>> = {};
 
-function readWind(kind: WindKind): WindView {
+function readWind(kind: FlowKind): FlowView {
   const { width, rgba } = readPngDataUrl(recordedWind);
   const first = kind === "wind" ? 0 : WIND_HEIGHT * width;
   const part = (channel: number, zero: number): NumberField => ({
@@ -99,7 +99,7 @@ function readWind(kind: WindKind): WindView {
   return {
     validTimeMs: VALID_MS,
     origin: "fixture",
-    wind: { east: part(0, 128), north: part(1, 128) },
+    flow: { east: part(0, 128), north: part(1, 128) },
     gust: kind === "wind" ? part(2, 0) : null,
   };
 }

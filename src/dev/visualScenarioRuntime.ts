@@ -15,12 +15,12 @@ import type { StormRuns } from "../core/stormRuns";
 import type { TropicalStormsView } from "../lifecycle/tropicalStormArchive";
 import type { SatelliteGroupId } from "../core/satellitesPresentation";
 import type { SatelliteOrbits } from "../lifecycle/satelliteArchive";
-import type { AirPressureView, WindView } from "../lifecycle/weatherArchive";
+import type { AirPressureView, FlowView } from "../lifecycle/weatherArchive";
 import type { WildfiresView } from "../lifecycle/wildfireArchive";
 import type { LibrationConfigV2 } from "../config/v2/librationConfig";
 import type { AircraftSnapshot } from "../core/liveAircraft";
 import type { WatchedFlight } from "../core/watchedFlight";
-import type { WindKind } from "../core/wind";
+import type { FlowKind } from "../core/flow";
 import type { DynamicDataLifecycleAttachment } from "../lifecycle/dynamicDataLifecycleHostTypes";
 import type { PreparedEquirectRasterView } from "../lifecycle/dynamicEquirectMaterializer";
 import type { PreparedPointFeaturesView } from "../lifecycle/dynamicPointFeaturesMaterializer";
@@ -87,7 +87,7 @@ let preparedEquirectOverrides: readonly PreparedEquirectRasterView[] = [];
 let preparedScalarGridOverride: PreparedScalarGridView | null = null;
 let storms: VisualScenarioStorms | null = null;
 let airPressure: AirPressureView | null = null;
-let wind: ((kind: WindKind) => WindView) | null = null;
+let flow: ((kind: FlowKind) => FlowView) | null = null;
 let wildfires: WildfiresView | null = null;
 let satellites: ((group: SatelliteGroupId) => SatelliteOrbits) | null = null;
 let watchedFlight: WatchedFlight | null = null;
@@ -280,15 +280,15 @@ export function attachVisualScenarioAirPressure(
     : { ...attachment, getPreparedAirPressure: () => recorded };
 }
 
-export function setVisualScenarioWind(recorded: ((kind: WindKind) => WindView) | null): void {
-  wind = recorded;
+export function setVisualScenarioFlow(recorded: ((kind: FlowKind) => FlowView) | null): void {
+  flow = recorded;
 }
 
 /** DEV hatch: the recorded wind of a visual scenario. Does nothing in production. */
-export function attachVisualScenarioWind(
+export function attachVisualScenarioFlow(
   attachment: DynamicDataLifecycleAttachment,
 ): DynamicDataLifecycleAttachment {
-  return wind === null ? attachment : { ...attachment, getPreparedWind: wind };
+  return flow === null ? attachment : { ...attachment, getPreparedFlow: flow };
 }
 
 export function setVisualScenarioWildfires(recorded: WildfiresView | null): void {

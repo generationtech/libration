@@ -13,7 +13,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { NumberField } from "./numberField";
-import { WIND_KINDS, WIND_STEPS, windAt, windText } from "./wind";
+import { windText } from "./wind";
 
 const everywhere = (ms: number): NumberField => ({
   width: 4,
@@ -24,13 +24,12 @@ const everywhere = (ms: number): NumberField => ({
 const windOf = (east: number, north: number) => ({ east: everywhere(east), north: everywhere(north) });
 
 describe("the wind at a place", () => {
-  it("comes from where it does not blow to", () => {
-    const from = (east: number, north: number) => windAt(windOf(east, north), 10, 20).fromDeg;
-    expect(Math.abs(from(0, -5))).toBeCloseTo(0);
-    expect(from(-5, 0)).toBeCloseTo(90);
-    expect(Math.abs(from(0, 5))).toBeCloseTo(180);
-    expect(from(5, 0)).toBeCloseTo(-90);
-    expect(windAt(windOf(3, 4), 10, 20).speedMs).toBeCloseTo(5);
+  it("is named by where it comes from", () => {
+    const from = (east: number, north: number) => windText("wind", windOf(east, north), null, 10, 20);
+    expect(from(0, -5)).toMatch(/from the north$/);
+    expect(from(-5, 0)).toMatch(/from the east$/);
+    expect(from(0, 5)).toMatch(/from the south$/);
+    expect(from(5, 0)).toMatch(/from the west$/);
   });
 
   it("is told with its speed, and with its gusts where they are stronger", () => {
@@ -45,12 +44,4 @@ describe("the wind at a place", () => {
     expect(windText("wind", windOf(0.2, 0.1), null, 0, 0)).toBe("Wind: almost none");
     expect(windText("jetStream", windOf(0, 0), null, 0, 0)).toBe("Wind 10 km up: almost none");
   });
-});
-
-it("has colors for ever stronger wind, and those of the jet stream start where it does", () => {
-  for (const kind of WIND_KINDS) {
-    const speeds = WIND_STEPS[kind].map(({ fromMs }) => fromMs);
-    expect(speeds).toEqual([...speeds].sort((a, b) => a - b));
-  }
-  expect(WIND_STEPS.jetStream[0]!.fromMs * 3.6).toBeCloseTo(110);
 });

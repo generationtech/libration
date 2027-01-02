@@ -82,7 +82,7 @@ import {
 import { resolveReferenceFrameCivilTimeZone } from "./core/displayTimeReference";
 import { EARTH_MAP_IDS, type MapPlace } from "./core/earthMap";
 import { shownSatelliteGroups } from "./core/satellitesPresentation";
-import { WIND_KINDS } from "./core/wind";
+import { FLOW_KINDS } from "./core/flow";
 import { COLOR_MAP_KINDS } from "./core/colorMaps";
 import { earthquakeMaxAgeMs } from "./core/earthquakePresentation";
 import { skyEventPlayback } from "./core/skyEvents/skyEvents";
@@ -317,7 +317,7 @@ export default function App() {
       precipitation: isSceneLayerEnabled(scene, "precipitation"),
       airTemperature: isSceneLayerEnabled(scene, "airTemperature"),
       airPressure: isSceneLayerEnabled(scene, "airPressure"),
-      windKinds: WIND_KINDS.filter((kind) => isSceneLayerEnabled(scene, kind)),
+      flowKinds: FLOW_KINDS.filter((kind) => isSceneLayerEnabled(scene, kind)),
       colorMapKinds: COLOR_MAP_KINDS.filter((kind) => isSceneLayerEnabled(scene, kind)),
       volcanoes: isSceneLayerEnabled(scene, "volcanoes"),
       floods: isSceneLayerEnabled(scene, "floods"),

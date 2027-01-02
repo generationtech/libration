@@ -12,27 +12,27 @@
  */
 
 import type { NumberField } from "../core/numberField";
-import type { WindField, WindKind } from "../core/wind";
-import type { WindPresentation } from "../core/windPresentation";
+import type { FlowField, FlowKind } from "../core/flow";
+import type { FlowPresentation } from "../core/flowPresentation";
 import type { OverlayReadabilityHints } from "./overlayReadabilityHints";
 
 /** The wind near the ground, or the jet stream. */
-export interface WindPayload {
-  kind: WindKind;
-  wind: WindField;
+export interface FlowPayload {
+  kind: FlowKind;
+  flow: FlowField;
   /** The strongest wind of the last few hours, where it is known. For a click on the map. */
   gust: NumberField | null;
   /** A clock for the movement alone; null when nothing is to move. */
   motionMs: number | null;
-  presentation: WindPresentation;
+  presentation: FlowPresentation;
   readability?: OverlayReadabilityHints;
 }
 
-export function isWindPayload(data: unknown): data is WindPayload {
+export function isFlowPayload(data: unknown): data is FlowPayload {
   return (
     data !== null &&
     typeof data === "object" &&
-    "wind" in data &&
+    "flow" in data &&
     ((data as { kind?: unknown }).kind === "wind" ||
       (data as { kind?: unknown }).kind === "jetStream")
   );

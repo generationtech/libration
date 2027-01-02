@@ -35,7 +35,7 @@ import { isLiveFlightPayload } from "../layers/liveFlightPayload";
 import { isTropicalStormsPayload } from "../layers/tropicalStormsPayload";
 import { isSatellitesPayload } from "../layers/satellitesPayload";
 import { isAirPressurePayload } from "../layers/airPressurePayload";
-import { isWindPayload } from "../layers/windPayload";
+import { isFlowPayload } from "../layers/flowPayload";
 import { isWildfiresPayload } from "../layers/wildfiresPayload";
 import { isFloodsPayload } from "../layers/floodsPayload";
 import { isVolcanoesPayload } from "../layers/volcanoesPayload";
@@ -75,7 +75,7 @@ import { buildLiveFlightRenderPlan } from "./renderPlan/liveFlightPlan";
 import { buildTropicalStormsRenderPlan } from "./renderPlan/tropicalStormsPlan";
 import { buildSatellitesRenderPlan } from "./renderPlan/satellitesPlan";
 import { buildAirPressureRenderPlan } from "./renderPlan/airPressurePlan";
-import { buildWindRenderPlan } from "./renderPlan/windPlan";
+import { buildFlowRenderPlan } from "./renderPlan/flowPlan";
 import { buildWildfiresRenderPlan } from "./renderPlan/wildfiresPlan";
 import { buildFloodsRenderPlan } from "./renderPlan/floodsPlan";
 import { buildVolcanoesRenderPlan } from "./renderPlan/volcanoesPlan";
@@ -736,8 +736,8 @@ export class CanvasRenderBackend implements RenderBackend {
         payload: layer.data,
       });
     }
-    if (isWindPayload(layer.data)) {
-      return buildWindRenderPlan({
+    if (isFlowPayload(layer.data)) {
+      return buildFlowRenderPlan({
         viewportWidthPx: w,
         viewportHeightPx: h,
         camera,

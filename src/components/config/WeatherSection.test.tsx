@@ -20,7 +20,7 @@ import {
   airPressurePresentationFromScene,
   applyLayerEnablementToScene,
   layerOpacityFromScene,
-  windPresentationFromScene,
+  flowPresentationFromScene,
 } from "../../config/v2/sceneConfig";
 import { NO_WEATHER_STATUSES } from "../../lifecycle/weatherStatus";
 import { WeatherSection } from "./WeatherSection";
@@ -148,8 +148,8 @@ describe("the wind in the Weather topic", () => {
     );
     fireEvent.change(screen.getByLabelText("Wind arrows"), { target: { value: "few" } });
     fireEvent.click(screen.getByLabelText("Moving jet stream arrows"));
-    expect(windPresentationFromScene(config.scene, "wind")).toEqual({ density: "few", isMoving: true });
-    expect(windPresentationFromScene(config.scene, "jetStream")).toEqual({
+    expect(flowPresentationFromScene(config.scene, "wind")).toEqual({ density: "few", isMoving: true });
+    expect(flowPresentationFromScene(config.scene, "jetStream")).toEqual({
       density: "normal",
       isMoving: false,
     });

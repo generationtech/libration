@@ -45,7 +45,7 @@ import {
   tropicalStormsPresentationFromScene,
   satellitesPresentationFromScene,
   airPressurePresentationFromScene,
-  windPresentationFromScene,
+  flowPresentationFromScene,
   wildfiresPresentationFromScene,
   volcanoesPresentationFromScene,
   floodsPresentationFromScene,
@@ -590,7 +590,7 @@ function resolveDerivedOverlaySpec(
     case "jetStream":
       return {
         kind: source.product,
-        input: { zIndex, opacity, presentation: windPresentationFromScene(config.scene, source.product) },
+        input: { zIndex, opacity, presentation: flowPresentationFromScene(config.scene, source.product) },
       };
     case "wildfires":
       return {

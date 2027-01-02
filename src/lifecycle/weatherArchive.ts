@@ -18,7 +18,7 @@
 
 import type { Isobar, PressureCenter } from "../core/airPressure";
 import type { NumberField } from "../core/numberField";
-import type { WindField, WindKind } from "../core/wind";
+import type { FlowField, FlowKind } from "../core/flow";
 import { createArchiveWorkerClient } from "./archiveWorker";
 import type { PreparedEquirectRasterView } from "./dynamicEquirectMaterializer";
 import { AIR_TEMPERATURE_SOURCE_ID } from "./dynamicEquirectSourceCatalog";
@@ -29,10 +29,10 @@ import { FORECASTS_FROM_MS, WEATHER_AHEAD_MS } from "./weatherFields";
 import { createWeatherMapLoader, type LoadWeatherMap } from "./weatherMaps";
 
 export const AIR_PRESSURE_SOURCE_ID = "ecmwf-air-pressure-v1";
-export const WIND_SOURCE_IDS = {
+export const FLOW_SOURCE_IDS = {
   wind: "ecmwf-wind-v1",
   jetStream: "ecmwf-jet-stream-v1",
-} as const satisfies Record<WindKind, string>;
+} as const satisfies Record<FlowKind, string>;
 
 const HOUR_MS = 3_600_000;
 /** How far apart the fields are that a forecast has. */
@@ -166,18 +166,18 @@ export function airPressureArchiveSource(
   };
 }
 
-export type WindView = Readonly<{
+export type FlowView = Readonly<{
   validTimeMs: number;
   forecastRunMs?: number;
   origin: "archive" | "fixture";
-  wind: WindField;
+  flow: FlowField;
   gust: NumberField | null;
 }>;
 
-export function windArchiveSource(
-  kind: WindKind,
+export function flowArchiveSource(
+  kind: FlowKind,
   deps: WeatherArchiveDeps = {},
-): ArchiveSource<WindView> {
+): ArchiveSource<FlowView> {
   const nowMs = deps.nowMs ?? Date.now;
   const loadMap = mapLoaderOf(deps);
   return {
@@ -189,12 +189,12 @@ export function windArchiveSource(
       const hasGusts = kind === "wind" && slot.toMs - slot.fromMs <= HOUR_MS;
       const map = await loadMap({ kind, atMs, wallMs, hasGusts }, signal);
       if (map?.kind !== kind) return null;
-      const { wind, gust, runMs } = map;
+      const { flow, gust, runMs } = map;
       return {
         validTimeMs: atMs,
         ...(runMs === null ? {} : { forecastRunMs: runMs }),
         origin: "archive",
-        wind,
+        flow,
         gust,
       };
     },

@@ -54,7 +54,7 @@ import {
 import { isEquirectangularRasterPayload } from "../layers/rasterPayload";
 import { isFloodsPayload } from "../layers/floodsPayload";
 import { isAirPressurePayload } from "../layers/airPressurePayload";
-import { isWindPayload } from "../layers/windPayload";
+import { isFlowPayload } from "../layers/flowPayload";
 import { isWildfiresPayload } from "../layers/wildfiresPayload";
 import { shownFires, type Fire } from "../core/wildfires";
 import { isVolcanoesPayload } from "../layers/volcanoesPayload";
@@ -84,7 +84,7 @@ import {
   attachVisualScenarioStorms,
   attachVisualScenarioSatellites,
   attachVisualScenarioAirPressure,
-  attachVisualScenarioWind,
+  attachVisualScenarioFlow,
   attachVisualScenarioWildfires,
   attachVisualScenarioPreparedScalarGrid,
   attachVisualScenarioPreparedTracks,
@@ -429,7 +429,7 @@ function buildFrameTime(
     ...(clickedSatellite ? { clickedSatellite } : {}),
     dynamicDataLifecycle: attachVisualScenarioSatellites(
       attachVisualScenarioWildfires(
-        attachVisualScenarioWind(
+        attachVisualScenarioFlow(
           attachVisualScenarioAirPressure(
             attachVisualScenarioStorms(
               attachVisualScenarioPreparedEquirect(
@@ -633,8 +633,8 @@ function drawnWeatherAt(layers: readonly RenderableLayerState[], place: MapPoint
   const at = (field: NumberField) => fieldValueAt(field, place.lonDeg, place.latDeg);
   return layers.flatMap(({ data }) => {
     if (isAirPressurePayload(data)) return [airPressureText(at(data.field))];
-    if (isWindPayload(data)) {
-      return [windText(data.kind, data.wind, data.gust, place.lonDeg, place.latDeg)];
+    if (isFlowPayload(data)) {
+      return [windText(data.kind, data.flow, data.gust, place.lonDeg, place.latDeg)];
     }
     return isEquirectangularRasterPayload(data) && data.airTemperature
       ? [airTemperatureText(at(data.airTemperature))]

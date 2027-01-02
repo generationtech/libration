@@ -12,24 +12,24 @@
  */
 
 import { SCENE_LAYER_Z_INDEX_WHEN_UNSCOPED } from "../config/sceneLayerOrder";
-import type { WindKind } from "../core/wind";
-import { normalizeWindPresentation, type WindPresentation } from "../core/windPresentation";
+import type { FlowKind } from "../core/flow";
+import { normalizeFlowPresentation, type FlowPresentation } from "../core/flowPresentation";
 import { overlayReadabilityHintsAt } from "./overlayReadabilityHintsAt";
 import type { Layer, LayerState, TimeContext } from "./types";
-import type { WindPayload } from "./windPayload";
+import type { FlowPayload } from "./flowPayload";
 
-const NAMES: Readonly<Record<WindKind, string>> = { wind: "Wind", jetStream: "Jet stream" };
+const NAMES: Readonly<Record<FlowKind, string>> = { wind: "Wind", jetStream: "Jet stream" };
 
-type WindLayerOptions = {
+type FlowLayerOptions = {
   zIndex?: number;
   opacity?: number;
-  presentation?: WindPresentation;
+  presentation?: FlowPresentation;
 };
 
 /** Arrows that run with the wind, near the ground or at the height of the jet stream. */
-function createLayerOf(kind: WindKind, options: WindLayerOptions): Layer {
+function createLayerOf(kind: FlowKind, options: FlowLayerOptions): Layer {
   const { opacity = 1 } = options;
-  const presentation = normalizeWindPresentation(options.presentation);
+  const presentation = normalizeFlowPresentation(options.presentation);
   return {
     id: `layer.${kind}`,
     name: NAMES[kind],
@@ -38,11 +38,11 @@ function createLayerOf(kind: WindKind, options: WindLayerOptions): Layer {
     type: "vector",
     updatePolicy: { type: "perFrame" },
     getState(time: TimeContext): LayerState {
-      const view = time.dynamicDataLifecycle?.getPreparedWind?.(kind) ?? null;
+      const view = time.dynamicDataLifecycle?.getPreparedFlow?.(kind) ?? null;
       if (view === null) return { visible: false, opacity, data: null };
-      const data: WindPayload = {
+      const data: FlowPayload = {
         kind,
-        wind: view.wind,
+        flow: view.flow,
         gust: view.gust,
         motionMs: presentation.isMoving ? (time.motionMs ?? null) : null,
         presentation,
@@ -53,6 +53,6 @@ function createLayerOf(kind: WindKind, options: WindLayerOptions): Layer {
   };
 }
 
-export const createWindLayer = (options: WindLayerOptions): Layer => createLayerOf("wind", options);
-export const createJetStreamLayer = (options: WindLayerOptions): Layer =>
+export const createWindLayer = (options: FlowLayerOptions): Layer => createLayerOf("wind", options);
+export const createJetStreamLayer = (options: FlowLayerOptions): Layer =>
   createLayerOf("jetStream", options);

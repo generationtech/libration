@@ -20,12 +20,12 @@
 
 import type { ColorMapKind } from "../core/colorMaps";
 import type { StormRuns } from "../core/stormRuns";
-import type { WindKind } from "../core/wind";
+import type { FlowKind } from "../core/flow";
 import type { StormRecord } from "../core/stormRecord";
 import type { TropicalStormsView } from "./tropicalStormArchive";
 import type { SatelliteGroupId } from "../core/satellitesPresentation";
 import type { SatelliteOrbits } from "./satelliteArchive";
-import type { AirPressureView, WindView } from "./weatherArchive";
+import type { AirPressureView, FlowView } from "./weatherArchive";
 import type { WildfiresView } from "./wildfireArchive";
 import type { ArchiveStatus, FollowedTime } from "./productTimeArchive";
 import type {
@@ -116,7 +116,7 @@ export type DynamicDataLifecycleAttachment = Readonly<{
   /** The lines of air pressure, the highs, and the lows at this instant. Never fetches. */
   getPreparedAirPressure?(): AirPressureView | null;
   /** The wind near the ground, or that of the jet stream, at this instant. Never fetches. */
-  getPreparedWind?(kind: WindKind): WindView | null;
+  getPreparedFlow?(kind: FlowKind): FlowView | null;
   /** The fires satellites saw around this instant. Never fetches. */
   getPreparedWildfires?(): WildfiresView | null;
   /** The orbits of a group of satellites, as measured around now. Never fetches. */
@@ -238,7 +238,7 @@ export type DynamicLifecycleConsumerFlags = Readonly<{
   airTemperature?: boolean;
   airPressure?: boolean;
   /** Those that are shown. */
-  windKinds?: readonly WindKind[];
+  flowKinds?: readonly FlowKind[];
   volcanoes?: boolean;
   floods?: boolean;
   tropicalStorms?: boolean;

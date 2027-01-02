@@ -18,7 +18,7 @@ import {
   airPressureArchiveSource,
   airTemperatureArchiveSource,
   weatherTimeOf,
-  windArchiveSource,
+  flowArchiveSource,
 } from "./weatherArchive";
 import { PAST_WEATHER_FROM_MS } from "./pastWeatherFields";
 import { FORECASTS_FROM_MS, WEATHER_AHEAD_MS } from "./weatherFields";
@@ -159,11 +159,11 @@ describe("the wind handed on", () => {
     const asked: WeatherMapRequest[] = [];
     const loadMap = (request: WeatherMapRequest) => {
       asked.push(request);
-      const wind = { east: FIELD, north: FIELD };
-      return Promise.resolve({ kind: request.kind as "wind", wind, gust: null, runMs: NOW - 8 * HOUR });
+      const flow = { east: FIELD, north: FIELD };
+      return Promise.resolve({ kind: request.kind as "wind", flow, gust: null, runMs: NOW - 8 * HOUR });
     };
     const sourceOf = (kind: "wind" | "jetStream") =>
-      windArchiveSource(kind, { nowMs: () => NOW, loadMap });
+      flowArchiveSource(kind, { nowMs: () => NOW, loadMap });
     return { asked, sourceOf };
   };
 
@@ -175,7 +175,7 @@ describe("the wind handed on", () => {
         validTimeMs: Date.UTC(2027, 0, 1, 20, 30),
         forecastRunMs: NOW - 8 * HOUR,
         origin: "archive",
-        wind: { east: FIELD, north: FIELD },
+        flow: { east: FIELD, north: FIELD },
         gust: null,
       });
     }

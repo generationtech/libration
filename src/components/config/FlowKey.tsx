@@ -12,12 +12,12 @@
  */
 
 import type { ReactElement } from "react";
-import { KMH_PER_MS, MPH_PER_MS, WIND_STEPS, type WindKind } from "../../core/wind";
+import { KMH_PER_MS, MPH_PER_MS, FLOW_STEPS, type FlowKind } from "../../core/flow";
 import { ColorScaleKey } from "./ColorScaleKey";
 
 /** What the colors of the arrows mean: a field for each step, and its first speed below where it starts. */
-export function WindKey({ kind }: { kind: WindKind }): ReactElement {
-  const steps = WIND_STEPS[kind];
+export function FlowKey({ kind }: { kind: FlowKind }): ReactElement {
+  const steps = FLOW_STEPS[kind];
   const marksIn = (perMs: number) =>
     steps.map(({ fromMs }, i) => [i, `${Math.round(fromMs * perMs)}`] as const);
   const speeds = steps.map(({ fromMs }) => Math.round(fromMs * KMH_PER_MS));

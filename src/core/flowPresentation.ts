@@ -11,20 +11,20 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
-export const WIND_DENSITY_IDS = ["few", "normal", "many"] as const;
-export type WindDensityId = (typeof WIND_DENSITY_IDS)[number];
+export const FLOW_DENSITY_IDS = ["few", "normal", "many"] as const;
+export type FlowDensityId = (typeof FLOW_DENSITY_IDS)[number];
 
-/** How the arrows of the wind look, near the ground or in the jet stream. */
-export type WindPresentation = {
-  density: WindDensityId;
-  /** Arrows that run with the wind, and do not only point along it. */
+/** How the arrows look that show what moves, such as the wind. */
+export type FlowPresentation = {
+  density: FlowDensityId;
+  /** Arrows that run along, and do not only point along it. */
   isMoving: boolean;
 };
 
-export function normalizeWindPresentation(raw: unknown): WindPresentation {
+export function normalizeFlowPresentation(raw: unknown): FlowPresentation {
   const o = raw !== null && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
   return {
-    density: WIND_DENSITY_IDS.find((id) => id === o.density) ?? "normal",
+    density: FLOW_DENSITY_IDS.find((id) => id === o.density) ?? "normal",
     isMoving: o.isMoving !== false,
   };
 }

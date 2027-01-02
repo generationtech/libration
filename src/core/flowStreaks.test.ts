@@ -13,7 +13,7 @@
 
 import { describe, expect, it } from "vitest";
 import type { NumberField } from "./numberField";
-import { WIND_STEPS, type WindField } from "./wind";
+import { FLOW_STEPS, type FlowField } from "./flow";
 import {
   blockSizeDeg,
   STREAK_NUMBERS,
@@ -21,7 +21,7 @@ import {
   streakReachDeg,
   streaksIn,
   type StreakBlock,
-} from "./windStreaks";
+} from "./flowStreaks";
 
 const WIDTH = 72;
 const HEIGHT = 37;
@@ -33,7 +33,7 @@ const fieldOf = (msAt: (lonDeg: number, latDeg: number) => number): NumberField 
     Math.round(msAt((i % WIDTH) * 5 - 180, 90 - Math.floor(i / WIDTH) * 5) * 100),
   ),
 });
-const steady = (east: number, north: number): WindField => ({
+const steady = (east: number, north: number): FlowField => ({
   east: fieldOf(() => east),
   north: fieldOf(() => north),
 });
@@ -109,7 +109,7 @@ describe("the paths of the wind", () => {
   it("are sorted from the slowest to the fastest, by the steps of the colors", () => {
     const wind = { east: fieldOf((lon) => lon / 2), north: fieldOf(() => 0) };
     const block = streaksIn("wind", wind, AT);
-    const steps = WIND_STEPS.wind;
+    const steps = FLOW_STEPS.wind;
     const speeds = pathsOf(block).map((path) => path[STREAK_STEPS / 2]![0] / 2);
     expect(speeds.length).toBeGreaterThan(40);
     speeds.forEach((ms, i) => {

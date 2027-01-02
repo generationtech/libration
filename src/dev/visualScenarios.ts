@@ -32,7 +32,7 @@ import { LAND_RISK_SCENARIO_UTC, buildLandRiskScenarioView } from "./landRiskSce
 import {
   WEATHER_SCENARIO_UTC,
   buildAirPressureScenario,
-  buildWindScenario,
+  buildFlowScenario,
   buildAirTemperatureScenarioView,
 } from "./weatherScenario";
 import { SEA_SCENARIO_UTC, buildSeaScenarioViews } from "./seaScenario";
@@ -49,7 +49,7 @@ import {
   applySolarEclipsePresentationToScene,
   applySublunarMarkerAppearanceToScene,
   applyLayerEnablementToScene,
-  applyWindPresentationToScene,
+  applyFlowPresentationToScene,
   applyVolcanoesPresentationToScene,
 } from "../config/v2/sceneConfig";
 import {
@@ -86,7 +86,7 @@ import {
   setVisualScenarioStorms,
   setVisualScenarioSatellites,
   setVisualScenarioAirPressure,
-  setVisualScenarioWind,
+  setVisualScenarioFlow,
   setVisualScenarioWildfires,
   setVisualScenarioPreparedScalarGrid,
   setVisualScenarioAircraft,
@@ -901,7 +901,7 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
     purpose: "The jet stream on 1 January 2027 at 18:00 UTC, as arrows that do not move.",
     buildConfig: () =>
       withDemoAt(VISUAL_SCENARIO_UTC["jet-stream"], (draft) => {
-        draft.scene = applyWindPresentationToScene(
+        draft.scene = applyFlowPresentationToScene(
           applyLayerEnablementToScene(draft.scene, {
             solarShading: true,
             grid: false,
@@ -1834,9 +1834,9 @@ export function applyVisualScenarioFromLocation(search: string): VisualScenarioR
   setVisualScenarioAirPressure(
     session.kind === "applied" && session.id === "air-pressure" ? buildAirPressureScenario() : null,
   );
-  setVisualScenarioWind(
+  setVisualScenarioFlow(
     session.kind === "applied" && (session.id === "wind" || session.id === "jet-stream")
-      ? buildWindScenario
+      ? buildFlowScenario
       : null,
   );
   setVisualScenarioWildfires(

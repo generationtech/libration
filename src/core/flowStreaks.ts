@@ -12,15 +12,15 @@
  */
 
 /**
- * Short paths along which the wind blows, each through a place that never changes. When the wind turns
- * or picks up, they bend and grow where they are, so the map does not flicker as time runs.
+ * Short paths along which something moves, such as the wind, each through a place that never changes.
+ * When it turns or picks up, they bend and grow where they are, so the map does not flicker as time runs.
  *
  * The places lie in the cells of a grid, one in each, off its middle by chance. A finer grid, for a
  * closer look, keeps the places of the coarser one and adds its own between them.
  */
 
 import { fieldValueAt } from "./numberField";
-import { WIND_STEPS, type WindField, type WindKind } from "./wind";
+import { FLOW_STEPS, type FlowField, type FlowKind } from "./flow";
 
 /** Steps from the start of a path to its end. */
 export const STREAK_STEPS = 8;
@@ -29,7 +29,7 @@ export const STREAK_NUMBERS = (STREAK_STEPS + 1) * 2;
 
 /** The paths of one square of the grid. */
 export type StreakBlock = Readonly<{
-  /** From the slowest wind to the fastest. */
+  /** From the slowest to the fastest. */
   points: Float32Array;
   /** For each path, where in its run it is when the others are at their start: 0 to 1. */
   phases: Float32Array;
@@ -38,7 +38,7 @@ export type StreakBlock = Readonly<{
 }>;
 
 /** How long a path is, in cells of the grid, by the speed in meters per second. */
-const LENGTHS: Readonly<Record<WindKind, Readonly<{ base: number; perMs: number; most: number }>>> = {
+const LENGTHS: Readonly<Record<FlowKind, Readonly<{ base: number; perMs: number; most: number }>>> = {
   wind: { base: 0.9, perMs: 0.13, most: 4.5 },
   jetStream: { base: 0.8, perMs: 0.06, most: 6.5 },
 };
@@ -53,7 +53,7 @@ const DEG = Math.PI / 180;
 export const blockSizeDeg = (level: number): number => 360 / 2 ** level;
 
 /** As far as a path reaches out of its block. */
-export const streakReachDeg = (kind: WindKind, level: number, cells: number): number =>
+export const streakReachDeg = (kind: FlowKind, level: number, cells: number): number =>
   (LENGTHS[kind].most * blockSizeDeg(level)) / cells;
 
 /** A number from 0 to 1 that is always the same for the same place, but otherwise by chance. */
@@ -86,14 +86,14 @@ function placeIn(level: number, cells: number, column: number, row: number): Pla
   };
 }
 
-/** The paths of a block: `cells` by `cells` of them, fewer where there is not enough wind. */
+/** The paths of a block: `cells` by `cells` of them, fewer where it moves too slowly. */
 export function streaksIn(
-  kind: WindKind,
-  wind: WindField,
+  kind: FlowKind,
+  flow: FlowField,
   at: Readonly<{ level: number; cells: number; column: number; row: number }>,
 ): StreakBlock {
   const { level, cells } = at;
-  const steps = WIND_STEPS[kind];
+  const steps = FLOW_STEPS[kind];
   const { base, perMs, most } = LENGTHS[kind];
   const cellDeg = blockSizeDeg(level) / cells;
   const found: { place: Place; speedMs: number }[] = [];
@@ -101,8 +101,8 @@ export function streaksIn(
     for (let column = at.column * cells; column < (at.column + 1) * cells; column++) {
       const place = placeIn(level, cells, column, row);
       if (Math.abs(place.latDeg) > LAST_LATITUDE_DEG) continue;
-      const u = fieldValueAt(wind.east, place.lonDeg, place.latDeg);
-      const v = fieldValueAt(wind.north, place.lonDeg, place.latDeg);
+      const u = fieldValueAt(flow.east, place.lonDeg, place.latDeg);
+      const v = fieldValueAt(flow.north, place.lonDeg, place.latDeg);
       const speedMs = Math.hypot(u, v);
       if (speedMs >= steps[0]!.fromMs) found.push({ place, speedMs });
     }
@@ -111,7 +111,7 @@ export function streaksIn(
   const points = new Float32Array(found.length * STREAK_NUMBERS);
   found.forEach(({ place, speedMs }, i) => {
     const lengthDeg = Math.min(most, base + perMs * speedMs) * cellDeg;
-    trace(wind, place, lengthDeg, points.subarray(i * STREAK_NUMBERS, (i + 1) * STREAK_NUMBERS));
+    trace(flow, place, lengthDeg, points.subarray(i * STREAK_NUMBERS, (i + 1) * STREAK_NUMBERS));
   });
   return {
     points,
@@ -124,8 +124,8 @@ export function streaksIn(
   };
 }
 
-/** Follows the wind half the length back and half forward, in steps that are equally long on the map. */
-function trace(wind: WindField, { lonDeg, latDeg }: Place, lengthDeg: number, out: Float32Array): void {
+/** Follows the flow half the length back and half forward, in steps that are equally long on the map. */
+function trace(flow: FlowField, { lonDeg, latDeg }: Place, lengthDeg: number, out: Float32Array): void {
   const middle = STREAK_STEPS / 2;
   const stepDeg = lengthDeg / STREAK_STEPS;
   out[middle * 2] = lonDeg;
@@ -135,9 +135,9 @@ function trace(wind: WindField, { lonDeg, latDeg }: Place, lengthDeg: number, ou
     let lat = latDeg;
     for (let i = 1; i <= middle; i++) {
       // The direction half a step on is that of the whole step.
-      const [x, y] = directionAt(wind, lon, lat);
+      const [x, y] = directionAt(flow, lon, lat);
       const half = (way * stepDeg) / 2;
-      const [dx, dy] = directionAt(wind, lon + x * half, lat + y * half);
+      const [dx, dy] = directionAt(flow, lon + x * half, lat + y * half);
       lon += dx * way * stepDeg;
       lat += dy * way * stepDeg;
       out[(middle + way * i) * 2] = lon;
@@ -146,11 +146,11 @@ function trace(wind: WindField, { lonDeg, latDeg }: Place, lengthDeg: number, ou
   }
 }
 
-/** Where the wind blows to on the map, which shows a degree east as long as one north everywhere. */
-function directionAt(wind: WindField, lonDeg: number, latDeg: number): readonly [number, number] {
+/** Where it goes on the map, which shows a degree east as long as one north everywhere. */
+function directionAt(flow: FlowField, lonDeg: number, latDeg: number): readonly [number, number] {
   const shrunk = Math.max(0.01, Math.cos(latDeg * DEG));
-  const x = fieldValueAt(wind.east, lonDeg, latDeg) / shrunk;
-  const y = fieldValueAt(wind.north, lonDeg, latDeg);
+  const x = fieldValueAt(flow.east, lonDeg, latDeg) / shrunk;
+  const y = fieldValueAt(flow.north, lonDeg, latDeg);
   const length = Math.hypot(x, y) || 1;
   return [x / length, y / length];
 }

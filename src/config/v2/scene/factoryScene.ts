@@ -76,8 +76,8 @@ import { normalizeOppositesPresentation } from "../../../core/oppositesPresentat
 import { normalizeTropicalStormsPresentation } from "../../../core/tropicalStormsPresentation";
 import { normalizeSatellitesPresentation } from "../../../core/satellitesPresentation";
 import { normalizeAirPressurePresentation } from "../../../core/airPressurePresentation";
-import { normalizeWindPresentation } from "../../../core/windPresentation";
-import type { WindKind } from "../../../core/wind";
+import { normalizeFlowPresentation } from "../../../core/flowPresentation";
+import type { FlowKind } from "../../../core/flow";
 import { normalizeWildfiresPresentation } from "../../../core/wildfiresPresentation";
 import { normalizeFloodsPresentation } from "../../../core/floodsPresentation";
 import { normalizeVolcanoesPresentation } from "../../../core/volcanoesPresentation";
@@ -380,7 +380,7 @@ const FLOODS: SceneLayerInstance = {
 
 export const DEFAULT_WIND_LAYER_OPACITY = 0.9;
 
-const windRow = (kind: WindKind, order: number): SceneLayerInstance => ({
+const windRow = (kind: FlowKind, order: number): SceneLayerInstance => ({
   id: kind,
   family: "reference",
   type: "referenceGrid",
@@ -390,7 +390,7 @@ const windRow = (kind: WindKind, order: number): SceneLayerInstance => ({
   source: {
     kind: "derived",
     product: kind,
-    parameters: { ...normalizeWindPresentation(undefined) },
+    parameters: { ...normalizeFlowPresentation(undefined) },
   },
 });
 

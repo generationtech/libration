@@ -12,32 +12,32 @@
  */
 
 import { describe, expect, it } from "vitest";
-import type { WindKind } from "../../core/wind";
-import { normalizeWindPresentation } from "../../core/windPresentation";
-import { buildWindScenario } from "../../dev/weatherScenario";
-import type { WindPayload } from "../../layers/windPayload";
+import type { FlowKind } from "../../core/flow";
+import { normalizeFlowPresentation } from "../../core/flowPresentation";
+import { buildFlowScenario } from "../../dev/weatherScenario";
+import type { FlowPayload } from "../../layers/flowPayload";
 import { overlayReadabilityHintsAt } from "../../layers/overlayReadabilityHintsAt";
 import { createTimeContext } from "../../core/time";
-import { buildWindRenderPlan } from "./windPlan";
+import { buildFlowRenderPlan } from "./flowPlan";
 
 const payloadOf = (
-  kind: WindKind,
+  kind: FlowKind,
   { motionMs = null, ...presentation }: { motionMs?: number | null; density?: string } = {},
-): WindPayload => {
-  const { wind, gust } = buildWindScenario(kind);
+): FlowPayload => {
+  const { flow, gust } = buildFlowScenario(kind);
   return {
     kind,
-    wind,
+    flow,
     gust,
     motionMs,
-    presentation: normalizeWindPresentation(presentation),
+    presentation: normalizeFlowPresentation(presentation),
     readability: overlayReadabilityHintsAt(createTimeContext(0, 0, false)),
   };
 };
 const W = 1920;
 const H = 960;
-const planOf = (payload: WindPayload, layerOpacity = 1) =>
-  buildWindRenderPlan({ viewportWidthPx: W, viewportHeightPx: H, layerOpacity, payload }).items.map(
+const planOf = (payload: FlowPayload, layerOpacity = 1) =>
+  buildFlowRenderPlan({ viewportWidthPx: W, viewportHeightPx: H, layerOpacity, payload }).items.map(
     (item) => {
       if (item.kind !== "path2d" || item.pathKind !== "polygons") throw new Error("not arrows");
       return { fill: String(item.fill), ...item.polygons };
@@ -47,7 +47,7 @@ type Shapes = ReturnType<typeof planOf>[number];
 const countOf = ({ points, cornersEach }: Shapes) => points.length / 2 / cornersEach;
 const totalOf = (shapes: readonly Shapes[]) => shapes.reduce((sum, one) => sum + countOf(one), 0);
 const isEdge = ({ fill }: Shapes) => fill.startsWith("rgba(8, 12, 20");
-const arrowsOf = (payload: WindPayload) => planOf(payload).filter((one) => !isEdge(one));
+const arrowsOf = (payload: FlowPayload) => planOf(payload).filter((one) => !isEdge(one));
 
 describe("the arrows of the wind", () => {
   it("each have a dark edge, all of them beneath the colors", () => {

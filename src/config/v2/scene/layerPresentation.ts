@@ -94,8 +94,8 @@ import {
   type AirPressurePresentation,
   normalizeAirPressurePresentation,
 } from "../../../core/airPressurePresentation";
-import { type WindPresentation, normalizeWindPresentation } from "../../../core/windPresentation";
-import type { WindKind } from "../../../core/wind";
+import { type FlowPresentation, normalizeFlowPresentation } from "../../../core/flowPresentation";
+import type { FlowKind } from "../../../core/flow";
 import {
   normalizeWildfiresPresentation,
   type WildfiresPresentation,
@@ -269,7 +269,7 @@ export type AdjustableOpacityLayerId =
   | "precipitation"
   | "aurora"
   | "airTemperature"
-  | WindKind
+  | FlowKind
   | ColorMapKind;
 
 export function layerOpacityFromScene(scene: SceneConfig, id: AdjustableOpacityLayerId): number {
@@ -627,16 +627,16 @@ export function applyAirPressurePresentationToScene(
   return mergeLayerParameters(scene, "airPressure", "derived", { ...next });
 }
 
-export function windPresentationFromScene(scene: SceneConfig, kind: WindKind): WindPresentation {
-  return normalizeWindPresentation(layerParameters(scene, kind, "derived"));
+export function flowPresentationFromScene(scene: SceneConfig, kind: FlowKind): FlowPresentation {
+  return normalizeFlowPresentation(layerParameters(scene, kind, "derived"));
 }
 
-export function applyWindPresentationToScene(
+export function applyFlowPresentationToScene(
   scene: SceneConfig,
-  kind: WindKind,
-  patch: { [K in keyof WindPresentation]?: unknown },
+  kind: FlowKind,
+  patch: { [K in keyof FlowPresentation]?: unknown },
 ): SceneConfig {
-  const next = normalizeWindPresentation({ ...windPresentationFromScene(scene, kind), ...patch });
+  const next = normalizeFlowPresentation({ ...flowPresentationFromScene(scene, kind), ...patch });
   return mergeLayerParameters(scene, kind, "derived", { ...next });
 }
 

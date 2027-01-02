@@ -12,12 +12,12 @@
  */
 
 import { expect, it } from "vitest";
-import { normalizeWindPresentation } from "./windPresentation";
+import { normalizeFlowPresentation } from "./flowPresentation";
 
 it("keeps what it knows, and else has moving arrows as close as usual", () => {
   const usual = { density: "normal", isMoving: true };
-  expect(normalizeWindPresentation(undefined)).toEqual(usual);
-  expect(normalizeWindPresentation({ density: "all", isMoving: "no" })).toEqual(usual);
+  expect(normalizeFlowPresentation(undefined)).toEqual(usual);
+  expect(normalizeFlowPresentation({ density: "all", isMoving: "no" })).toEqual(usual);
   const chosen = { density: "many", isMoving: false };
-  expect(normalizeWindPresentation({ ...chosen, other: 1 })).toEqual(chosen);
+  expect(normalizeFlowPresentation({ ...chosen, other: 1 })).toEqual(chosen);
 });
