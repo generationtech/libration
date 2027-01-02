@@ -841,6 +841,7 @@ button.config-input:disabled {
   margin-top: 1rem;
 }
 
+.config-button-row + .config-section__hint,
 .config-button-row + [role="status"],
 .config-opened-file + [role="status"] {
   margin: 0.625rem 0 0;

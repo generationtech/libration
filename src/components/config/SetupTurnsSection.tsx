@@ -15,22 +15,7 @@ import type { ReactElement } from "react";
 import type { SetupTurnsUi } from "../../app/useSetupTurns";
 import { addTurn, TURN_MINUTES, type SetupTurn, type SetupTurns } from "../../config/setupTurns";
 import { ConfigControlRow } from "./ConfigControlRow";
-
-function minutesText(minutes: number): string {
-  if (minutes < 60) return minutes === 1 ? "1 minute" : `${minutes} minutes`;
-  return minutes === 60 ? "1 hour" : `${minutes / 60} hours`;
-}
-
-/** As a time field has it: 07:00. */
-function clockText(minute: number): string {
-  const two = (n: number): string => String(n).padStart(2, "0");
-  return `${two(Math.floor(minute / 60))}:${two(minute % 60)}`;
-}
-
-function minuteOf(clock: string): number | null {
-  const [, hours, minutes] = /^(\d\d):(\d\d)/.exec(clock) ?? [];
-  return hours === undefined ? null : Number(hours) * 60 + Number(minutes);
-}
+import { clockText, minuteOf, minutesText } from "./timeFields";
 
 function TurnItem(props: {
   turn: SetupTurn;

@@ -15,10 +15,12 @@ import {
   PRODUCT_TEXT_RENDERER_DEFAULT_FONT_ASSET_ID,
   PRODUCT_TEXT_RENDERER_DEFAULT_SELECT_LABEL,
 } from "../../config/appConfig";
+import type { AlertsUi } from "../../app/useAlerts";
 import type { SetupTurnsUi } from "../../app/useSetupTurns";
 import type { UserPresetsUi } from "../../app/useUserPresets";
 import type { LibrationConfigV2 } from "../../config/v2/librationConfig";
 import type { FontAssetId } from "../../typography/fontAssetTypes";
+import { AlertsSection } from "./AlertsSection";
 import { ConfigControlRow } from "./ConfigControlRow";
 import { FontOptions } from "./FontOptions";
 import { PresetsSection } from "./PresetsSection";
@@ -31,6 +33,7 @@ export type GeneralTabProps = {
   updateConfig?: (updater: (draft: LibrationConfigV2) => void) => void;
   userPresetsUi?: UserPresetsUi;
   setupTurnsUi?: SetupTurnsUi;
+  alertsUi?: AlertsUi;
   onShowWelcome?: () => void;
 };
 
@@ -39,6 +42,7 @@ export function GeneralTab({
   updateConfig,
   userPresetsUi,
   setupTurnsUi,
+  alertsUi,
   onShowWelcome,
 }: GeneralTabProps) {
   const { layout } = config.chrome;
@@ -46,6 +50,7 @@ export function GeneralTab({
     <div className="config-tab-stack">
       {userPresetsUi ? <PresetsSection config={config} ui={userPresetsUi} /> : null}
       {setupTurnsUi ? <SetupTurnsSection ui={setupTurnsUi} /> : null}
+      {alertsUi ? <AlertsSection ui={alertsUi} /> : null}
       {userPresetsUi ? (
         <SettingsFileSection config={setupTurnsUi?.ownConfig() ?? config} ui={userPresetsUi} />
       ) : null}

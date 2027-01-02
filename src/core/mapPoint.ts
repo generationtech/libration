@@ -123,7 +123,7 @@ export function mapPointAtScenePoint(
 
 /** Where a place is in the scene, on whichever copy of the world is in view, or null outside it. */
 export function scenePointOfMapPoint(
-  point: MapPoint,
+  point: MapPoint | LonLat,
   { widthPx, heightPx, camera, frame }: MapPointView,
 ): { x: number; y: number } | null {
   const world = widthPx * camera.scale;

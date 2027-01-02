@@ -537,13 +537,14 @@ describe("live data and the archive", () => {
         return Promise.resolve(Response.json({ features: [], items: [] }));
       },
     });
-    const arm = (tropicalStorms: boolean) =>
+    const arm = (tropicalStorms: boolean, stormRuns = tropicalStorms) =>
       armDynamicLifecycleConsumers(host, {
         cloudsIrOverlay: false,
         cloudParticipationOn: false,
         earthquakes: false,
         orbitalTracks: false,
         tropicalStorms,
+        stormRuns,
         productTimeLiveEnough: true,
         followedTime: () => ({ utcMs: NOW, speed: 1 }),
       });
@@ -552,6 +553,9 @@ describe("live data and the archive", () => {
     arm(false);
     await vi.advanceTimersByTimeAsync(2_000);
     expect(urls).toEqual([]);
+    arm(true, false);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(new Set(urls)).toEqual(new Set(["www.gdacs.org"]));
     arm(true);
     await vi.advanceTimersByTimeAsync(5_000);
     expect(new Set(urls)).toEqual(new Set(["www.gdacs.org", "storage.googleapis.com"]));

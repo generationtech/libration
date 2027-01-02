@@ -28,6 +28,7 @@ import {
   type SceneCamera,
   type SceneCameraCoverPolicy,
 } from "../core/sceneCamera";
+import type { LonLat } from "../core/greatCircle";
 import { nearestEquivalentLongitudeDeg } from "../core/longitudeContinuity";
 import { geographicViewOf, sceneCameraOf, viewBetween, type GeographicView } from "../core/mapGlide";
 import type { TimeZoneGrid } from "../core/timeZoneGrid";
@@ -89,6 +90,8 @@ export class MapView {
   pointer: ScenePoint | null = null;
   /** The place the user clicked, kept while the map moves under it. */
   clickedPlace: MapPoint | null = null;
+  /** Where the notices on the screen are about. */
+  noticePlaces: readonly LonLat[] = [];
   /** For the clock at the clicked place; null until a place has been clicked and it has loaded. */
   timeZones: TimeZoneGrid | null = null;
   /** Called when the user changes the view, but not when the view changes by itself. */

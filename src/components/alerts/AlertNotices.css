@@ -1,0 +1,179 @@
+/* At the top right of the map, clear of the toolbar, the clock and the eclipse panel. */
+.alert-notices {
+  position: fixed;
+  top: calc(var(--map-top) + 0.75rem);
+  right: 0.875rem;
+  z-index: 16;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: min(20rem, calc(100vw - 1.75rem));
+  max-height: calc(100vh - var(--map-top) - var(--controls-height) - 2.5rem);
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-edge) transparent;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.app-shell--config-open .alert-notices {
+  right: calc(var(--config-panel-width) + 0.875rem);
+}
+
+.alert-notice {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  padding: 0.625rem 0.5rem 0.625rem 0.875rem;
+  border: 1px solid var(--hairline);
+  border-left: 3px solid var(--brass);
+  border-radius: 0.625rem;
+  background: var(--surface);
+  color: var(--ivory);
+  box-shadow: 0 0.25rem 1.25rem rgba(0, 0, 0, 0.35);
+  pointer-events: auto;
+}
+
+.alert-notice p {
+  margin: 0;
+}
+
+.alert-notice__title {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.alert-notice .alert-notice__detail {
+  color: var(--ivory-soft);
+}
+
+.alert-notice .alert-notice__foot {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin-top: 0.25rem;
+  color: var(--ivory-faint);
+}
+
+.alert-notice__show {
+  padding: 0.125rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--brass);
+  font: inherit;
+  cursor: pointer;
+}
+
+.alert-notice__show:hover {
+  text-decoration: underline;
+}
+
+.alert-notice__close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--ivory-soft);
+  cursor: pointer;
+}
+
+.alert-notice__close svg {
+  width: 0.75rem;
+  height: 0.75rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.alert-notice__close:hover {
+  color: var(--brass);
+}
+
+.alert-notice :is(.alert-notice__show, .alert-notice__close):focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 1px;
+}
+
+.alert-notices__more {
+  align-self: flex-end;
+  margin: 0;
+  padding: 0.125rem 0.625rem;
+  border-radius: 0.625rem;
+  background: var(--surface);
+  color: var(--ivory-soft);
+}
+
+.alert-marks {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* A point of no size on the place, with its rings centred on it. */
+.alert-mark {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.alert-mark::before,
+.alert-mark::after {
+  position: absolute;
+  top: -1rem;
+  left: -1rem;
+  box-sizing: border-box;
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid var(--brass);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(6, 9, 16, 0.6);
+  content: "";
+}
+
+.alert-mark::after {
+  animation: alert-mark 2.4s ease-out infinite;
+}
+
+@keyframes alert-mark {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alert-mark::after {
+    animation: none;
+  }
+}
+
+/* Here the toolbar is at the top of the map, and the settings cover it. */
+@media (max-width: 48rem) {
+  .alert-notices {
+    top: calc(var(--map-top) + var(--controls-height) + 1rem);
+  }
+
+  .app-shell--config-open .alert-notices {
+    display: none;
+  }
+}

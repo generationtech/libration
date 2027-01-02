@@ -5,20 +5,20 @@ Status: IDLE
 
 ## Active work item
 
-None. Next: alerts, as LIB-171.
+None.
 
 ## Queue
 
 Candidates, not yet written up:
 
-- **Map layers, in the order of [`LAYERS.md`](LAYERS.md#suggested-order).** Next: alerts.
+- **Map layers, in the order of [`LAYERS.md`](LAYERS.md#suggested-order).** Next: computed lines.
 - Aircraft over the oceans from airplanes.live, with the user's own key. First its map and terms must be checked: [Planned: airplanes.live](FUTURE_FEATURES.md#planned-airplaneslive).
 - Tell gas flares and volcanoes from fires in recent data, by a list of places that are always hot (LIB-160).
 - Notices for the Rust packages of the desktop shell, before any desktop release (LIB-155).
 - Keep the names of different map layers clear of each other when several are on (LIB-143); straits and cities, and volcanoes and earthquakes, are the worst now (LIB-149, LIB-152).
 - Say "tomorrow" by local date in eclipse and Milky Way lines (LIB-131).
 - Show some planets when the Planets layer is switched on and none is chosen (LIB-133).
-- A test in `lunarEclipseVisibilityFootprint.test.ts` limits wall time to 200 ms and can fail on a busy machine (LIB-135). So can the cache test in `milkyWayEventLabel.test.ts`, which compares two times of a few milliseconds (LIB-149).
+- A test in `lunarEclipseVisibilityFootprint.test.ts` limits wall time to 200 ms and can fail on a busy machine (LIB-135). So can the cache test in `milkyWayEventLabel.test.ts`, which compares two times of a few milliseconds (LIB-149), and one in `flowPlan.test.ts`, which takes 2 of its 5 seconds (LIB-171).
 - Make the hour marker size setting even across its range (LIB-126).
 - Smoother accelerated playback: about 27 ms of work a frame, 53 during a solar eclipse (LIB-106).
 - happy-dom 21, to clear the one remaining dev-toolchain audit advisory.
@@ -27,11 +27,13 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-170](work/LIB-170-setups-that-take-turns.md) — Setups that take turns: a wall screen goes from preset to preset after a time or by the time of day, over the user's own settings, which stay as they are.
+[LIB-171](work/LIB-171-alerts.md) — Alerts: a notice on the map, with a sound if wanted, of a strong earthquake, a new eruption, and a storm, an aurora, or the ISS at the user's own places, all off by default.
 
-Previous: [LIB-169](work/LIB-169-lightning.md) — Lightning: where it struck in the last half hour, as bolts that fade with age, from a satellite and a network on the ground, now and for half the world back to May 2025, off by default.
+Previous: [LIB-170](work/LIB-170-setups-that-take-turns.md) — Setups that take turns: a wall screen goes from preset to preset after a time or by the time of day, over the user's own settings, which stay as they are.
 
-Before that: [LIB-168](work/LIB-168-clouds-in-true-colors.md) — Clouds in true colors: land, sea, and clouds as seen from space by day, and the clouds of the night, every ten minutes for three months and one picture a day back to 2000, off by default.
+Before that: [LIB-169](work/LIB-169-lightning.md) — Lightning: where it struck in the last half hour, as bolts that fade with age, from a satellite and a network on the ground, now and for half the world back to May 2025, off by default.
+
+Then: [LIB-168](work/LIB-168-clouds-in-true-colors.md) — Clouds in true colors: land, sea, and clouds as seen from space by day, and the clouds of the night, every ten minutes for three months and one picture a day back to 2000, off by default.
 
 Then: [LIB-167](work/LIB-167-waves-and-sea-currents.md) — Waves and sea currents: the sea colored by the height of its waves, and arrows along the currents of each day with their eddies, in the past and nine days ahead, both off by default.
 

@@ -317,7 +317,7 @@ The owner opened weather and other new feeds on 2027-01-01 ([`ROADMAP.md`](ROADM
 - GEO limb-saturation filtering on a selected source’s own disk (quality authority no longer selects the MSG western rim over GOES-East)
 - scientific Cloud-top temperature layer (retired MODIS CTT rainbow is not the default Clouds path)
 - physical cloud optical-depth / transmittance participation in illumination (requires a real mask/OD product, not display cloud confidence)
-- Weather Event Playback or lower-left weather alerts (do not reuse the astronomy event sequencer)
+- Weather Event Playback (do not reuse the astronomy event sequencer)
 
 Freshness when they are built: radar shows its newest valid picture and never waits for Clouds; wind keeps its own analysis time.
 
@@ -459,7 +459,7 @@ These are larger future directions, not near-term tasks:
 - hosted dashboard mode only if AGPL/network implications are intentional.
 - local network display endpoint.
 - OBS/streaming background mode.
-- kiosk mode.
+- kiosk mode. Chromium has a flag that lets a page sound without a click, which alerts would need: `--autoplay-policy=no-user-gesture-required` (not tried yet).
 - educational mode explaining longitude, time, seasons, and projection. Explanatory astronomical overlays should still follow the [visual-design principle](#visual-design-principle).
 - mission-control style scene packs.
 - personal travel/world-clock dashboard.

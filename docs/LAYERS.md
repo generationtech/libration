@@ -28,13 +28,14 @@ What every layer must keep to: off by default if it is live or dense; follows th
 
 Features that belong to no single layer. Each is built once and then used by many.
 
+**Built:** alerts: a notice on the map, with a sound if wanted, of a strong earthquake, a new eruption, a storm near a place, an aurora likely at a place, or the ISS coming over, with quiet hours. Never offered as a safety warning.
+
 | Feature | What it would do | Size |
 |---------|------------------|------|
 | **Details on click** | A small card for the thing clicked: what, where, when, how strong, source. Aircraft, satellites, earthquakes, storms, floods, volcanoes, and fires have one, the last with little in it; the ISS does not | S |
 | **Fading by age** | Older events grow fainter, so that the newest stand out. Earthquakes do it; fires next | S |
 | **Legends** | A small key on the map for every layer that uses a color scale or sizes | M |
-| **Alerts** | A notice on the map, with a sound if wanted, for what the user chose: a strong earthquake, a new eruption, a storm near a pin, an aurora likely at a pin, the ISS coming over. Quiet hours. Never offered as a safety warning | L |
-| **Near my pins** | Limits alerts, lists, and passes to a chosen distance from the user's pins | M |
+| **Near my pins** | Limits lists and passes to a chosen distance from the user's pins. Alerts do it | M |
 | **Recent events list** | The latest earthquakes, eruptions, storms, and launches in a panel; a click goes there | M |
 | **Wall screen schedule** | Dims or blanks the screen at set hours, or after the local sunset; keeps the screen awake otherwise | M |
 | **Control from a phone** | The phone changes layers and presets on the wall screen, over the home network | L |
@@ -259,7 +260,7 @@ The first four rows below use the same data as the satellites above: [CelesTrak]
 
 | Layer | Does now | Could still do |
 |-------|----------|----------------|
-| One flight | Looked up by its number; track, and following it | Airport of arrival, if a source allows it. An alert when it lands (S, after alerts) |
+| One flight | Looked up by its number; track, and following it | Airport of arrival, if a source allows it. An alert when it lands (S) |
 | All aircraft | Every aircraft that OpenSky hears, with the user's own account; shape by kind, color by height, call sign on click | Show only one airline, country, kind, or height (S). Oceans, from [airplanes.live](FUTURE_FEATURES.md#planned-airplaneslive) with the user's own key (M). Only those near a pin (S) |
 
 | To add | What it would show | Source and finding | State |
@@ -298,9 +299,8 @@ For those who listen or transmit by shortwave. A set of its own, off by default.
 
 Most gain for the least work first. Each line is about one work item.
 
-1. **Alerts,** for the wall screen.
-2. **Computed lines:** equinox and solstice, length of day, twilight lines, tide pull, locator grid.
-3. **Air quality,** at places first.
-4. **Radio,** blackouts first.
+1. **Computed lines:** equinox and solstice, length of day, twilight lines, tide pull, locator grid.
+2. **Air quality,** at places first.
+3. **Radio,** blackouts first.
 
 Everything marked **Ask** waits for the owner's word on its source, whatever its place here.

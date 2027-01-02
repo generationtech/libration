@@ -48,6 +48,8 @@ import {
 } from "./app/mapViewState";
 import { useEventPlayback } from "./app/useEventPlayback";
 import { useIdle } from "./app/useIdle";
+import type { AlertNotice } from "./app/alertWatch";
+import { useAlerts } from "./app/useAlerts";
 import { useSetupTurns } from "./app/useSetupTurns";
 import { useUserPresets } from "./app/useUserPresets";
 import { isFirstVisit, rememberWelcome } from "./app/welcomeState";
@@ -63,6 +65,7 @@ import { FlightPanel } from "./components/flights/FlightPanel";
 import { Welcome } from "./components/welcome/Welcome";
 import { SkyPanel } from "./components/sky/SkyPanel";
 import { EclipseInfoPanel } from "./components/eclipse/EclipseInfoPanel";
+import { AlertMarks, AlertNotices, placeAlertMarks } from "./components/alerts/AlertNotices";
 import { MapPointReadout, placeMapPointReadout } from "./components/mapPoint/MapPointReadout";
 import { PerformanceOverlay } from "./components/performance/PerformanceOverlay";
 import { Timeline } from "./components/timeline/Timeline";
@@ -82,6 +85,7 @@ import {
   resolveStartupWorkingV2,
 } from "./config/v2/workingV2Persistence";
 import { resolveReferenceFrameCivilTimeZone } from "./core/displayTimeReference";
+import type { AlertKind } from "./core/alerts";
 import { EARTH_MAP_IDS, type MapPlace } from "./core/earthMap";
 import { shownSatelliteGroups } from "./core/satellitesPresentation";
 import { FLOW_KINDS } from "./core/flow";
@@ -162,6 +166,14 @@ function hasItsOwnUndo(target: EventTarget | null): boolean {
 }
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+const LAYER_OF_ALERT = {
+  earthquakes: "earthquakes",
+  eruptions: "volcanoes",
+  storms: "tropicalStorms",
+  aurora: "aurora",
+  iss: "orbitalTracks",
+} as const satisfies Record<AlertKind, Parameters<typeof isSceneLayerEnabled>[1]>;
 
 const NO_TARGETS: TrackableTargetCatalog = { cities: [], planets: [], milkyWayPoints: [], flights: [], satellites: [] };
 
@@ -300,6 +312,9 @@ export default function App() {
   const [controlsHeightPx, setControlsHeightPx] = useState(0);
 
   const storage = getLocalStorageIfAvailable();
+  const alerts = useAlerts(session, scenario ? null : storage, liveEnough);
+  const alertSources = alerts.sources;
+  const alertMarksRef = useRef<HTMLDivElement | null>(null);
 
   /** Arms acquisition from config commits, never from a frame. */
   const syncLifecycleConsumers = useCallback(() => {
@@ -309,22 +324,26 @@ export default function App() {
     );
     lifecycleHostRef.current = host;
     const { scene } = derivedAppConfigRef.current;
+    const forAlerts = alertSources();
     armDynamicLifecycleConsumers(host, {
       cloudsIrOverlay: isSceneLayerEnabled(scene, "globalCloudsIr"),
       cloudParticipationOn: false,
-      earthquakes: isSceneLayerEnabled(scene, "earthquakes"),
-      earthquakesMaxAgeMs: earthquakeMaxAgeMs(earthquakePresentationFromScene(scene).maxAge),
-      orbitalTracks: isSceneLayerEnabled(scene, "orbitalTracks"),
-      aurora: isSceneLayerEnabled(scene, "aurora"),
+      earthquakes: isSceneLayerEnabled(scene, "earthquakes") || forAlerts.earthquakes,
+      earthquakesMaxAgeMs: isSceneLayerEnabled(scene, "earthquakes")
+        ? earthquakeMaxAgeMs(earthquakePresentationFromScene(scene).maxAge)
+        : 0,
+      orbitalTracks: isSceneLayerEnabled(scene, "orbitalTracks") || forAlerts.orbitalTracks,
+      aurora: isSceneLayerEnabled(scene, "aurora") || forAlerts.aurora,
       precipitation: isSceneLayerEnabled(scene, "precipitation"),
       trueColorClouds: isSceneLayerEnabled(scene, "trueColorClouds"),
       airTemperature: isSceneLayerEnabled(scene, "airTemperature"),
       airPressure: isSceneLayerEnabled(scene, "airPressure"),
       flowKinds: FLOW_KINDS.filter((kind) => isSceneLayerEnabled(scene, kind)),
       colorMapKinds: COLOR_MAP_KINDS.filter((kind) => isSceneLayerEnabled(scene, kind)),
-      volcanoes: isSceneLayerEnabled(scene, "volcanoes"),
+      volcanoes: isSceneLayerEnabled(scene, "volcanoes") || forAlerts.volcanoes,
       floods: isSceneLayerEnabled(scene, "floods"),
-      tropicalStorms: isSceneLayerEnabled(scene, "tropicalStorms"),
+      tropicalStorms: isSceneLayerEnabled(scene, "tropicalStorms") || forAlerts.tropicalStorms,
+      stormRuns: isSceneLayerEnabled(scene, "tropicalStorms"),
       wildfires: isSceneLayerEnabled(scene, "wildfires"),
       lightning: isSceneLayerEnabled(scene, "lightning"),
       satelliteGroups: isSceneLayerEnabled(scene, "satellites")
@@ -366,7 +385,7 @@ export default function App() {
         void loadEarthMap(session, id);
       }
     }
-  }, [clock, derivedAppConfigRef, lifecycleHostRef, scenario, session, workingV2Ref]);
+  }, [alertSources, clock, derivedAppConfigRef, lifecycleHostRef, scenario, session, workingV2Ref]);
 
   const [configHistory] = useState(createConfigHistory);
 
@@ -432,10 +451,10 @@ export default function App() {
   );
 
   useEffect(() => {
-    // Startup and live-enough flips: honor persisted enablement without waiting
+    // Startup, live-enough flips and alerts: honor persisted enablement without waiting
     // for a Layers toggle.
     syncLifecycleConsumers();
-  }, [liveEnough, syncLifecycleConsumers]);
+  }, [alerts.ui.settings, liveEnough, syncLifecycleConsumers]);
 
   useEffect(() => {
     isConfigOpenRef.current = isConfigOpen;
@@ -574,6 +593,11 @@ export default function App() {
           placeMapPointReadout(clickedPlaceRef.current, at);
         }
       },
+      onNoticePlaces: (places) => {
+        if (alertMarksRef.current) {
+          placeAlertMarks(alertMarksRef.current, places);
+        }
+      },
     };
     const stop = startCanvasSession(canvas, session, listener);
     return () => {
@@ -630,6 +654,18 @@ export default function App() {
   const returnToNow = (): void => {
     endNavigation(clock);
     turnOffDemoTime();
+  };
+
+  /** With its layer on, the place says more about it than the notice does. */
+  const showNotice = ({ kind, at }: AlertNotice): void => {
+    const layer = LAYER_OF_ALERT[kind];
+    if (!isSceneLayerEnabled(derivedAppConfigRef.current.scene, layer)) {
+      updateConfig((draft) => {
+        draft.scene = applyLayerEnablementToScene(draft.scene, { [layer]: true });
+      });
+    }
+    view.resetCamera();
+    view.clickedPlace = { ...at, decimals: 1, withinDeg: 0.5 };
   };
 
   const shellClass = [
@@ -691,7 +727,14 @@ export default function App() {
             }}
           />
         ) : null}
+        <AlertMarks notices={alerts.notices} elementRef={alertMarksRef} />
       </div>
+      <AlertNotices
+        notices={alerts.notices}
+        clock={flightClock(displayTime)}
+        onShow={showNotice}
+        onClose={alerts.close}
+      />
       {isPerformanceShown ? <PerformanceOverlay profiler={session.profiler} /> : null}
       <EclipseInfoPanel
         config={eclipseInfoConfig}
@@ -953,6 +996,7 @@ export default function App() {
             archiveStatuses={liveDataStatus.archive}
             userPresetsUi={ALLOW_PHASE3_MUTATIONS ? userPresetsUi : undefined}
             setupTurnsUi={ALLOW_PHASE3_MUTATIONS ? setupTurnsUi : undefined}
+            alertsUi={alerts.ui}
             demoTransport={{
               paused: demoPaused,
               onPause: () => {

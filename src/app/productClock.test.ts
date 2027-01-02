@@ -64,6 +64,15 @@ describe("advanceProductClock", () => {
     expect(clock.productInstantMs).toBe(REAL - 1000);
   });
 
+  it("starts at the Demo time of the settings, before any frame", () => {
+    const start = (data: LibrationConfigV2["data"]) => createProductClock(REAL, undefined, data);
+    expect(start(demoConfig().data)).toMatchObject({ productInstantMs: START_MS, liveEnough: false });
+    expect(start(defaultLibrationConfigV2().data)).toMatchObject({
+      productInstantMs: REAL,
+      liveEnough: true,
+    });
+  });
+
   it("holds a paused Demo instant until resumed, then runs at the Demo speed", () => {
     const clock = createProductClock(REAL, { startIsoUtc: START, speedMultiplier: 60 });
     const host = hostFor(demoConfig());

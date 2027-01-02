@@ -246,6 +246,8 @@ export type DynamicLifecycleConsumerFlags = Readonly<{
   volcanoes?: boolean;
   floods?: boolean;
   tropicalStorms?: boolean;
+  /** Their possible paths. */
+  stormRuns?: boolean;
   wildfires?: boolean;
   lightning?: boolean;
   /** Those that are shown. */

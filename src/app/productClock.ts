@@ -35,6 +35,7 @@ import {
   computeEffectiveRenderTimeMs,
   createPausedDemoPlaybackState,
   isDemoTimeActive,
+  resolvedDemoStartUnixMs,
   type DemoPlaybackState,
 } from "./demoPlayback";
 import {
@@ -66,15 +67,22 @@ export type ProductClock = {
   lastFrameMs: number | null;
 };
 
-/** `pausedDemo` starts the clock stopped at a Demo instant; without it the clock starts live. */
+/**
+ * `pausedDemo` starts the clock stopped at a Demo instant. Otherwise `data` says which time the
+ * first frame will show, so that nothing live is asked for before it when that is another time.
+ */
 export function createProductClock(
   realNowMs: number,
   pausedDemo?: { startIsoUtc: string; speedMultiplier: number },
+  data?: DataConfig,
 ): ProductClock {
+  const demoStart =
+    pausedDemo?.startIsoUtc ??
+    (data && isDemoTimeActive(data) ? data.demoTime.startIsoUtc : undefined);
+  const startMs = demoStart === undefined ? realNowMs : resolvedDemoStartUnixMs(demoStart);
   return {
-    productInstantMs: realNowMs,
-    liveEnough:
-      !pausedDemo || isProductTimeLiveEnough(Date.parse(pausedDemo.startIsoUtc), realNowMs),
+    productInstantMs: startMs,
+    liveEnough: isProductTimeLiveEnough(startMs, realNowMs),
     demoPlayback: pausedDemo
       ? createPausedDemoPlaybackState(
           pausedDemo.startIsoUtc,

@@ -104,7 +104,7 @@ import { windText } from "../core/wind";
 import { seaCurrentText, wavesText } from "../core/seaState";
 import { airTemperatureText } from "../core/airTemperature";
 import { fieldValueAt, type NumberField } from "../core/numberField";
-import { nearestWithin } from "../core/greatCircle";
+import { nearestWithin, type LonLat } from "../core/greatCircle";
 import { earthquakeNear } from "../core/earthquakeMarkerHover";
 import { applyEarthquakePointerHoverToPayload } from "../layers/earthquakeHoverAnnotation";
 import type { TimeContext } from "../layers/types";
@@ -203,7 +203,7 @@ export function createAppSession(options: {
     derivedAppConfigRef: { current: config },
     registryRef: { current: createLayerRegistryFromConfig(config) },
     lifecycleHostRef: { current: options.lifecycleHost },
-    clock: createProductClock(Date.now(), options.pausedDemo),
+    clock: createProductClock(Date.now(), options.pausedDemo, options.workingV2.data),
     view: options.view,
     motionClock: options.motionClock,
     timeZoneMap: null,
@@ -224,6 +224,9 @@ export function createAppSession(options: {
   };
 }
 
+/** In fractions of the size of the canvas. */
+type CanvasPoint = { readonly x: number; readonly y: number };
+
 /** What the React shell needs to hear from a frame. */
 export type AppFrameListener = {
   onConfigCommitted: () => void;
@@ -243,7 +246,9 @@ export type AppFrameListener = {
    * Every frame. The clicked place as text, or null when there is none, and where it is on the
    * canvas in fractions of its size, or null when it is out of view.
    */
-  onClickedPlace: (text: MapPointText | null, at: { x: number; y: number } | null) => void;
+  onClickedPlace: (text: MapPointText | null, at: CanvasPoint | null) => void;
+  /** Every frame, where the places of the notices are, in their order and likewise. */
+  onNoticePlaces: (at: readonly (CanvasPoint | null)[]) => void;
 };
 
 export function renderAppFrame(
@@ -317,6 +322,7 @@ export function renderAppFrame(
     session.earthMaps.cityLabels?.places,
     layers,
   );
+  listener.onNoticePlaces(view.noticePlaces.map((place) => canvasPointOf(place, view)));
   const layersForRender = withEarthquakeHover(layers, scene, view, sceneRect);
   view.hitTargets = profiler.measure("hit targets", () =>
     collectTrackableMapObjectHitTargets({
@@ -474,7 +480,10 @@ function followTrackedObject(
     lifecycleState: data?.getLifecycleState(ISS_ORBITAL_TRACK_SOURCE_ID).state ?? "idle",
     productUtcMs: time.now,
   });
-  const issTrackable = issPosition !== null;
+  const { scene } = session.derivedAppConfigRef.current;
+  // An alert may have its orbit read while it is not on the map.
+  const issExpected = isSceneLayerEnabled(scene, "orbitalTracks");
+  const issTrackable = issExpected && issPosition !== null;
   if (issTrackable !== reported.issTrackable) {
     reported.issTrackable = issTrackable;
     listener.onIssTrackable(issTrackable);
@@ -485,8 +494,6 @@ function followTrackedObject(
     reported.targetCatalogKey = catalogKey;
     listener.onTargetCatalog(catalog);
   }
-  const { scene } = session.derivedAppConfigRef.current;
-  const issExpected = isSceneLayerEnabled(scene, "orbitalTracks");
   view.setAvailability(
     trackableTargetAvailabilityFromCatalog(catalog, issTrackable),
     {
@@ -576,6 +583,19 @@ function clickedSatelliteAt(
   return drawn ? { drawn, among } : null;
 }
 
+/** Null when the place is out of view. */
+function canvasPointOf(place: LonLat, { layout, camera, frame }: MapView): CanvasPoint | null {
+  if (layout === null) return null;
+  const { scene, canvasCssWidth, canvasCssHeight } = layout;
+  const at = scenePointOfMapPoint(place, {
+    widthPx: scene.width,
+    heightPx: scene.height,
+    camera,
+    frame,
+  });
+  return at && { x: (scene.x + at.x) / canvasCssWidth, y: (scene.y + at.y) / canvasCssHeight };
+}
+
 function reportClickedPlace(
   session: AppSession,
   listener: AppFrameListener,
@@ -584,7 +604,7 @@ function reportClickedPlace(
   places: readonly MapPlace[] | undefined,
   layers: readonly RenderableLayerState[],
 ): void {
-  const { clickedPlace: clicked, timeZones, layout, camera, frame } = session.view;
+  const { clickedPlace: clicked, timeZones, layout } = session.view;
   if (clicked === null || layout === null) {
     listener.onClickedPlace(null, null);
     return;
@@ -593,13 +613,6 @@ function reportClickedPlace(
   const satellite = aircraft ? null : clickedSatelliteAt(session, clicked, layers);
   const over = aircraft ? aircraftPlaceAt(aircraft, nowMs) : satellite?.drawn.place;
   const clickedPlace = over ? { ...clicked, lonDeg: over.lonDeg, latDeg: over.latDeg } : clicked;
-  const { scene, canvasCssWidth, canvasCssHeight } = layout;
-  const at = scenePointOfMapPoint(clickedPlace, {
-    widthPx: scene.width,
-    heightPx: scene.height,
-    camera,
-    frame,
-  });
   listener.onClickedPlace(
     describeMapPoint(
       clickedPlace,
@@ -611,13 +624,13 @@ function reportClickedPlace(
       aircraft,
       drawnStormAt(layers, clickedPlace),
       drawnFireAt(layers, clickedPlace),
-      drawnEarthquakeAt(layers, clickedPlace, nowMs, scene.width),
+      drawnEarthquakeAt(layers, clickedPlace, nowMs, layout.scene.width),
       satellite && satelliteTextOf(satellite.drawn, satellite.among, nowMs),
       drawnColorMapGrids(layers),
       drawnFloodAt(layers, clickedPlace, nowMs),
       drawnWeatherAt(layers, clickedPlace),
     ),
-    at && { x: (scene.x + at.x) / canvasCssWidth, y: (scene.y + at.y) / canvasCssHeight },
+    canvasPointOf(clickedPlace, session.view),
   );
 }
 
