@@ -14,13 +14,21 @@
 
 import { GIBS_WMS_ENDPOINT } from "./cloudsGibsWms";
 import type { CloudPictureReading, CloudRegionId } from "./trueColorCloudsMosaic";
+import {
+  isoSeconds,
+  newestWmsTimeIn,
+  wmsCapabilitiesUrl,
+  wmsPictureUrl,
+  type Box,
+  type PictureSize,
+} from "./wms";
 
 const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
 export const CLOUD_DAY_MS = 24 * HOUR_MS;
 
 const GIBS_TIMES = "https://gibs.earthdata.nasa.gov/wmts/epsg4326/best/1.0.0";
-const EUMETSAT = "https://view.eumetsat.int/geoserver";
+export const EUMETSAT = "https://view.eumetsat.int/geoserver";
 const JMA = "https://www.jma.go.jp/bosai/himawari/data/satimg";
 
 /** The Japanese service keeps its color tiles for about five days. */
@@ -91,12 +99,6 @@ export function cloudSourcesFor(
   }
 }
 
-const isoSeconds = (ms: number): string => `${new Date(ms).toISOString().slice(0, 19)}Z`;
-
-/** West, south, east, and north, in degrees. */
-export type Box = readonly [number, number, number, number];
-export type PictureSize = Readonly<{ width: number; height: number }>;
-
 export function gibsPictureUrl(
   { layers, time, type }: Readonly<{ layers: string; time: string; type: string }>,
   box: Box,
@@ -126,25 +128,13 @@ export function cloudPictureUrl(
   box: Box,
   size: PictureSize,
 ): string | null {
-  const time = isoSeconds(takenAtMs);
   if (source.service === "jma") return null;
   if (source.service === "gibs") {
+    const time = isoSeconds(takenAtMs);
     return gibsPictureUrl({ layers: source.layer, time, type: source.type }, box, size);
   }
-  const params = new URLSearchParams({
-    SERVICE: "WMS",
-    VERSION: "1.3.0",
-    REQUEST: "GetMap",
-    LAYERS: `${source.workspace}:${source.layer}`,
-    STYLES: "",
-    CRS: "CRS:84",
-    BBOX: box.join(","),
-    WIDTH: String(size.width),
-    HEIGHT: String(size.height),
-    FORMAT: source.type,
-    TIME: time,
-  });
-  return `${EUMETSAT}/wms?${params.toString()}`;
+  const layer = `${source.workspace}:${source.layer}`;
+  return wmsPictureUrl(`${EUMETSAT}/wms`, { layer, type: source.type, takenAtMs }, box, size);
 }
 
 /** What tells which times there are up to `atMs`; null when every regular time may be there. */
@@ -154,7 +144,7 @@ export function cloudTimesUrl(source: CloudPictureSource, atMs: number, wallMs: 
       return `${GIBS_TIMES}/${source.layer}/default/2km/all/${isoSeconds(atMs - 2 * HOUR_MS)}--${isoSeconds(atMs)}.xml`;
     case "eumetsat":
       return wallMs - atMs < 6 * HOUR_MS
-        ? `${EUMETSAT}/${source.workspace}/${source.layer}/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities`
+        ? wmsCapabilitiesUrl(`${EUMETSAT}/${source.workspace}/${source.layer}/wms`)
         : null;
     case "jma":
       return wallMs - atMs < JMA_LISTED_MS ? `${JMA}/targetTimes_fd.json` : null;
@@ -171,10 +161,11 @@ export function newestTimeIn(source: CloudPictureSource, text: string, atMs: num
     const known = times.filter((time) => time <= atMs);
     return known.length === 0 ? null : Math.max(...known);
   }
-  const listed =
-    source.service === "gibs"
-      ? /<Domain>([^<]*)<\/Domain>/.exec(text)?.[1]
-      : /<Dimension[^>]*\bname="time"[^>]*\bdefault="([^"]*)"/.exec(text)?.[1];
+  if (source.service === "eumetsat") {
+    const newest = newestWmsTimeIn(text);
+    return newest === null ? null : Math.min(regular, newest);
+  }
+  const listed = /<Domain>([^<]*)<\/Domain>/.exec(text)?.[1];
   const times = (listed?.match(/\d{4}-\d{2}-\d{2}T[\d:]+(?:\.\d+)?Z/g) ?? []).map((time) => Date.parse(time));
   return times.length === 0 ? null : Math.min(regular, Math.max(...times));
 }

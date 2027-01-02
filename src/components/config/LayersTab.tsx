@@ -17,6 +17,7 @@ import type { TrueColorCloudsStatus } from "../../lifecycle/trueColorCloudsStatu
 import type { WeatherStatuses } from "../../lifecycle/weatherStatus";
 import type { TropicalStormStatus } from "../../lifecycle/tropicalStormStatus";
 import type { SatelliteStatus } from "../../lifecycle/satelliteStatus";
+import type { LightningStatus } from "../../lifecycle/lightningStatus";
 import type { WildfireStatus } from "../../lifecycle/wildfireStatus";
 import type { FloodStatus } from "../../lifecycle/floodStatus";
 import type { VolcanoStatus } from "../../lifecycle/volcanoStatus";
@@ -96,6 +97,7 @@ export type LayersTabProps = {
   floodStatus?: FloodStatus | null;
   tropicalStormStatus?: TropicalStormStatus | null;
   wildfireStatus?: WildfireStatus | null;
+  lightningStatus?: LightningStatus | null;
   satelliteStatus?: SatelliteStatus | null;
   aircraftStatus?: string | null;
   /** For the layers read from an archive because another time is shown. */
@@ -151,6 +153,7 @@ function LayersTopicBody(props: LayersTabProps & { topic: LayersTopicId }): Reac
           volcanoStatus={props.volcanoStatus}
           floodStatus={props.floodStatus}
           wildfireStatus={props.wildfireStatus}
+          lightningStatus={props.lightningStatus}
           satelliteStatus={props.satelliteStatus}
           tropicalStormStatus={props.tropicalStormStatus}
           aircraftStatus={props.aircraftStatus}
@@ -243,6 +246,7 @@ function LayersTopicBody(props: LayersTabProps & { topic: LayersTopicId }): Reac
             auroraStatus={props.auroraStatus}
             precipitationStatus={props.precipitationStatus}
             trueColorCloudsStatus={props.trueColorCloudsStatus}
+            lightningStatus={props.lightningStatus}
             weatherStatuses={props.weatherStatuses}
             productTimeLiveEnough={productTimeLiveEnough}
             archiveStatuses={props.archiveStatuses}

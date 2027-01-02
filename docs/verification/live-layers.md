@@ -1,10 +1,10 @@
-# Clouds, clouds in true colors, rain and snow, temperature, the sea, waves and currents, fire danger, drought, aurora, volcanoes, floods, tropical storms, wildfires, earthquakes, ISS, and satellites
+# Clouds, clouds in true colors, rain and snow, lightning, temperature, the sea, waves and currents, fire danger, drought, aurora, volcanoes, floods, tropical storms, wildfires, earthquakes, ISS, and satellites
 
 Feature checklist for [visual verification](../VISUAL_VERIFICATION.md). Scenario ids are defined in [`scenarios.md`](scenarios.md); `http://localhost:1420/?scenario=<id>` below is `./dev shot <id>` in the harness.
 
 ## Ordinary-mode live dynamic layers
 
-DEV `?scenario=` fixtures force Clouds, Clouds in true colors, Rain and snow, Temperature, Air pressure, Wind, Jet stream, the three maps of the sea, Waves, Daily sea currents, Fire danger, Drought, Aurora, Volcanoes, Floods, Tropical storms, Wildfires, Earthquakes, ISS orbital track, Satellites, and cloud participation **off**, except the named presentation scenarios that turn their own overlay on (`clouds`, `true-color-clouds`, `precipitation`, `air-temperature`, `air-pressure`, `wind`, `jet-stream`, `sea-temperature`, `sea-warmer-colder`, `waves`, `sea-currents`, `fire-danger`, `drought`, `aurora`, `volcanoes`, `volcanoes-resting`, `floods`, `tropical-storms`, `wildfires`, `earthquake-presentation`, `iss-presentation`, `satellites`). That isolation is intentional and applies only when a scenario is applied.
+DEV `?scenario=` fixtures force Clouds, Clouds in true colors, Rain and snow, Lightning, Temperature, Air pressure, Wind, Jet stream, the three maps of the sea, Waves, Daily sea currents, Fire danger, Drought, Aurora, Volcanoes, Floods, Tropical storms, Wildfires, Earthquakes, ISS orbital track, Satellites, and cloud participation **off**, except the named presentation scenarios that turn their own overlay on (`clouds`, `true-color-clouds`, `precipitation`, `lightning`, `air-temperature`, `air-pressure`, `wind`, `jet-stream`, `sea-temperature`, `sea-warmer-colder`, `waves`, `sea-currents`, `fire-danger`, `drought`, `aurora`, `volcanoes`, `volcanoes-resting`, `floods`, `tropical-storms`, `wildfires`, `earthquake-presentation`, `iss-presentation`, `satellites`). That isolation is intentional and applies only when a scenario is applied.
 
 To verify those overlays live, use **ordinary non-scenario** current-time mode with the network enabled (`./dev shot --online`, no scenario, enabling the overlay through `--do` steps or a `visual-run --online` script). Enable one Show or hide checkbox at a time, wait for acquisition, then confirm a visible map change without toggling unrelated controls. Classify each source as live-provider success, stale live, or unavailable. Production must never look live when the data is a fixture. Clouds status must use an observation-age range (for example `Clouds · observations 5–17 min old`), not “live · now”. Disable must remove the presentation; re-enable must show it again.
 
@@ -42,6 +42,17 @@ Ordinary non-scenario current time, **new process** (`http://localhost:1420/` wi
 6. Historical Demo (for example 2017-08-21) with ISS still checked: “The ISS at the time shown, from archived orbital data.”, and the ISS off Brazil at 22:00 UTC. 1990 and 2031 show none and say why. A tracked ISS stays the target throughout. Return to current: acquisition/reuse starts without re-checking the box.
 
 Every harness run is a fresh process and a fresh page load, so React StrictMode remount is always included.
+
+## Lightning
+
+Scenario `lightning` has half an hour of recorded lightning. Live, in ordinary current time with the network on:
+
+1. Config → Layers → Show or hide → Lightning. Within some five seconds yellow bolts show in the storms of both halves of the world, larger and with a glow where there was much, fainter where it is older. The status names a time for each half, like "Lightning in the half hour up to 05:20 UTC over Europe, …, and up to 05:15 UTC over the Americas, …"
+2. Zoom into a storm: more bolts appear, and none moves over the ground.
+3. Layers → Weather has the opacity, the color, the same status, and where none is known.
+4. 2025-07-10 15:00: bolts only from the eastern Americas to the Middle East, and the status says why. 2025-05-01 and a future time show none and say why.
+5. Play at 1 min/s, 10 min/s, and 1 h/s: after the first seconds there is lightning nearly all the time, with a short gap when a service is slow. At 6 h/s the status says that time runs too fast.
+6. Turn it off: no more requests to `nowcoast.noaa.gov`, and none to `view.eumetsat.int` for `li_afa`.
 
 ## Clouds in true colors
 

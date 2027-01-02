@@ -64,6 +64,12 @@ import { SATELLITE_SOURCE_IDS } from "../lifecycle/satelliteArchive";
 import { resolveSatelliteStatus, type SatelliteStatus } from "../lifecycle/satelliteStatus";
 import { shownSatelliteGroups } from "../core/satellitesPresentation";
 import { AIR_PRESSURE_SOURCE_ID, FLOW_SOURCE_IDS } from "../lifecycle/weatherArchive";
+import { LIGHTNING_SOURCE_ID } from "../lifecycle/lightningArchive";
+import {
+  LIGHTNING_STATUS_FIELDS,
+  resolveLightningStatus,
+  type LightningStatus,
+} from "../lifecycle/lightningStatus";
 import { WILDFIRES_SOURCE_ID } from "../lifecycle/wildfireArchive";
 import { resolveWildfireStatus, type WildfireStatus } from "../lifecycle/wildfireStatus";
 import { TROPICAL_STORMS_SOURCE_ID } from "../lifecycle/tropicalStormArchive";
@@ -106,6 +112,8 @@ export type LiveDataStatus = {
   /** Likewise. */
   wildfires: WildfireStatus | null;
   /** Likewise. */
+  lightning: LightningStatus | null;
+  /** Likewise. */
   satellites: SatelliteStatus | null;
   /** For the layers read from an archive because another time is shown. */
   archive: ArchiveStatuses;
@@ -126,6 +134,7 @@ export const NO_LIVE_DATA_STATUS: LiveDataStatus = {
   floods: null,
   tropicalStorms: null,
   wildfires: null,
+  lightning: null,
   satellites: null,
   archive: NO_ARCHIVE_STATUSES,
 };
@@ -283,6 +292,12 @@ export function resolveLiveDataStatus(
         time.now,
       )
     : null;
+  const lightning = isSceneLayerEnabled(scene, "lightning")
+    ? resolveLightningStatus(
+        data?.getPreparedLightning?.() ?? null,
+        archiveStatus(LIGHTNING_SOURCE_ID),
+      )
+    : null;
   const satelliteGroups = shownSatelliteGroups(satellitesPresentationFromScene(scene));
   const satellites = isSceneLayerEnabled(scene, "satellites")
     ? resolveSatelliteStatus(
@@ -326,6 +341,7 @@ export function resolveLiveDataStatus(
     floods,
     tropicalStorms,
     wildfires,
+    lightning,
     satellites,
     archive,
   };
@@ -360,6 +376,7 @@ export function sameLiveDataStatus(a: LiveDataStatus, b: LiveDataStatus): boolea
       "runsFromMs",
     ]) &&
     sameFields(a.wildfires, b.wildfires, ["hint"]) &&
+    sameFields(a.lightning, b.lightning, LIGHTNING_STATUS_FIELDS) &&
     sameFields(a.satellites, b.satellites, ["hint"]) &&
     sameFields(a.archive, b.archive, [
       "iss",

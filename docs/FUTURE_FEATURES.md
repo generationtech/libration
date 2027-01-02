@@ -309,7 +309,7 @@ ISS **current-position** (SGP4 at the product instant, not the future track tip)
 - API-key / proxy / desktop `fetchFn`
 - a fade between past cloud images during playback
 
-The owner opened weather and other new feeds on 2027-01-01 ([`ROADMAP.md`](ROADMAP.md#map-layers)). Future radar, lightning, wind analysis, and severe-weather products inherit the same doctrine ([ADR 0023](decisions/0023-observational-composites-heterogeneous-observation-times.md)): most recent valid observation beats artificial timestamp synchronization; domains must not wait on one another; each keeps its own observation time and freshness. Do not start another IR Clouds corrective item from this list.
+The owner opened weather and other new feeds on 2027-01-01 ([`ROADMAP.md`](ROADMAP.md#map-layers)). Future radar, wind analysis, and severe-weather products inherit the same doctrine ([ADR 0023](decisions/0023-observational-composites-heterogeneous-observation-times.md)): most recent valid observation beats artificial timestamp synchronization; domains must not wait on one another; each keeps its own observation time and freshness. Do not start another IR Clouds corrective item from this list.
 
 - polar LEO gap-fill (the geostationary ring leaves polar holes; do not treat holes as clear sky)
 - Clouds overlap feathering in dual-coverage **q>0** interiors (not at coverage/no-data limbs, not at q=0 GEO skirts). [LIB-075](work/LIB-075-weather-5-3-1-ring-component-geometry-quality.md) refined ring-vs-q0 using component geometry. Remaining NATL East/MSG and Pacific West/Himawari handoffs are usable-quality crossovers; do not start a blend LIB automatically. Dual q>0 MSG∩Himawari over India remains empty after LIB-079; do not start q>0 blending as the next step.
@@ -319,7 +319,7 @@ The owner opened weather and other new feeds on 2027-01-01 ([`ROADMAP.md`](ROADM
 - physical cloud optical-depth / transmittance participation in illumination (requires a real mask/OD product, not display cloud confidence)
 - Weather Event Playback or lower-left weather alerts (do not reuse the astronomy event sequencer)
 
-Freshness when they are built: radar shows its newest valid picture and never waits for Clouds; wind keeps its own analysis time; lightning is likely a short window of recent flashes.
+Freshness when they are built: radar shows its newest valid picture and never waits for Clouds; wind keeps its own analysis time.
 
 ## Composition and visual systems
 

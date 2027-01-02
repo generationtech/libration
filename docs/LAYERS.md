@@ -178,6 +178,7 @@ Could still do: the date line as it was before 1995 and 2011 (S); coming clock c
 |-------|----------|----------------|
 | Clouds | Infrared from four satellites and a world mosaic, now and back to June 2021; opacity | Height of the cloud tops in color (S). A loop of the last hours (S) |
 | Clouds in true colors | Land, sea, and clouds as seen from space by day, and the clouds of the night, from five satellites every 10 minutes for three months; one picture a day back to 2000; opacity | East Asia and Australia in color for more than the last days (the source keeps five). A fade from one picture to the next (S) |
+| Lightning | Where it struck in the half hour before the time shown, larger with its amount and fading with age. Europe, Africa, the Middle East, and the Atlantic every 5 minutes, now and back to May 2025; the Americas, the Pacific, and East Asia every 15 minutes, for the last six hours; color, opacity | The past over the Americas, from NOAA GOES files, which need a reader (M). India, Thailand, Sumatra, the south of Australia, New Zealand, and Chile: no open source found. A card on click (S) |
 | Rain and snow | Half-hourly from satellites, 5 to 8 hours old, back to 1998; opacity | Radar for what falls now (below). Totals over a day or week (M) |
 | Temperature | The air near the ground in colors, from 1940 to nine days ahead; opacity, color key, and the number on click | Numbers at cities and pins (S) |
 | Air pressure | Lines every 4 hPa with their values, highs and lows, for the same times as temperature; color, thickness, and the number on click | Fronts (below). Following a low from hour to hour (M) |
@@ -206,7 +207,6 @@ State: **Ready**. NOAA's GFS ([open on AWS](https://registry.opendata.aws/noaa-g
 
 | To add | What it would show | Source and finding | State |
 |--------|--------------------|--------------------|-------|
-| Lightning | Flashes of the last minutes, fading | Europe, Africa, the Atlantic, eastern South America: EUMETSAT `mtg_fd:li_afa`, open, came back as a picture. The Americas: NOAA GOES files every 20 seconds, open, in a format that needs a reader (M). Asia and Australia: none found | Ready, M |
 | Rain radar | What falls now, sharper than the satellites, with the recent past in motion | [RainViewer](https://www.rainviewer.com/api.html), open, personal and educational use only, credit asked; about 2 hours back. Large parts of the world have no radar | Ready for personal use, M |
 | Weather fronts | Cold and warm fronts, as on a weather map | NOAA's coded analysis, relay; North America and nearby seas only. None found for the world | Ready, M |
 | Fog and visibility | Where one cannot see far | GFS; EUMETSAT `rgb_fog` for Europe and Africa | Ready, after the weather field kind |
@@ -300,10 +300,9 @@ For those who listen or transmit by shortwave. A set of its own, off by default.
 
 Most gain for the least work first. Each line is about one work item.
 
-1. **Lightning.**
-2. **Alerts and setups that take turns,** for the wall screen.
-3. **Computed lines:** equinox and solstice, length of day, twilight lines, tide pull, locator grid.
-4. **Air quality,** at places first.
-5. **Radio,** blackouts first.
+1. **Alerts and setups that take turns,** for the wall screen.
+2. **Computed lines:** equinox and solstice, length of day, twilight lines, tide pull, locator grid.
+3. **Air quality,** at places first.
+4. **Radio,** blackouts first.
 
 Everything marked **Ask** waits for the owner's word on its source, whatever its place here.

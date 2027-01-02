@@ -14,7 +14,11 @@
 import { archiveStatusCopy, type ArchiveStatuses } from "../../app/archiveStatus";
 import type { ReactElement } from "react";
 import type { LibrationConfigV2 } from "../../config/v2/librationConfig";
-import { isSceneLayerEnabled } from "../../config/v2/sceneConfig";
+import {
+  applyLightningPresentationToScene,
+  isSceneLayerEnabled,
+  lightningPresentationFromScene,
+} from "../../config/v2/sceneConfig";
 import {
   cloudsConfigStatusHintCopy,
   cloudsComponentObservationLines,
@@ -22,6 +26,7 @@ import {
   type CloudsProvenance,
 } from "../../lifecycle/cloudProvenance";
 import { auroraStatusCopy, type AuroraStatus } from "../../lifecycle/auroraStatus";
+import { lightningStatusCopy, type LightningStatus } from "../../lifecycle/lightningStatus";
 import { precipitationStatusCopy, type PrecipitationStatus } from "../../lifecycle/precipitationStatus";
 import {
   trueColorCloudsStatusCopy,
@@ -30,9 +35,10 @@ import {
 import { weatherStatusCopy, type WeatherStatuses } from "../../lifecycle/weatherStatus";
 import { AirPressurePart } from "./AirPressurePart";
 import { AirTemperatureKey } from "./AirTemperatureKey";
+import { ConfigColorRow } from "./ConfigFieldRows";
 import { LayerOpacityRow } from "./LayerOpacityRow";
 import { PrecipitationKey } from "./PrecipitationKey";
-import type { UpdateConfig } from "./sceneEdit";
+import { patchScene, type UpdateConfig } from "./sceneEdit";
 import { FlowPart } from "./FlowPart";
 
 export function WeatherSection(props: {
@@ -43,6 +49,7 @@ export function WeatherSection(props: {
   productTimeLiveEnough?: boolean;
   auroraStatus?: AuroraStatus | null;
   precipitationStatus?: PrecipitationStatus | null;
+  lightningStatus?: LightningStatus | null;
   trueColorCloudsStatus?: TrueColorCloudsStatus | null;
   weatherStatuses?: WeatherStatuses;
   archiveStatuses?: ArchiveStatuses;
@@ -55,6 +62,7 @@ export function WeatherSection(props: {
     productTimeLiveEnough,
     auroraStatus,
     precipitationStatus,
+    lightningStatus,
     trueColorCloudsStatus,
     weatherStatuses,
     archiveStatuses,
@@ -147,6 +155,38 @@ export function WeatherSection(props: {
       <p className="config-section__hint">
         Measured by satellites every half hour, and ready about five to eight hours later. Past times
         reach back to 1998. Little is known near the poles. Data from NASA GPM IMERG, through NASA GIBS.
+      </p>
+      <h3 className="config-section__title config-section__title--sub">Lightning</h3>
+      <LayerOpacityRow
+        layerId="lightning"
+        label="Lightning opacity"
+        title="How solid lightning looks."
+        config={config}
+        updateConfig={updateConfig}
+      />
+      <ConfigColorRow
+        label="Lightning color"
+        value={lightningPresentationFromScene(config.scene).color}
+        onChange={
+          updateConfig &&
+          ((color) =>
+            patchScene(updateConfig, (base) => applyLightningPresentationToScene(base, { color })))
+        }
+      />
+      <p className="config-section__hint" data-testid="lightning-topic-status">
+        {lightningStatus
+          ? lightningStatusCopy(lightningStatus)
+          : "Turn on Lightning under Show or hide to load the newest."}
+      </p>
+      <p className="config-section__hint">
+        The more lightning there was, the larger the bolt; the older it is, the fainter. Each bolt
+        stands for all the lightning near it, and zooming in shows more of them. A satellite sees it
+        every five minutes over Europe, Africa, the Middle East, and the Atlantic, back to May 30,
+        2025. Receivers on the ground hear it over the Americas, the Pacific, and East Asia, every
+        fifteen minutes, and that is kept for about six hours. None is known over India, Thailand,
+        Sumatra, the south of Australia, New Zealand, and Chile. Not for safety decisions.
+        Contains modified EUMETSAT Meteosat data. Lightning density from NOAA’s Ocean Prediction
+        Center, through NOAA nowCOAST.
       </p>
       <h3 className="config-section__title config-section__title--sub">Temperature</h3>
       <LayerOpacityRow

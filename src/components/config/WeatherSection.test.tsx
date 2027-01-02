@@ -21,6 +21,7 @@ import {
   applyLayerEnablementToScene,
   layerOpacityFromScene,
   flowPresentationFromScene,
+  lightningPresentationFromScene,
 } from "../../config/v2/sceneConfig";
 import { NO_WEATHER_STATUSES } from "../../lifecycle/weatherStatus";
 import { WeatherSection } from "./WeatherSection";
@@ -80,6 +81,27 @@ describe("rain and snow in the Weather topic", () => {
     };
     rerender(<WeatherSection config={config} precipitationStatus={precipitationStatus} />);
     expect(text()).toBe("Rain and snow at 19:30 UTC.");
+  });
+});
+
+describe("lightning in the Weather topic", () => {
+  it("has a color and an opacity of its own, and says how new it is", () => {
+    let config = defaultLibrationConfigV2();
+    const updateConfig = (edit: (draft: LibrationConfigV2) => void) => {
+      const draft = structuredClone(config);
+      edit(draft);
+      config = draft;
+    };
+    const { rerender } = render(<WeatherSection config={config} updateConfig={updateConfig} />);
+    fireEvent.change(screen.getByLabelText("Lightning color"), { target: { value: "#ff00ff" } });
+    expect(lightningPresentationFromScene(config.scene).color).toBe("#ff00ff");
+    fireEvent.change(screen.getByLabelText("Lightning opacity"), { target: { value: "0.4" } });
+    expect(layerOpacityFromScene(config.scene, "lightning")).toBe(0.4);
+    const text = () => screen.getByTestId("lightning-topic-status").textContent;
+    expect(text()).toMatch(/Turn on Lightning/);
+    const lightningStatus = { hint: "before" as const, satelliteMs: null, networkMs: null, partly: false };
+    rerender(<WeatherSection config={config} lightningStatus={lightningStatus} />);
+    expect(text()).toMatch(/May 30, 2025/);
   });
 });
 

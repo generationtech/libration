@@ -54,6 +54,7 @@ import {
   createWavesLayer,
   createWindLayer,
 } from "./flowLayer";
+import { createLightningLayer } from "./lightningLayer";
 import { createWildfiresLayer } from "./wildfiresLayer";
 import { createFloodsLayer } from "./floodsLayer";
 import { createVolcanoesLayer } from "./volcanoesLayer";
@@ -92,6 +93,7 @@ const SCENE_LAYER_CREATORS = {
   waves: createWavesLayer,
   seaCurrents: createSeaCurrentsLayer,
   wildfires: createWildfiresLayer,
+  lightning: createLightningLayer,
   satellites: createSatellitesLayer,
   liveAircraft: createLiveAircraftLayer,
   liveFlight: createLiveFlightLayer,

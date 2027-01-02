@@ -78,6 +78,7 @@ import { normalizeSatellitesPresentation } from "../../../core/satellitesPresent
 import { normalizeAirPressurePresentation } from "../../../core/airPressurePresentation";
 import { normalizeFlowPresentation } from "../../../core/flowPresentation";
 import type { FlowKind } from "../../../core/flow";
+import { normalizeLightningPresentation } from "../../../core/lightningPresentation";
 import { normalizeWildfiresPresentation } from "../../../core/wildfiresPresentation";
 import { normalizeFloodsPresentation } from "../../../core/floodsPresentation";
 import { normalizeVolcanoesPresentation } from "../../../core/volcanoesPresentation";
@@ -434,6 +435,19 @@ const AIR_PRESSURE: SceneLayerInstance = {
     kind: "derived",
     product: "airPressure",
     parameters: { ...normalizeAirPressurePresentation(undefined) },
+  },
+};
+
+const LIGHTNING: SceneLayerInstance = {
+  id: "lightning",
+  family: "annotation",
+  type: "annotationPoints",
+  enabled: false,
+  order: 2.765,
+  source: {
+    kind: "derived",
+    product: "lightning",
+    parameters: { ...normalizeLightningPresentation(undefined) },
   },
 };
 
@@ -821,6 +835,7 @@ const DEFAULT_STACK: readonly SceneLayerInstance[] = [
   AIR_PRESSURE,
   CITY,
   WILDFIRES,
+  LIGHTNING,
   FLOODS,
   VOLCANOES,
   TROPICAL_STORMS,

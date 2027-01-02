@@ -324,6 +324,7 @@ export default function App() {
       floods: isSceneLayerEnabled(scene, "floods"),
       tropicalStorms: isSceneLayerEnabled(scene, "tropicalStorms"),
       wildfires: isSceneLayerEnabled(scene, "wildfires"),
+      lightning: isSceneLayerEnabled(scene, "lightning"),
       satelliteGroups: isSceneLayerEnabled(scene, "satellites")
         ? shownSatelliteGroups(satellitesPresentationFromScene(scene))
         : [],
@@ -919,6 +920,7 @@ export default function App() {
             floodStatus={liveDataStatus.floods}
             tropicalStormStatus={liveDataStatus.tropicalStorms}
             wildfireStatus={liveDataStatus.wildfires}
+            lightningStatus={liveDataStatus.lightning}
             satelliteStatus={liveDataStatus.satellites}
             aircraftStatus={aircraftStatus}
             onAccountChange={() => aircraftWatch.forget()}

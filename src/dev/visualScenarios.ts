@@ -21,6 +21,7 @@ import {
   buildEarthquakesMonthScenarioView,
 } from "./earthquakesMonthScenario";
 import { SATELLITES_SCENARIO_UTC, buildSatellitesScenario } from "./satellitesScenario";
+import { LIGHTNING_SCENARIO_UTC, buildLightningScenario } from "./lightningScenario";
 import { WILDFIRES_SCENARIO_UTC, buildWildfiresScenario } from "./wildfiresScenario";
 import { FLOODS_SCENARIO_UTC, buildFloodsScenarioView } from "./floodsScenario";
 import { VOLCANOES_SCENARIO_UTC, buildVolcanoesScenarioView } from "./volcanoesScenario";
@@ -88,6 +89,7 @@ import {
   setVisualScenarioSatellites,
   setVisualScenarioAirPressure,
   setVisualScenarioFlow,
+  setVisualScenarioLightning,
   setVisualScenarioWildfires,
   setVisualScenarioPreparedScalarGrid,
   setVisualScenarioAircraft,
@@ -161,6 +163,7 @@ export const VISUAL_SCENARIO_IDS = [
   "waves",
   "sea-currents",
   "wildfires",
+  "lightning",
   "satellites",
   "satellites-all",
   "live-flight",
@@ -233,6 +236,7 @@ export const VISUAL_SCENARIO_UTC = {
   waves: WEATHER_SCENARIO_UTC,
   "sea-currents": WEATHER_SCENARIO_UTC,
   wildfires: WILDFIRES_SCENARIO_UTC,
+  lightning: LIGHTNING_SCENARIO_UTC,
   satellites: SATELLITES_SCENARIO_UTC,
   "satellites-all": SATELLITES_SCENARIO_UTC,
   "live-flight": LIVE_FLIGHT_SCENARIO_UTC,
@@ -445,6 +449,7 @@ function isolateFromLiveNetworkData(draft: LibrationConfigV2): void {
     waves: false,
     seaCurrents: false,
     wildfires: false,
+    lightning: false,
     satellites: false,
     earthquakes: false,
     orbitalTracks: false,
@@ -1084,6 +1089,21 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
           solarShading: true,
           grid: false,
           wildfires: true,
+          cityPins: false,
+        });
+      }),
+  },
+  lightning: {
+    id: "lightning",
+    startIsoUtc: VISUAL_SCENARIO_UTC.lightning,
+    purpose:
+      "Half an hour of lightning in January 2027, when it is summer in the south: storms over Africa, Brazil, Indonesia, and northern Australia, and older bolts that fade.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC.lightning, (draft) => {
+        draft.scene = applyLayerEnablementToScene(draft.scene, {
+          solarShading: true,
+          grid: false,
+          lightning: true,
           cityPins: false,
         });
       }),
@@ -1899,6 +1919,9 @@ export function applyVisualScenarioFromLocation(search: string): VisualScenarioR
     session.kind === "applied" && FLOW_SCENARIOS.has(session.id)
       ? buildFlowScenario
       : null,
+  );
+  setVisualScenarioLightning(
+    session.kind === "applied" && session.id === "lightning" ? buildLightningScenario() : null,
   );
   setVisualScenarioWildfires(
     session.kind === "applied" && session.id === "wildfires" ? buildWildfiresScenario() : null,

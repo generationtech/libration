@@ -97,6 +97,10 @@ import {
 import { type FlowPresentation, normalizeFlowPresentation } from "../../../core/flowPresentation";
 import type { FlowKind } from "../../../core/flow";
 import {
+  normalizeLightningPresentation,
+  type LightningPresentation,
+} from "../../../core/lightningPresentation";
+import {
   normalizeWildfiresPresentation,
   type WildfiresPresentation,
 } from "../../../core/wildfiresPresentation";
@@ -254,6 +258,7 @@ export const LAYER_OPACITY_DEFAULTS: Readonly<Record<AdjustableOpacityLayerId, n
   globalCloudsIr: DEFAULT_CLOUDS_LAYER_OPACITY,
   trueColorClouds: DEFAULT_TRUE_COLOR_CLOUDS_LAYER_OPACITY,
   precipitation: DEFAULT_PRECIPITATION_LAYER_OPACITY,
+  lightning: 1,
   aurora: DEFAULT_AURORA_LAYER_OPACITY,
   seaTemperature: DEFAULT_SEA_LAYER_OPACITY,
   seaTemperatureAnomaly: DEFAULT_SEA_LAYER_OPACITY,
@@ -272,6 +277,7 @@ export type AdjustableOpacityLayerId =
   | "globalCloudsIr"
   | "trueColorClouds"
   | "precipitation"
+  | "lightning"
   | "aurora"
   | "airTemperature"
   | FlowKind
@@ -643,6 +649,18 @@ export function applyFlowPresentationToScene(
 ): SceneConfig {
   const next = normalizeFlowPresentation({ ...flowPresentationFromScene(scene, kind), ...patch });
   return mergeLayerParameters(scene, kind, "derived", { ...next });
+}
+
+export function lightningPresentationFromScene(scene: SceneConfig): LightningPresentation {
+  return normalizeLightningPresentation(layerParameters(scene, "lightning", "derived"));
+}
+
+export function applyLightningPresentationToScene(
+  scene: SceneConfig,
+  patch: { [K in keyof LightningPresentation]?: unknown },
+): SceneConfig {
+  const next = normalizeLightningPresentation({ ...lightningPresentationFromScene(scene), ...patch });
+  return mergeLayerParameters(scene, "lightning", "derived", { ...next });
 }
 
 export function wildfiresPresentationFromScene(scene: SceneConfig): WildfiresPresentation {

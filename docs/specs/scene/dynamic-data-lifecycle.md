@@ -125,6 +125,7 @@ Four layers are wired today. Clouds use a best-current GEO IR composition (GIBS 
 | Layer `tropicalStorms` | `gdacs-tropical-storms-v1` | `pointFeatures` | None. Archive only, also for the present: GDACS events and episodes, `TC` | 30 min |
 | Layer `tropicalStorms` | `ecmwf-storm-runs-v1` | `tracks` | None. Archive only, also for the present: ECMWF ensemble storm tracks (BUFR) | 30 min |
 | Layer `wildfires` | `nasa.gibs.wildfires` | `pointFeatures` | None. Archive only, also for the present: NASA GIBS thermal anomalies, vector tiles by day | 1 h |
+| Layer `lightning` | `eumetsat.noaa.lightning` | `pointFeatures` | None. Archive only, also for the present: EUMETView `mtg_fd:li_afa` and NOAA nowCOAST `ldn_lightning_strike_density`, read back from pictures | 5 min |
 | Layer `aurora` | `noaa-aurora-forecast-v1` | `scalarGrid` | NOAA SWPC `ovation_aurora_latest.json` | 10 min |
 | Layer `earthquakes` | `usgs-earthquakes-v1` | `pointFeatures` | USGS `all_day.geojson` | 5 min |
 | Layer `earthquakes`, maximum age over a day | `usgs-earthquakes-week-v1`, `usgs-earthquakes-month-v1` | `pointFeatures` | None. Archive only, also for the present: USGS catalogue, whole days | 6 h |

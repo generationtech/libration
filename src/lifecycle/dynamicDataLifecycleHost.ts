@@ -100,6 +100,7 @@ import { STORM_RUNS_SOURCE_ID, stormRunArchiveSource } from "./stormRunArchive";
 import { TROPICAL_STORMS_SOURCE_ID, tropicalStormArchiveSource } from "./tropicalStormArchive";
 import { SATELLITE_SOURCE_IDS, satelliteArchiveSource } from "./satelliteArchive";
 import { SATELLITE_GROUP_IDS } from "../core/satellitesPresentation";
+import { LIGHTNING_SOURCE_ID, lightningArchiveSource } from "./lightningArchive";
 import { WILDFIRES_SOURCE_ID, wildfireArchiveSource } from "./wildfireArchive";
 import { floodArchiveSource } from "./floodArchive";
 import {
@@ -135,6 +136,7 @@ const ALWAYS_FROM_ARCHIVE: ReadonlySet<DynamicSourceId> = new Set([
   TROPICAL_STORMS_SOURCE_ID,
   STORM_RUNS_SOURCE_ID,
   WILDFIRES_SOURCE_ID,
+  LIGHTNING_SOURCE_ID,
   ...Object.values(SATELLITE_SOURCE_IDS),
   EARTHQUAKES_WEEK_SOURCE_ID,
   EARTHQUAKES_MONTH_SOURCE_ID,
@@ -266,6 +268,10 @@ export function createDynamicDataLifecycleHost(
     wildfireArchiveSource({ nowMs: deps.nowMs, fetchFn: deps.wildfiresFetchFn }),
     deps,
   );
+  const lightningArchive = createProductTimeArchive(
+    lightningArchiveSource({ nowMs: deps.nowMs, fetchFn: deps.lightningFetchFn }),
+    deps,
+  );
   const satelliteArchives = new Map(
     SATELLITE_GROUP_IDS.map((group) => [
       SATELLITE_SOURCE_IDS[group],
@@ -289,6 +295,7 @@ export function createDynamicDataLifecycleHost(
     [TROPICAL_STORMS_SOURCE_ID, stormArchive],
     [STORM_RUNS_SOURCE_ID, stormRunArchive],
     [WILDFIRES_SOURCE_ID, wildfireArchive],
+    [LIGHTNING_SOURCE_ID, lightningArchive],
     [USGS_EARTHQUAKES_SOURCE_ID, earthquakeArchive],
     ...earlierEarthquakes.map(({ sourceId, archive }) => [sourceId, archive] as const),
     [ISS_ORBITAL_TRACK_SOURCE_ID, issArchive],
@@ -503,6 +510,11 @@ export function createDynamicDataLifecycleHost(
         return archiveInUse(WILDFIRES_SOURCE_ID) === null
           ? null
           : wildfireArchive.viewAt(instant, wallClockUtcMs ?? instant);
+      },
+      getPreparedLightning() {
+        return archiveInUse(LIGHTNING_SOURCE_ID) === null
+          ? null
+          : lightningArchive.viewAt(instant, wallClockUtcMs ?? instant);
       },
       getPreparedSatellites(group) {
         const sourceId = SATELLITE_SOURCE_IDS[group];
@@ -858,6 +870,7 @@ export function armDynamicLifecycleConsumers(
         ...(flags.floods ? [FLOODS_SOURCE_ID] : []),
         ...(flags.tropicalStorms ? [TROPICAL_STORMS_SOURCE_ID, STORM_RUNS_SOURCE_ID] : []),
         ...(flags.wildfires ? [WILDFIRES_SOURCE_ID] : []),
+        ...(flags.lightning ? [LIGHTNING_SOURCE_ID] : []),
         ...(flags.satelliteGroups ?? []).map((group) => SATELLITE_SOURCE_IDS[group]),
         ...(flags.earthquakes ? earlierEarthquakeSources(flags.earthquakesMaxAgeMs ?? 0) : []),
       ],

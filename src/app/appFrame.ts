@@ -85,6 +85,7 @@ import {
   attachVisualScenarioSatellites,
   attachVisualScenarioAirPressure,
   attachVisualScenarioFlow,
+  attachVisualScenarioLightning,
   attachVisualScenarioWildfires,
   attachVisualScenarioPreparedScalarGrid,
   attachVisualScenarioPreparedTracks,
@@ -428,18 +429,20 @@ function buildFrameTime(
     ...(flight ? { watchedFlight: flight } : {}),
     ...(snapshot ? { aircraftSnapshot: snapshot } : {}),
     ...(clickedSatellite ? { clickedSatellite } : {}),
-    dynamicDataLifecycle: attachVisualScenarioSatellites(
-      attachVisualScenarioWildfires(
-        attachVisualScenarioFlow(
-          attachVisualScenarioAirPressure(
-            attachVisualScenarioStorms(
-              attachVisualScenarioPreparedEquirect(
-                attachVisualScenarioPreparedPointFeatures(
-                  attachVisualScenarioPreparedTracks(
-                    attachVisualScenarioPreparedScalarGrid(
-                      lifecycleHostRef.current.attachForProductInstant(nowMs, {
-                        wallClockUtcMs: realNowMs,
-                      }),
+    dynamicDataLifecycle: attachVisualScenarioLightning(
+      attachVisualScenarioSatellites(
+        attachVisualScenarioWildfires(
+          attachVisualScenarioFlow(
+            attachVisualScenarioAirPressure(
+              attachVisualScenarioStorms(
+                attachVisualScenarioPreparedEquirect(
+                  attachVisualScenarioPreparedPointFeatures(
+                    attachVisualScenarioPreparedTracks(
+                      attachVisualScenarioPreparedScalarGrid(
+                        lifecycleHostRef.current.attachForProductInstant(nowMs, {
+                          wallClockUtcMs: realNowMs,
+                        }),
+                      ),
                     ),
                   ),
                 ),

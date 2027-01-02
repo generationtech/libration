@@ -26,6 +26,7 @@ import type { TropicalStormsView } from "./tropicalStormArchive";
 import type { SatelliteGroupId } from "../core/satellitesPresentation";
 import type { SatelliteOrbits } from "./satelliteArchive";
 import type { AirPressureView, FlowView } from "./weatherArchive";
+import type { LightningView } from "./lightningArchive";
 import type { WildfiresView } from "./wildfireArchive";
 import type { ArchiveStatus, FollowedTime } from "./productTimeArchive";
 import type {
@@ -119,6 +120,8 @@ export type DynamicDataLifecycleAttachment = Readonly<{
   getPreparedFlow?(kind: FlowKind): FlowView | null;
   /** The fires satellites saw around this instant. Never fetches. */
   getPreparedWildfires?(): WildfiresView | null;
+  /** The lightning of the half hour before this instant. Never fetches. */
+  getPreparedLightning?(): LightningView | null;
   /** The orbits of a group of satellites, as measured around now. Never fetches. */
   getPreparedSatellites?(group: SatelliteGroupId): SatelliteOrbits | null;
   /** How a source's archive stands at this instant; null while a live feed is in use. */
@@ -244,6 +247,7 @@ export type DynamicLifecycleConsumerFlags = Readonly<{
   floods?: boolean;
   tropicalStorms?: boolean;
   wildfires?: boolean;
+  lightning?: boolean;
   /** Those that are shown. */
   satelliteGroups?: readonly SatelliteGroupId[];
   /**
@@ -300,6 +304,8 @@ export type DynamicDataLifecycleHostDeps = Readonly<{
   stormsFetchFn?: LiveHttpFetchFn;
   /** Likewise for wildfires. */
   wildfiresFetchFn?: LiveHttpFetchFn;
+  /** Likewise for lightning. */
+  lightningFetchFn?: LiveHttpFetchFn;
   /** Reads the bundled record of past storms. Without it there are none before the live source begins. */
   loadStormRecord?: () => Promise<StormRecord>;
   /**

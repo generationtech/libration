@@ -63,7 +63,7 @@ Checked on 2026-12-31. Careful reading, not legal advice; the app credits each u
 
 | Source | What it allows | What we do about it |
 |--------|----------------|---------------------|
-| NASA (clouds, also in true colors, and rain), NOAA (aurora, clouds), USGS (earthquakes) | Free use, with credit asked for | Credited |
+| NASA (clouds, also in true colors, and rain), NOAA (aurora, clouds, lightning), USGS (earthquakes) | Free use, with credit asked for | Credited |
 | EUMETSAT (clouds) | CC BY 4.0. Its world picture also has images from NOAA and Japan's JMA | Credited |
 | Japan Meteorological Agency (clouds in true colors, East Asia to the western Pacific) | Public Data License 1.0: free use with credit, also for business, and edited pictures must be called edited | Credited under Weather and About, as edited. Clouds in true colors cost a browser some 6 MB for each new picture, every 10 minutes while the layer is on |
 | NASA EONET (volcanoes) | NASA's list is free. It gathers from the Smithsonian's Global Volcanism Program, whose own site seems to limit use to what is not commercial; we could not confirm the exact wording | Credited. A site that earns money should ask them |
@@ -101,4 +101,4 @@ OpenSky says that it may block servers at Amazon and other large cloud providers
 
 The server writes down nothing: no addresses, no flights asked for, no keys. It counts lookups by address in memory until midnight UTC, and holds the half-hour passes that OpenSky gives out for visitors' accounts. A visitor's key and settings are in their own browser. The proxy in front may keep logs of its own; that is set there.
 
-Visitors' browsers get clouds, also in true colors, rain, temperature, air pressure, wind, the jet stream, maps of the sea, waves, sea currents, fire danger, drought, aurora, earthquakes, volcanoes, floods, tropical storms, wildfires, the space station, and satellites straight from NASA, NOAA, USGS, EUMETSAT, the Japan Meteorological Agency, Copernicus, GDACS, Google (which holds the files of ECMWF and ERA5), Amazon (which holds those of past sea currents), CelesTrak, and wheretheiss.at, which see their addresses. These layers are off until someone turns them on. A privacy notice should say so.
+Visitors' browsers get clouds, also in true colors, rain, lightning, temperature, air pressure, wind, the jet stream, maps of the sea, waves, sea currents, fire danger, drought, aurora, earthquakes, volcanoes, floods, tropical storms, wildfires, the space station, and satellites straight from NASA, NOAA, USGS, EUMETSAT, the Japan Meteorological Agency, Copernicus, GDACS, Google (which holds the files of ECMWF and ERA5), Amazon (which holds those of past sea currents), CelesTrak, and wheretheiss.at, which see their addresses. These layers are off until someone turns them on. A privacy notice should say so.

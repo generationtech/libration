@@ -407,6 +407,35 @@ describe("live data and the archive", () => {
     host.dispose();
   });
 
+  it("asks for lightning only while it is on", async () => {
+    const urls: string[] = [];
+    const host = createDynamicDataLifecycleHost({
+      lightningFetchFn: (url) => {
+        urls.push(url);
+        return Promise.resolve(new Response("", { status: 503 }));
+      },
+    });
+    const arm = (lightning: boolean) =>
+      armDynamicLifecycleConsumers(host, {
+        cloudsIrOverlay: false,
+        cloudParticipationOn: false,
+        earthquakes: false,
+        orbitalTracks: false,
+        lightning,
+        productTimeLiveEnough: true,
+        followedTime: () => ({ utcMs: NOW, speed: 1 }),
+      });
+    arm(false);
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(urls).toEqual([]);
+    arm(true);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(urls.some((url) => url.includes("eumetsat"))).toBe(true);
+    const attachment = host.attachForProductInstant(NOW, { wallClockUtcMs: Date.now() });
+    expect(attachment.getPreparedLightning?.()).toBeNull();
+    host.dispose();
+  });
+
   it("reads the fires of the day shown and the day before, and only while they are on", async () => {
     const urls: string[] = [];
     const host = createDynamicDataLifecycleHost({

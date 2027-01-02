@@ -21,6 +21,7 @@ export const LIVE_DATA_ORIGINS: readonly string[] = [
   "https://eonet.gsfc.nasa.gov",
   "https://gibs.earthdata.nasa.gov",
   "https://maps.effis.emergency.copernicus.eu",
+  "https://nowcoast.noaa.gov",
   "https://ogs-arco-ocean.s3.eu-south-1.amazonaws.com",
   "https://services.swpc.noaa.gov",
   "https://storage.googleapis.com",

@@ -11,7 +11,7 @@ None. Next action: take the next item from the queue when the owner gives direct
 
 Candidates, not yet written up:
 
-- **Map layers, in the order of [`LAYERS.md`](LAYERS.md#suggested-order).** Next: lightning.
+- **Map layers, in the order of [`LAYERS.md`](LAYERS.md#suggested-order).** Next: alerts and setups that take turns.
 - Aircraft over the oceans from airplanes.live, with the user's own key. First its map and terms must be checked: [Planned: airplanes.live](FUTURE_FEATURES.md#planned-airplaneslive).
 - Tell gas flares and volcanoes from fires in recent data, by a list of places that are always hot (LIB-160).
 - Notices for the Rust packages of the desktop shell, before any desktop release (LIB-155).
@@ -27,11 +27,13 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-168](work/LIB-168-clouds-in-true-colors.md) — Clouds in true colors: land, sea, and clouds as seen from space by day, and the clouds of the night, every ten minutes for three months and one picture a day back to 2000, off by default.
+[LIB-169](work/LIB-169-lightning.md) — Lightning: where it struck in the last half hour, as bolts that fade with age, from a satellite and a network on the ground, now and for half the world back to May 2025, off by default.
 
-Previous: [LIB-167](work/LIB-167-waves-and-sea-currents.md) — Waves and sea currents: the sea colored by the height of its waves, and arrows along the currents of each day with their eddies, in the past and nine days ahead, both off by default.
+Previous: [LIB-168](work/LIB-168-clouds-in-true-colors.md) — Clouds in true colors: land, sea, and clouds as seen from space by day, and the clouds of the night, every ten minutes for three months and one picture a day back to 2000, off by default.
 
-Before that: [LIB-166](work/LIB-166-wind-and-jet-stream.md) — Wind and the jet stream: arrows that run with the air near the ground and ten kilometers up, from 1940 to nine days ahead, both off by default.
+Before that: [LIB-167](work/LIB-167-waves-and-sea-currents.md) — Waves and sea currents: the sea colored by the height of its waves, and arrows along the currents of each day with their eddies, in the past and nine days ahead, both off by default.
+
+Then: [LIB-166](work/LIB-166-wind-and-jet-stream.md) — Wind and the jet stream: arrows that run with the air near the ground and ten kilometers up, from 1940 to nine days ahead, both off by default.
 
 Then: [LIB-165](work/LIB-165-weather-field.md) — The weather field: the map in the colors of the air temperature, and the lines, highs, and lows of air pressure, from 1940 to nine days ahead, both off by default.
 
