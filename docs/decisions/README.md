@@ -78,6 +78,7 @@ An ADR belongs here when a future developer could plausibly reconsider the decis
 | [0070](0070-lightning-from-two-services-that-each-see-part-of-the-world.md) | Lightning is read from two services that each see part of the world | Accepted |
 | [0071](0071-a-setup-is-shown-over-the-users-own-settings.md) | A setup that has its turn is shown over the user's own settings, which alone are stored | Accepted |
 | [0072](0072-alerts-are-about-now-and-belong-to-a-screen.md) | Alerts are about now, and belong to a screen | Accepted |
+| [0073](0073-air-quality-from-open-meteo.md) | Air quality is read for places from Open-Meteo | Accepted |
 
 Format: `NNNN-short-title.md`, with Context, Decision, Consequences, and Status.
 

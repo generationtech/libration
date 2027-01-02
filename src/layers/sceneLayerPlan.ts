@@ -51,6 +51,7 @@ import {
   satellitesPresentationFromScene,
   airPressurePresentationFromScene,
   flowPresentationFromScene,
+  airQualityPresentationFromScene,
   lightningPresentationFromScene,
   wildfiresPresentationFromScene,
   volcanoesPresentationFromScene,
@@ -656,6 +657,16 @@ function resolveDerivedOverlaySpec(
       return {
         kind: source.product,
         input: { zIndex, opacity, presentation: flowPresentationFromScene(config.scene, source.product) },
+      };
+    case "airQuality":
+      return {
+        kind: "airQuality",
+        input: {
+          zIndex,
+          opacity,
+          presentation: airQualityPresentationFromScene(config.scene),
+          pinNames: drawnPinNames(config),
+        },
       };
     case "lightning":
       return {

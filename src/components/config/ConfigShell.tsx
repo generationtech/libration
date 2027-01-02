@@ -18,6 +18,7 @@ import type { WeatherStatuses } from "../../lifecycle/weatherStatus";
 import type { ColorMapStatuses } from "../../lifecycle/colorMapStatus";
 import type { TropicalStormStatus } from "../../lifecycle/tropicalStormStatus";
 import type { SatelliteStatus } from "../../lifecycle/satelliteStatus";
+import type { AirQualityStatus } from "../../lifecycle/airQualityStatus";
 import type { LightningStatus } from "../../lifecycle/lightningStatus";
 import type { WildfireStatus } from "../../lifecycle/wildfireStatus";
 import type { FloodStatus } from "../../lifecycle/floodStatus";
@@ -112,6 +113,7 @@ export type ConfigShellProps = {
   tropicalStormStatus?: TropicalStormStatus | null;
   wildfireStatus?: WildfireStatus | null;
   lightningStatus?: LightningStatus | null;
+  airQualityStatus?: AirQualityStatus | null;
   satelliteStatus?: SatelliteStatus | null;
   /** What can be said about all aircraft; null while they are off. */
   aircraftStatus?: string | null;
@@ -165,6 +167,7 @@ function renderTab(
           tropicalStormStatus={props.tropicalStormStatus}
           wildfireStatus={props.wildfireStatus}
           lightningStatus={props.lightningStatus}
+          airQualityStatus={props.airQualityStatus}
           satelliteStatus={props.satelliteStatus}
           aircraftStatus={props.aircraftStatus}
           archiveStatuses={props.archiveStatuses}

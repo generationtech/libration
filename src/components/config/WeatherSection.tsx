@@ -37,6 +37,8 @@ import { AirPressurePart } from "./AirPressurePart";
 import { AirTemperatureKey } from "./AirTemperatureKey";
 import { ConfigColorRow } from "./ConfigFieldRows";
 import { LayerOpacityRow } from "./LayerOpacityRow";
+import type { AirQualityStatus } from "../../lifecycle/airQualityStatus";
+import { AirQualityPart } from "./AirQualityPart";
 import { PrecipitationKey } from "./PrecipitationKey";
 import { patchScene, type UpdateConfig } from "./sceneEdit";
 import { FlowPart } from "./FlowPart";
@@ -50,6 +52,7 @@ export function WeatherSection(props: {
   auroraStatus?: AuroraStatus | null;
   precipitationStatus?: PrecipitationStatus | null;
   lightningStatus?: LightningStatus | null;
+  airQualityStatus?: AirQualityStatus | null;
   trueColorCloudsStatus?: TrueColorCloudsStatus | null;
   weatherStatuses?: WeatherStatuses;
   archiveStatuses?: ArchiveStatuses;
@@ -63,6 +66,7 @@ export function WeatherSection(props: {
     auroraStatus,
     precipitationStatus,
     lightningStatus,
+    airQualityStatus,
     trueColorCloudsStatus,
     weatherStatuses,
     archiveStatuses,
@@ -224,6 +228,7 @@ export function WeatherSection(props: {
           statuses={weatherStatuses}
         />
       ))}
+      <AirQualityPart config={config} updateConfig={updateConfig} status={airQualityStatus} />
       <h3 className="config-section__title config-section__title--sub">Aurora</h3>
       <LayerOpacityRow
         layerId="aurora"

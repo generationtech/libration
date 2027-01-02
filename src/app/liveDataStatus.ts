@@ -64,6 +64,12 @@ import { SATELLITE_SOURCE_IDS } from "../lifecycle/satelliteArchive";
 import { resolveSatelliteStatus, type SatelliteStatus } from "../lifecycle/satelliteStatus";
 import { shownSatelliteGroups } from "../core/satellitesPresentation";
 import { AIR_PRESSURE_SOURCE_ID, FLOW_SOURCE_IDS } from "../lifecycle/weatherArchive";
+import { AIR_QUALITY_SOURCE_IDS } from "../lifecycle/airQualityArchive";
+import {
+  AIR_QUALITY_STATUS_FIELDS,
+  resolveAirQualityStatus,
+  type AirQualityStatus,
+} from "../lifecycle/airQualityStatus";
 import { LIGHTNING_SOURCE_ID } from "../lifecycle/lightningArchive";
 import {
   LIGHTNING_STATUS_FIELDS,
@@ -114,6 +120,8 @@ export type LiveDataStatus = {
   /** Likewise. */
   lightning: LightningStatus | null;
   /** Likewise. */
+  airQuality: AirQualityStatus | null;
+  /** Likewise. */
   satellites: SatelliteStatus | null;
   /** For the layers read from an archive because another time is shown. */
   archive: ArchiveStatuses;
@@ -135,6 +143,7 @@ export const NO_LIVE_DATA_STATUS: LiveDataStatus = {
   tropicalStorms: null,
   wildfires: null,
   lightning: null,
+  airQuality: null,
   satellites: null,
   archive: NO_ARCHIVE_STATUSES,
 };
@@ -298,6 +307,16 @@ export function resolveLiveDataStatus(
         archiveStatus(LIGHTNING_SOURCE_ID),
       )
     : null;
+  const airQuality = isSceneLayerEnabled(scene, "airQuality")
+    ? resolveAirQualityStatus(
+        data?.getPreparedAirQuality?.() ?? [],
+        {
+          cities: archiveStatus(AIR_QUALITY_SOURCE_IDS.cities),
+          pins: archiveStatus(AIR_QUALITY_SOURCE_IDS.pins),
+        },
+        time.now,
+      )
+    : null;
   const satelliteGroups = shownSatelliteGroups(satellitesPresentationFromScene(scene));
   const satellites = isSceneLayerEnabled(scene, "satellites")
     ? resolveSatelliteStatus(
@@ -342,6 +361,7 @@ export function resolveLiveDataStatus(
     tropicalStorms,
     wildfires,
     lightning,
+    airQuality,
     satellites,
     archive,
   };
@@ -376,6 +396,7 @@ export function sameLiveDataStatus(a: LiveDataStatus, b: LiveDataStatus): boolea
       "runsFromMs",
     ]) &&
     sameFields(a.wildfires, b.wildfires, ["hint"]) &&
+    sameFields(a.airQuality, b.airQuality, AIR_QUALITY_STATUS_FIELDS) &&
     sameFields(a.lightning, b.lightning, LIGHTNING_STATUS_FIELDS) &&
     sameFields(a.satellites, b.satellites, ["hint"]) &&
     sameFields(a.archive, b.archive, [

@@ -16,6 +16,7 @@ import type { TropicalStormsView } from "../lifecycle/tropicalStormArchive";
 import type { SatelliteGroupId } from "../core/satellitesPresentation";
 import type { SatelliteOrbits } from "../lifecycle/satelliteArchive";
 import type { AirPressureView, FlowView } from "../lifecycle/weatherArchive";
+import type { AirQualityView } from "../lifecycle/airQualityArchive";
 import type { LightningView } from "../lifecycle/lightningArchive";
 import type { WildfiresView } from "../lifecycle/wildfireArchive";
 import type { LibrationConfigV2 } from "../config/v2/librationConfig";
@@ -90,6 +91,7 @@ let storms: VisualScenarioStorms | null = null;
 let airPressure: AirPressureView | null = null;
 let flow: ((kind: FlowKind) => FlowView) | null = null;
 let wildfires: WildfiresView | null = null;
+let airQuality: AirQualityView | null = null;
 let lightning: LightningView | null = null;
 let satellites: ((group: SatelliteGroupId) => SatelliteOrbits) | null = null;
 let watchedFlight: WatchedFlight | null = null;
@@ -291,6 +293,20 @@ export function attachVisualScenarioFlow(
   attachment: DynamicDataLifecycleAttachment,
 ): DynamicDataLifecycleAttachment {
   return flow === null ? attachment : { ...attachment, getPreparedFlow: flow };
+}
+
+export function setVisualScenarioAirQuality(recorded: AirQualityView | null): void {
+  airQuality = recorded;
+}
+
+/** DEV hatch: the recorded air quality of a visual scenario. Does nothing in production. */
+export function attachVisualScenarioAirQuality(
+  attachment: DynamicDataLifecycleAttachment,
+): DynamicDataLifecycleAttachment {
+  const recorded = airQuality;
+  return recorded === null
+    ? attachment
+    : { ...attachment, getPreparedAirQuality: () => [recorded] };
 }
 
 export function setVisualScenarioLightning(recorded: LightningView | null): void {

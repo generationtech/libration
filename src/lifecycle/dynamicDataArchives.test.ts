@@ -407,6 +407,55 @@ describe("live data and the archive", () => {
     host.dispose();
   });
 
+  it("asks for the air at cities and pins only while it is on, and at the pins anew when they change", async () => {
+    const urls: string[] = [];
+    const host = createDynamicDataLifecycleHost({
+      loadAirQualityCities: async () => [{ name: "Cairo", lonDeg: 31.25, latDeg: 30.05, isPin: false }],
+      airQualityFetchFn: (url) => {
+        urls.push(url);
+        const time = [NOW / 1000];
+        const names = new URL(url).searchParams.get("hourly")!.split(",");
+        return Promise.resolve(
+          Response.json({ hourly: { time, ...Object.fromEntries(names.map((name) => [name, [42]])) } }),
+        );
+      },
+    });
+    const arm = (airQuality: boolean, pin: string, lonDeg: number) =>
+      armDynamicLifecycleConsumers(host, {
+        cloudsIrOverlay: false,
+        cloudParticipationOn: false,
+        earthquakes: false,
+        orbitalTracks: false,
+        airQuality,
+        airQualityPins: [{ name: pin, lonDeg, latDeg: 10, isPin: true }],
+        productTimeLiveEnough: true,
+        followedTime: () => ({ utcMs: NOW, speed: 1 }),
+      });
+    const names = () =>
+      host
+        .attachForProductInstant(NOW, { wallClockUtcMs: Date.now() })
+        .getPreparedAirQuality!()
+        .flatMap(({ series }) => series.map(({ place }) => place.name));
+    arm(false, "Home", 20);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(urls).toEqual([]);
+    arm(true, "Home", 20);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(urls).toHaveLength(2);
+    expect(names()).toEqual(["Home", "Cairo"]);
+    arm(true, "Home", 20);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(urls).toHaveLength(2);
+    arm(true, "Cabin", 21);
+    expect(names()).toEqual(["Cairo"]);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(urls).toHaveLength(3);
+    expect(names()).toEqual(["Cabin", "Cairo"]);
+    arm(false, "Cabin", 21);
+    expect(names()).toEqual([]);
+    host.dispose();
+  });
+
   it("asks for lightning only while it is on", async () => {
     const urls: string[] = [];
     const host = createDynamicDataLifecycleHost({

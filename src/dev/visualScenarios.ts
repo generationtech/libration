@@ -21,6 +21,7 @@ import {
   buildEarthquakesMonthScenarioView,
 } from "./earthquakesMonthScenario";
 import { SATELLITES_SCENARIO_UTC, buildSatellitesScenario } from "./satellitesScenario";
+import { AIR_QUALITY_SCENARIO_UTC, buildAirQualityScenario } from "./airQualityScenario";
 import { LIGHTNING_SCENARIO_UTC, buildLightningScenario } from "./lightningScenario";
 import { WILDFIRES_SCENARIO_UTC, buildWildfiresScenario } from "./wildfiresScenario";
 import { FLOODS_SCENARIO_UTC, buildFloodsScenarioView } from "./floodsScenario";
@@ -90,6 +91,7 @@ import {
   setVisualScenarioSatellites,
   setVisualScenarioAirPressure,
   setVisualScenarioFlow,
+  setVisualScenarioAirQuality,
   setVisualScenarioLightning,
   setVisualScenarioWildfires,
   setVisualScenarioPreparedScalarGrid,
@@ -170,6 +172,7 @@ export const VISUAL_SCENARIO_IDS = [
   "sea-currents",
   "wildfires",
   "lightning",
+  "air-quality",
   "satellites",
   "satellites-all",
   "live-flight",
@@ -248,6 +251,7 @@ export const VISUAL_SCENARIO_UTC = {
   "sea-currents": WEATHER_SCENARIO_UTC,
   wildfires: WILDFIRES_SCENARIO_UTC,
   lightning: LIGHTNING_SCENARIO_UTC,
+  "air-quality": AIR_QUALITY_SCENARIO_UTC,
   satellites: SATELLITES_SCENARIO_UTC,
   "satellites-all": SATELLITES_SCENARIO_UTC,
   "live-flight": LIVE_FLIGHT_SCENARIO_UTC,
@@ -461,6 +465,7 @@ function isolateFromLiveNetworkData(draft: LibrationConfigV2): void {
     seaCurrents: false,
     wildfires: false,
     lightning: false,
+    airQuality: false,
     satellites: false,
     earthquakes: false,
     orbitalTracks: false,
@@ -1183,6 +1188,20 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
           grid: false,
           lightning: true,
           cityPins: false,
+        });
+      }),
+  },
+  "air-quality": {
+    id: "air-quality",
+    startIsoUtc: VISUAL_SCENARIO_UTC["air-quality"],
+    purpose:
+      "The air at great cities on 2 January 2027, as Open-Meteo gave it: off the scale in Riyadh, bad in northern India and eastern China.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC["air-quality"], (draft) => {
+        draft.scene = applyLayerEnablementToScene(draft.scene, {
+          solarShading: true,
+          grid: false,
+          airQuality: true,
         });
       }),
   },
@@ -1997,6 +2016,9 @@ export function applyVisualScenarioFromLocation(search: string): VisualScenarioR
     session.kind === "applied" && FLOW_SCENARIOS.has(session.id)
       ? buildFlowScenario
       : null,
+  );
+  setVisualScenarioAirQuality(
+    session.kind === "applied" && session.id === "air-quality" ? buildAirQualityScenario() : null,
   );
   setVisualScenarioLightning(
     session.kind === "applied" && session.id === "lightning" ? buildLightningScenario() : null,

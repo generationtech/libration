@@ -21,6 +21,7 @@ import {
   applyLayerEnablementToScene,
   layerOpacityFromScene,
   flowPresentationFromScene,
+  airQualityPresentationFromScene,
   lightningPresentationFromScene,
 } from "../../config/v2/sceneConfig";
 import { NO_WEATHER_STATUSES } from "../../lifecycle/weatherStatus";
@@ -102,6 +103,35 @@ describe("lightning in the Weather topic", () => {
     const lightningStatus = { hint: "before" as const, satelliteMs: null, networkMs: null, partly: false };
     rerender(<WeatherSection config={config} lightningStatus={lightningStatus} />);
     expect(text()).toMatch(/May 30, 2025/);
+  });
+});
+
+describe("air quality in the Weather topic", () => {
+  it("has an index to choose, with its own color key, and names its source", () => {
+    let config = defaultLibrationConfigV2();
+    const updateConfig = (edit: (draft: LibrationConfigV2) => void) => {
+      const draft = structuredClone(config);
+      edit(draft);
+      config = draft;
+    };
+    const { rerender } = render(<WeatherSection config={config} updateConfig={updateConfig} />);
+    const key = () => screen.getByLabelText("Color key of air quality").textContent;
+    expect(key()).toMatch(/Hazardous, over 300/);
+    fireEvent.change(screen.getByLabelText("Air quality index"), { target: { value: "european" } });
+    fireEvent.click(screen.getByLabelText("Bad air only"));
+    expect(airQualityPresentationFromScene(config.scene)).toEqual({
+      scale: "european",
+      badOnly: true,
+      showCause: false,
+    });
+    const text = () => screen.getByTestId("airQuality-topic-status").textContent;
+    expect(text()).toMatch(/Turn on Air quality/);
+    rerender(
+      <WeatherSection config={config} airQualityStatus={{ hint: "future", count: 0, pins: null }} />,
+    );
+    expect(key()).toMatch(/Extremely poor, over 100/);
+    expect(text()).toMatch(/four days/);
+    expect(screen.getByRole("link", { name: "Open-Meteo" }).getAttribute("href")).toBe("https://open-meteo.com/");
   });
 });
 

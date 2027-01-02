@@ -1,10 +1,10 @@
-# Clouds, clouds in true colors, rain and snow, lightning, temperature, the sea, waves and currents, fire danger, drought, aurora, volcanoes, floods, tropical storms, wildfires, earthquakes, ISS, and satellites
+# Clouds, clouds in true colors, rain and snow, lightning, temperature, air quality, the sea, waves and currents, fire danger, drought, aurora, volcanoes, floods, tropical storms, wildfires, earthquakes, ISS, and satellites
 
 Feature checklist for [visual verification](../VISUAL_VERIFICATION.md). Scenario ids are defined in [`scenarios.md`](scenarios.md); `http://localhost:1420/?scenario=<id>` below is `./dev shot <id>` in the harness.
 
 ## Ordinary-mode live dynamic layers
 
-DEV `?scenario=` fixtures force Clouds, Clouds in true colors, Rain and snow, Lightning, Temperature, Air pressure, Wind, Jet stream, the three maps of the sea, Waves, Daily sea currents, Fire danger, Drought, Aurora, Volcanoes, Floods, Tropical storms, Wildfires, Earthquakes, ISS orbital track, Satellites, and cloud participation **off**, except the named presentation scenarios that turn their own overlay on (`clouds`, `true-color-clouds`, `precipitation`, `lightning`, `air-temperature`, `air-pressure`, `wind`, `jet-stream`, `sea-temperature`, `sea-warmer-colder`, `waves`, `sea-currents`, `fire-danger`, `drought`, `aurora`, `volcanoes`, `volcanoes-resting`, `floods`, `tropical-storms`, `wildfires`, `earthquake-presentation`, `iss-presentation`, `satellites`). That isolation is intentional and applies only when a scenario is applied.
+DEV `?scenario=` fixtures force Clouds, Clouds in true colors, Rain and snow, Lightning, Temperature, Air pressure, Wind, Jet stream, Air quality, the three maps of the sea, Waves, Daily sea currents, Fire danger, Drought, Aurora, Volcanoes, Floods, Tropical storms, Wildfires, Earthquakes, ISS orbital track, Satellites, and cloud participation **off**, except the named presentation scenarios that turn their own overlay on (`clouds`, `true-color-clouds`, `precipitation`, `lightning`, `air-temperature`, `air-pressure`, `wind`, `jet-stream`, `air-quality`, `sea-temperature`, `sea-warmer-colder`, `waves`, `sea-currents`, `fire-danger`, `drought`, `aurora`, `volcanoes`, `volcanoes-resting`, `floods`, `tropical-storms`, `wildfires`, `earthquake-presentation`, `iss-presentation`, `satellites`). That isolation is intentional and applies only when a scenario is applied.
 
 To verify those overlays live, use **ordinary non-scenario** current-time mode with the network enabled (`./dev shot --online`, no scenario, enabling the overlay through `--do` steps or a `visual-run --online` script). Enable one Show or hide checkbox at a time, wait for acquisition, then confirm a visible map change without toggling unrelated controls. Classify each source as live-provider success, stale live, or unavailable. Production must never look live when the data is a fixture. Clouds status must use an observation-age range (for example `Clouds · observations 5–17 min old`), not “live · now”. Disable must remove the presentation; re-enable must show it again.
 
@@ -53,6 +53,20 @@ Scenario `lightning` has half an hour of recorded lightning. Live, in ordinary c
 4. 2025-07-10 15:00: bolts only from the eastern Americas to the Middle East, and the status says why. 2025-05-01 and a future time show none and say why.
 5. Play at 1 min/s, 10 min/s, and 1 h/s: after the first seconds there is lightning nearly all the time, with a short gap when a service is slow. At 6 h/s the status says that time runs too fast.
 6. Turn it off: no more requests to `nowcoast.noaa.gov`, and none to `view.eumetsat.int` for `li_afa`.
+
+## Air quality
+
+Scenario `air-quality` has the recorded air of 200 cities. Live, in ordinary current time with the network on:
+
+1. Config → Layers → Show or hide → Air quality. Within some three seconds numbers in colors stand at cities all over the world, and at the left of each pin. The status says at how many places the air is known.
+2. Click a number: the card says "Air at Kolkata: 199, unhealthy, from fine particles (PM2.5)", or the like.
+3. Zoom in: more cities have a number.
+4. Layers → Weather → Air quality: the other index changes numbers, colors, and color key at once, with no request. Bad air only leaves the worse ones, and What makes the air bad writes the pollutant beside each.
+5. 2018-07-20: numbers only in Europe and around it. 2012-05-01 and a week ahead: none, and the status says why.
+6. Put a pin somewhere: only the pins are asked for again.
+7. Turn it off: no more requests to `air-quality-api.open-meteo.com`.
+
+Three fresh pages within a minute pass the free limit of 600 calls. The status then says that some could not be read, and they come soon after.
 
 ## Clouds in true colors
 

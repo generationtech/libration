@@ -94,12 +94,18 @@ import { cloudsArchiveSource } from "./cloudsArchive";
 import { issArchiveSource } from "./issArchive";
 import { precipitationArchiveSource } from "./precipitationArchive";
 import { trueColorCloudsArchiveSource } from "./trueColorCloudsArchive";
+import type { AirPlace } from "../core/airQuality";
 import { COLOR_MAP_KINDS } from "../core/colorMaps";
 import { colorMapArchiveSource } from "./colorMapArchive";
 import { STORM_RUNS_SOURCE_ID, stormRunArchiveSource } from "./stormRunArchive";
 import { TROPICAL_STORMS_SOURCE_ID, tropicalStormArchiveSource } from "./tropicalStormArchive";
 import { SATELLITE_SOURCE_IDS, satelliteArchiveSource } from "./satelliteArchive";
 import { SATELLITE_GROUP_IDS } from "../core/satellitesPresentation";
+import {
+  AIR_QUALITY_SOURCE_IDS,
+  airQualityArchiveSource,
+  type AirQualityPlaces,
+} from "./airQualityArchive";
 import { LIGHTNING_SOURCE_ID, lightningArchiveSource } from "./lightningArchive";
 import { WILDFIRES_SOURCE_ID, wildfireArchiveSource } from "./wildfireArchive";
 import { floodArchiveSource } from "./floodArchive";
@@ -119,6 +125,7 @@ import {
   type ProductTimeArchive,
 } from "./productTimeArchive";
 
+const PIN_TYPING_MS = 2_000;
 const CLOUDS_SNAPSHOT_RETENTION = 4;
 /** A forecast is for most of an hour ahead, so the one for now is several fetches old. */
 const AURORA_SNAPSHOT_RETENTION = 8;
@@ -137,6 +144,7 @@ const ALWAYS_FROM_ARCHIVE: ReadonlySet<DynamicSourceId> = new Set([
   STORM_RUNS_SOURCE_ID,
   WILDFIRES_SOURCE_ID,
   LIGHTNING_SOURCE_ID,
+  ...Object.values(AIR_QUALITY_SOURCE_IDS),
   ...Object.values(SATELLITE_SOURCE_IDS),
   EARTHQUAKES_WEEK_SOURCE_ID,
   EARTHQUAKES_MONTH_SOURCE_ID,
@@ -272,6 +280,19 @@ export function createDynamicDataLifecycleHost(
     lightningArchiveSource({ nowMs: deps.nowMs, fetchFn: deps.lightningFetchFn }),
     deps,
   );
+  const airQualityArchiveOf = (which: AirQualityPlaces, loadPlaces: () => Promise<readonly AirPlace[]>) =>
+    createProductTimeArchive(
+      airQualityArchiveSource(which, {
+        loadPlaces,
+        nowMs: deps.nowMs,
+        fetchFn: deps.airQualityFetchFn,
+        waitMs: which === "pins" ? PIN_TYPING_MS : 0,
+      }),
+      deps,
+    );
+  const cityAirArchive = airQualityArchiveOf("cities", deps.loadAirQualityCities ?? (async () => []));
+  let airQualityPins: readonly AirPlace[] = [];
+  let pinAirArchive = airQualityArchiveOf("pins", async () => airQualityPins);
   const satelliteArchives = new Map(
     SATELLITE_GROUP_IDS.map((group) => [
       SATELLITE_SOURCE_IDS[group],
@@ -296,6 +317,8 @@ export function createDynamicDataLifecycleHost(
     [STORM_RUNS_SOURCE_ID, stormRunArchive],
     [WILDFIRES_SOURCE_ID, wildfireArchive],
     [LIGHTNING_SOURCE_ID, lightningArchive],
+    [AIR_QUALITY_SOURCE_IDS.cities, cityAirArchive],
+    [AIR_QUALITY_SOURCE_IDS.pins, pinAirArchive],
     [USGS_EARTHQUAKES_SOURCE_ID, earthquakeArchive],
     ...earlierEarthquakes.map(({ sourceId, archive }) => [sourceId, archive] as const),
     [ISS_ORBITAL_TRACK_SOURCE_ID, issArchive],
@@ -515,6 +538,16 @@ export function createDynamicDataLifecycleHost(
         return archiveInUse(LIGHTNING_SOURCE_ID) === null
           ? null
           : lightningArchive.viewAt(instant, wallClockUtcMs ?? instant);
+      },
+      getPreparedAirQuality() {
+        return [
+          [AIR_QUALITY_SOURCE_IDS.pins, pinAirArchive] as const,
+          [AIR_QUALITY_SOURCE_IDS.cities, cityAirArchive] as const,
+        ].flatMap(([sourceId, archive]) =>
+          archiveInUse(sourceId) === null
+            ? []
+            : (archive.viewAt(instant, wallClockUtcMs ?? instant) ?? []),
+        );
       },
       getPreparedSatellites(group) {
         const sourceId = SATELLITE_SOURCE_IDS[group];
@@ -747,6 +780,15 @@ export function createDynamicDataLifecycleHost(
     acquisition.stopPeriodic(AURORA_FORECAST_SOURCE_ID);
   }
 
+  function setAirQualityPins(pins: readonly AirPlace[]): void {
+    if (disposed || JSON.stringify(pins) === JSON.stringify(airQualityPins)) return;
+    airQualityPins = pins;
+    // What is held is for the pins as they were.
+    pinAirArchive.dispose();
+    pinAirArchive = airQualityArchiveOf("pins", async () => pins);
+    archives.set(AIR_QUALITY_SOURCE_IDS.pins, pinAirArchive);
+  }
+
   function followArchives(
     sourceIds: readonly DynamicSourceId[],
     readTime: () => FollowedTime,
@@ -801,6 +843,7 @@ export function createDynamicDataLifecycleHost(
     stopOrbitalTracksConsumer,
     ensureAuroraConsumer,
     stopAuroraConsumer,
+    setAirQualityPins,
     followArchives,
     isDisposed() {
       return disposed;
@@ -852,6 +895,8 @@ export function armDynamicLifecycleConsumers(
   }
   const { followedTime } = flags;
   if (followedTime !== undefined) {
+    const airPins = (flags.airQuality && flags.airQualityPins) || [];
+    host.setAirQualityPins(airPins);
     const past: DynamicSourceId[] = [
       ...(flags.cloudsIrOverlay ? [GLOBAL_CLOUDS_IR_SOURCE_ID] : []),
       ...(flags.earthquakes ? [USGS_EARTHQUAKES_SOURCE_ID] : []),
@@ -872,6 +917,8 @@ export function armDynamicLifecycleConsumers(
         ...(flags.stormRuns ? [STORM_RUNS_SOURCE_ID] : []),
         ...(flags.wildfires ? [WILDFIRES_SOURCE_ID] : []),
         ...(flags.lightning ? [LIGHTNING_SOURCE_ID] : []),
+        ...(flags.airQuality ? [AIR_QUALITY_SOURCE_IDS.cities] : []),
+        ...(airPins.length > 0 ? [AIR_QUALITY_SOURCE_IDS.pins] : []),
         ...(flags.satelliteGroups ?? []).map((group) => SATELLITE_SOURCE_IDS[group]),
         ...(flags.earthquakes ? earlierEarthquakeSources(flags.earthquakesMaxAgeMs ?? 0) : []),
       ],

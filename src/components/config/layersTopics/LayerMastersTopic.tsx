@@ -58,6 +58,7 @@ import {
   type TropicalStormStatus,
 } from "../../../lifecycle/tropicalStormStatus";
 import { satelliteStatusCopy, type SatelliteStatus } from "../../../lifecycle/satelliteStatus";
+import { airQualityStatusCopy, type AirQualityStatus } from "../../../lifecycle/airQualityStatus";
 import { lightningStatusCopy, type LightningStatus } from "../../../lifecycle/lightningStatus";
 import { wildfireStatusCopy, type WildfireStatus } from "../../../lifecycle/wildfireStatus";
 import { floodStatusCopy, type FloodStatus } from "../../../lifecycle/floodStatus";
@@ -110,6 +111,7 @@ const LAYER_GROUPS: readonly { title: string; keys: readonly SceneContentId[] }[
       "airPressure",
       "wind",
       "jetStream",
+      "airQuality",
       "tropicalStorms",
       "aurora",
       "seaTemperature",
@@ -139,6 +141,7 @@ const LAYER_LABELS: Record<SceneContentId, string> = {
   trueColorClouds: "Clouds in true colors",
   precipitation: "Rain and snow",
   lightning: "Lightning",
+  airQuality: "Air quality",
   airTemperature: "Temperature",
   airPressure: "Air pressure",
   wind: "Wind",
@@ -242,6 +245,8 @@ const LAYER_TITLES: Partial<Record<SceneContentId, string>> = {
     "Clouds, land, and sea as seen from space at the time shown, half an hour old at best, and back to 2000. By day it covers the other maps in color. Its look is set under Weather.",
   precipitation:
     "Where it rains and snows, measured by satellites. The newest image is a few hours old. Its colors are explained under Weather.",
+  airQuality:
+    "How clean or dirty the air is at great cities and at your pins, as a number and its color, from 2013 in Europe and 2022 elsewhere to about four days ahead. Your pins are sent to Open-Meteo for it. Its index and color key are under Weather.",
   lightning:
     "Where lightning struck in the half hour before the time shown, ten to twenty-five minutes old at best. It fades as it gets older. Its look, and where none is known, are explained under Weather.",
   airTemperature:
@@ -306,6 +311,7 @@ export type LayerMastersTopicProps = {
   tropicalStormStatus?: TropicalStormStatus | null;
   wildfireStatus?: WildfireStatus | null;
   lightningStatus?: LightningStatus | null;
+  airQualityStatus?: AirQualityStatus | null;
   satelliteStatus?: SatelliteStatus | null;
   aircraftStatus?: string | null;
 };
@@ -330,6 +336,7 @@ export function LayerMastersTopic({
   tropicalStormStatus,
   wildfireStatus,
   lightningStatus,
+  airQualityStatus,
   satelliteStatus,
   aircraftStatus,
 }: LayerMastersTopicProps): ReactElement {
@@ -346,6 +353,7 @@ export function LayerMastersTopic({
     !tropicalStormStatus &&
     !wildfireStatus &&
     !lightningStatus &&
+    !airQualityStatus &&
     !satelliteStatus;
   return (
     <>
@@ -446,6 +454,11 @@ export function LayerMastersTopic({
       {lightningStatus ? (
         <p className="config-section__hint" data-testid="lightning-status-hint">
           {lightningStatusCopy(lightningStatus)}
+        </p>
+      ) : null}
+      {airQualityStatus ? (
+        <p className="config-section__hint" data-testid="air-quality-status-hint">
+          {airQualityStatusCopy(airQualityStatus)}
         </p>
       ) : null}
       {wildfireStatus ? (

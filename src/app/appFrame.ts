@@ -53,6 +53,8 @@ import {
 } from "../core/satellites";
 import { isEquirectangularRasterPayload } from "../layers/rasterPayload";
 import { isFloodsPayload } from "../layers/floodsPayload";
+import { isAirQualityPayload } from "../layers/airQualityPayload";
+import { airQualityText } from "../core/airQuality";
 import { isAirPressurePayload } from "../layers/airPressurePayload";
 import { isDayLengthPayload } from "../layers/dayLengthPayload";
 import { isLocatorGridPayload } from "../layers/locatorGridPayload";
@@ -88,6 +90,7 @@ import {
   attachVisualScenarioSatellites,
   attachVisualScenarioAirPressure,
   attachVisualScenarioFlow,
+  attachVisualScenarioAirQuality,
   attachVisualScenarioLightning,
   attachVisualScenarioWildfires,
   attachVisualScenarioPreparedScalarGrid,
@@ -112,6 +115,7 @@ import { seaCurrentText, wavesText } from "../core/seaState";
 import { airTemperatureText } from "../core/airTemperature";
 import { fieldValueAt, type NumberField } from "../core/numberField";
 import { nearestWithin, type LonLat } from "../core/greatCircle";
+import { airReadingAt } from "../renderer/renderPlan/airQualityPlan";
 import { earthquakeNear } from "../core/earthquakeMarkerHover";
 import { applyEarthquakePointerHoverToPayload } from "../layers/earthquakeHoverAnnotation";
 import type { TimeContext } from "../layers/types";
@@ -447,19 +451,21 @@ function buildFrameTime(
     ...(flight ? { watchedFlight: flight } : {}),
     ...(snapshot ? { aircraftSnapshot: snapshot } : {}),
     ...(clickedSatellite ? { clickedSatellite } : {}),
-    dynamicDataLifecycle: attachVisualScenarioLightning(
-      attachVisualScenarioSatellites(
-        attachVisualScenarioWildfires(
-          attachVisualScenarioFlow(
-            attachVisualScenarioAirPressure(
-              attachVisualScenarioStorms(
-                attachVisualScenarioPreparedEquirect(
-                  attachVisualScenarioPreparedPointFeatures(
-                    attachVisualScenarioPreparedTracks(
-                      attachVisualScenarioPreparedScalarGrid(
-                        lifecycleHostRef.current.attachForProductInstant(nowMs, {
-                          wallClockUtcMs: realNowMs,
-                        }),
+    dynamicDataLifecycle: attachVisualScenarioAirQuality(
+      attachVisualScenarioLightning(
+        attachVisualScenarioSatellites(
+          attachVisualScenarioWildfires(
+            attachVisualScenarioFlow(
+              attachVisualScenarioAirPressure(
+                attachVisualScenarioStorms(
+                  attachVisualScenarioPreparedEquirect(
+                    attachVisualScenarioPreparedPointFeatures(
+                      attachVisualScenarioPreparedTracks(
+                        attachVisualScenarioPreparedScalarGrid(
+                          lifecycleHostRef.current.attachForProductInstant(nowMs, {
+                            wallClockUtcMs: realNowMs,
+                          }),
+                        ),
                       ),
                     ),
                   ),
@@ -635,7 +641,10 @@ function reportClickedPlace(
       satellite && satelliteTextOf(satellite.drawn, satellite.among, nowMs),
       drawnColorMapGrids(layers),
       drawnFloodAt(layers, clickedPlace, nowMs),
-      [...drawnWeatherAt(layers, clickedPlace), ...drawnComputedAt(layers, clickedPlace, nowMs)],
+      [
+        ...drawnWeatherAt(layers, clickedPlace, layout.scene.width),
+        ...drawnComputedAt(layers, clickedPlace, nowMs),
+      ],
     ),
     canvasPointOf(clickedPlace, session.view),
   );
@@ -670,9 +679,18 @@ function flowText({ kind, flow, gust, waves }: FlowPayload, { lonDeg, latDeg }: 
 }
 
 /** What the drawn layers of the weather say about the place, a line for each. */
-function drawnWeatherAt(layers: readonly RenderableLayerState[], place: MapPoint): string[] {
+function drawnWeatherAt(
+  layers: readonly RenderableLayerState[],
+  place: MapPoint,
+  sceneWidthPx: number,
+): string[] {
   const at = (field: NumberField) => fieldValueAt(field, place.lonDeg, place.latDeg);
   return layers.flatMap(({ data }) => {
+    if (isAirQualityPayload(data)) {
+      const degreesPerPixel = place.withinDeg / CLICK_WITHIN_PX;
+      const reading = airReadingAt(data, place, degreesPerPixel, sceneWidthPx);
+      return reading ? [airQualityText(reading, data.presentation.scale)] : [];
+    }
     if (isAirPressurePayload(data)) return [airPressureText(at(data.field))];
     if (isFlowPayload(data)) {
       const text = flowText(data, place);

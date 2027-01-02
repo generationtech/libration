@@ -11,7 +11,7 @@ None.
 
 Candidates, not yet written up:
 
-- **Map layers, in the order of [`LAYERS.md`](LAYERS.md#suggested-order).** Next: air quality.
+- **Map layers, in the order of [`LAYERS.md`](LAYERS.md#suggested-order).** Next: radio, blackouts first.
 - Aircraft over the oceans from airplanes.live, with the user's own key. First its map and terms must be checked: [Planned: airplanes.live](FUTURE_FEATURES.md#planned-airplaneslive).
 - Tell gas flares and volcanoes from fires in recent data, by a list of places that are always hot (LIB-160).
 - Notices for the Rust packages of the desktop shell, before any desktop release (LIB-155).
@@ -27,11 +27,13 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-172](work/LIB-172-computed-lines.md) — Computed lines: twilight, solstices and equinoxes, the length of the day, the pull of the tide, and the locator grid of radio amateurs, all off by default.
+[LIB-173](work/LIB-173-air-quality.md) — Air quality: the index at 200 cities and the user's pins, in the color of its class and with the reason, back to 2022, in Europe to 2013, and four days ahead, off by default.
 
-Previous: [LIB-171](work/LIB-171-alerts.md) — Alerts: a notice on the map, with a sound if wanted, of a strong earthquake, a new eruption, and a storm, an aurora, or the ISS at the user's own places, all off by default.
+Previous: [LIB-172](work/LIB-172-computed-lines.md) — Computed lines: twilight, solstices and equinoxes, the length of the day, the pull of the tide, and the locator grid of radio amateurs, all off by default.
 
-Before that: [LIB-170](work/LIB-170-setups-that-take-turns.md) — Setups that take turns: a wall screen goes from preset to preset after a time or by the time of day, over the user's own settings, which stay as they are.
+Before that: [LIB-171](work/LIB-171-alerts.md) — Alerts: a notice on the map, with a sound if wanted, of a strong earthquake, a new eruption, and a storm, an aurora, or the ISS at the user's own places, all off by default.
+
+Then: [LIB-170](work/LIB-170-setups-that-take-turns.md) — Setups that take turns: a wall screen goes from preset to preset after a time or by the time of day, over the user's own settings, which stay as they are.
 
 Then: [LIB-169](work/LIB-169-lightning.md) — Lightning: where it struck in the last half hour, as bolts that fade with age, from a satellite and a network on the ground, now and for half the world back to May 2025, off by default.
 

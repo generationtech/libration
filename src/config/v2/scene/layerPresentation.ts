@@ -117,6 +117,10 @@ import {
 import { type FlowPresentation, normalizeFlowPresentation } from "../../../core/flowPresentation";
 import type { FlowKind } from "../../../core/flow";
 import {
+  normalizeAirQualityPresentation,
+  type AirQualityPresentation,
+} from "../../../core/airQualityPresentation";
+import {
   normalizeLightningPresentation,
   type LightningPresentation,
 } from "../../../core/lightningPresentation";
@@ -744,6 +748,18 @@ export function applyFlowPresentationToScene(
 ): SceneConfig {
   const next = normalizeFlowPresentation({ ...flowPresentationFromScene(scene, kind), ...patch });
   return mergeLayerParameters(scene, kind, "derived", { ...next });
+}
+
+export function airQualityPresentationFromScene(scene: SceneConfig): AirQualityPresentation {
+  return normalizeAirQualityPresentation(layerParameters(scene, "airQuality", "derived"));
+}
+
+export function applyAirQualityPresentationToScene(
+  scene: SceneConfig,
+  patch: Partial<AirQualityPresentation>,
+): SceneConfig {
+  const next = normalizeAirQualityPresentation({ ...airQualityPresentationFromScene(scene), ...patch });
+  return mergeLayerParameters(scene, "airQuality", "derived", { ...next });
 }
 
 export function lightningPresentationFromScene(scene: SceneConfig): LightningPresentation {

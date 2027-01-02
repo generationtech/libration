@@ -114,7 +114,7 @@ Tides at real coasts are under [Sea](#sea).
 
 | Layer | Does now | Could still do |
 |-------|----------|----------------|
-| City names | Cities by zoom, capitals marked | Weather or air quality beside each (see below) |
+| City names | Cities by zoom, capitals marked | Weather beside each (see below) |
 | Your pins | Places added from the map, with size, name, time, and date | Groups of pins with their own color (M). Notes on a pin (S). Places read from a file (M) |
 | Your routes | Great circles from pin to pin, with lengths | – |
 | Opposite points | The far side of the Earth from each pin | – |
@@ -181,6 +181,7 @@ Could still do: the date line as it was before 1995 and 2011 (S); coming clock c
 | Air pressure | Lines every 4 hPa with their values, highs and lows, for the same times as temperature; color, thickness, and the number on click | Fronts (below). Following a low from hour to hour (M) |
 | Wind | Arrows that run with the wind near the ground, faster and in another color where it is stronger, for the same times as temperature; how many, moving or still, opacity, color key; speed, direction, and since November 2024 gusts on click | Wind at other heights (S). Wind at cities and pins (S) |
 | Jet stream | The same for the winds some 10 km up, where they blow faster than 110 km/h | Turbulence for flights (not looked at yet) |
+| Air quality | The index at 200 cities and the pins that are on, in the color of its class, since August 2022, in Europe since 2013, and four days ahead; the index of the United States or of Europe, bad air only, the reason; on click in words | An alert for bad air at a place (S). Each pollutant by itself (S). Pollen in Europe, from the same source (S) |
 | Tropical storms | Strength, path, forecast, reach of the wind, 51 possible paths and how likely each place is; every storm since 1980 | A map of where storms have passed (S, the file is there). Areas being watched (M, relay). More on the card (M) |
 | Aurora | Forecast 30 to 90 minutes ahead | The Kp index beside it, now and for the next days (S). Past auroras, by a model run on the past Kp index (L) |
 
@@ -214,7 +215,6 @@ State: **Ready**. NOAA's GFS ([open on AWS](https://registry.opendata.aws/noaa-g
 
 | To add | What it would show | Source and finding | State |
 |--------|--------------------|--------------------|-------|
-| Air quality at places | An index at cities and pins, in color, with the reason | Open-Meteo, open, non-commercial; points, not a world picture | Ready, S |
 | Air quality of the world | Fine and coarse dust, ozone, nitrogen dioxide, sulfur dioxide, carbon monoxide: one at a time, or as one index | NASA [GEOS-CF](https://gmao.gsfc.nasa.gov/gmao-products/geos-cf/data-access_geos-cf), open on AWS, every 0.25°, by the hour, 5 days. No terms found; NASA asks to be cited. One field is some 435 small files, so our relay or a daily job should join them | Ask, L |
 | Smoke and desert dust | Smoke from fires, dust off the Sahara and Gobi | The same model. Satellite pictures (GIBS aerosol layers) have large gaps | Ask, after the row above |
 | Sulfur from volcanoes | The plume of an eruption | NASA GIBS `OMPS_NOAA20_SO2_*`, open, daily | Ready, S |
@@ -302,7 +302,6 @@ For those who listen or transmit by shortwave. A set of its own, off by default.
 
 Most gain for the least work first. Each line is about one work item.
 
-1. **Air quality,** at places first.
-2. **Radio,** blackouts first.
+1. **Radio,** blackouts first.
 
 Everything marked **Ask** waits for the owner's word on its source, whatever its place here.

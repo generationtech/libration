@@ -420,6 +420,18 @@ export const REGISTER: readonly RegisterEntry[] = [
     origins: ["https://www.gdacs.org"],
   },
   {
+    id: "air-quality",
+    group: "live",
+    title: "Air quality",
+    credit: "Weather data by Open-Meteo.com. Contains modified Copernicus Atmosphere Monitoring Service (CAMS) information",
+    licence: "CC-BY-4.0",
+    source: "https://open-meteo.com/en/docs/air-quality-api",
+    changes: "Rounded, and for each place the highest of the indices of the pollutants.",
+    note: "The free service is for non-commercial use, up to 10,000 calls a day. Computed by models, not measured, and no health warning. Neither the European Commission nor ECMWF is responsible for any use that may be made of it.",
+    files: ["src/dev/airQualityScenario.json"],
+    origins: ["https://air-quality-api.open-meteo.com"],
+  },
+  {
     id: "storm-paths",
     group: "live",
     title: "Possible paths of tropical storms",

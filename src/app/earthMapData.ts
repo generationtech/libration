@@ -23,11 +23,14 @@ import { type EarthMap, type EarthMapId, type EarthMaps, decodeEarthMap } from "
 import { withGreatCircles } from "../core/flightRoutes";
 import { onceLoaded } from "./bundledFile";
 
+/** Shared, so that it is read once however many ask. */
+export const loadCityMap = onceLoaded(cityLabelsUrl, decodeEarthMap);
+
 const EARTH_MAP_LOADERS: Readonly<Record<EarthMapId, () => Promise<EarthMap>>> = {
   oceanCurrents: onceLoaded(oceanCurrentsUrl, decodeEarthMap),
   tectonicPlates: onceLoaded(tectonicPlatesUrl, decodeEarthMap),
   countryBorders: onceLoaded(countryBordersUrl, decodeEarthMap),
-  cityLabels: onceLoaded(cityLabelsUrl, decodeEarthMap),
+  cityLabels: loadCityMap,
   shippingLanes: onceLoaded(shippingLanesUrl, decodeEarthMap),
   flightRoutes: onceLoaded(flightRoutesUrl, (bytes) => withGreatCircles(decodeEarthMap(bytes))),
 };

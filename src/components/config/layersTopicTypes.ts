@@ -121,7 +121,7 @@ export function descriptionForLayersTopic(id: LayersTopicId): string {
     case "earthquakes":
       return "Recent earthquakes, volcanoes that erupt or rest, floods, and fires seen from space.";
     case "weather":
-      return "Clouds, rain and snow from satellites, the temperature, the aurora forecast, and tropical storms.";
+      return "Clouds, rain and snow from satellites, the temperature, air quality, the aurora forecast, and tropical storms.";
     case "sea":
       return "How warm the sea is, where it is warmer or colder than usual, and its ice.";
     case "landRisk":

@@ -14,6 +14,7 @@
 
 /** Everything the page itself asks for live data. A test compares it with the source. */
 export const LIVE_DATA_ORIGINS: readonly string[] = [
+  "https://air-quality-api.open-meteo.com",
   "https://api.wheretheiss.at",
   "https://celestrak.org",
   "https://drought.emergency.copernicus.eu",

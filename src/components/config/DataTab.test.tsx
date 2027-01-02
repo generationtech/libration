@@ -179,7 +179,7 @@ describe("DataTab demo time UX", () => {
     const initial = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
     render(<DataTabTestHarness initial={initial} />);
     expect(
-      screen.getByText(/Live clouds, rain and snow, temperature and air pressure, maps of the sea, of fire danger, and of drought, tropical storms, lightning, the aurora, earthquakes, volcanoes, floods, wildfires, the ISS, other satellites, and all aircraft are turned on under Layers/i),
+      screen.getByText(/Live clouds, rain and snow, temperature and air pressure, air quality, maps of the sea, of fire danger, and of drought, tropical storms, lightning, the aurora, earthquakes, volcanoes, floods, wildfires, the ISS, other satellites, and all aircraft are turned on under Layers/i),
     ).toBeTruthy();
     expect(screen.getByText(/off by default/i)).toBeTruthy();
     expect(screen.getByText(/hidden when its source cannot be reached/i)).toBeTruthy();

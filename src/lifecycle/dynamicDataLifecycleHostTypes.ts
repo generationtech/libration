@@ -26,6 +26,8 @@ import type { TropicalStormsView } from "./tropicalStormArchive";
 import type { SatelliteGroupId } from "../core/satellitesPresentation";
 import type { SatelliteOrbits } from "./satelliteArchive";
 import type { AirPressureView, FlowView } from "./weatherArchive";
+import type { AirPlace } from "../core/airQuality";
+import type { AirQualityView } from "./airQualityArchive";
 import type { LightningView } from "./lightningArchive";
 import type { WildfiresView } from "./wildfireArchive";
 import type { ArchiveStatus, FollowedTime } from "./productTimeArchive";
@@ -122,6 +124,8 @@ export type DynamicDataLifecycleAttachment = Readonly<{
   getPreparedWildfires?(): WildfiresView | null;
   /** The lightning of the half hour before this instant. Never fetches. */
   getPreparedLightning?(): LightningView | null;
+  /** The air at pins, then at cities, around this instant, as far as it is known. Never fetches. */
+  getPreparedAirQuality?(): readonly AirQualityView[];
   /** The orbits of a group of satellites, as measured around now. Never fetches. */
   getPreparedSatellites?(group: SatelliteGroupId): SatelliteOrbits | null;
   /** How a source's archive stands at this instant; null while a live feed is in use. */
@@ -198,6 +202,9 @@ export interface DynamicDataLifecycleHost {
   /** Stops fetching the aurora forecast, and keeps what there is. */
   stopAuroraConsumer(): void;
 
+  /** The pins whose air is asked for. What is known of others is dropped. */
+  setAirQualityPins(pins: readonly AirPlace[]): void;
+
   /**
    * Follows the shown time through the archives of these sources, and stops the others.
    * An empty list stops them all. Idempotent; from config and effect paths, never from a frame.
@@ -250,6 +257,9 @@ export type DynamicLifecycleConsumerFlags = Readonly<{
   stormRuns?: boolean;
   wildfires?: boolean;
   lightning?: boolean;
+  airQuality?: boolean;
+  /** Where else than at great cities. */
+  airQualityPins?: readonly AirPlace[];
   /** Those that are shown. */
   satelliteGroups?: readonly SatelliteGroupId[];
   /**
@@ -259,7 +269,7 @@ export type DynamicLifecycleConsumerFlags = Readonly<{
   productTimeLiveEnough?: boolean;
   /**
    * Reads the shown time. When given, sources with an archive follow it while product time is
-   * not live-enough, and rain, snow, the sea, fire danger, drought, the weather, volcanoes, floods, storms, fires, and satellites always.
+   * not live-enough, and rain, snow, the sea, fire danger, drought, the weather, volcanoes, floods, storms, fires, lightning, air quality, and satellites always.
    * Without it nothing is loaded from an archive.
    */
   followedTime?: () => FollowedTime;
@@ -308,6 +318,10 @@ export type DynamicDataLifecycleHostDeps = Readonly<{
   wildfiresFetchFn?: LiveHttpFetchFn;
   /** Likewise for lightning. */
   lightningFetchFn?: LiveHttpFetchFn;
+  /** Likewise for air quality. */
+  airQualityFetchFn?: LiveHttpFetchFn;
+  /** The cities whose air is asked for, from the bundled map. Without it there are none. */
+  loadAirQualityCities?: () => Promise<readonly AirPlace[]>;
   /** Reads the bundled record of past storms. Without it there are none before the live source begins. */
   loadStormRecord?: () => Promise<StormRecord>;
   /**

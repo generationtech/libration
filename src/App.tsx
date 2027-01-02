@@ -11,6 +11,7 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 import { clockSpeed, endNavigation, isClockPaused, seekClock } from "./app/timeNavigation";
+import { airQualityPins, loadAirQualityCities } from "./app/airQualityPlaces";
 import { loadEarthMap } from "./app/earthMapData";
 import { loadStormRecord } from "./app/stormRecordData";
 import { loadTimeZoneGrid, loadTimeZoneMap } from "./app/timeZoneData";
@@ -137,7 +138,7 @@ const WELCOME_IDLE_MS = 90_000;
  */
 function lifecycleHostDeps(): NonNullable<Parameters<typeof createDynamicDataLifecycleHost>[0]> {
   const tint = import.meta.env.DEV ? getDevCloudsSectorDebugTint() : null;
-  return { loadStormRecord, ...(tint ? { tintCloudsComposite: tint } : {}) };
+  return { loadStormRecord, loadAirQualityCities, ...(tint ? { tintCloudsComposite: tint } : {}) };
 }
 
 function isTextEntryElement(target: EventTarget | null): boolean {
@@ -346,6 +347,8 @@ export default function App() {
       stormRuns: isSceneLayerEnabled(scene, "tropicalStorms"),
       wildfires: isSceneLayerEnabled(scene, "wildfires"),
       lightning: isSceneLayerEnabled(scene, "lightning"),
+      airQuality: isSceneLayerEnabled(scene, "airQuality"),
+      airQualityPins: airQualityPins(derivedAppConfigRef.current),
       satelliteGroups: isSceneLayerEnabled(scene, "satellites")
         ? shownSatelliteGroups(satellitesPresentationFromScene(scene))
         : [],
@@ -990,6 +993,7 @@ export default function App() {
             tropicalStormStatus={liveDataStatus.tropicalStorms}
             wildfireStatus={liveDataStatus.wildfires}
             lightningStatus={liveDataStatus.lightning}
+            airQualityStatus={liveDataStatus.airQuality}
             satelliteStatus={liveDataStatus.satellites}
             aircraftStatus={aircraftStatus}
             onAccountChange={() => aircraftWatch.forget()}
