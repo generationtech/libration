@@ -72,6 +72,7 @@ An ADR belongs here when a future developer could plausibly reconsider the decis
 | [0064](0064-the-sea-in-three-layers-of-our-own-colors.md) | The sea is three layers, read from daily maps and painted in our own colors | Accepted |
 | [0065](0065-copernicus-maps-of-fire-danger-and-drought.md) | Fire danger and drought are maps from Copernicus, painted like the sea | Accepted |
 | [0066](0066-weather-from-fields-of-numbers.md) | Weather comes from fields of numbers, read by our own GRIB reader | Accepted |
+| [0067](0067-wind-as-streaks-that-stay-in-place.md) | Wind is shown by arrows that run along paths with a fixed place | Accepted |
 
 Format: `NNNN-short-title.md`, with Context, Decision, Consequences, and Status.
 

@@ -17,7 +17,11 @@
  * {@link Path2D} and draw calls — not the source of truth for layout intent.
  */
 
-import type { RenderClipPayload, RenderPath2DItem } from "../renderPlan/renderPlanTypes.ts";
+import type {
+  RenderClipPayload,
+  RenderPath2DItem,
+  RenderPolygons,
+} from "../renderPlan/renderPlanTypes.ts";
 import type { RenderPathDescriptor } from "../renderPlan/pathTypes.ts";
 
 /**
@@ -59,12 +63,27 @@ function pathOf(descriptor: RenderPathDescriptor): Path2D {
   return path;
 }
 
+export function path2DFromPolygons({ points, cornersEach }: RenderPolygons): Path2D {
+  const p = new Path2D();
+  const numbersEach = cornersEach * 2;
+  for (let first = 0; first < points.length; first += numbersEach) {
+    p.moveTo(points[first]!, points[first + 1]!);
+    for (let i = first + 2; i < first + numbersEach; i += 2) {
+      p.lineTo(points[i]!, points[i + 1]!);
+    }
+    p.closePath();
+  }
+  return p;
+}
+
 function resolvePath2DForItem(item: RenderPath2DItem): Path2D {
   switch (item.pathKind) {
     case "path2d":
       return item.path;
     case "descriptor":
       return pathOf(item.pathDescriptor);
+    case "polygons":
+      return path2DFromPolygons(item.polygons);
   }
 }
 

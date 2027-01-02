@@ -20,7 +20,9 @@ import {
   airPressurePresentationFromScene,
   applyLayerEnablementToScene,
   layerOpacityFromScene,
+  windPresentationFromScene,
 } from "../../config/v2/sceneConfig";
+import { NO_WEATHER_STATUSES } from "../../lifecycle/weatherStatus";
 import { WeatherSection } from "./WeatherSection";
 
 afterEach(cleanup);
@@ -91,7 +93,7 @@ describe("the temperature in the Weather topic", () => {
     const text = () => screen.getByTestId("airTemperature-topic-status").textContent;
     expect(text()).toMatch(/Turn on Temperature/);
     const airTemperature = { hint: "future" as const, timeMs: null, runMs: null, hoursBehind: 0 };
-    rerender(<WeatherSection config={config} weatherStatuses={{ airTemperature, airPressure: null }} />);
+    rerender(<WeatherSection config={config} weatherStatuses={{ ...NO_WEATHER_STATUSES, airTemperature }} />);
     expect(text()).toMatch(/forecast for the next nine days/);
   });
 });
@@ -124,9 +126,43 @@ describe("the air pressure in the Weather topic", () => {
     const timeMs = Date.UTC(2027, 0, 1, 20, 30);
     const airPressure = { hint: "shown" as const, timeMs, runMs: Date.UTC(2027, 0, 1, 12), hoursBehind: 0 };
     const config = defaultLibrationConfigV2();
-    render(<WeatherSection config={config} weatherStatuses={{ airTemperature: null, airPressure }} />);
+    render(<WeatherSection config={config} weatherStatuses={{ ...NO_WEATHER_STATUSES, airPressure }} />);
     expect(screen.getByTestId("airPressure-topic-status").textContent).toBe(
       "Air pressure at 20:30 UTC on January 1, 2027. From the forecast of 12:00 UTC on January 1, 2027.",
     );
+  });
+});
+
+describe("the wind in the Weather topic", () => {
+  it("sets the arrows near the ground and of the jet stream apart from each other", () => {
+    let config = defaultLibrationConfigV2();
+    render(
+      <WeatherSection
+        config={config}
+        updateConfig={(edit) => {
+          const draft = structuredClone(config);
+          edit(draft);
+          config = draft;
+        }}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText("Wind arrows"), { target: { value: "few" } });
+    fireEvent.click(screen.getByLabelText("Moving jet stream arrows"));
+    expect(windPresentationFromScene(config.scene, "wind")).toEqual({ density: "few", isMoving: true });
+    expect(windPresentationFromScene(config.scene, "jetStream")).toEqual({
+      density: "normal",
+      isMoving: false,
+    });
+  });
+
+  it("names the forecast of each", () => {
+    const timeMs = Date.UTC(2027, 0, 1, 20, 30);
+    const wind = { hint: "shown" as const, timeMs, runMs: Date.UTC(2027, 0, 1, 12), hoursBehind: 0 };
+    const config = defaultLibrationConfigV2();
+    render(<WeatherSection config={config} weatherStatuses={{ ...NO_WEATHER_STATUSES, wind }} />);
+    expect(screen.getByTestId("wind-topic-status").textContent).toMatch(
+      /^Wind at 20:30 UTC on January 1, 2027\. From the forecast of 12:00 UTC/,
+    );
+    expect(screen.getByTestId("jetStream-topic-status").textContent).toMatch(/Turn on Jet stream/);
   });
 });

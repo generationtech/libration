@@ -4,7 +4,7 @@ Feature checklist for [visual verification](../VISUAL_VERIFICATION.md). Scenario
 
 ## Ordinary-mode live dynamic layers
 
-DEV `?scenario=` fixtures force Clouds, Rain and snow, Temperature, Air pressure, the three layers of the sea, Fire danger, Drought, Aurora, Volcanoes, Floods, Tropical storms, Wildfires, Earthquakes, ISS orbital track, Satellites, and cloud participation **off**, except the named presentation scenarios that turn their own overlay on (`clouds`, `precipitation`, `air-temperature`, `air-pressure`, `sea-temperature`, `sea-warmer-colder`, `fire-danger`, `drought`, `aurora`, `volcanoes`, `volcanoes-resting`, `floods`, `tropical-storms`, `wildfires`, `earthquake-presentation`, `iss-presentation`, `satellites`). That isolation is intentional and applies only when a scenario is applied.
+DEV `?scenario=` fixtures force Clouds, Rain and snow, Temperature, Air pressure, Wind, Jet stream, the three layers of the sea, Fire danger, Drought, Aurora, Volcanoes, Floods, Tropical storms, Wildfires, Earthquakes, ISS orbital track, Satellites, and cloud participation **off**, except the named presentation scenarios that turn their own overlay on (`clouds`, `precipitation`, `air-temperature`, `air-pressure`, `wind`, `jet-stream`, `sea-temperature`, `sea-warmer-colder`, `fire-danger`, `drought`, `aurora`, `volcanoes`, `volcanoes-resting`, `floods`, `tropical-storms`, `wildfires`, `earthquake-presentation`, `iss-presentation`, `satellites`). That isolation is intentional and applies only when a scenario is applied.
 
 To verify those overlays live, use **ordinary non-scenario** current-time mode with the network enabled (`./dev shot --online`, no scenario, enabling the overlay through `--do` steps or a `visual-run --online` script). Enable one Show or hide checkbox at a time, wait for acquisition, then confirm a visible map change without toggling unrelated controls. Classify each source as live-provider success, stale live, or unavailable. Production must never look live when the data is a fixture. Clouds status must use an observation-age range (for example `Clouds · observations 5–17 min old`), not “live · now”. Disable must remove the presentation; re-enable must show it again.
 
@@ -74,6 +74,19 @@ Scenario `air-pressure` has a recorded field. Live, in ordinary current time wit
 4. Turn on Temperature as well: both show the same time.
 5. Demo time 1953-02-01 00:00: the North Sea flood storm, a low of 974 hPa at the German Bight with close lines over the sea west of it.
 6. Playback at 1 h/s: lows travel mostly eastward outside the tropics, without a blank between maps.
+
+## Wind and the jet stream
+
+Scenarios `wind` and `jet-stream` have recorded fields and hold the arrows still. Live, in ordinary current time with the network on:
+
+1. Config → Layers → Show or hide → Wind. Arrows come within a few seconds and run on, faster where they are longer. They go counterclockwise around a low north of the equator and clockwise south of it; with Air pressure on, mostly along its lines.
+2. Zoom in: more arrows come between those that were there, and none of those moves to another place.
+3. Click a place: the card says `Wind` with km/h and mph, where it comes from, and gusts. Compare it with a weather report.
+4. Jet stream: bands of arrows from west to east around both halves of the Earth, pink where they are fastest, nothing near the equator. The card says `Wind 10 km up`.
+5. Layers → Weather: the number of arrows, moving or still, opacity, and the key for each.
+6. Ask the system for less motion: the arrows stand still, with their heads.
+7. Demo time 1953-02-01 00:00: strong wind from the north over the North Sea, without gusts on the card. 1939-12-31: no arrows, no requests, and the status says "known from 1940 on".
+8. Playback at 1 h/s: arrows bend and stretch where they are, without a flicker or a blank. No request for gusts.
 
 ## The sea
 

@@ -18,6 +18,7 @@
 
 import type { Isobar, PressureCenter } from "../core/airPressure";
 import type { NumberField } from "../core/numberField";
+import type { WindField, WindKind } from "../core/wind";
 import { createArchiveWorkerClient } from "./archiveWorker";
 import type { PreparedEquirectRasterView } from "./dynamicEquirectMaterializer";
 import { AIR_TEMPERATURE_SOURCE_ID } from "./dynamicEquirectSourceCatalog";
@@ -28,6 +29,10 @@ import { FORECASTS_FROM_MS, WEATHER_AHEAD_MS } from "./weatherFields";
 import { createWeatherMapLoader, type LoadWeatherMap } from "./weatherMaps";
 
 export const AIR_PRESSURE_SOURCE_ID = "ecmwf-air-pressure-v1";
+export const WIND_SOURCE_IDS = {
+  wind: "ecmwf-wind-v1",
+  jetStream: "ecmwf-jet-stream-v1",
+} as const satisfies Record<WindKind, string>;
 
 const HOUR_MS = 3_600_000;
 /** How far apart the fields are that a forecast has. */
@@ -156,6 +161,41 @@ export function airPressureArchiveSource(
         isobars,
         centers,
         field,
+      };
+    },
+  };
+}
+
+export type WindView = Readonly<{
+  validTimeMs: number;
+  forecastRunMs?: number;
+  origin: "archive" | "fixture";
+  wind: WindField;
+  gust: NumberField | null;
+}>;
+
+export function windArchiveSource(
+  kind: WindKind,
+  deps: WeatherArchiveDeps = {},
+): ArchiveSource<WindView> {
+  const nowMs = deps.nowMs ?? Date.now;
+  const loadMap = mapLoaderOf(deps);
+  return {
+    ...WEATHER_TIMING,
+    async load(slot, signal) {
+      const wallMs = nowMs();
+      const atMs = weatherTimeOf(slot, wallMs);
+      // They are almost half of it all, and only for a click, which needs the time to go slowly.
+      const hasGusts = kind === "wind" && slot.toMs - slot.fromMs <= HOUR_MS;
+      const map = await loadMap({ kind, atMs, wallMs, hasGusts }, signal);
+      if (map?.kind !== kind) return null;
+      const { wind, gust, runMs } = map;
+      return {
+        validTimeMs: atMs,
+        ...(runMs === null ? {} : { forecastRunMs: runMs }),
+        origin: "archive",
+        wind,
+        gust,
       };
     },
   };

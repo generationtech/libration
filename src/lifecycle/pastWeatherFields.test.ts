@@ -13,7 +13,12 @@
 
 import { describe, expect, it } from "vitest";
 import { fieldValueAt } from "../core/numberField";
-import { decodePastField, PAST_WEATHER_FROM_MS, pastFieldUrl } from "./pastWeatherFields";
+import {
+  decodePastField,
+  PAST_WEATHER_FROM_MS,
+  pastFieldUrl,
+  pastHeightPart,
+} from "./pastWeatherFields";
 
 const WIDTH = 1440;
 const HEIGHT = 721;
@@ -38,6 +43,13 @@ describe("a field of ERA5", () => {
       "https://storage.googleapis.com/storage/v1/b/gcp-public-data-arco-era5/o/" +
         "ar%2Ffull_37-1h-0p25deg-chunk-1.zarr-v3%2F2m_temperature%2F350616.0.0?alt=media",
     );
+  });
+
+  it("is in one file with all other heights when it is high up, which must be of the known kind", () => {
+    expect(pastFieldUrl("u_component_of_wind", PAST_WEATHER_FROM_MS, 250)).toMatch(
+      /u_component_of_wind%2F350616\.0\.0\.0\?alt=media$/,
+    );
+    expect(() => pastHeightPart(packed(() => 0, 1), 250)).toThrow("another kind");
   });
 
   it("starts at 180° west and is kept in the units of the map", () => {

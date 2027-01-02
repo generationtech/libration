@@ -5,13 +5,13 @@ Status: ACTIVE
 
 ## Active work item
 
-[LIB-162](work/LIB-162-more-spacecraft.md), more spacecraft, is built and committed. It waits only for its live check with CelesTrak, not before 02:05 UTC on 2027-01-02.
+[LIB-162](work/LIB-162-more-spacecraft.md), more spacecraft, is built and committed. It waits only for its live check with CelesTrak, at 04:12 UTC on 2027-01-02.
 
 ## Queue
 
 Candidates, not yet written up:
 
-- **Map layers, in the order of [`LAYERS.md`](LAYERS.md#suggested-order).** Next: wind and the jet stream, then waves and currents, on the weather field of LIB-165.
+- **Map layers, in the order of [`LAYERS.md`](LAYERS.md#suggested-order).** Next: waves and currents, with the arrows of LIB-166.
 - Aircraft over the oceans from airplanes.live, with the user's own key. First its map and terms must be checked: [Planned: airplanes.live](FUTURE_FEATURES.md#planned-airplaneslive).
 - Tell gas flares and volcanoes from fires in recent data, by a list of places that are always hot (LIB-160).
 - Notices for the Rust packages of the desktop shell, before any desktop release (LIB-155).
@@ -27,11 +27,13 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-165](work/LIB-165-weather-field.md) — The weather field: the map in the colors of the air temperature, and the lines, highs, and lows of air pressure, from 1940 to nine days ahead, both off by default.
+[LIB-166](work/LIB-166-wind-and-jet-stream.md) — Wind and the jet stream: arrows that run with the air near the ground and ten kilometers up, from 1940 to nine days ahead, both off by default.
 
-Previous: [LIB-164](work/LIB-164-land-at-risk.md) — Fire danger, drought, floods, and resting volcanoes: where a fire would spread easily, where crops lack rain, where land is flooded, now and at past times, and 1,600 quiet volcanoes as small marks, all off by default.
+Previous: [LIB-165](work/LIB-165-weather-field.md) — The weather field: the map in the colors of the air temperature, and the lines, highs, and lows of air pressure, from 1940 to nine days ahead, both off by default.
 
-Before that: [LIB-163](work/LIB-163-sea-in-color.md) — The sea in color: how warm it is, where it is warmer or colder than usual, and where it is ice, a map for each day, now and back to 1981, off by default.
+Before that: [LIB-164](work/LIB-164-land-at-risk.md) — Fire danger, drought, floods, and resting volcanoes: where a fire would spread easily, where crops lack rain, where land is flooded, now and at past times, and 1,600 quiet volcanoes as small marks, all off by default.
+
+Then: [LIB-163](work/LIB-163-sea-in-color.md) — The sea in color: how warm it is, where it is warmer or colder than usual, and where it is ice, a map for each day, now and back to 1981, off by default.
 
 Then: [LIB-161](work/LIB-161-fuller-earthquakes.md) — Fuller earthquakes: up to a month of them, now and at past times, fading with age, colored by depth, and a card on click with what USGS says.
 

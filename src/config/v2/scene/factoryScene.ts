@@ -76,6 +76,8 @@ import { normalizeOppositesPresentation } from "../../../core/oppositesPresentat
 import { normalizeTropicalStormsPresentation } from "../../../core/tropicalStormsPresentation";
 import { normalizeSatellitesPresentation } from "../../../core/satellitesPresentation";
 import { normalizeAirPressurePresentation } from "../../../core/airPressurePresentation";
+import { normalizeWindPresentation } from "../../../core/windPresentation";
+import type { WindKind } from "../../../core/wind";
 import { normalizeWildfiresPresentation } from "../../../core/wildfiresPresentation";
 import { normalizeFloodsPresentation } from "../../../core/floodsPresentation";
 import { normalizeVolcanoesPresentation } from "../../../core/volcanoesPresentation";
@@ -375,6 +377,26 @@ const FLOODS: SceneLayerInstance = {
     parameters: { ...normalizeFloodsPresentation(undefined) },
   },
 };
+
+export const DEFAULT_WIND_LAYER_OPACITY = 0.9;
+
+const windRow = (kind: WindKind, order: number): SceneLayerInstance => ({
+  id: kind,
+  family: "reference",
+  type: "referenceGrid",
+  enabled: false,
+  opacity: DEFAULT_WIND_LAYER_OPACITY,
+  order,
+  source: {
+    kind: "derived",
+    product: kind,
+    parameters: { ...normalizeWindPresentation(undefined) },
+  },
+});
+
+/** Under the air pressure, whose numbers stay readable. */
+const WIND = windRow("wind", 2.71);
+const JET_STREAM = windRow("jetStream", 2.72);
 
 /** Over the lines of the map itself, under all that marks a place. */
 const AIR_PRESSURE: SceneLayerInstance = {
@@ -766,6 +788,8 @@ const DEFAULT_STACK: readonly SceneLayerInstance[] = [
   LUNAR_HORIZON,
   SOLAR_ECLIPSE_ROW,
   LUNAR_ECLIPSE_ROW,
+  WIND,
+  JET_STREAM,
   AIR_PRESSURE,
   CITY,
   WILDFIRES,
@@ -788,6 +812,8 @@ const DEFAULT_STACK: readonly SceneLayerInstance[] = [
 /** Rows whose opacity is a setting, with a default of its own. */
 const OWN_OPACITY: ReadonlySet<string> = new Set<SceneLayerInstance["id"]>([
   "airTemperature",
+  "wind",
+  "jetStream",
   "drought",
   "fireDanger",
   "seaTemperature",

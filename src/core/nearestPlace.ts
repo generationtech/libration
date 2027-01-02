@@ -13,6 +13,7 @@
 
 /** Which city a point of the map is in or near, and how to say so. */
 
+import { directionWord } from "./directionWord";
 import type { MapPlace } from "./earthMap";
 import { distanceKm, initialBearingDeg, type LonLat } from "./greatCircle";
 
@@ -28,16 +29,6 @@ const IN_CITY_KM = 8;
 /** Further away than this, a city says little about where a place is. */
 const NEAR_KM = 500;
 const KM_PER_LATITUDE_DEG = 111;
-const DIRECTIONS = [
-  "north",
-  "northeast",
-  "east",
-  "southeast",
-  "south",
-  "southwest",
-  "west",
-  "northwest",
-] as const;
 
 /**
  * The greatest city within `withinDeg` of the point, for a click at the scale of the map cannot tell those
@@ -71,6 +62,6 @@ export function describeNearPlace({ place, isThere, km }: NearPlace, from: LonLa
     return place.name;
   }
   const rounded = km < 100 ? Math.round(km) : Math.round(km / 10) * 10;
-  const direction = DIRECTIONS[Math.round(initialBearingDeg(place, from) / 45) % 8]!;
+  const direction = directionWord(initialBearingDeg(place, from));
   return `${rounded} km ${direction} of ${place.name}`;
 }

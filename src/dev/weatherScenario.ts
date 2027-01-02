@@ -18,9 +18,11 @@ import { isobarsOf, pressureCentersOf } from "../lifecycle/airPressureMap";
 import { paintAirTemperature } from "../lifecycle/airTemperatureImage";
 import type { PreparedEquirectRasterView } from "../lifecycle/dynamicEquirectMaterializer";
 import { AIR_TEMPERATURE_SOURCE_ID } from "../lifecycle/dynamicEquirectSourceCatalog";
-import type { AirPressureView } from "../lifecycle/weatherArchive";
+import type { WindKind } from "../core/wind";
+import type { AirPressureView, WindView } from "../lifecycle/weatherArchive";
 import { bytesAsDataUrl, readPngDataUrl } from "./recordedPng";
 import recorded from "./weatherScenario.png?inline";
+import recordedWind from "./windScenario.png?inline";
 
 export const WEATHER_SCENARIO_UTC = "2027-01-01T18:00:00.000Z";
 const VALID_MS = Date.parse(WEATHER_SCENARIO_UTC);
@@ -65,5 +67,39 @@ export function buildAirTemperatureScenarioView(): PreparedEquirectRasterView {
     origin: "fixture",
     devAllowFixturePaint: true,
     airTemperature,
+  };
+}
+
+/**
+ * One pixel for each degree, the wind near the ground above and that of the jet stream below. Red holds
+ * the speed eastward and green that northward, both from 128 up and down; blue holds the gusts.
+ */
+const WIND_HEIGHT = 181;
+const WIND_STEP = { wind: 0.5, jetStream: 1 } as const;
+
+export function buildWindScenario(kind: WindKind): WindView {
+  return (windViews[kind] ??= readWind(kind));
+}
+
+/** The paths of the arrows are kept with the field, which must be the same in each frame. */
+const windViews: Partial<Record<WindKind, WindView>> = {};
+
+function readWind(kind: WindKind): WindView {
+  const { width, rgba } = readPngDataUrl(recordedWind);
+  const first = kind === "wind" ? 0 : WIND_HEIGHT * width;
+  const part = (channel: number, zero: number): NumberField => ({
+    width,
+    height: WIND_HEIGHT,
+    step: WIND_STEP[kind],
+    values: Int16Array.from(
+      { length: WIND_HEIGHT * width },
+      (_, i) => rgba[(first + i) * 4 + channel]! - zero,
+    ),
+  });
+  return {
+    validTimeMs: VALID_MS,
+    origin: "fixture",
+    wind: { east: part(0, 128), north: part(1, 128) },
+    gust: kind === "wind" ? part(2, 0) : null,
   };
 }

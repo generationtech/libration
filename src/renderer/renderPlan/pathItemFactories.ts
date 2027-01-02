@@ -17,7 +17,12 @@
  */
 
 import type { RenderPathDescriptor } from "./pathTypes.ts";
-import type { RenderClipPayload, RenderColor, RenderPath2DItem } from "./renderPlanTypes.ts";
+import type {
+  RenderClipPayload,
+  RenderColor,
+  RenderPath2DItem,
+  RenderPolygons,
+} from "./renderPlanTypes.ts";
 
 /** Wrap a Canvas clip path (transitional; prefer {@link clipPayloadDescriptor} for migrated emitters). */
 export function clipPayloadPath2D(clipPath: Path2D): RenderClipPayload {
@@ -63,4 +68,10 @@ export function createDescriptorPathItem(args: {
     strokeWidthPx: args.strokeWidthPx,
     clip: args.clip,
   };
+}
+
+export function createPolygonsItem(
+  args: Readonly<{ polygons: RenderPolygons; fill: RenderColor }>,
+): RenderPath2DItem {
+  return { kind: "path2d", pathKind: "polygons", ...args };
 }

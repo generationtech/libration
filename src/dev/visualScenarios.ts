@@ -32,6 +32,7 @@ import { LAND_RISK_SCENARIO_UTC, buildLandRiskScenarioView } from "./landRiskSce
 import {
   WEATHER_SCENARIO_UTC,
   buildAirPressureScenario,
+  buildWindScenario,
   buildAirTemperatureScenarioView,
 } from "./weatherScenario";
 import { SEA_SCENARIO_UTC, buildSeaScenarioViews } from "./seaScenario";
@@ -48,6 +49,7 @@ import {
   applySolarEclipsePresentationToScene,
   applySublunarMarkerAppearanceToScene,
   applyLayerEnablementToScene,
+  applyWindPresentationToScene,
   applyVolcanoesPresentationToScene,
 } from "../config/v2/sceneConfig";
 import {
@@ -84,6 +86,7 @@ import {
   setVisualScenarioStorms,
   setVisualScenarioSatellites,
   setVisualScenarioAirPressure,
+  setVisualScenarioWind,
   setVisualScenarioWildfires,
   setVisualScenarioPreparedScalarGrid,
   setVisualScenarioAircraft,
@@ -151,6 +154,8 @@ export const VISUAL_SCENARIO_IDS = [
   "floods",
   "tropical-storms",
   "air-pressure",
+  "wind",
+  "jet-stream",
   "wildfires",
   "satellites",
   "satellites-all",
@@ -218,6 +223,8 @@ export const VISUAL_SCENARIO_UTC = {
   floods: FLOODS_SCENARIO_UTC,
   "tropical-storms": TROPICAL_STORMS_SCENARIO_UTC,
   "air-pressure": WEATHER_SCENARIO_UTC,
+  wind: WEATHER_SCENARIO_UTC,
+  "jet-stream": WEATHER_SCENARIO_UTC,
   wildfires: WILDFIRES_SCENARIO_UTC,
   satellites: SATELLITES_SCENARIO_UTC,
   "satellites-all": SATELLITES_SCENARIO_UTC,
@@ -423,6 +430,8 @@ function isolateFromLiveNetworkData(draft: LibrationConfigV2): void {
     floods: false,
     tropicalStorms: false,
     airPressure: false,
+    wind: false,
+    jetStream: false,
     wildfires: false,
     satellites: false,
     earthquakes: false,
@@ -870,6 +879,38 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
           airPressure: true,
           cityPins: true,
         });
+      }),
+  },
+  wind: {
+    id: "wind",
+    startIsoUtc: VISUAL_SCENARIO_UTC.wind,
+    purpose: "Wind near the ground on 1 January 2027 at 18:00 UTC, with its arrows stopped on their way: storms in the North Pacific and around Antarctica, calm near the equator.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC.wind, (draft) => {
+        draft.scene = applyLayerEnablementToScene(draft.scene, {
+          solarShading: true,
+          grid: false,
+          wind: true,
+          cityPins: false,
+        });
+      }),
+  },
+  "jet-stream": {
+    id: "jet-stream",
+    startIsoUtc: VISUAL_SCENARIO_UTC["jet-stream"],
+    purpose: "The jet stream on 1 January 2027 at 18:00 UTC, as arrows that do not move.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC["jet-stream"], (draft) => {
+        draft.scene = applyWindPresentationToScene(
+          applyLayerEnablementToScene(draft.scene, {
+            solarShading: true,
+            grid: false,
+            jetStream: true,
+            cityPins: true,
+          }),
+          "jetStream",
+          { isMoving: false },
+        );
       }),
   },
   "fire-danger": {
@@ -1792,6 +1833,11 @@ export function applyVisualScenarioFromLocation(search: string): VisualScenarioR
   );
   setVisualScenarioAirPressure(
     session.kind === "applied" && session.id === "air-pressure" ? buildAirPressureScenario() : null,
+  );
+  setVisualScenarioWind(
+    session.kind === "applied" && (session.id === "wind" || session.id === "jet-stream")
+      ? buildWindScenario
+      : null,
   );
   setVisualScenarioWildfires(
     session.kind === "applied" && session.id === "wildfires" ? buildWildfiresScenario() : null,

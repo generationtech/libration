@@ -25,7 +25,13 @@ import { mixFields, type NumberField } from "../core/numberField";
 import { decodeGribField, type FieldUnit } from "./grib2";
 import { fetchLiveHttpBytes } from "./liveHttpAcquisition";
 import type { LiveHttpFetchFn } from "./liveHttpAcquisitionTypes";
-import { decodePastField, PAST_WEATHER_FROM_MS, pastFieldUrl } from "./pastWeatherFields";
+import {
+  decodePastField,
+  PAST_HEIGHTS_HEAD,
+  PAST_WEATHER_FROM_MS,
+  pastFieldUrl,
+  pastHeightPart,
+} from "./pastWeatherFields";
 
 const HOUR_MS = 3_600_000;
 const STEP_MS = 3 * HOUR_MS;
@@ -48,43 +54,85 @@ const TRIED_RUNS = 3;
 const FILES_URL = "https://storage.googleapis.com/ecmwf-open-data/";
 const CONTENT_TYPE = "application/octet-stream";
 const TIMEOUT_MS = 45_000;
-const KEPT_FIELDS = 8;
+/** Enough for all layers of the weather at once, each with the fields on both sides of now. */
+const KEPT_FIELDS = 16;
 const KEPT_INDEXES = 16;
 
-export const WEATHER_FIELD_KINDS = ["airTemperature", "airPressure"] as const;
-export type WeatherFieldKind = (typeof WEATHER_FIELD_KINDS)[number];
+export type WeatherFieldName =
+  | "airTemperature"
+  | "airPressure"
+  | "windEast"
+  | "windNorth"
+  | "gust"
+  | "jetEast"
+  | "jetNorth";
 
-/** The name of a field in the files and in ERA5, and how it is kept: in °C to a hundredth, and in hPa to a tenth. */
-const FIELDS: Readonly<Record<WeatherFieldKind, Readonly<{ param: string; pastName: string; unit: FieldUnit }>>> = {
+/** The height of the jet stream, by the pressure of the air there: some ten kilometers up. */
+const JET_HPA = 250;
+
+/** Kept to a hundredth of a meter per second. */
+const WIND_UNIT: FieldUnit = { step: 0.01, zeroInSource: 0, oneInSource: 1 };
+
+/** The names of a field in the files and in ERA5, and how it is kept: in °C to a hundredth, and in hPa to a tenth. */
+const FIELDS: Readonly<
+  Record<
+    WeatherFieldName,
+    Readonly<{
+      /** Any of these, in an index as `readForecastIndex` reads it. */
+      params: readonly string[];
+      /** Null when it is not read from ERA5. */
+      past: Readonly<{ name: string; hPa?: number }> | null;
+      unit: FieldUnit;
+      /** Set when it tells of the hours up to its time, and not of that time alone. */
+      isOfHoursBefore?: true;
+    }>
+  >
+> = {
   airTemperature: {
-    param: "2t",
-    pastName: "2m_temperature",
+    params: ["2t"],
+    past: { name: "2m_temperature" },
     unit: { step: 0.01, zeroInSource: 273.15, oneInSource: 1 },
   },
   airPressure: {
-    param: "msl",
-    pastName: "mean_sea_level_pressure",
+    params: ["msl"],
+    past: { name: "mean_sea_level_pressure" },
     unit: { step: 0.1, zeroInSource: 0, oneInSource: 100 },
+  },
+  windEast: { params: ["10u"], past: { name: "10m_u_component_of_wind" }, unit: WIND_UNIT },
+  windNorth: { params: ["10v"], past: { name: "10m_v_component_of_wind" }, unit: WIND_UNIT },
+  // In the files since November 2024, and by another name in some of them.
+  gust: { params: ["10fg", "10fg3"], past: null, unit: WIND_UNIT, isOfHoursBefore: true },
+  jetEast: {
+    params: [`u:${JET_HPA}`],
+    past: { name: "u_component_of_wind", hPa: JET_HPA },
+    unit: WIND_UNIT,
+  },
+  jetNorth: {
+    params: [`v:${JET_HPA}`],
+    past: { name: "v_component_of_wind", hPa: JET_HPA },
+    unit: WIND_UNIT,
   },
 };
 
-export type WeatherField = Readonly<{
-  field: NumberField;
-  /** When the forecast started that the later of its two parts is from; null when it is from ERA5. */
+export type WeatherFields = Readonly<{
+  /** In the order they were asked for. */
+  fields: readonly NumberField[];
+  /** When the forecast started that the later of their two parts is from; null when they are from ERA5. */
   runMs: number | null;
 }>;
 
-export type WeatherFieldRequest = Readonly<{
-  kind: WeatherFieldKind;
+export type WeatherFieldsRequest = Readonly<{
+  /** All of them from the same forecast. */
+  names: readonly WeatherFieldName[];
   atMs: number;
   wallMs: number;
 }>;
 
-/** Null when there is no forecast for that time; rejects when it could not be read. */
-export type LoadWeatherField = (
-  request: WeatherFieldRequest,
+/** Null when there is no forecast for that time, or not one with all of the fields; rejects when it could not be read. */
+export type LoadWeatherFields = (
+  request: WeatherFieldsRequest,
   signal: AbortSignal,
-) => Promise<WeatherField | null>;
+) => Promise<WeatherFields | null>;
 
 const floorTo = (ms: number, lengthMs: number): number => Math.floor(ms / lengthMs) * lengthMs;
 const isMainRun = (runMs: number): boolean => runMs % (2 * RUN_EVERY_MS) === 0;
@@ -129,23 +177,27 @@ export function forecastFileUrl(runMs: number, validMs: number): string {
 type Part = Readonly<{ offset: number; length: number }>;
 type FileIndex = ReadonlyMap<string, Part>;
 
-/** Where in a file the fields near the ground are, from its index: one entry to a line. */
+/**
+ * Where in a file its fields are, from its index: one entry to a line. Fields near the ground go by
+ * their name, and those at a height by name and pressure, such as `u:250`.
+ */
 export function readForecastIndex(text: string): FileIndex {
   const parts = new Map<string, Part>();
   for (const line of text.split("\n")) {
     if (line.trim() === "") continue;
     const entry = JSON.parse(line) as Readonly<Record<string, unknown>>;
-    const { param, levtype, _offset: offset, _length: length } = entry;
-    if (levtype !== "sfc" || typeof param !== "string") continue;
+    const { param, levtype, levelist, _offset: offset, _length: length } = entry;
+    if (typeof param !== "string" || (levtype !== "sfc" && levtype !== "pl")) continue;
     if (Number.isSafeInteger(offset) && Number.isSafeInteger(length)) {
-      parts.set(param, { offset: offset as number, length: length as number });
+      const key = levtype === "pl" ? `${param}:${String(levelist)}` : param;
+      parts.set(key, { offset: offset as number, length: length as number });
     }
   }
   return parts;
 }
 
 /** Keeps the last few of what was read: the fields next to now serve for three hours. */
-export function createWeatherFieldLoader(fetchFn?: LiveHttpFetchFn): LoadWeatherField {
+export function createWeatherFieldLoader(fetchFn?: LiveHttpFetchFn): LoadWeatherFields {
   const fields = new Map<string, NumberField>();
   const indexes = new Map<string, FileIndex>();
 
@@ -168,72 +220,107 @@ export function createWeatherFieldLoader(fetchFn?: LiveHttpFetchFn): LoadWeather
     throw new Error(result.error);
   };
 
-  const fieldAt = async (
-    kind: WeatherFieldKind,
+  /** One that was read before, or what `load` reads. What was used last is kept longest. */
+  const keptField = async (
+    key: string,
+    load: () => Promise<NumberField | null>,
+  ): Promise<NumberField | null> => {
+    const field = fields.get(key) ?? (await load());
+    if (field) keep(fields, key, field, KEPT_FIELDS);
+    return field;
+  };
+
+  const indexOf = async (url: string, signal: AbortSignal): Promise<FileIndex | null> => {
+    const known = indexes.get(url);
+    if (known) return known;
+    const bytes = await read(`${url}.index`, signal);
+    if (bytes === null) return null;
+    const index = readForecastIndex(new TextDecoder().decode(bytes));
+    keep(indexes, url, index, KEPT_INDEXES);
+    return index;
+  };
+
+  /** All of them from the newest of the forecasts that has them all. */
+  const fieldsAt = async (
+    names: readonly WeatherFieldName[],
     validMs: number,
-    wallMs: number,
+    runs: readonly number[],
     signal: AbortSignal,
-  ): Promise<WeatherField | null> => {
-    const { param, unit } = FIELDS[kind];
-    for (const runMs of forecastRunsFor(validMs, wallMs)) {
+  ): Promise<WeatherFields | null> => {
+    for (const runMs of runs) {
       const url = forecastFileUrl(runMs, validMs);
-      const key = `${param}:${url}`;
-      const known = fields.get(key);
-      if (known) {
-        // Kept longest when used last.
-        keep(fields, key, known, KEPT_FIELDS);
-        return { field: known, runMs };
-      }
-      let index = indexes.get(url);
-      if (!index) {
-        const bytes = await read(`${url}.index`, signal);
-        if (bytes === null) continue;
-        index = readForecastIndex(new TextDecoder().decode(bytes));
-        keep(indexes, url, index, KEPT_INDEXES);
-      }
-      const part = index.get(param);
-      const bytes = part ? await read(`${url}.grib2`, signal, part) : null;
-      if (bytes === null) continue;
-      const field = decodeGribField(bytes, unit);
-      keep(fields, key, field, KEPT_FIELDS);
-      return { field, runMs };
+      const index = await indexOf(url, signal);
+      const parts = names.map((name) =>
+        FIELDS[name].params.map((param) => index?.get(param)).find((part) => part !== undefined),
+      );
+      if (parts.includes(undefined)) continue;
+      const found = await Promise.all(
+        names.map((name, i) =>
+          keptField(`${name}:${url}`, async () => {
+            const bytes = await read(`${url}.grib2`, signal, parts[i]);
+            return bytes && decodeGribField(bytes, FIELDS[name].unit);
+          }),
+        ),
+      );
+      if (isWhole(found)) return { fields: found, runMs };
     }
     return null;
   };
 
   /** ERA5 has every hour, so nothing is mixed. */
   const pastFieldAt = async (
-    kind: WeatherFieldKind,
+    name: WeatherFieldName,
     validMs: number,
     signal: AbortSignal,
-  ): Promise<WeatherField | null> => {
-    const { pastName, unit } = FIELDS[kind];
-    const url = pastFieldUrl(pastName, validMs);
-    let field = fields.get(url);
-    if (!field) {
-      const bytes = await read(url, signal);
-      if (bytes === null) return null;
-      field = decodePastField(bytes, unit);
-    }
-    keep(fields, url, field, KEPT_FIELDS);
-    return { field, runMs: null };
+  ): Promise<NumberField | null> => {
+    const { past, unit } = FIELDS[name];
+    if (past === null) return null;
+    const url = pastFieldUrl(past.name, validMs, past.hPa);
+    const { hPa } = past;
+    return keptField(hPa === undefined ? url : `${url}#${hPa}`, async () => {
+      if (hPa === undefined) {
+        const bytes = await read(url, signal);
+        return bytes && decodePastField(bytes, unit);
+      }
+      const head = await read(url, signal, PAST_HEIGHTS_HEAD);
+      const part = head && pastHeightPart(head, hPa);
+      const bytes = part && (await read(url, signal, part));
+      return bytes && part.decode(bytes, unit);
+    });
   };
 
-  return async ({ kind, atMs, wallMs }, signal) => {
+  return async ({ names, atMs, wallMs }, signal) => {
     if (atMs < PAST_WEATHER_FROM_MS) return null;
-    if (atMs < FORECASTS_FROM_MS) return pastFieldAt(kind, floorTo(atMs, HOUR_MS), signal);
+    if (atMs < FORECASTS_FROM_MS) {
+      const hourMs = floorTo(atMs, HOUR_MS);
+      const found = await Promise.all(names.map((name) => pastFieldAt(name, hourMs, signal)));
+      return isWhole(found) ? { fields: found, runMs: null } : null;
+    }
     const times = fieldTimesAround(atMs, wallMs);
     if (times === null) return null;
     const [beforeMs, afterMs] = times;
+    if (names.some((name) => FIELDS[name].isOfHoursBefore)) {
+      // The hours up to the later time hold this one. A forecast has none yet when it starts.
+      const runs = forecastRunsFor(afterMs, wallMs).filter((runMs) => runMs < afterMs);
+      return fieldsAt(names, afterMs, runs, signal);
+    }
     const [before, after] = await Promise.all(
-      (beforeMs === afterMs ? [beforeMs] : times).map((ms) => fieldAt(kind, ms, wallMs, signal)),
+      (beforeMs === afterMs ? [beforeMs] : times).map((ms) =>
+        fieldsAt(names, ms, forecastRunsFor(ms, wallMs), signal),
+      ),
     );
     if (!before || after === null) return null;
     if (after === undefined) return before;
     const share = (atMs - beforeMs) / (afterMs - beforeMs);
-    return { field: mixFields(before.field, after.field, share), runMs: after.runMs };
+    return {
+      fields: before.fields.map((field, i) => mixFields(field, after.fields[i]!, share)),
+      runMs: after.runMs,
+    };
   };
 }
+
+const isWhole = (fields: readonly (NumberField | null)[]): fields is readonly NumberField[] =>
+  !fields.includes(null);
 
 function keep<Value>(kept: Map<string, Value>, key: string, value: Value, most: number): void {
   kept.delete(key);

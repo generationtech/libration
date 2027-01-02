@@ -16,6 +16,7 @@ import { gibsSeaSteps } from "./gibsSeaColorMaps";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { SatelliteGroupId } from "../core/satellitesPresentation";
+import { WIND_KINDS } from "../core/wind";
 import { SATELLITES_SCENARIO_UTC } from "../dev/satellitesScenario";
 import recordedSatellites from "../dev/satellitesScenario.json";
 import { encodeRgbaPng } from "./cloudsPng";
@@ -34,7 +35,7 @@ import { FLOODS_SOURCE_ID, USGS_EARTHQUAKES_SOURCE_ID, VOLCANOES_SOURCE_ID } fro
 import { ISS_ORBITAL_TRACK_SOURCE_ID } from "./dynamicTracksSourceCatalog";
 import { ISS_ORIGIN_PROPERTY } from "./issOrbitalTrackAcquisition";
 import { satelliteOrbitsUrl } from "./satelliteArchive";
-import { AIR_PRESSURE_SOURCE_ID } from "./weatherArchive";
+import { AIR_PRESSURE_SOURCE_ID, WIND_SOURCE_IDS } from "./weatherArchive";
 
 const HOUR = 3_600_000;
 const NOW = Date.UTC(2026, 5, 15, 12);
@@ -210,7 +211,9 @@ describe("live data and the archive", () => {
   it.each([
     ["temperature", "airTemperature", AIR_TEMPERATURE_SOURCE_ID],
     ["air pressure", "airPressure", AIR_PRESSURE_SOURCE_ID],
-  ] as const)("reads the %s from the forecasts, and only while it is on", async (_, flag, sourceId) => {
+    ["wind", "wind", WIND_SOURCE_IDS.wind],
+    ["jet stream", "jetStream", WIND_SOURCE_IDS.jetStream],
+  ] as const)("reads the %s from the forecasts, and only while it is on", async (_, kind, sourceId) => {
     const urls: string[] = [];
     const host = createDynamicDataLifecycleHost({
       weatherFetchFn: (url) => {
@@ -224,7 +227,9 @@ describe("live data and the archive", () => {
         cloudParticipationOn: false,
         earthquakes: false,
         orbitalTracks: false,
-        [flag]: isOn,
+        airTemperature: isOn && kind === "airTemperature",
+        airPressure: isOn && kind === "airPressure",
+        windKinds: WIND_KINDS.filter((windKind) => isOn && windKind === kind),
         productTimeLiveEnough: true,
         followedTime: () => ({ utcMs: NOW, speed: 1 }),
       });

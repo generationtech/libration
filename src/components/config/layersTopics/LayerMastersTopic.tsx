@@ -43,7 +43,7 @@ import {
   precipitationStatusCopy,
   type PrecipitationStatus,
 } from "../../../lifecycle/precipitationStatus";
-import { WEATHER_FIELD_KINDS } from "../../../lifecycle/weatherFields";
+import { WEATHER_MAP_KINDS } from "../../../lifecycle/weatherKinds";
 import {
   NO_WEATHER_STATUSES,
   weatherStatusCopy,
@@ -97,6 +97,8 @@ const LAYER_GROUPS: readonly { title: string; keys: readonly SceneContentId[] }[
       "precipitation",
       "airTemperature",
       "airPressure",
+      "wind",
+      "jetStream",
       "tropicalStorms",
       "aurora",
       "seaTemperature",
@@ -124,6 +126,8 @@ const LAYER_LABELS: Record<SceneContentId, string> = {
   precipitation: "Rain and snow",
   airTemperature: "Temperature",
   airPressure: "Air pressure",
+  wind: "Wind",
+  jetStream: "Jet stream",
   seaTemperature: "Sea temperature",
   seaTemperatureAnomaly: "Warmer or colder sea",
   seaIce: "Sea ice",
@@ -209,6 +213,10 @@ const LAYER_TITLES: Partial<Record<SceneContentId, string>> = {
     "How warm the air is near the ground, from 1940 to nine days ahead. Click the map to read it there. Its colors are explained under Weather.",
   airPressure:
     "Lines of equal air pressure with highs and lows, as on a weather map, from 1940 to nine days ahead. Click the map to read it there. Its look is set under Weather.",
+  wind:
+    "Arrows that run with the wind near the ground, from 1940 to nine days ahead. Click the map for its speed and gusts there. Its colors are explained under Weather.",
+  jetStream:
+    "The strong winds ten kilometers up that steer the weather and carry or slow airliners, from 1940 to nine days ahead. Its colors are explained under Weather.",
   seaTemperature:
     "How warm the surface of the sea is, one map a day since 1981. Click the sea to read it there. Its colors are explained under Sea.",
   seaTemperatureAnomaly:
@@ -287,7 +295,7 @@ export function LayerMastersTopic({
     productTimeLiveEnough === false &&
     pastLayers.length === 0 &&
     !precipitationStatus &&
-    WEATHER_FIELD_KINDS.every((kind) => weatherStatuses[kind] === null) &&
+    WEATHER_MAP_KINDS.every((kind) => weatherStatuses[kind] === null) &&
     COLOR_MAP_KINDS.every((kind) => colorMapStatuses[kind] === null) &&
     !volcanoStatus &&
     !floodStatus &&
@@ -364,7 +372,7 @@ export function LayerMastersTopic({
           {precipitationStatusCopy(precipitationStatus)}
         </p>
       ) : null}
-      {WEATHER_FIELD_KINDS.map((kind) => {
+      {WEATHER_MAP_KINDS.map((kind) => {
         const status = weatherStatuses[kind];
         return status ? (
           <p key={kind} className="config-section__hint" data-testid={`${kind}-status-hint`}>

@@ -180,18 +180,18 @@ Could still do: the date line as it was before 1995 and 2011 (S); coming clock c
 | Rain and snow | Half-hourly from satellites, 5 to 8 hours old, back to 1998; opacity | Radar for what falls now (below). Totals over a day or week (M) |
 | Temperature | The air near the ground in colors, from 1940 to nine days ahead; opacity, color key, and the number on click | Numbers at cities and pins (S) |
 | Air pressure | Lines every 4 hPa with their values, highs and lows, for the same times as temperature; color, thickness, and the number on click | Fronts (below). Following a low from hour to hour (M) |
+| Wind | Arrows that run with the wind near the ground, faster and in another color where it is stronger, for the same times as temperature; how many, moving or still, opacity, color key; speed, direction, and since November 2024 gusts on click | Wind at other heights (S). Wind at cities and pins (S) |
+| Jet stream | The same for the winds some 10 km up, where they blow faster than 110 km/h | Turbulence for flights (not looked at yet) |
 | Tropical storms | Strength, path, forecast, reach of the wind, 51 possible paths and how likely each place is; every storm since 1980 | A map of where storms have passed (S, the file is there). Areas being watched (M, relay). More on the card (M) |
 | Aurora | Forecast 30 to 90 minutes ahead | The Kp index beside it, now and for the next days (S). Past auroras, by a model run on the past Kp index (L) |
 
 ### Weather from one model
 
-Most of the weather can come from **one source**: the [open forecasts of ECMWF](https://www.ecmwf.int/en/forecasts/datasets/open-data), CC BY 4.0, already used for the possible paths of storms. It is open, covers the whole world every 0.25°, and lets one field be fetched alone (0.3 to 0.7 MB each). The reader for its GRIB files and the layer made from a field of numbers are built, for temperature and air pressure. The years before March 2024 come from [ERA5](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels), hourly since 1940, CC BY 4.0, 2.3 MB for each map; it has the other fields below as well. Arrows or moving lines for wind are still to come (M); the other rows below are small.
+Most of the weather can come from **one source**: the [open forecasts of ECMWF](https://www.ecmwf.int/en/forecasts/datasets/open-data), CC BY 4.0, already used for the possible paths of storms. It is open, covers the whole world every 0.25°, and lets one field be fetched alone (0.3 to 0.7 MB each). The reader for its GRIB files and the layer made from a field of numbers are built, for temperature, air pressure, wind, and the jet stream. The years before March 2024 come from [ERA5](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels), hourly since 1940, CC BY 4.0, 2.3 MB for each map; it has the other fields below as well. The moving arrows of the wind can also show waves and currents. The rows below are small.
 
 | To add | What it would show |
 |--------|--------------------|
 | Feels like | The same with wind and damp counted in; computed by us |
-| Wind | Moving lines or arrows; speed in color; gusts |
-| Jet stream | The fast winds at the height of airliners |
 | Damp air | Water in the whole air above: the "rivers" that bring heavy rain |
 | Rain and snow to come | The next days, after the satellite record ends |
 | Cloud to come | The same for cloud cover |
@@ -301,7 +301,7 @@ For those who listen or transmit by shortwave. A set of its own, off by default.
 
 Most gain for the least work first. Each line is about one work item.
 
-1. **More from the weather field:** wind and jet stream, then waves and currents. The readers and the kind of layer are there, with temperature and pressure; arrows or moving lines are new.
+1. **More from the weather field:** waves and currents. The readers, the colors, and the moving arrows are there, with temperature, pressure, and wind.
 2. **Clouds in true colors, and lightning.**
 3. **Alerts and setups that take turns,** for the wall screen.
 4. **Computed lines:** equinox and solstice, length of day, twilight lines, tide pull, locator grid.

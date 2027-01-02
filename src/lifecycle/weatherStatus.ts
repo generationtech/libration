@@ -14,7 +14,7 @@
 /** What the Config panel says about the layers of the weather. */
 
 import type { ArchiveStatus } from "./productTimeArchive";
-import type { WeatherFieldKind } from "./weatherFields";
+import type { WeatherMapKind } from "./weatherKinds";
 
 export type WeatherStatus = Readonly<{
   hint: ArchiveStatus | "recorded";
@@ -27,9 +27,14 @@ export type WeatherStatus = Readonly<{
 }>;
 
 /** Null where the layer is off. */
-export type WeatherStatuses = Readonly<Record<WeatherFieldKind, WeatherStatus | null>>;
+export type WeatherStatuses = Readonly<Record<WeatherMapKind, WeatherStatus | null>>;
 
-export const NO_WEATHER_STATUSES: WeatherStatuses = { airTemperature: null, airPressure: null };
+export const NO_WEATHER_STATUSES: WeatherStatuses = {
+  airTemperature: null,
+  airPressure: null,
+  wind: null,
+  jetStream: null,
+};
 
 type WeatherView = Readonly<{ validTimeMs: number; forecastRunMs?: number; origin?: string }>;
 
@@ -53,9 +58,11 @@ export function resolveWeatherStatus(
   };
 }
 
-const NAMES: Readonly<Record<WeatherFieldKind, string>> = {
+const NAMES: Readonly<Record<WeatherMapKind, string>> = {
   airTemperature: "air temperature",
   airPressure: "air pressure",
+  wind: "wind",
+  jetStream: "jet stream",
 };
 
 const timeFormat = new Intl.DateTimeFormat("en-GB", {
@@ -71,7 +78,7 @@ const dayFormat = new Intl.DateTimeFormat("en-US", {
 });
 const at = (ms: number): string => `${timeFormat.format(ms)} UTC on ${dayFormat.format(ms)}`;
 
-export function weatherStatusCopy(kind: WeatherFieldKind, status: WeatherStatus): string {
+export function weatherStatusCopy(kind: WeatherMapKind, status: WeatherStatus): string {
   const { hint, timeMs, runMs, hoursBehind } = status;
   const name = NAMES[kind];
   const Name = `${name[0]!.toUpperCase()}${name.slice(1)}`;

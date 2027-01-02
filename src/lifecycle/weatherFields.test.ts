@@ -73,7 +73,7 @@ describe("which forecast is read", () => {
 });
 
 describe("the index of a file", () => {
-  it("tells where the fields near the ground are, and passes over the others", () => {
+  it("tells where the fields are, near the ground and at a height, and passes over what it cannot read", () => {
     const index = readForecastIndex(
       [
         '{"param": "t", "levtype": "pl", "levelist": "500", "_offset": 0, "_length": 5}',
@@ -82,7 +82,10 @@ describe("the index of a file", () => {
         "",
       ].join("\n"),
     );
-    expect([...index]).toEqual([["2t", { offset: 5, length: 7 }]]);
+    expect([...index]).toEqual([
+      ["t:500", { offset: 0, length: 5 }],
+      ["2t", { offset: 5, length: 7 }],
+    ]);
   });
 });
 
@@ -98,7 +101,7 @@ describe("the loader", () => {
   };
   const binary = { headers: { "content-type": "application/octet-stream" } };
   const index = () => new Response('{"param": "2t", "levtype": "sfc", "_offset": 5, "_length": 7}', binary);
-  const request = { kind: "airTemperature", atMs: Date.UTC(2027, 0, 1, 18), wallMs: NOW } as const;
+  const request = { names: ["airTemperature"], atMs: Date.UTC(2027, 0, 1, 18), wallMs: NOW } as const;
 
   it("turns to the forecast before when one is late, and says so when there is none", async () => {
     const { asked, load } = setup(() => new Response(null, { status: 404 }));
@@ -125,6 +128,79 @@ describe("the loader", () => {
     expect(asked[0]).toMatch(/2m_temperature%2F926196\.0\.0\?alt=media$/);
     await expect(at(Date.UTC(1939, 11, 31))).resolves.toBeNull();
     expect(asked).toHaveLength(1);
+  });
+
+  /** An index with these names near the ground, each part five bytes long. */
+  const indexWith = (...params: string[]) =>
+    new Response(
+      params
+        .map((param, i) => JSON.stringify({ param, levtype: "sfc", _offset: i * 5, _length: 5 }))
+        .join("\n"),
+      binary,
+    );
+
+  it("reads all that belongs together from one forecast, the newest that has it all", async () => {
+    const { asked, load } = setup((url) => {
+      if (!url.endsWith(".index")) return new Response("no grib", binary);
+      return url.includes("20270101120000") ? indexWith("10u") : indexWith("10v", "2t", "10u");
+    });
+    const wind = { ...request, names: ["windEast", "windNorth"] } as const;
+    await expect(load(wind, signal)).rejects.toThrow("not a GRIB2 message");
+    expect(asked).toEqual([
+      "20270101120000-6h-oper-fc.index",
+      "20270101060000-12h-oper-fc.index",
+      "20270101060000-12h-oper-fc.grib2 bytes=10-14",
+      "20270101060000-12h-oper-fc.grib2 bytes=0-4",
+    ]);
+  });
+
+  it("reads the gusts of the hours around the time, by either name, and never from the start of a forecast", async () => {
+    const { asked, load } = setup((url) =>
+      url.endsWith(".index") ? indexWith("10fg3") : new Response("no grib", binary),
+    );
+    const gusts = { names: ["gust"], atMs: Date.UTC(2026, 11, 31, 11), wallMs: NOW } as const;
+    await expect(load(gusts, signal)).rejects.toThrow("not a GRIB2 message");
+    // That of 12:00 would be the last one, but has none yet.
+    expect(asked).toEqual([
+      "20261231060000-6h-oper-fc.index",
+      "20261231060000-6h-oper-fc.grib2 bytes=0-4",
+    ]);
+  });
+
+  it("knows no gusts before the forecasts, and asks nobody for them", async () => {
+    const { asked, load } = setup(() => new Response(null, { status: 503 }));
+    const gusts = { names: ["gust"], atMs: Date.UTC(2005, 0, 1), wallMs: NOW } as const;
+    await expect(load(gusts, signal)).resolves.toBeNull();
+    expect(asked).toEqual([]);
+  });
+
+  it("reads the height of the jet stream alone out of a file of ERA5", async () => {
+    const fieldBytes = 1440 * 721 * 4;
+    const head = new Uint8Array(4096);
+    head.set([2, 1, 0b00100010, 4]);
+    const size = 37 * fieldBytes;
+    [size, size, size + 16].forEach((word, i) => new DataView(head.buffer).setUint32(4 + i * 4, word, true));
+    const winds = new Uint8Array(new Float32Array(1440 * 721).fill(12.5).buffer);
+    const asked: string[] = [];
+    const load = createWeatherFieldLoader((url, init) => {
+      const range = new Headers(init?.headers).get("range")!;
+      asked.push(`${/[uv]_component_of_wind/.exec(url)![0]} ${range}`);
+      return Promise.resolve(new Response(range === "bytes=0-4095" ? head : winds, binary));
+    });
+    const jet = { names: ["jetEast", "jetNorth"], atMs: Date.UTC(1987, 9, 16, 3, 20), wallMs: NOW } as const;
+    const found = await load(jet, signal);
+    expect(found!.runMs).toBeNull();
+    expect(found!.fields.map(({ step, values }) => step * values[0]!)).toEqual([12.5, 12.5]);
+    const start = 16 + 16 * fieldBytes;
+    const part = `bytes=${start}-${start + fieldBytes - 1}`;
+    expect(asked.sort()).toEqual([
+      "u_component_of_wind bytes=0-4095",
+      `u_component_of_wind ${part}`,
+      "v_component_of_wind bytes=0-4095",
+      `v_component_of_wind ${part}`,
+    ]);
+    await load(jet, signal);
+    expect(asked).toHaveLength(4);
   });
 
   it("fails when the files cannot be reached", async () => {

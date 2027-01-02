@@ -57,7 +57,7 @@ import {
 import { SATELLITE_SOURCE_IDS } from "../lifecycle/satelliteArchive";
 import { resolveSatelliteStatus, type SatelliteStatus } from "../lifecycle/satelliteStatus";
 import { shownSatelliteGroups } from "../core/satellitesPresentation";
-import { AIR_PRESSURE_SOURCE_ID } from "../lifecycle/weatherArchive";
+import { AIR_PRESSURE_SOURCE_ID, WIND_SOURCE_IDS } from "../lifecycle/weatherArchive";
 import { WILDFIRES_SOURCE_ID } from "../lifecycle/wildfireArchive";
 import { resolveWildfireStatus, type WildfireStatus } from "../lifecycle/wildfireStatus";
 import { TROPICAL_STORMS_SOURCE_ID } from "../lifecycle/tropicalStormArchive";
@@ -68,9 +68,10 @@ import {
   type WeatherStatuses,
 } from "../lifecycle/weatherStatus";
 import { resolveVolcanoStatus, type VolcanoStatus } from "../lifecycle/volcanoStatus";
-import { WEATHER_FIELD_KINDS } from "../lifecycle/weatherFields";
+import { WEATHER_MAP_KINDS } from "../lifecycle/weatherKinds";
 import type { TimeContext } from "../layers/types";
 import { COLOR_MAP_KINDS, type ColorMapKind } from "../core/colorMaps";
+import type { WindKind } from "../core/wind";
 import { NO_COLOR_MAP_STATUSES, resolveColorMapStatus, type ColorMapStatuses } from "../lifecycle/colorMapStatus";
 import type { ArchiveStatus } from "../lifecycle";
 import { earthquakeMaxAgeMs } from "../core/earthquakePresentation";
@@ -218,6 +219,14 @@ export function resolveLiveDataStatus(
     fireDanger: colorMapStatus("fireDanger"),
     drought: colorMapStatus("drought"),
   };
+  const windStatus = (kind: WindKind) =>
+    isSceneLayerEnabled(scene, kind)
+      ? resolveWeatherStatus(
+          data?.getPreparedWind?.(kind) ?? null,
+          archiveStatus(WIND_SOURCE_IDS[kind]),
+          time.now,
+        )
+      : null;
   const weather: WeatherStatuses = {
     airTemperature: isSceneLayerEnabled(scene, "airTemperature")
       ? resolveWeatherStatus(
@@ -233,6 +242,8 @@ export function resolveLiveDataStatus(
           time.now,
         )
       : null,
+    wind: windStatus("wind"),
+    jetStream: windStatus("jetStream"),
   };
   const volcanoes = isSceneLayerEnabled(scene, "volcanoes")
     ? resolveVolcanoStatus(
@@ -318,7 +329,7 @@ export function sameLiveDataStatus(a: LiveDataStatus, b: LiveDataStatus): boolea
     COLOR_MAP_KINDS.every((kind) =>
       sameFields(a.colorMaps[kind], b.colorMaps[kind], ["hint", "dayMs", "daysBehind"]),
     ) &&
-    WEATHER_FIELD_KINDS.every((kind) =>
+    WEATHER_MAP_KINDS.every((kind) =>
       sameFields(a.weather[kind], b.weather[kind], ["hint", "timeMs", "runMs", "hoursBehind"]),
     ) &&
     sameFields(a.volcanoes, b.volcanoes, ["hint", "count"]) &&

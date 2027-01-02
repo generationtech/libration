@@ -29,6 +29,7 @@ import { AirTemperatureKey } from "./AirTemperatureKey";
 import { LayerOpacityRow } from "./LayerOpacityRow";
 import { PrecipitationKey } from "./PrecipitationKey";
 import type { UpdateConfig } from "./sceneEdit";
+import { WindParts } from "./WindParts";
 
 export function WeatherSection(props: {
   config: LibrationConfigV2;
@@ -147,6 +148,7 @@ export function WeatherSection(props: {
         updateConfig={updateConfig}
         status={weatherStatuses?.airPressure}
       />
+      <WindParts config={config} updateConfig={updateConfig} statuses={weatherStatuses} />
       <h3 className="config-section__title config-section__title--sub">Aurora</h3>
       <LayerOpacityRow
         layerId="aurora"

@@ -85,7 +85,7 @@ There are **nine** primitive kinds:
 | `curvedText` | Text along a path |
 | `rect` | Filled or stroked rectangle |
 | `line` | Straight segment |
-| `path2d` | Descriptor-backed or backend-native path |
+| `path2d` | Descriptor-backed or backend-native path, or many closed shapes with the same number of corners in one `Float32Array` (`createPolygonsItem`; the arrows of the wind). Keep such an item short: a canvas fills many small paths much faster than one of thousands of shapes |
 | `linearGradientRect` | Linear gradient fill in a rect |
 | `radialGradientFill` | Radial gradient fill |
 | `rasterPatch` | Direct RGBA pixel data (used by planetary illumination); uploaded once per `rgba` object, which must not be written to after it is emitted. Optional `alpha` replaces the layer's opacity, and `blend: "screen"` adds light to what is under it |

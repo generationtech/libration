@@ -115,6 +115,8 @@ Four layers are wired today. Clouds use a best-current GEO IR composition (GIBS 
 | Layer `drought` | `copernicus-drought-v1` | `equirectRaster` | The same, without days ahead: Global Drought Observatory `rdria` | 1 h |
 | Layer `airTemperature` | `ecmwf-air-temperature-v1` | `equirectRaster` | None. Archive only, also for the present and nine days ahead: ECMWF open data at Google, field `2t`; before March 2024 ERA5 at Google, `2m_temperature` | 1 h |
 | Layer `airPressure` | `ecmwf-air-pressure-v1` | lines and centers | None. The same as `airTemperature`, field `msl`; in ERA5 `mean_sea_level_pressure` | 1 h |
+| Layer `wind` | `ecmwf-wind-v1` | two fields of numbers | None. The same, fields `10u` and `10v`, and `10fg` for gusts; in ERA5 `10m_u_component_of_wind` and `10m_v_component_of_wind`, without gusts | 1 h |
+| Layer `jetStream` | `ecmwf-jet-stream-v1` | two fields of numbers | None. The same, fields `u` and `v` at 250 hPa; in ERA5 `u_component_of_wind` and `v_component_of_wind`, one height of 37 | 1 h |
 | Layer `floods` | `gdacs-floods-v1` | `pointFeatures` | None. Archive only, also for the present: GDACS event list, `eventlist=FL` | 1 h |
 | Layer `volcanoes` | `nasa-eonet-volcanoes-v1` | `pointFeatures` | None. Archive only, also for the present: NASA EONET v3 events, `category=volcanoes` | 1 h |
 | Layer `tropicalStorms` | `gdacs-tropical-storms-v1` | `pointFeatures` | None. Archive only, also for the present: GDACS events and episodes, `TC` | 30 min |

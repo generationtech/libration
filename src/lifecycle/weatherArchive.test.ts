@@ -14,9 +14,15 @@
 import { describe, expect, it, vi } from "vitest";
 import type { NumberField } from "../core/numberField";
 import type { ArchiveSlot } from "./productTimeArchive";
-import { airPressureArchiveSource, airTemperatureArchiveSource, weatherTimeOf } from "./weatherArchive";
+import {
+  airPressureArchiveSource,
+  airTemperatureArchiveSource,
+  weatherTimeOf,
+  windArchiveSource,
+} from "./weatherArchive";
 import { PAST_WEATHER_FROM_MS } from "./pastWeatherFields";
-import { FORECASTS_FROM_MS, WEATHER_AHEAD_MS, type WeatherFieldRequest } from "./weatherFields";
+import { FORECASTS_FROM_MS, WEATHER_AHEAD_MS } from "./weatherFields";
+import type { WeatherMapRequest } from "./weatherMaps";
 
 const HOUR = 3_600_000;
 const NOW = Date.UTC(2027, 0, 1, 20, 20);
@@ -79,7 +85,7 @@ describe("the time a slot is shown by", () => {
 
 describe("the temperature handed on", () => {
   const setup = (answer: "map" | "none", runMs: number | null = NOW - 8 * HOUR) => {
-    const asked: WeatherFieldRequest[] = [];
+    const asked: WeatherMapRequest[] = [];
     const revokeObjectURL = vi.fn();
     const source = airTemperatureArchiveSource({
       nowMs: () => NOW,
@@ -124,7 +130,7 @@ describe("the temperature handed on", () => {
 
 describe("the air pressure handed on", () => {
   it("has its time, its lines, and its forecast", async () => {
-    const asked: WeatherFieldRequest[] = [];
+    const asked: WeatherMapRequest[] = [];
     const center = { kind: "low" as const, lonDeg: 5, latDeg: 51, hPa: 973 };
     const source = airPressureArchiveSource({
       nowMs: () => NOW,
@@ -145,5 +151,42 @@ describe("the air pressure handed on", () => {
       centers: [center],
       field: FIELD,
     });
+  });
+});
+
+describe("the wind handed on", () => {
+  const setup = () => {
+    const asked: WeatherMapRequest[] = [];
+    const loadMap = (request: WeatherMapRequest) => {
+      asked.push(request);
+      const wind = { east: FIELD, north: FIELD };
+      return Promise.resolve({ kind: request.kind as "wind", wind, gust: null, runMs: NOW - 8 * HOUR });
+    };
+    const sourceOf = (kind: "wind" | "jetStream") =>
+      windArchiveSource(kind, { nowMs: () => NOW, loadMap });
+    return { asked, sourceOf };
+  };
+
+  it("has its time and its forecast, near the ground and high up", async () => {
+    const { asked, sourceOf } = setup();
+    for (const kind of ["wind", "jetStream"] as const) {
+      const view = await sourceOf(kind).load(slotsOf(NOW)[0]!, signal);
+      expect(view).toEqual({
+        validTimeMs: Date.UTC(2027, 0, 1, 20, 30),
+        forecastRunMs: NOW - 8 * HOUR,
+        origin: "archive",
+        wind: { east: FIELD, north: FIELD },
+        gust: null,
+      });
+    }
+    expect(asked.map(({ kind }) => kind)).toEqual(["wind", "jetStream"]);
+  });
+
+  it("asks for gusts only near the ground, and not while time races", async () => {
+    const { asked, sourceOf } = setup();
+    await sourceOf("wind").load(slotsOf(NOW, 1_800)[0]!, signal);
+    await sourceOf("wind").load(slotsOf(NOW, 7_200)[0]!, signal);
+    await sourceOf("jetStream").load(slotsOf(NOW)[0]!, signal);
+    expect(asked.map(({ hasGusts }) => hasGusts)).toEqual([true, false, false]);
   });
 });

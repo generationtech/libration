@@ -52,6 +52,11 @@ export interface TimeContext {
    * Must not trigger acquisition / fetch / store writes from the paint path.
    */
   dynamicDataLifecycle?: DynamicDataLifecycleAttachment;
+  /**
+   * A clock for movement that says nothing about time, such as that of arrows along the wind: it goes
+   * on while the time shown stands still. Null or left out where nothing is to move.
+   */
+  motionMs?: number | null;
   /** Set by the app shell once the bundled map has loaded, which it does when a layer needs it. */
   timeZoneMap?: TimeZoneMap;
   /** Likewise. */

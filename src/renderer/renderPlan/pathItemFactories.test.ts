@@ -17,6 +17,7 @@ import {
   clipPayloadPath2D,
   createDescriptorPathItem,
   createPath2DItem,
+  createPolygonsItem,
 } from "./pathItemFactories.ts";
 
 describe("pathItemFactories", () => {
@@ -39,6 +40,16 @@ describe("pathItemFactories", () => {
     if (item.pathKind === "descriptor") {
       expect(item.pathDescriptor).toBe(pathDescriptor);
     }
+  });
+
+  it("createPolygonsItem sets pathKind polygons", () => {
+    const polygons = { points: Float32Array.of(0, 0, 4, 0, 4, 3), cornersEach: 3 };
+    expect(createPolygonsItem({ polygons, fill: "#333" })).toEqual({
+      kind: "path2d",
+      pathKind: "polygons",
+      polygons,
+      fill: "#333",
+    });
   });
 
   it("embeds explicit clip payloads from helpers", () => {

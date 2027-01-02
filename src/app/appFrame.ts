@@ -54,6 +54,7 @@ import {
 import { isEquirectangularRasterPayload } from "../layers/rasterPayload";
 import { isFloodsPayload } from "../layers/floodsPayload";
 import { isAirPressurePayload } from "../layers/airPressurePayload";
+import { isWindPayload } from "../layers/windPayload";
 import { isWildfiresPayload } from "../layers/wildfiresPayload";
 import { shownFires, type Fire } from "../core/wildfires";
 import { isVolcanoesPayload } from "../layers/volcanoesPayload";
@@ -83,6 +84,7 @@ import {
   attachVisualScenarioStorms,
   attachVisualScenarioSatellites,
   attachVisualScenarioAirPressure,
+  attachVisualScenarioWind,
   attachVisualScenarioWildfires,
   attachVisualScenarioPreparedScalarGrid,
   attachVisualScenarioPreparedTracks,
@@ -97,6 +99,7 @@ import type { CardText } from "../core/cardText";
 import { describeEarthquake } from "../core/earthquakeDetails";
 import { describeFlood } from "../core/floods";
 import { airPressureText } from "../core/airPressure";
+import { windText } from "../core/wind";
 import { airTemperatureText } from "../core/airTemperature";
 import { fieldValueAt, type NumberField } from "../core/numberField";
 import { nearestWithin } from "../core/greatCircle";
@@ -154,6 +157,8 @@ export type AppSession = {
   lifecycleHostRef: MutableRefObject<DynamicDataLifecycleHost>;
   clock: ProductClock;
   view: MapView;
+  /** The clock for movement at a real time, as in {@link TimeContext.motionMs}. */
+  motionClock: (realNowMs: number) => number | null;
   /** Null until a layer has needed it and it has loaded. */
   timeZoneMap: TimeZoneMap | null;
   earthMaps: EarthMaps;
@@ -182,6 +187,7 @@ export function createAppSession(options: {
   view: MapView;
   flightWatch: FlightWatch;
   aircraftWatch: AircraftWatch;
+  motionClock: AppSession["motionClock"];
   /** Starts the clock stopped at a Demo instant instead of live. */
   pausedDemo?: { startIsoUtc: string; speedMultiplier: number };
 }): AppSession {
@@ -193,6 +199,7 @@ export function createAppSession(options: {
     lifecycleHostRef: { current: options.lifecycleHost },
     clock: createProductClock(Date.now(), options.pausedDemo),
     view: options.view,
+    motionClock: options.motionClock,
     timeZoneMap: null,
     earthMaps: {},
     volcanoes: null,
@@ -413,6 +420,7 @@ function buildFrameTime(
       scene.overlayReadability.presentation,
     ),
     eclipseFrame,
+    motionMs: session.motionClock(realNowMs),
     ...(timeZoneMap ? { timeZoneMap } : {}),
     earthMaps,
     ...(volcanoes ? { volcanoes } : {}),
@@ -421,15 +429,17 @@ function buildFrameTime(
     ...(clickedSatellite ? { clickedSatellite } : {}),
     dynamicDataLifecycle: attachVisualScenarioSatellites(
       attachVisualScenarioWildfires(
-        attachVisualScenarioAirPressure(
-          attachVisualScenarioStorms(
-            attachVisualScenarioPreparedEquirect(
-              attachVisualScenarioPreparedPointFeatures(
-                attachVisualScenarioPreparedTracks(
-                  attachVisualScenarioPreparedScalarGrid(
-                    lifecycleHostRef.current.attachForProductInstant(nowMs, {
-                      wallClockUtcMs: realNowMs,
-                    }),
+        attachVisualScenarioWind(
+          attachVisualScenarioAirPressure(
+            attachVisualScenarioStorms(
+              attachVisualScenarioPreparedEquirect(
+                attachVisualScenarioPreparedPointFeatures(
+                  attachVisualScenarioPreparedTracks(
+                    attachVisualScenarioPreparedScalarGrid(
+                      lifecycleHostRef.current.attachForProductInstant(nowMs, {
+                        wallClockUtcMs: realNowMs,
+                      }),
+                    ),
                   ),
                 ),
               ),
@@ -623,6 +633,9 @@ function drawnWeatherAt(layers: readonly RenderableLayerState[], place: MapPoint
   const at = (field: NumberField) => fieldValueAt(field, place.lonDeg, place.latDeg);
   return layers.flatMap(({ data }) => {
     if (isAirPressurePayload(data)) return [airPressureText(at(data.field))];
+    if (isWindPayload(data)) {
+      return [windText(data.kind, data.wind, data.gust, place.lonDeg, place.latDeg)];
+    }
     return isEquirectangularRasterPayload(data) && data.airTemperature
       ? [airTemperatureText(at(data.airTemperature))]
       : [];

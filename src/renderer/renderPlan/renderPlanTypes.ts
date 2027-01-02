@@ -159,12 +159,21 @@ export interface RenderLineItem {
 }
 
 /**
- * Exactly one path payload: Canvas {@link Path2D} or backend-neutral {@link RenderPathDescriptor}.
+ * Exactly one path payload: Canvas {@link Path2D}, backend-neutral {@link RenderPathDescriptor}, or many
+ * small {@link RenderPolygons}.
  * Use {@link ./pathItemFactories.ts} helpers to construct items without mixing fields.
  */
 export type RenderPathPayload =
   | { pathKind: "path2d"; path: Path2D }
-  | { pathKind: "descriptor"; pathDescriptor: RenderPathDescriptor };
+  | { pathKind: "descriptor"; pathDescriptor: RenderPathDescriptor }
+  | { pathKind: "polygons"; polygons: RenderPolygons };
+
+/** Thousands of small closed shapes with equally many corners, as one path that is made anew in each frame. */
+export type RenderPolygons = Readonly<{
+  /** The x and y of each corner in scene pixels, one shape after another. */
+  points: Float32Array;
+  cornersEach: number;
+}>;
 
 /**
  * Clip region for path2d items — mirrors {@link RenderPathPayload}: transitional Canvas {@link Path2D} or

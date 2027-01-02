@@ -94,6 +94,8 @@ import {
   type AirPressurePresentation,
   normalizeAirPressurePresentation,
 } from "../../../core/airPressurePresentation";
+import { type WindPresentation, normalizeWindPresentation } from "../../../core/windPresentation";
+import type { WindKind } from "../../../core/wind";
 import {
   normalizeWildfiresPresentation,
   type WildfiresPresentation,
@@ -146,6 +148,7 @@ import {
   DEFAULT_CLOUDS_LAYER_OPACITY,
   DEFAULT_PRECIPITATION_LAYER_OPACITY,
   DEFAULT_AIR_TEMPERATURE_LAYER_OPACITY,
+  DEFAULT_WIND_LAYER_OPACITY,
   DEFAULT_LAND_RISK_LAYER_OPACITY,
   DEFAULT_SEA_LAYER_OPACITY,
 } from "./factoryScene";
@@ -256,6 +259,8 @@ export const LAYER_OPACITY_DEFAULTS: Readonly<Record<AdjustableOpacityLayerId, n
   fireDanger: DEFAULT_LAND_RISK_LAYER_OPACITY,
   drought: DEFAULT_LAND_RISK_LAYER_OPACITY,
   airTemperature: DEFAULT_AIR_TEMPERATURE_LAYER_OPACITY,
+  wind: DEFAULT_WIND_LAYER_OPACITY,
+  jetStream: DEFAULT_WIND_LAYER_OPACITY,
 };
 
 /** Layers whose opacity is a setting of its own. */
@@ -264,6 +269,7 @@ export type AdjustableOpacityLayerId =
   | "precipitation"
   | "aurora"
   | "airTemperature"
+  | WindKind
   | ColorMapKind;
 
 export function layerOpacityFromScene(scene: SceneConfig, id: AdjustableOpacityLayerId): number {
@@ -619,6 +625,19 @@ export function applyAirPressurePresentationToScene(
     ...patch,
   });
   return mergeLayerParameters(scene, "airPressure", "derived", { ...next });
+}
+
+export function windPresentationFromScene(scene: SceneConfig, kind: WindKind): WindPresentation {
+  return normalizeWindPresentation(layerParameters(scene, kind, "derived"));
+}
+
+export function applyWindPresentationToScene(
+  scene: SceneConfig,
+  kind: WindKind,
+  patch: { [K in keyof WindPresentation]?: unknown },
+): SceneConfig {
+  const next = normalizeWindPresentation({ ...windPresentationFromScene(scene, kind), ...patch });
+  return mergeLayerParameters(scene, kind, "derived", { ...next });
 }
 
 export function wildfiresPresentationFromScene(scene: SceneConfig): WildfiresPresentation {

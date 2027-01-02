@@ -82,6 +82,7 @@ import {
 import { resolveReferenceFrameCivilTimeZone } from "./core/displayTimeReference";
 import { EARTH_MAP_IDS, type MapPlace } from "./core/earthMap";
 import { shownSatelliteGroups } from "./core/satellitesPresentation";
+import { WIND_KINDS } from "./core/wind";
 import { COLOR_MAP_KINDS } from "./core/colorMaps";
 import { earthquakeMaxAgeMs } from "./core/earthquakePresentation";
 import { skyEventPlayback } from "./core/skyEvents/skyEvents";
@@ -158,6 +159,8 @@ function hasItsOwnUndo(target: EventTarget | null): boolean {
   return isTextEntryElement(target) && !(target instanceof HTMLSelectElement);
 }
 
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
 const NO_TARGETS: TrackableTargetCatalog = { cities: [], planets: [], milkyWayPoints: [], flights: [], satellites: [] };
 
 export default function App() {
@@ -198,8 +201,10 @@ export default function App() {
       view: new MapView(
         { onSelection: setTrackingSelection, onCameraAtDefault: setCameraIsAtDefault },
         startView,
-        () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+        () => !reducedMotion.matches,
       ),
+      // A scenario must look the same every time.
+      motionClock: scenario ? () => 0 : (realNowMs) => (reducedMotion.matches ? null : realNowMs),
       ...(scenario
         ? {
             pausedDemo: {
@@ -312,6 +317,7 @@ export default function App() {
       precipitation: isSceneLayerEnabled(scene, "precipitation"),
       airTemperature: isSceneLayerEnabled(scene, "airTemperature"),
       airPressure: isSceneLayerEnabled(scene, "airPressure"),
+      windKinds: WIND_KINDS.filter((kind) => isSceneLayerEnabled(scene, kind)),
       colorMapKinds: COLOR_MAP_KINDS.filter((kind) => isSceneLayerEnabled(scene, kind)),
       volcanoes: isSceneLayerEnabled(scene, "volcanoes"),
       floods: isSceneLayerEnabled(scene, "floods"),

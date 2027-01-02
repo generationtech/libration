@@ -14,6 +14,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   drawRenderPath2DItemOnCanvas,
+  path2DFromPolygons,
   path2DFromRenderClipPayload,
   path2DFromRenderPathDescriptor,
 } from "./canvasPathBridge.ts";
@@ -142,6 +143,19 @@ describe("canvasPathBridge", () => {
     };
     const p = path2DFromRenderPathDescriptor(desc);
     expect(p).toBeInstanceOf(Path2D);
+  });
+
+  it("closes each of many polygons and starts the next one apart from it", () => {
+    const calls: string[] = [];
+    const note = (name: string) => (...at: number[]) => void calls.push([name, ...at].join(" "));
+    const moveTo = vi.spyOn(Path2D.prototype, "moveTo").mockImplementation(note("move"));
+    const lineTo = vi.spyOn(Path2D.prototype, "lineTo").mockImplementation(note("line"));
+    const closePath = vi.spyOn(Path2D.prototype, "closePath").mockImplementation(note("close"));
+    path2DFromPolygons({ points: Float32Array.of(0, 0, 4, 0, 4, 3, 9, 9, 8, 9, 8, 7), cornersEach: 3 });
+    expect(calls).toEqual(
+      ["move 0 0", "line 4 0", "line 4 3", "close", "move 9 9", "line 8 9", "line 8 7", "close"],
+    );
+    for (const spy of [moveTo, lineTo, closePath]) spy.mockRestore();
   });
 
   it("builds the path of a descriptor once, however often it is drawn", () => {
