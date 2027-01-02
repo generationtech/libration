@@ -5,13 +5,13 @@ Status: ACTIVE
 
 ## Active work item
 
-[LIB-162](work/LIB-162-more-spacecraft.md), more spacecraft, is built and committed. It waits only for its live check with CelesTrak, at 04:12 UTC on 2027-01-02.
+[LIB-167](work/LIB-167-waves-and-sea-currents.md), waves and sea currents. Next action: build it as the work item describes, then its gate and live check.
 
 ## Queue
 
 Candidates, not yet written up:
 
-- **Map layers, in the order of [`LAYERS.md`](LAYERS.md#suggested-order).** Next: waves and currents, with the arrows of LIB-166.
+- **Map layers, in the order of [`LAYERS.md`](LAYERS.md#suggested-order).** Next after LIB-167: the first one there that is not built.
 - Aircraft over the oceans from airplanes.live, with the user's own key. First its map and terms must be checked: [Planned: airplanes.live](FUTURE_FEATURES.md#planned-airplaneslive).
 - Tell gas flares and volcanoes from fires in recent data, by a list of places that are always hot (LIB-160).
 - Notices for the Rust packages of the desktop shell, before any desktop release (LIB-155).
@@ -34,6 +34,8 @@ Previous: [LIB-165](work/LIB-165-weather-field.md) — The weather field: the ma
 Before that: [LIB-164](work/LIB-164-land-at-risk.md) — Fire danger, drought, floods, and resting volcanoes: where a fire would spread easily, where crops lack rain, where land is flooded, now and at past times, and 1,600 quiet volcanoes as small marks, all off by default.
 
 Then: [LIB-163](work/LIB-163-sea-in-color.md) — The sea in color: how warm it is, where it is warmer or colder than usual, and where it is ice, a map for each day, now and back to 1981, off by default.
+
+Then: [LIB-162](work/LIB-162-more-spacecraft.md) — More spacecraft: Tiangong, Hubble, and groups of satellites, each with the area it can be seen from, off by default.
 
 Then: [LIB-161](work/LIB-161-fuller-earthquakes.md) — Fuller earthquakes: up to a month of them, now and at past times, fading with age, colored by depth, and a card on click with what USGS says.
 

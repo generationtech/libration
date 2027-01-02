@@ -70,7 +70,7 @@ Checked on 2026-12-31. Careful reading, not legal advice; the app credits each u
 | GDACS (tropical storms, floods) | Its terms name no licence, and neither allow nor forbid showing the data; its own guide calls the data free | Credited on the map, with a line that the layer is no warning service. Ask them before you open the site |
 | ECMWF (weather, possible paths of storms) | CC BY 4.0, with its disclaimer | Credited on the map and under About. It costs a browser 1 to 4 MB for each weather layer and time |
 | Copernicus Climate Change Service, ERA5 (weather before March 2024) | CC BY 4.0, with its disclaimer | Credited under Weather and About |
-| CelesTrak (space station, satellites) | Free, but not more than one request in two hours for each file | The app keeps to it, in each browser. A group of satellites is read every 6 hours while it is on, some tens of KB |
+| CelesTrak (space station, satellites) | Free, but not more than one request in two hours for each file | The app keeps to it, in each browser. A group of satellites is read every 6 hours while it is on, 3 to 23 KB |
 | wheretheiss.at (space station, second choice) | No terms found | Asked rarely. The space station's orbit is itself public |
 | OpenSky (all aircraft) | Research and non-commercial use, with each person's own account | Off on a public site; each person accepts OpenSky's terms. Credited on the map, and its paper under About. See below |
 | adsb.lol (flights) | ODbL: free, with credit and the same licence for databases made from it | Credited where flights show. See below |

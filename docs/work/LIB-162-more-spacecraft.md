@@ -3,7 +3,7 @@
 | Field | Value |
 |-------|-------|
 | ID | LIB-162 |
-| Status | active |
+| Status | complete |
 | Created | 2027-01-01 |
 
 ## Objective
@@ -53,8 +53,8 @@ An archive per group stands behind the lifecycle host and holds the orbits; the 
 - Looked at: both scenarios, the settings, the cards of Tiangong and GOES 19, an area over the South Pole and one across the edge of the map, following Tiangong, the area of the ISS.
 - Tests cover one request for a group at most in two hours, also after a reload and a refusal, that groups that are off are not asked for, and that nothing is drawn too far from the measurement.
 - With every group and all areas on (`satellites-all`), a frame takes 22.5 ms of work (median), 3.9 of them for drawing the satellites.
+- Live, with CelesTrak, 2027-01-02 04:12 UTC: each of the six files was asked for once and answered with between 1 and 156 orbits (0.4 to 23 KB). Switching the layer off and on, and a reload, asked for nothing. All groups, Tiangong, and Hubble were on the map.
 
 **Not verified**
 
 - Tiangong against another tracker from the same orbit. The one asked used a predicted orbit dated 2027-01-05, four days ahead, and was 125 km away.
-- The layer with live answers from CelesTrak. The recorded orbits come from there.
