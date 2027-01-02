@@ -66,7 +66,10 @@ import {
   unwrappedLongitudes,
 } from "./equirectSeamPath";
 import { issStationGlyphPathDescriptor } from "./issStationGlyphPath";
+import { createMapInk } from "./mapItems";
+import { createMapScreen } from "./mapPaths";
 import { createDescriptorPathItem } from "./pathItemFactories";
+import { viewingAreaItems } from "./viewingAreaItems";
 
 function mapLatToY(
   latDeg: number,
@@ -203,6 +206,16 @@ export function buildDynamicTracksRenderPlan(
     options.payload.presentation ?? DEFAULT_ISS_ORBITAL_PRESENTATION;
   const lineWidth = issOrbitLineWidthPx(presentation.lineThickness);
   const sizeScale = issGlyphSizeScale(presentation.glyphSize);
+
+  if (options.payload.viewingArea !== undefined) {
+    items.push(
+      ...viewingAreaItems(options.payload.viewingArea, createMapScreen(w, h, camera, frame), {
+        ink: createMapInk(presentation.baseColor, layerOp),
+        widthPx: sw(lineWidth),
+        opacity: layerOp,
+      }),
+    );
+  }
 
   for (const track of options.payload.tracks) {
     const samples = track.samples;

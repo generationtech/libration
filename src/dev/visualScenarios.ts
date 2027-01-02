@@ -19,6 +19,7 @@ import {
   EARTHQUAKES_MONTH_SCENARIO_UTC,
   buildEarthquakesMonthScenarioView,
 } from "./earthquakesMonthScenario";
+import { SATELLITES_SCENARIO_UTC, buildSatellitesScenario } from "./satellitesScenario";
 import { WILDFIRES_SCENARIO_UTC, buildWildfiresScenario } from "./wildfiresScenario";
 import { VOLCANOES_SCENARIO_UTC, buildVolcanoesScenarioView } from "./volcanoesScenario";
 import {
@@ -32,6 +33,9 @@ import {
   applyLunarEclipsePresentationToScene,
   applyMilkyWayPresentationToScene,
   applyPlanetaryObjectsPresentationToScene,
+  applySatellitesPresentationToScene,
+  satellitesPresentationFromScene,
+  type SceneConfig,
   applySolarEclipsePresentationToScene,
   applySublunarMarkerAppearanceToScene,
   applyLayerEnablementToScene,
@@ -60,6 +64,7 @@ import {
   parseRingCalibrationId,
   setDevRingCalibrationOverride,
 } from "../lifecycle/cloudIrInterpretation";
+import { SATELLITE_GROUP_IDS, type SatelliteGroupId } from "../core/satellitesPresentation";
 import { REFERENCE_CITIES } from "../data/referenceCities";
 import {
   setDevCloudsSectorDebugTint,
@@ -67,6 +72,7 @@ import {
   setVisualScenarioPreparedEquirect,
   setVisualScenarioPreparedPointFeatures,
   setVisualScenarioStorms,
+  setVisualScenarioSatellites,
   setVisualScenarioWildfires,
   setVisualScenarioPreparedScalarGrid,
   setVisualScenarioAircraft,
@@ -127,6 +133,8 @@ export const VISUAL_SCENARIO_IDS = [
   "volcanoes",
   "tropical-storms",
   "wildfires",
+  "satellites",
+  "satellites-all",
   "live-flight",
   "live-aircraft",
   "live-aircraft-near",
@@ -184,6 +192,8 @@ export const VISUAL_SCENARIO_UTC = {
   volcanoes: VOLCANOES_SCENARIO_UTC,
   "tropical-storms": TROPICAL_STORMS_SCENARIO_UTC,
   wildfires: WILDFIRES_SCENARIO_UTC,
+  satellites: SATELLITES_SCENARIO_UTC,
+  "satellites-all": SATELLITES_SCENARIO_UTC,
   "live-flight": LIVE_FLIGHT_SCENARIO_UTC,
   "live-aircraft": LIVE_AIRCRAFT_SCENARIO_UTC,
   "live-aircraft-near": LIVE_AIRCRAFT_SCENARIO_UTC,
@@ -358,6 +368,7 @@ function isolateFromLiveNetworkData(draft: LibrationConfigV2): void {
     volcanoes: false,
     tropicalStorms: false,
     wildfires: false,
+    satellites: false,
     earthquakes: false,
     orbitalTracks: false,
   });
@@ -375,6 +386,18 @@ function isolateFromLiveNetworkData(draft: LibrationConfigV2): void {
       },
     },
   };
+}
+
+function showSatelliteGroups(
+  scene: SceneConfig,
+  shown: readonly SatelliteGroupId[],
+): SceneConfig {
+  const { groups } = satellitesPresentationFromScene(scene);
+  return applySatellitesPresentationToScene(scene, {
+    groups: Object.fromEntries(
+      SATELLITE_GROUP_IDS.map((id) => [id, { ...groups[id], shown: shown.includes(id) }]),
+    ),
+  });
 }
 
 function withDemoAt(
@@ -793,6 +816,40 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
           wildfires: true,
           cityPins: false,
         });
+      }),
+  },
+  satellites: {
+    id: "satellites",
+    startIsoUtc: VISUAL_SCENARIO_UTC.satellites,
+    purpose:
+      "Tiangong and Hubble from orbits recorded on 1 January 2027, each with its next orbit and the area it can be seen from, and weather satellites.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC.satellites, (draft) => {
+        draft.scene = applyLayerEnablementToScene(draft.scene, {
+          solarShading: true,
+          grid: false,
+          satellites: true,
+          cityPins: false,
+        });
+        draft.scene = showSatelliteGroups(draft.scene, ["tiangong", "hubble", "weather"]);
+      }),
+  },
+  "satellites-all": {
+    id: "satellites-all",
+    startIsoUtc: VISUAL_SCENARIO_UTC["satellites-all"],
+    purpose: "Every group of satellites at once, each satellite with its area: the most that can be drawn.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC["satellites-all"], (draft) => {
+        draft.scene = applyLayerEnablementToScene(draft.scene, {
+          solarShading: true,
+          grid: false,
+          satellites: true,
+          cityPins: false,
+        });
+        draft.scene = applySatellitesPresentationToScene(
+          showSatelliteGroups(draft.scene, SATELLITE_GROUP_IDS),
+          { areas: "all" },
+        );
       }),
   },
   "tropical-storms": {
@@ -1553,6 +1610,11 @@ export function applyVisualScenarioFromLocation(search: string): VisualScenarioR
   );
   setVisualScenarioPreparedScalarGrid(
     session.kind === "applied" && session.id === "aurora" ? buildAuroraScenarioView() : null,
+  );
+  setVisualScenarioSatellites(
+    session.kind === "applied" && session.id.startsWith("satellites")
+      ? buildSatellitesScenario
+      : null,
   );
   setVisualScenarioWildfires(
     session.kind === "applied" && session.id === "wildfires" ? buildWildfiresScenario() : null,

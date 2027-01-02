@@ -33,6 +33,7 @@ import {
   type IssOrbitalPresentation,
 } from "../../core/issOrbitalPresentation";
 import { ConfigControlRow } from "./ConfigControlRow";
+import { ConfigCheckboxRow } from "./ConfigFieldRows";
 import { patchScene, type UpdateConfig } from "./sceneEdit";
 
 export function IssPresentationSection(props: {
@@ -341,6 +342,12 @@ export function IssPresentationSection(props: {
           }
         />
       </ConfigControlRow>
+      <ConfigCheckboxRow
+        label="Show visibility area"
+        title="Inside it the station is above the horizon."
+        checked={pres.viewingAreaEnabled}
+        onChange={mutable ? (viewingAreaEnabled) => apply({ viewingAreaEnabled }) : undefined}
+      />
     </>
   );
 }

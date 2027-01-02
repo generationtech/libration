@@ -45,7 +45,9 @@ describe("issOrbitalPresentation", () => {
       dotColor: "#abcdef",
       glyphColor: "#fedcba",
       labelEnabled: false,
+      viewingAreaEnabled: true,
     });
+    expect(next.viewingAreaEnabled).toBe(true);
     expect(next.trackEnabled).toBe(false);
     expect(next.pastEnabled).toBe(false);
     expect(next.futureEnabled).toBe(true);

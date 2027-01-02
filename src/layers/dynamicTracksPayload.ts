@@ -16,6 +16,7 @@
  * Lon −180…180 left→right, lat +90…−90 top→bottom (matches base map / polylines).
  */
 
+import type { ViewingArea } from "../core/viewingArea";
 import type { IssOrbitalPresentation } from "../core/issOrbitalPresentation";
 
 export const DYNAMIC_TRACKS_KIND = "dynamicTracksEquirect" as const;
@@ -46,6 +47,8 @@ export interface DynamicTracksPayload {
    * Independent of the first/last track sample.
    */
   currentPosition?: DynamicTrackSampleMarker;
+  /** Where the ISS stands above the horizon, when that is drawn. */
+  viewingArea?: ViewingArea;
   /** ISS presentation resolved upstream of RenderPlan. */
   presentation?: IssOrbitalPresentation;
   /**

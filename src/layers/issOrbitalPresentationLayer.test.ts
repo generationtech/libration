@@ -73,6 +73,19 @@ async function liveLayer(presentation?: IssOrbitalPresentation) {
 }
 
 describe("LIB-038 ISS overlay presentation", () => {
+  it("works out the area it can be seen from only when that is on", async () => {
+    const areaOf = async (viewingAreaEnabled: boolean) => {
+      const { host, state } = await liveLayer({
+        ...DEFAULT_ISS_ORBITAL_PRESENTATION,
+        viewingAreaEnabled,
+      });
+      host.dispose();
+      return isDynamicTracksPayload(state.data) ? state.data.viewingArea : null;
+    };
+    expect(await areaOf(false)).toBeUndefined();
+    expect(await areaOf(true)).toBeTruthy();
+  });
+
   it("default payload keeps the ISS label and both temporal segments", async () => {
     const { host, state } = await liveLayer();
     expect(isDynamicTracksPayload(state.data)).toBe(true);

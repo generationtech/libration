@@ -350,11 +350,12 @@ export const REGISTER: readonly RegisterEntry[] = [
   {
     id: "celestrak",
     group: "live",
-    title: "Orbit of the International Space Station",
+    title: "Orbits of the International Space Station and other satellites",
     credit: "Orbital data: CelesTrak",
     licence: "provider-terms",
     source: "https://celestrak.org/NORAD/documentation/gp-data-formats.php",
-    note: "Asked at most every two hours.",
+    note: "Each file is asked for at most every two hours.",
+    files: ["src/dev/satellitesScenario.json"],
     origins: ["https://celestrak.org"],
   },
   {

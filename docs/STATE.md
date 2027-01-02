@@ -1,17 +1,17 @@
 # Development state
 
 Updated: 2027-01-01
-Status: IDLE
+Status: ACTIVE
 
 ## Active work item
 
-None.
+[LIB-162](work/LIB-162-more-spacecraft.md) — More spacecraft. Built, and the gate passes. Next: the live check with CelesTrak, not before 02:05 UTC on 2027-01-02, since its files were read by hand at 23:39 UTC; then close.
 
 ## Queue
 
 Candidates, not yet written up:
 
-- **Map layers, in the order of [`LAYERS.md`](LAYERS.md#suggested-order).** First: more spacecraft.
+- **Map layers, in the order of [`LAYERS.md`](LAYERS.md#suggested-order).** First: the sea in color.
 - Aircraft over the oceans from airplanes.live, with the user's own key. First its map and terms must be checked: [Planned: airplanes.live](FUTURE_FEATURES.md#planned-airplaneslive).
 - Tell gas flares and volcanoes from fires in recent data, by a list of places that are always hot (LIB-160).
 - Notices for the Rust packages of the desktop shell, before any desktop release (LIB-155).

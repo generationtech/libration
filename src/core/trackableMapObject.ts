@@ -29,7 +29,8 @@
  * `sun`, and `iss`. Cities, planets, and Milky Way tagged points use
  * structured identities. There is no synthetic `"milkyWay"` target: the two
  * legitimate point identities are Galactic Center and Galactic Anticenter.
- * A watched flight is identified by the address of its aircraft (ADR 0057).
+ * A watched flight is identified by the address of its aircraft (ADR 0057), a
+ * satellite by its number in the catalogue (ADR 0063).
  * Earth-fixed is not a target. This module is not a plugin registry.
  *
  * Resolution consumes already-authoritative product state. It does not
@@ -76,6 +77,11 @@ export type FlightTrackableMapObjectId = {
   readonly id: string;
 };
 
+export type SatelliteTrackableMapObjectId = {
+  readonly kind: "satellite";
+  readonly id: string;
+};
+
 /**
  * Stable production identities. Structured city/planet/Milky Way point values
  * reuse canonical ids. Do not compare structured values with `===`. There is
@@ -86,7 +92,8 @@ export type TrackableMapObjectId =
   | CityTrackableMapObjectId
   | PlanetTrackableMapObjectId
   | MilkyWayPointTrackableMapObjectId
-  | FlightTrackableMapObjectId;
+  | FlightTrackableMapObjectId
+  | SatelliteTrackableMapObjectId;
 
 /** Canonical geographic position used as resolved anchor state. */
 export type TrackableMapObjectCanonicalPosition = {
@@ -108,6 +115,7 @@ export type TrackableMapObjectAuthoritativeState = {
   readonly planets?: ReadonlyMap<PlanetaryBodyId, TrackableMapObjectCanonicalPosition>;
   readonly milkyWayPoints?: ReadonlyMap<MilkyWayPointId, TrackableMapObjectCanonicalPosition>;
   readonly flights?: ReadonlyMap<string, TrackableMapObjectCanonicalPosition>;
+  readonly satellites?: ReadonlyMap<string, TrackableMapObjectCanonicalPosition>;
 };
 
 export function cityTrackableMapObjectId(id: string): CityTrackableMapObjectId {
@@ -128,6 +136,10 @@ export function flightTrackableMapObjectId(aircraft: string): FlightTrackableMap
   return { kind: "flight", id: aircraft };
 }
 
+export function satelliteTrackableMapObjectId(id: string): SatelliteTrackableMapObjectId {
+  return { kind: "satellite", id };
+}
+
 export function isNamedTrackableMapObjectId(value: unknown): value is NamedTrackableMapObjectId {
   return value === "moon" || value === "sun" || value === "iss";
 }
@@ -144,7 +156,7 @@ export function isTrackableMapObjectId(value: unknown): value is TrackableMapObj
     return false;
   }
   const rec = value as { kind?: unknown; id?: unknown };
-  if (rec.kind === "city" || rec.kind === "flight") {
+  if (rec.kind === "city" || rec.kind === "flight" || rec.kind === "satellite") {
     return typeof rec.id === "string" && rec.id.length > 0;
   }
   if (rec.kind === "planet") {
@@ -175,8 +187,8 @@ export function trackableMapObjectIdEquals(
 
 /**
  * Deterministic overlap tie key: named Moon/Sun/ISS first (existing order),
- * then planets, then Milky Way tagged points, then cities, then flights. Not a
- * hand-maintained global target list.
+ * then planets, then Milky Way tagged points, then cities, then flights, then
+ * satellites. Not a hand-maintained global target list.
  */
 export function trackableMapObjectIdTieKey(target: TrackableMapObjectId): string {
   if (target === "moon") {
@@ -194,8 +206,10 @@ export function trackableMapObjectIdTieKey(target: TrackableMapObjectId): string
   if (target.kind === "milkyWayPoint") {
     return `2:${target.id}`;
   }
-  return target.kind === "city" ? `3:${target.id}` : `4:${target.id}`;
+  return `${TIE_RANK[target.kind]}:${target.id}`;
 }
+
+const TIE_RANK = { city: 3, flight: 4, satellite: 5 } as const;
 
 /**
  * Map a target identity onto already-authoritative canonical coordinates.
@@ -239,7 +253,9 @@ export function resolveTrackableMapObject(
   const pos =
     target.kind === "flight"
       ? state.flights?.get(target.id)
-      : state.milkyWayPoints?.get(target.id);
+      : target.kind === "satellite"
+        ? state.satellites?.get(target.id)
+        : state.milkyWayPoints?.get(target.id);
   return pos === undefined ? null : { lonDeg: pos.lonDeg, latDeg: pos.latDeg };
 }
 
@@ -248,6 +264,7 @@ export type TrackableMapObjectAuthoritativeExtras = {
   readonly planets?: ReadonlyMap<PlanetaryBodyId, TrackableMapObjectCanonicalPosition>;
   readonly milkyWayPoints?: ReadonlyMap<MilkyWayPointId, TrackableMapObjectCanonicalPosition>;
   readonly flights?: ReadonlyMap<string, TrackableMapObjectCanonicalPosition>;
+  readonly satellites?: ReadonlyMap<string, TrackableMapObjectCanonicalPosition>;
 };
 
 /** Gather Moon/Sun authorities. ISS, cities, planets, and Milky Way points come from existing product paths. */
@@ -266,6 +283,7 @@ export function trackableMapObjectAuthoritativeStateAt(
     ...(extras?.planets !== undefined ? { planets: extras.planets } : {}),
     ...(extras?.milkyWayPoints !== undefined ? { milkyWayPoints: extras.milkyWayPoints } : {}),
     ...(extras?.flights !== undefined ? { flights: extras.flights } : {}),
+    ...(extras?.satellites !== undefined ? { satellites: extras.satellites } : {}),
   };
 }
 

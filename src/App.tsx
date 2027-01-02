@@ -70,6 +70,7 @@ import { addPinAt } from "./config/v2/pins";
 import {
   applyLayerEnablementToScene,
   earthquakePresentationFromScene,
+  satellitesPresentationFromScene,
   isSceneLayerEnabled,
 } from "./config/v2/sceneConfig";
 import { showSkyEventOnMap } from "./config/v2/skyEventLayers";
@@ -79,6 +80,7 @@ import {
 } from "./config/v2/workingV2Persistence";
 import { resolveReferenceFrameCivilTimeZone } from "./core/displayTimeReference";
 import { EARTH_MAP_IDS, type MapPlace } from "./core/earthMap";
+import { shownSatelliteGroups } from "./core/satellitesPresentation";
 import { earthquakeMaxAgeMs } from "./core/earthquakePresentation";
 import { skyEventPlayback } from "./core/skyEvents/skyEvents";
 import { flightTrackableMapObjectId } from "./core/trackableMapObject";
@@ -154,7 +156,7 @@ function hasItsOwnUndo(target: EventTarget | null): boolean {
   return isTextEntryElement(target) && !(target instanceof HTMLSelectElement);
 }
 
-const NO_TARGETS: TrackableTargetCatalog = { cities: [], planets: [], milkyWayPoints: [], flights: [] };
+const NO_TARGETS: TrackableTargetCatalog = { cities: [], planets: [], milkyWayPoints: [], flights: [], satellites: [] };
 
 export default function App() {
   const scenarioRuntime = import.meta.env.DEV
@@ -309,6 +311,9 @@ export default function App() {
       volcanoes: isSceneLayerEnabled(scene, "volcanoes"),
       tropicalStorms: isSceneLayerEnabled(scene, "tropicalStorms"),
       wildfires: isSceneLayerEnabled(scene, "wildfires"),
+      satelliteGroups: isSceneLayerEnabled(scene, "satellites")
+        ? shownSatelliteGroups(satellitesPresentationFromScene(scene))
+        : [],
       productTimeLiveEnough: clock.liveEnough,
       // A scenario must look the same every time, so it never reads the archives.
       ...(scenario === null
@@ -889,6 +894,7 @@ export default function App() {
             volcanoStatus={liveDataStatus.volcanoes}
             tropicalStormStatus={liveDataStatus.tropicalStorms}
             wildfireStatus={liveDataStatus.wildfires}
+            satelliteStatus={liveDataStatus.satellites}
             aircraftStatus={aircraftStatus}
             onAccountChange={() => aircraftWatch.forget()}
             archiveStatuses={liveDataStatus.archive}

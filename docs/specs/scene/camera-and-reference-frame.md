@@ -209,7 +209,7 @@ Production `SceneReferenceFrame` is:
 earthFixed                          identity (not a target)
 
 anchored
-    target                          TrackableMapObjectId   (moon | sun | iss | city | planet | milkyWayPoint | flight)
+    target                          TrackableMapObjectId   (moon | sun | iss | city | planet | milkyWayPoint | flight | satellite)
     lockMode                        longitude | position
     continuousAnchorLonDeg
     anchorLatDeg

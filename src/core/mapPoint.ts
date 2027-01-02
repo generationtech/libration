@@ -26,6 +26,7 @@ import { seaOffsetHours } from "./dateLine";
 import type { MapPlace } from "./earthMap";
 import { canonicalLongitudeDeg, wrappedLongitudeDeltaDeg } from "./longitudeContinuity";
 import { describeNearPlace, nearestPlace } from "./nearestPlace";
+import type { SatelliteText } from "./satellites";
 import type { SceneReferenceFrame } from "./sceneReferenceFrame";
 import { subsolarPoint } from "./subsolarPoint";
 import { formatWallClockInTimeZone } from "./timeFormat";
@@ -67,6 +68,8 @@ export type MapPointText = {
   readonly city: string | null;
   /** The aircraft drawn there. */
   readonly aircraft: AircraftText | null;
+  /** The satellite drawn there, and what is known of it. */
+  readonly satellite: SatelliteText | null;
   /** The storm drawn there, or one that may form there. */
   readonly storm: StormText | null;
   /** The volcano drawn there, and since when it is known to erupt. */
@@ -130,6 +133,7 @@ export function describeMapPoint(
   storm: StormText | null = null,
   fire: Fire | null = null,
   earthquake: EarthquakeText | null = null,
+  satellite: SatelliteText | null = null,
 ): MapPointText {
   const angle = (deg: number, positive: string, negative: string): string => {
     const size = Math.abs(deg).toFixed(point.decimals);
@@ -144,6 +148,7 @@ export function describeMapPoint(
     position,
     city: near && describeNearPlace(near, point),
     aircraft: aircraft && describeAircraft(aircraft),
+    satellite,
     storm,
     volcano: eruption && describeEruption(eruption),
     earthquake,

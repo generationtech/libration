@@ -21,6 +21,8 @@
 import type { StormRuns } from "../core/stormRuns";
 import type { StormRecord } from "../core/stormRecord";
 import type { TropicalStormsView } from "./tropicalStormArchive";
+import type { SatelliteGroupId } from "../core/satellitesPresentation";
+import type { SatelliteOrbits } from "./satelliteArchive";
 import type { WildfiresView } from "./wildfireArchive";
 import type { ArchiveStatus, FollowedTime } from "./productTimeArchive";
 import type {
@@ -110,6 +112,8 @@ export type DynamicDataLifecycleAttachment = Readonly<{
   getPreparedStormRuns?(): StormRuns | null;
   /** The fires satellites saw around this instant. Never fetches. */
   getPreparedWildfires?(): WildfiresView | null;
+  /** The orbits of a group of satellites, as measured around now. Never fetches. */
+  getPreparedSatellites?(group: SatelliteGroupId): SatelliteOrbits | null;
   /** How a source's archive stands at this instant; null while a live feed is in use. */
   getArchiveStatus?(sourceId: DynamicSourceId): ArchiveStatus | null;
 }>;
@@ -225,6 +229,8 @@ export type DynamicLifecycleConsumerFlags = Readonly<{
   volcanoes?: boolean;
   tropicalStorms?: boolean;
   wildfires?: boolean;
+  /** Those that are shown. */
+  satelliteGroups?: readonly SatelliteGroupId[];
   /**
    * When false, current-only consumers are not periodically acquired even if
    * the matching SceneConfig enable flag is on. Defaults to true when omitted.
@@ -232,7 +238,7 @@ export type DynamicLifecycleConsumerFlags = Readonly<{
   productTimeLiveEnough?: boolean;
   /**
    * Reads the shown time. When given, sources with an archive follow it while product time is
-   * not live-enough, and rain, snow, volcanoes, storms, and fires always. Without it nothing is loaded from an archive.
+   * not live-enough, and rain, snow, volcanoes, storms, fires, and satellites always. Without it nothing is loaded from an archive.
    */
   followedTime?: () => FollowedTime;
 }>;

@@ -91,6 +91,8 @@ import { issArchiveSource } from "./issArchive";
 import { precipitationArchiveSource } from "./precipitationArchive";
 import { STORM_RUNS_SOURCE_ID, stormRunArchiveSource } from "./stormRunArchive";
 import { TROPICAL_STORMS_SOURCE_ID, tropicalStormArchiveSource } from "./tropicalStormArchive";
+import { SATELLITE_SOURCE_IDS, satelliteArchiveSource } from "./satelliteArchive";
+import { SATELLITE_GROUP_IDS } from "../core/satellitesPresentation";
 import { WILDFIRES_SOURCE_ID, wildfireArchiveSource } from "./wildfireArchive";
 import { volcanoArchiveSource } from "./volcanoArchive";
 import {
@@ -111,6 +113,7 @@ const ALWAYS_FROM_ARCHIVE: ReadonlySet<DynamicSourceId> = new Set([
   TROPICAL_STORMS_SOURCE_ID,
   STORM_RUNS_SOURCE_ID,
   WILDFIRES_SOURCE_ID,
+  ...Object.values(SATELLITE_SOURCE_IDS),
   EARTHQUAKES_WEEK_SOURCE_ID,
   EARTHQUAKES_MONTH_SOURCE_ID,
 ]);
@@ -207,7 +210,14 @@ export function createDynamicDataLifecycleHost(
     wildfireArchiveSource({ nowMs: deps.nowMs, fetchFn: deps.wildfiresFetchFn }),
     deps,
   );
+  const satelliteArchives = new Map(
+    SATELLITE_GROUP_IDS.map((group) => [
+      SATELLITE_SOURCE_IDS[group],
+      createProductTimeArchive(satelliteArchiveSource(group, orbitalTracksFetch), deps),
+    ]),
+  );
   const archives = new Map<DynamicSourceId, ProductTimeArchive<unknown>>([
+    ...satelliteArchives,
     [PRECIPITATION_SOURCE_ID, precipitationArchive],
     [VOLCANOES_SOURCE_ID, volcanoArchive],
     [TROPICAL_STORMS_SOURCE_ID, stormArchive],
@@ -414,6 +424,12 @@ export function createDynamicDataLifecycleHost(
         return archiveInUse(WILDFIRES_SOURCE_ID) === null
           ? null
           : wildfireArchive.viewAt(instant, wallClockUtcMs ?? instant);
+      },
+      getPreparedSatellites(group) {
+        const sourceId = SATELLITE_SOURCE_IDS[group];
+        return archiveInUse(sourceId) === null
+          ? null
+          : satelliteArchives.get(sourceId)!.viewAt(instant, wallClockUtcMs ?? instant);
       },
       getPreparedStorms() {
         return archiveInUse(TROPICAL_STORMS_SOURCE_ID) === null
@@ -757,6 +773,7 @@ export function armDynamicLifecycleConsumers(
         ...(flags.volcanoes ? [VOLCANOES_SOURCE_ID] : []),
         ...(flags.tropicalStorms ? [TROPICAL_STORMS_SOURCE_ID, STORM_RUNS_SOURCE_ID] : []),
         ...(flags.wildfires ? [WILDFIRES_SOURCE_ID] : []),
+        ...(flags.satelliteGroups ?? []).map((group) => SATELLITE_SOURCE_IDS[group]),
         ...(flags.earthquakes ? earlierEarthquakeSources(flags.earthquakesMaxAgeMs ?? 0) : []),
       ],
       followedTime,

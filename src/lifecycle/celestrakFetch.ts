@@ -22,10 +22,10 @@ import type { LiveHttpFetchFn } from "./liveHttpAcquisitionTypes";
 
 export const CELESTRAK_PAUSE_MS = 2 * 60 * 60 * 1000;
 const ORIGIN = "https://celestrak.org/";
-const KEY = "libration.celestrak.v1";
+/** One note for each address. */
+const KEY_PREFIX = "libration.celestrak.v2 ";
 
 type LastRequest = {
-  readonly url: string;
   readonly askedAtMs: number;
   /** Missing when it did not answer, or answered with an error. */
   readonly text?: string;
@@ -40,22 +40,28 @@ export function createCelestrakFetch({
   storage?: Pick<Storage, "getItem" | "setItem"> | null;
   nowMs?: () => number;
 } = {}): LiveHttpFetchFn {
-  let inMemory: LastRequest | null = null;
+  const inMemory = new Map<string, LastRequest>();
 
-  const read = (): LastRequest | null => {
+  const read = (url: string): LastRequest | null => {
+    const known = inMemory.get(url) ?? null;
     try {
-      const kept = JSON.parse(storage?.getItem(KEY) ?? "null") as Partial<LastRequest> | null;
-      return typeof kept?.url === "string" && typeof kept.askedAtMs === "number"
-        ? { url: kept.url, askedAtMs: kept.askedAtMs, ...(typeof kept.text === "string" ? { text: kept.text } : {}) }
-        : inMemory;
+      const kept = JSON.parse(
+        storage?.getItem(KEY_PREFIX + url) ?? "null",
+      ) as Partial<LastRequest> | null;
+      return typeof kept?.askedAtMs === "number"
+        ? {
+            askedAtMs: kept.askedAtMs,
+            ...(typeof kept.text === "string" ? { text: kept.text } : {}),
+          }
+        : known;
     } catch {
-      return inMemory;
+      return known;
     }
   };
-  const write = (request: LastRequest): void => {
-    inMemory = request;
+  const write = (url: string, request: LastRequest): void => {
+    inMemory.set(url, request);
     try {
-      storage?.setItem(KEY, JSON.stringify(request));
+      storage?.setItem(KEY_PREFIX + url, JSON.stringify(request));
     } catch {
       // Without storage it holds for as long as the page is open.
     }
@@ -66,18 +72,18 @@ export function createCelestrakFetch({
       return fetchFn(url, init);
     }
     const askedAtMs = nowMs();
-    const last = read();
+    const last = read(url);
     const sinceMs = last === null ? Infinity : askedAtMs - last.askedAtMs;
-    if (last?.url === url && sinceMs >= 0 && sinceMs < CELESTRAK_PAUSE_MS) {
+    if (last !== null && sinceMs >= 0 && sinceMs < CELESTRAK_PAUSE_MS) {
       return last.text === undefined
         ? new Response(null, { status: 429 })
         : new Response(last.text, { headers: { "content-type": "text/plain" } });
     }
     // Before the request, so that one without an answer counts too.
-    write({ url, askedAtMs });
+    write(url, { askedAtMs });
     const response = await fetchFn(url, init);
     if (response.ok) {
-      write({ url, askedAtMs, text: await response.clone().text() });
+      write(url, { askedAtMs, text: await response.clone().text() });
     }
     return response;
   };

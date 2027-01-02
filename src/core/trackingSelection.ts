@@ -47,6 +47,7 @@ import { isPlanetaryBodyId, type PlanetaryBodyId } from "./planetaryBodies";
 import {
   cityTrackableMapObjectId,
   flightTrackableMapObjectId,
+  satelliteTrackableMapObjectId,
   isMilkyWayPointId,
   isNamedTrackableMapObjectId,
   milkyWayPointTrackableMapObjectId,
@@ -80,7 +81,7 @@ export const DEFAULT_TRACKING_SELECTION: TrackingSelectionState = {
 
 /**
  * Named targets are unavailable only when explicitly `false`. City, planet,
- * Milky Way point, and flight targets are available only when present in the
+ * Milky Way point, flight, and satellite targets are available only when present in the
  * corresponding set (planet-style omit: not listed when not rendered).
  */
 export type TrackableTargetAvailability = {
@@ -91,6 +92,7 @@ export type TrackableTargetAvailability = {
   readonly planets?: ReadonlySet<PlanetaryBodyId>;
   readonly milkyWayPoints?: ReadonlySet<MilkyWayPointId>;
   readonly flights?: ReadonlySet<string>;
+  readonly satellites?: ReadonlySet<string>;
 };
 
 export type TrackingSelectionTransition = {
@@ -128,6 +130,7 @@ export type TrackingTargetSelectCatalog = {
     readonly label: string;
   }[];
   readonly flights?: readonly { readonly id: string; readonly label: string }[];
+  readonly satellites?: readonly { readonly id: string; readonly label: string }[];
 };
 
 export type TrackingTargetSelectParseResult =
@@ -155,6 +158,9 @@ export function isTrackableTargetAvailable(
   }
   if (target.kind === "flight") {
     return available.flights?.has(target.id) === true;
+  }
+  if (target.kind === "satellite") {
+    return available.satellites?.has(target.id) === true;
   }
   return available.milkyWayPoints?.has(target.id) === true;
 }
@@ -286,6 +292,9 @@ export function trackingTargetSelectValue(target: TrackableMapObjectId | null): 
   if (target.kind === "flight") {
     return `flight:${target.id}`;
   }
+  if (target.kind === "satellite") {
+    return `satellite:${target.id}`;
+  }
   return `milkyway:${target.id}`;
 }
 
@@ -327,6 +336,12 @@ export function tryParseTrackingTargetSelectValue(
   if (value.startsWith("flight:")) {
     const id = value.slice("flight:".length);
     return id.length > 0 ? { ok: true, target: flightTrackableMapObjectId(id) } : { ok: false };
+  }
+  if (value.startsWith("satellite:")) {
+    const id = value.slice("satellite:".length);
+    return /^\d+$/.test(id)
+      ? { ok: true, target: satelliteTrackableMapObjectId(id) }
+      : { ok: false };
   }
   return { ok: false };
 }
@@ -371,6 +386,10 @@ export function trackingTargetSelectModel(
       label: "ISS",
       disabled: available.iss === false,
     },
+    ...(catalog.satellites ?? []).map(({ id, label }) => ({
+      value: trackingTargetSelectValue(satelliteTrackableMapObjectId(id)),
+      label,
+    })),
   ];
   const groups: TrackingTargetSelectGroup[] = [
     { label: "Celestial", options: celestial },

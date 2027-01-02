@@ -16,6 +16,7 @@
 import {
   isSceneLayerEnabled,
   earthquakePresentationFromScene,
+  satellitesPresentationFromScene,
   tropicalStormsPresentationFromScene,
   type SceneConfig,
 } from "../config/v2/sceneConfig";
@@ -49,6 +50,9 @@ import {
   resolveTropicalStormStatus,
   type TropicalStormStatus,
 } from "../lifecycle/tropicalStormStatus";
+import { SATELLITE_SOURCE_IDS } from "../lifecycle/satelliteArchive";
+import { resolveSatelliteStatus, type SatelliteStatus } from "../lifecycle/satelliteStatus";
+import { shownSatelliteGroups } from "../core/satellitesPresentation";
 import { WILDFIRES_SOURCE_ID } from "../lifecycle/wildfireArchive";
 import { resolveWildfireStatus, type WildfireStatus } from "../lifecycle/wildfireStatus";
 import { TROPICAL_STORMS_SOURCE_ID } from "../lifecycle/tropicalStormArchive";
@@ -75,6 +79,8 @@ export type LiveDataStatus = {
   tropicalStorms: TropicalStormStatus | null;
   /** Likewise. */
   wildfires: WildfireStatus | null;
+  /** Likewise. */
+  satellites: SatelliteStatus | null;
   /** For the layers read from an archive because another time is shown. */
   archive: ArchiveStatuses;
 };
@@ -90,6 +96,7 @@ export const NO_LIVE_DATA_STATUS: LiveDataStatus = {
   volcanoes: null,
   tropicalStorms: null,
   wildfires: null,
+  satellites: null,
   archive: NO_ARCHIVE_STATUSES,
 };
 
@@ -188,6 +195,14 @@ export function resolveLiveDataStatus(
         time.now,
       )
     : null;
+  const satelliteGroups = shownSatelliteGroups(satellitesPresentationFromScene(scene));
+  const satellites = isSceneLayerEnabled(scene, "satellites")
+    ? resolveSatelliteStatus(
+        satelliteGroups.map((group) => data?.getPreparedSatellites?.(group) ?? null),
+        firstNotShown(satelliteGroups.map((group) => archiveStatus(SATELLITE_SOURCE_IDS[group]))),
+        time.now,
+      )
+    : null;
   const tropicalStorms = isSceneLayerEnabled(scene, "tropicalStorms")
     ? resolveTropicalStormStatus(
         data?.getPreparedStorms?.() ?? null,
@@ -219,6 +234,7 @@ export function resolveLiveDataStatus(
     volcanoes,
     tropicalStorms,
     wildfires,
+    satellites,
     archive,
   };
 }
@@ -244,6 +260,7 @@ export function sameLiveDataStatus(a: LiveDataStatus, b: LiveDataStatus): boolea
       "runsFromMs",
     ]) &&
     sameFields(a.wildfires, b.wildfires, ["hint"]) &&
+    sameFields(a.satellites, b.satellites, ["hint"]) &&
     sameFields(a.archive, b.archive, [
       "iss",
       "earthquakes",

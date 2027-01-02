@@ -13,6 +13,9 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { SatelliteGroupId } from "../core/satellitesPresentation";
+import { SATELLITES_SCENARIO_UTC } from "../dev/satellitesScenario";
+import recordedSatellites from "../dev/satellitesScenario.json";
 import { encodeRgbaPng } from "./cloudsPng";
 import { vectorTile } from "./mapboxVectorTile.testkit";
 import { GLOBAL_CLOUDS_IR_SOURCE_ID, PRECIPITATION_SOURCE_ID } from "./dynamicEquirectSourceCatalog";
@@ -23,6 +26,7 @@ import {
 import { USGS_EARTHQUAKES_SOURCE_ID, VOLCANOES_SOURCE_ID } from "./dynamicPointFeaturesSourceCatalog";
 import { ISS_ORBITAL_TRACK_SOURCE_ID } from "./dynamicTracksSourceCatalog";
 import { ISS_ORIGIN_PROPERTY } from "./issOrbitalTrackAcquisition";
+import { satelliteOrbitsUrl } from "./satelliteArchive";
 
 const HOUR = 3_600_000;
 const NOW = Date.UTC(2026, 5, 15, 12);
@@ -288,6 +292,41 @@ describe("live data and the archive", () => {
     expect(view()?.days).toHaveLength(2);
     arm(false);
     expect(view()).toBeNull();
+    host.dispose();
+  });
+
+  it("reads the orbits of the chosen groups, each once, and only while satellites are on", async () => {
+    vi.setSystemTime(Date.parse(SATELLITES_SCENARIO_UTC));
+    const now = Date.now();
+    const urls: string[] = [];
+    const host = createDynamicDataLifecycleHost({
+      orbitalTracksLiveFetchFn: (url) => {
+        urls.push(url);
+        return Promise.resolve(new Response(recordedSatellites.hubble.join("\n")));
+      },
+    });
+    const arm = (...satelliteGroups: SatelliteGroupId[]) =>
+      armDynamicLifecycleConsumers(host, {
+        cloudsIrOverlay: false,
+        cloudParticipationOn: false,
+        earthquakes: false,
+        orbitalTracks: false,
+        satelliteGroups,
+        productTimeLiveEnough: true,
+        followedTime: () => ({ utcMs: now, speed: 1 }),
+      });
+    const view = (group: SatelliteGroupId) =>
+      host.attachForProductInstant(now, { wallClockUtcMs: Date.now() }).getPreparedSatellites?.(group);
+    arm();
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(urls).toEqual([]);
+    arm("hubble");
+    await vi.advanceTimersByTimeAsync(2 * HOUR);
+    expect(urls).toEqual([satelliteOrbitsUrl("hubble")]);
+    expect(view("hubble")?.orbits).toHaveLength(1);
+    expect(view("weather")).toBeNull();
+    arm();
+    expect(view("hubble")).toBeNull();
     host.dispose();
   });
 

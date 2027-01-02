@@ -54,6 +54,16 @@ describe("createCelestrakFetch", () => {
     expect(fetchFn).toHaveBeenCalledTimes(1);
   });
 
+  it("remembers each address by itself", async () => {
+    const other = `${URL_OF_ISS}&FORMAT=CSV`;
+    const { fetchFn, open } = setup();
+    await open()(URL_OF_ISS);
+    await open()(other);
+    await open()(URL_OF_ISS);
+    await open()(other);
+    expect(fetchFn).toHaveBeenCalledTimes(2);
+  });
+
   it("lets other sources through", async () => {
     const { fetchFn, open } = setup();
     const ask = open();
@@ -70,7 +80,7 @@ describe("createCelestrakFetch", () => {
     expect(fetchFn).toHaveBeenCalledTimes(1);
 
     const broken = setup();
-    broken.kept.set("libration.celestrak.v1", "{");
+    broken.kept.set(`libration.celestrak.v2 ${URL_OF_ISS}`, "{");
     expect((await broken.open()(URL_OF_ISS)).ok).toBe(true);
   });
 });

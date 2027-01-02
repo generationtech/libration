@@ -229,6 +229,16 @@ describe("tracking selection model", () => {
     expect(applyTrackingTargetAvailability(flight, ALWAYS_AVAILABLE).target).toBeNull();
   });
 
+  it("follows a satellite while it is shown", () => {
+    const hubble = selection({ kind: "satellite", id: "20580" }, "position");
+    const value = trackingTargetSelectValue(hubble.target);
+    expect(parseTrackingTargetSelectValue(value)).toEqual(hubble.target);
+    expect(parseTrackingTargetSelectValue("satellite:hst")).toBeNull();
+    const shown = { ...ALWAYS_AVAILABLE, satellites: new Set(["20580"]) };
+    expect(applyTrackingTargetAvailability(hubble, shown)).toEqual(hubble);
+    expect(applyTrackingTargetAvailability(hubble, ALWAYS_AVAILABLE).target).toBeNull();
+  });
+
   it("does not treat Reset as a target or mode change", () => {
     const current = selection("sun", "position");
     expect(trackingSelectionEquals(current, current)).toBe(true);

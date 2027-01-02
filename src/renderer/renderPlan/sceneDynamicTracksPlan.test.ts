@@ -24,6 +24,7 @@ import {
   issLongitudeLockedSceneReferenceFrame,
   issPositionLockedSceneReferenceFrame,
 } from "../../core/sceneReferenceFrame";
+import { viewingArea } from "../../core/viewingArea";
 import { DYNAMIC_TRACKS_KIND, type DynamicTracksPayload } from "../../layers/dynamicTracksPayload";
 import { buildDynamicTracksRenderPlan } from "./sceneDynamicTracksPlan";
 
@@ -78,6 +79,21 @@ describe("LIB-038 ISS presentation RenderPlan", () => {
     expect(off.items.filter((i) => i.kind === "line")).toHaveLength(0);
     expect(off.items.some((i) => i.kind === "path2d")).toBe(true);
     expect(off.items.some((i) => i.kind === "text" && i.text === "ISS")).toBe(true);
+  });
+
+  it("draws the area it can be seen from below everything else", () => {
+    const area = viewingArea({ lonDeg: 0, latDeg: 13 }, 420);
+    const plan = buildDynamicTracksRenderPlan({
+      viewportWidthPx: 1800,
+      viewportHeightPx: 900,
+      layerOpacity: 1,
+      payload: { ...payload({ baseColor: "#102030" }), viewingArea: area },
+    });
+    const without = planOf({ baseColor: "#102030" }).items;
+    const added = plan.items.length - without.length;
+    expect(added).toBeGreaterThan(0);
+    expect(plan.items.slice(added)).toEqual(without);
+    expect(plan.items[0]).toMatchObject({ kind: "path2d", fill: expect.stringContaining("16, 32, 48") });
   });
 
   it("past toggle gates only the past segment color", () => {

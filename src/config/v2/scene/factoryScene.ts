@@ -74,6 +74,7 @@ import { normalizeCityLabelsPresentation } from "../../../core/cityLabelsPresent
 import { normalizeRoutesPresentation } from "../../../core/routesPresentation";
 import { normalizeOppositesPresentation } from "../../../core/oppositesPresentation";
 import { normalizeTropicalStormsPresentation } from "../../../core/tropicalStormsPresentation";
+import { normalizeSatellitesPresentation } from "../../../core/satellitesPresentation";
 import { normalizeWildfiresPresentation } from "../../../core/wildfiresPresentation";
 import { normalizeVolcanoesPresentation } from "../../../core/volcanoesPresentation";
 import { normalizeShippingLanesPresentation } from "../../../core/shippingLanesPresentation";
@@ -323,6 +324,19 @@ const ORBITAL_TRACKS: SceneLayerInstance = {
     kind: "dynamicTracks",
     sourceId: "iss-orbital-track-v1",
     parameters: { ...DEFAULT_ISS_ORBITAL_PRESENTATION },
+  },
+};
+
+const SATELLITES: SceneLayerInstance = {
+  id: "satellites",
+  family: "annotation",
+  type: "annotationPoints",
+  enabled: false,
+  order: 3.58,
+  source: {
+    kind: "derived",
+    product: "satellites",
+    parameters: { ...normalizeSatellitesPresentation(undefined) },
   },
 };
 
@@ -646,6 +660,7 @@ const DEFAULT_STACK: readonly SceneLayerInstance[] = [
   LIVE_AIRCRAFT,
   LIVE_FLIGHT,
   EARTHQUAKES,
+  SATELLITES,
   ORBITAL_TRACKS,
   PLANETARY_OBJECTS,
   SUBSOLAR,

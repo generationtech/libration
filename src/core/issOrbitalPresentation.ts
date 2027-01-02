@@ -97,6 +97,8 @@ export type IssOrbitalPresentation = {
   dotColor: string;
   glyphColor: string;
   labelEnabled: boolean;
+  /** Whether the area is drawn in which it stands above the horizon. */
+  viewingAreaEnabled: boolean;
 };
 
 export const DEFAULT_ISS_ORBITAL_PRESENTATION: IssOrbitalPresentation = {
@@ -114,6 +116,7 @@ export const DEFAULT_ISS_ORBITAL_PRESENTATION: IssOrbitalPresentation = {
   dotColor: DEFAULT_ISS_DOT_COLOR,
   glyphColor: DEFAULT_ISS_GLYPH_COLOR,
   labelEnabled: DEFAULT_ISS_LABEL_ENABLED,
+  viewingAreaEnabled: false,
 };
 
 function isOneOf<T extends string | number>(raw: unknown, ids: readonly T[]): raw is T {
@@ -304,5 +307,6 @@ export function normalizeIssOrbitalPresentation(raw: unknown): IssOrbitalPresent
     dotColor: normalizeIssPresentationColorCss(o.dotColor, DEFAULT_ISS_DOT_COLOR),
     glyphColor: normalizeIssPresentationColorCss(o.glyphColor, DEFAULT_ISS_GLYPH_COLOR),
     labelEnabled: normalizeIssBoolean(o.labelEnabled, DEFAULT_ISS_LABEL_ENABLED),
+    viewingAreaEnabled: normalizeIssBoolean(o.viewingAreaEnabled, false),
   };
 }

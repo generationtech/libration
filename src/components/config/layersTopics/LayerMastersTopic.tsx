@@ -47,6 +47,7 @@ import {
   tropicalStormStatusCopy,
   type TropicalStormStatus,
 } from "../../../lifecycle/tropicalStormStatus";
+import { satelliteStatusCopy, type SatelliteStatus } from "../../../lifecycle/satelliteStatus";
 import { wildfireStatusCopy, type WildfireStatus } from "../../../lifecycle/wildfireStatus";
 import { volcanoStatusCopy, type VolcanoStatus } from "../../../lifecycle/volcanoStatus";
 import { ConfigCheckboxRow } from "../ConfigFieldRows";
@@ -82,7 +83,7 @@ const LAYER_GROUPS: readonly { title: string; keys: readonly SceneContentId[] }[
   { title: "Places and routes", keys: ["cityPins", "cityLabels", "routes", "opposites", "shippingLanes", "flightRoutes"] },
   { title: "Earth", keys: ["climateBands", "oceanCurrents", "tectonicPlates", "countryBorders"] },
   { title: "Time", keys: ["timeZones", "civilDates", "solarMeridians"] },
-  { title: "Live data", keys: ["globalCloudsIr", "precipitation", "tropicalStorms", "aurora", "earthquakes", "volcanoes", "wildfires", "orbitalTracks", "liveFlight", "liveAircraft"] },
+  { title: "Live data", keys: ["globalCloudsIr", "precipitation", "tropicalStorms", "aurora", "earthquakes", "volcanoes", "wildfires", "orbitalTracks", "satellites", "liveFlight", "liveAircraft"] },
 ];
 
 const LAYER_LABELS: Record<SceneContentId, string> = {
@@ -100,6 +101,7 @@ const LAYER_LABELS: Record<SceneContentId, string> = {
   liveFlight: "Live flight",
   liveAircraft: "All aircraft",
   orbitalTracks: "ISS orbital track",
+  satellites: "Satellites",
   planetaryObjects: "Planets",
   milkyWay: "Milky Way",
   cityPins: "City pins",
@@ -176,6 +178,8 @@ const LAYER_TITLES: Partial<Record<SceneContentId, string>> = {
     "Volcanoes that are erupting at the time shown, now or since 1980. Click one to see how long. Its look is set under Earthquakes, volcanoes, fires.",
   wildfires:
     "Fires that satellites saw in the day before the time shown, now or since 2002. The stronger the fire, the larger its mark. Zoom in for more, and click one for its strength. Its look is set under Earthquakes, volcanoes, fires.",
+  satellites:
+    "Tiangong, Hubble, and groups of satellites that you choose, each over the place beneath it, with the area it can be seen from. Click one for its height. Choose them under Space objects.",
   aurora:
     "Where the aurora may be overhead in the next hour, where the sky is dark. Its brightness is set under Weather.",
 };
@@ -197,6 +201,7 @@ export type LayerMastersTopicProps = {
   volcanoStatus?: VolcanoStatus | null;
   tropicalStormStatus?: TropicalStormStatus | null;
   wildfireStatus?: WildfireStatus | null;
+  satelliteStatus?: SatelliteStatus | null;
   aircraftStatus?: string | null;
 };
 
@@ -215,6 +220,7 @@ export function LayerMastersTopic({
   volcanoStatus,
   tropicalStormStatus,
   wildfireStatus,
+  satelliteStatus,
   aircraftStatus,
 }: LayerMastersTopicProps): ReactElement {
   const pastLayers = ARCHIVED_LAYERS.filter((layer) => archiveStatuses[layer] !== null);
@@ -224,7 +230,8 @@ export function LayerMastersTopic({
     !precipitationStatus &&
     !volcanoStatus &&
     !tropicalStormStatus &&
-    !wildfireStatus;
+    !wildfireStatus &&
+    !satelliteStatus;
   return (
     <>
       {LAYER_GROUPS.map(({ title, keys }) => (
@@ -303,6 +310,11 @@ export function LayerMastersTopic({
       {wildfireStatus ? (
         <p className="config-section__hint" data-testid="wildfire-status-hint">
           {wildfireStatusCopy(wildfireStatus)}
+        </p>
+      ) : null}
+      {satelliteStatus ? (
+        <p className="config-section__hint" data-testid="satellite-status-hint">
+          {satelliteStatusCopy(satelliteStatus)}
         </p>
       ) : null}
       {volcanoStatus ? (

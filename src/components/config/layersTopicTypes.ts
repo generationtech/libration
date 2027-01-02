@@ -97,7 +97,7 @@ export function descriptionForLayersTopic(id: LayersTopicId): string {
     case "astronomyPaths":
       return "The lunar ground track, the lunar locus, and the solar analemma.";
     case "spaceObjects":
-      return "The ISS, the planets, and the Milky Way.";
+      return "The ISS, other satellites, the planets, and the Milky Way.";
     case "places":
       return "City names, your routes, the places opposite your pins, shipping lanes, and flight routes. Pins and routes are made in the Pins tab.";
     case "earth":

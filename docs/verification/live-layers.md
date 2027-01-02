@@ -1,10 +1,10 @@
-# Clouds, rain and snow, aurora, volcanoes, tropical storms, wildfires, earthquakes, and ISS
+# Clouds, rain and snow, aurora, volcanoes, tropical storms, wildfires, earthquakes, ISS, and satellites
 
 Feature checklist for [visual verification](../VISUAL_VERIFICATION.md). Scenario ids are defined in [`scenarios.md`](scenarios.md); `http://localhost:1420/?scenario=<id>` below is `./dev shot <id>` in the harness.
 
 ## Ordinary-mode live dynamic layers
 
-DEV `?scenario=` fixtures force Clouds, Rain and snow, Aurora, Volcanoes, Tropical storms, Wildfires, Earthquakes, ISS orbital track, and cloud participation **off**, except the named presentation scenarios that turn their own overlay on (`clouds`, `precipitation`, `aurora`, `volcanoes`, `tropical-storms`, `wildfires`, `earthquake-presentation`, `iss-presentation`). That isolation is intentional and applies only when a scenario is applied.
+DEV `?scenario=` fixtures force Clouds, Rain and snow, Aurora, Volcanoes, Tropical storms, Wildfires, Earthquakes, ISS orbital track, Satellites, and cloud participation **off**, except the named presentation scenarios that turn their own overlay on (`clouds`, `precipitation`, `aurora`, `volcanoes`, `tropical-storms`, `wildfires`, `earthquake-presentation`, `iss-presentation`, `satellites`). That isolation is intentional and applies only when a scenario is applied.
 
 To verify those overlays live, use **ordinary non-scenario** current-time mode with the network enabled (`./dev shot --online`, no scenario, enabling the overlay through `--do` steps or a `visual-run --online` script). Enable one Show or hide checkbox at a time, wait for acquisition, then confirm a visible map change without toggling unrelated controls. Classify each source as live-provider success, stale live, or unavailable. Production must never look live when the data is a fixture. Clouds status must use an observation-age range (for example `Clouds · observations 5–17 min old`), not “live · now”. Disable must remove the presentation; re-enable must show it again.
 
@@ -157,8 +157,21 @@ Use `http://localhost:1420/?scenario=iss-presentation`. Confirm the DEV banner i
 - Line thickness Thin / Normal / Thick.
 - Glyph Dot ↔ ISS silhouette; size Small / Medium / Large / Extra large; conditional dot vs silhouette color.
 - Show ISS label OFF removes the text immediately; ON restores it; the marker remains.
+- Show visibility area ON: a circle around the station, in the orbit base color, moves with it. OFF: the picture is as before.
 
 This scenario must not fetch CelesTrak or Where the ISS at. Production ordinary mode still hides ISS when no live TLE can be acquired.
+
+## Satellites
+
+Scenarios `satellites` and `satellites-all` have recorded orbits. Live, in ordinary current time with the network on, and not more than once in two hours, since CelesTrak refuses a file that was asked for since its last update:
+
+1. Config → Layers → Show or hide → Satellites. Tiangong and Hubble appear, with names, areas, and paths, after two requests to `celestrak.org`. Compare their places with another tracker.
+2. Layers → Space objects: turn on Navigation satellites. One more request; some 150 marks, without names on the whole world, with names when zoomed in.
+3. Click one: its card, path, and area. At a higher speed the card goes along with it. Close to a pole the area reaches across the whole width of the map, closed along the edge.
+4. Visibility areas: All satellites gives faint outlines; None takes all away.
+5. Target → Tiangong: the map goes along with it, also after a reload. A click on it opens its card and does not change the target.
+6. 7 days from now with Hubble and Navigation on: no Hubble, and the status says that only high ones are shown. 30 days from now: none, and the status says why.
+7. Turn groups off and on, and reload: no second request for the same group.
 
 ## Current vs historical dynamic-layer smoke
 

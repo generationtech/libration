@@ -14,6 +14,7 @@
 import type { AuroraStatus } from "../../lifecycle/auroraStatus";
 import type { PrecipitationStatus } from "../../lifecycle/precipitationStatus";
 import type { TropicalStormStatus } from "../../lifecycle/tropicalStormStatus";
+import type { SatelliteStatus } from "../../lifecycle/satelliteStatus";
 import type { WildfireStatus } from "../../lifecycle/wildfireStatus";
 import type { VolcanoStatus } from "../../lifecycle/volcanoStatus";
 import type { ArchiveStatuses } from "../../app/archiveStatus";
@@ -34,6 +35,7 @@ import { LayersTopicSelector } from "./LayersTopicSelector";
 import { MilkyWaySection } from "./MilkyWaySection";
 import { PlanetaryObjectsSection } from "./PlanetaryObjectsSection";
 import { TropicalStormsSection } from "./TropicalStormsSection";
+import { SatellitesSection } from "./SatellitesSection";
 import { WildfiresSection } from "./WildfiresSection";
 import { VolcanoesSection } from "./VolcanoesSection";
 import { WeatherSection } from "./WeatherSection";
@@ -83,6 +85,7 @@ export type LayersTabProps = {
   volcanoStatus?: VolcanoStatus | null;
   tropicalStormStatus?: TropicalStormStatus | null;
   wildfireStatus?: WildfireStatus | null;
+  satelliteStatus?: SatelliteStatus | null;
   aircraftStatus?: string | null;
   /** For the layers read from an archive because another time is shown. */
   archiveStatuses?: ArchiveStatuses;
@@ -131,6 +134,7 @@ function LayersTopicBody(props: LayersTabProps & { topic: LayersTopicId }): Reac
           precipitationStatus={props.precipitationStatus}
           volcanoStatus={props.volcanoStatus}
           wildfireStatus={props.wildfireStatus}
+          satelliteStatus={props.satelliteStatus}
           tropicalStormStatus={props.tropicalStormStatus}
           aircraftStatus={props.aircraftStatus}
         />
@@ -149,6 +153,11 @@ function LayersTopicBody(props: LayersTabProps & { topic: LayersTopicId }): Reac
       return (
         <>
           <IssPresentationSection config={config} updateConfig={updateConfig} />
+          <SatellitesSection
+            config={config}
+            updateConfig={updateConfig}
+            satelliteStatus={props.satelliteStatus}
+          />
           <PlanetaryObjectsSection
             config={config}
             updateConfig={updateConfig}

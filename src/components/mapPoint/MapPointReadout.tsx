@@ -38,7 +38,7 @@ export function MapPointReadout(props: {
   onClose: () => void;
   elementRef: RefObject<HTMLDivElement | null>;
 }): ReactElement {
-  const { aircraft, storm, earthquake, fire } = props.text;
+  const { aircraft, satellite, storm, earthquake, fire } = props.text;
   const flight = aircraft?.query;
   return (
     <div ref={props.elementRef} className="map-point" style={UNPLACED}>
@@ -47,6 +47,16 @@ export function MapPointReadout(props: {
         <div>
           {aircraft ? <p className="map-point__city">{aircraft.name}</p> : null}
           {aircraft?.movement ? <p className="map-point__position">{aircraft.movement}</p> : null}
+          {satellite ? (
+            <>
+              <p className="map-point__satellite">{satellite.name}</p>
+              {satellite.details.map((detail) => (
+                <p key={detail} className="map-point__detail">
+                  {detail}
+                </p>
+              ))}
+            </>
+          ) : null}
           {storm ? (
             <>
               <p className="map-point__storm">{storm.name}</p>

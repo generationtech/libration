@@ -74,6 +74,7 @@ const COMPOSITION_ELIGIBLE_DERIVED_PRODUCTS = new Set<string>([
   "wildfires",
   "liveAircraft",
   "liveFlight",
+  "satellites",
   "timeZones",
   "civilDates",
   "solarMeridians",

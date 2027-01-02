@@ -43,6 +43,7 @@ import {
   routesPresentationFromScene,
   oppositesPresentationFromScene,
   tropicalStormsPresentationFromScene,
+  satellitesPresentationFromScene,
   wildfiresPresentationFromScene,
   volcanoesPresentationFromScene,
   shippingLanesPresentationFromScene,
@@ -541,6 +542,17 @@ function resolveDerivedOverlaySpec(
           opacity,
           presentation: shippingLanesPresentationFromScene(config.scene),
           pinNames: drawnPinNames(config),
+        },
+      };
+    case "satellites":
+      return {
+        kind: "satellites",
+        input: {
+          zIndex,
+          opacity,
+          presentation: satellitesPresentationFromScene(config.scene),
+          pinNames: drawnPinNames(config),
+          issDrawn: isSceneLayerEnabled(config.scene, "orbitalTracks"),
         },
       };
     case "wildfires":

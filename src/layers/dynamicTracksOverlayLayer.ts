@@ -27,9 +27,11 @@ import {
 import {
   getOverlayReadabilityFrameOrCompute,
 } from "../core/overlayReadabilityFrame";
+import { viewingArea } from "../core/viewingArea";
 import { getDynamicDataLifecycleAttachment } from "../lifecycle/dynamicDataLifecycleHost";
 import {
   ISS_ORBITAL_TRACK_SAMPLE_STEP_MS,
+  issHeightKmAtTime,
   resolveIssCurrentSample,
   tleLinesFromTrackProperties,
 } from "../lifecycle/issOrbitalTrackAcquisition";
@@ -233,6 +235,11 @@ export function createDynamicTracksOverlayLayer(
       const tipVeil = frame.readabilityVeil01At(marker.latDeg, marker.lonDeg);
       const heading = travelHeadingFromSamples(tracks[0]!.samples, marker.timeMs);
 
+      const heightKm =
+        presentation.viewingAreaEnabled && current !== null && tle !== null
+          ? issHeightKmAtTime(tle, time.now)
+          : null;
+
       const data: DynamicTracksPayload = {
         kind: DYNAMIC_TRACKS_KIND,
         tracks,
@@ -242,6 +249,7 @@ export function createDynamicTracksOverlayLayer(
           timeMs: marker.timeMs,
         },
         presentation,
+        ...(heightKm !== null ? { viewingArea: viewingArea(marker, heightKm) } : {}),
         ...(heading !== null ? { travelHeadingRad: heading } : {}),
         overlayReadabilityLiftScale01:
           frame.substrateOverlayReadabilityLiftScale01,

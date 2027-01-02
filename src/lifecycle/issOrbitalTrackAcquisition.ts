@@ -31,6 +31,7 @@ import {
   type Kilometer,
   type SatRec,
 } from "satellite.js";
+import { satellitePlaceAt } from "../core/satellites";
 import { buildDynamicSnapshotRecord } from "./dynamicSnapshotContracts";
 import { createFixtureAcquisitionAdapter } from "./dynamicAcquisition";
 import {
@@ -313,7 +314,7 @@ function geodeticSampleAt(
 ): DynamicTrackSample | null {
   const date = new Date(timeMs);
   const pv = propagate(satrec, date);
-  if (!isEciPosition(pv.position)) {
+  if (pv === null || !isEciPosition(pv.position)) {
     return null;
   }
   const gmst = gstime(date);
@@ -377,6 +378,12 @@ export function propagateIssPositionAtTime(
     return { ok: false, error: "propagation yielded no position" };
   }
   return { ok: true, sample };
+}
+
+/** How far up it is, or null when that cannot be worked out. */
+export function issHeightKmAtTime(tle: IssTleLines, productUtcMs: number): number | null {
+  const satrec = twoline2satrec(tle.line1, tle.line2);
+  return satellitePlaceAt({ satrec }, productUtcMs)?.heightKm ?? null;
 }
 
 export function tleLinesFromTrackProperties(

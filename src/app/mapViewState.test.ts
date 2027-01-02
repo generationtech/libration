@@ -61,6 +61,13 @@ describe("map view text", () => {
     expect(parseMapViewState("track=flight:3c6704&zoom=4")?.selection.target ?? null).toBeNull();
   });
 
+  it("keeps a followed satellite, whose number stays the same", () => {
+    const selection = { target: { kind: "satellite", id: "48274" }, rememberedMode: "position" } as const;
+    const text = formatMapViewState({ ...earthView, selection });
+    expect(text).toContain("track=satellite:48274");
+    expect(parseMapViewState(text)?.selection).toEqual(selection);
+  });
+
   it("keeps an automatic scale automatic and a chosen one chosen", () => {
     const camera = { scale: 1.35, centerU: 0.5, centerV: 0.5 };
     const selection = { target: "moon", rememberedMode: "position" } as const;

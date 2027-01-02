@@ -24,6 +24,7 @@ import {
   eclipseInfoPresentationFromScene,
   isSceneLayerEnabled,
   lunarEclipsePresentationFromScene,
+  satellitesPresentationFromScene,
   milkyWayPresentationFromScene,
   referenceCityEclipsePresentationFromScene,
   solarEclipsePresentationFromScene,
@@ -41,10 +42,19 @@ import { FrameProfiler } from "../core/frameProfiler";
 import { computeOverlayReadabilityFrameFromTimeMs } from "../core/overlayReadabilityFrame";
 import { isLiveAircraftPayload } from "../layers/liveAircraftPayload";
 import { isTropicalStormsPayload } from "../layers/tropicalStormsPayload";
+import { type DrawnSatellite, isSatellitesPayload, type SatellitesPayload } from "../layers/satellitesPayload";
+import {
+  describeSatellite,
+  HUBBLE_CATALOGUE_NUMBER,
+  type SatelliteText,
+  shipsAt,
+  TIANGONG_CATALOGUE_NUMBER,
+} from "../core/satellites";
 import { isWildfiresPayload } from "../layers/wildfiresPayload";
 import { fireNear, shownFires, type Fire } from "../core/wildfires";
 import { isVolcanoesPayload } from "../layers/volcanoesPayload";
 import type { VolcanicEruption } from "../core/volcanicEruptions";
+import { wrappedLongitudeDeltaDeg } from "../core/longitudeContinuity";
 import { aircraftNear, aircraftPlaceAt, type LiveAircraft } from "../core/liveAircraft";
 import { describeFormingStorm } from "../core/stormRuns";
 import { describeStorm, stormNear, type StormText } from "../core/tropicalStorms";
@@ -66,6 +76,7 @@ import {
   attachVisualScenarioPreparedEquirect,
   attachVisualScenarioPreparedPointFeatures,
   attachVisualScenarioStorms,
+  attachVisualScenarioSatellites,
   attachVisualScenarioWildfires,
   attachVisualScenarioPreparedScalarGrid,
   attachVisualScenarioPreparedTracks,
@@ -138,6 +149,8 @@ export type AppSession = {
   aircraftWatch: AircraftWatch;
   /** The aircraft that was under the last click, which the readout then goes along with. */
   clickedAircraft: { readonly place: MapPoint; readonly aircraft: string | null } | null;
+  /** Likewise the satellite, by its number in the catalogue. */
+  clickedSatellite: { readonly place: MapPoint; readonly satellite: string | null } | null;
   profiler: FrameProfiler;
   /** The latest values given to the listener, so it hears only about changes. */
   reported: {
@@ -171,6 +184,7 @@ export function createAppSession(options: {
     flightWatch: options.flightWatch,
     aircraftWatch: options.aircraftWatch,
     clickedAircraft: null,
+    clickedSatellite: null,
     profiler: new FrameProfiler(),
     reported: {
       status: NO_LIVE_DATA_STATUS,
@@ -353,8 +367,14 @@ function buildFrameTime(
   scene: SceneConfig,
   { realNowMs, nowMs, deltaMs, simulated }: ProductClockFrame,
   eclipseFrame: EclipseFrame,
-  { lifecycleHostRef, timeZoneMap, earthMaps, flightWatch, aircraftWatch }: AppSession,
+  session: AppSession,
 ): TimeContext {
+  const { lifecycleHostRef, timeZoneMap, earthMaps, flightWatch, aircraftWatch } = session;
+  // It is found among what was drawn, and so is known from the next frame on.
+  const clickedSatellite =
+    session.clickedSatellite?.place === session.view.clickedPlace
+      ? session.clickedSatellite?.satellite
+      : null;
   const { flight } = flightWatch.getState();
   const { snapshot } = aircraftWatch.getState();
   const emissive = scene.illumination.emissiveNightLights;
@@ -382,15 +402,18 @@ function buildFrameTime(
     earthMaps,
     ...(flight ? { watchedFlight: flight } : {}),
     ...(snapshot ? { aircraftSnapshot: snapshot } : {}),
-    dynamicDataLifecycle: attachVisualScenarioWildfires(
-      attachVisualScenarioStorms(
-        attachVisualScenarioPreparedEquirect(
-          attachVisualScenarioPreparedPointFeatures(
-            attachVisualScenarioPreparedTracks(
-              attachVisualScenarioPreparedScalarGrid(
-                lifecycleHostRef.current.attachForProductInstant(nowMs, {
-                  wallClockUtcMs: realNowMs,
-                }),
+    ...(clickedSatellite ? { clickedSatellite } : {}),
+    dynamicDataLifecycle: attachVisualScenarioSatellites(
+      attachVisualScenarioWildfires(
+        attachVisualScenarioStorms(
+          attachVisualScenarioPreparedEquirect(
+            attachVisualScenarioPreparedPointFeatures(
+              attachVisualScenarioPreparedTracks(
+                attachVisualScenarioPreparedScalarGrid(
+                  lifecycleHostRef.current.attachForProductInstant(nowMs, {
+                    wallClockUtcMs: realNowMs,
+                  }),
+                ),
               ),
             ),
           ),
@@ -425,13 +448,14 @@ function followTrackedObject(
     reported.targetCatalogKey = catalogKey;
     listener.onTargetCatalog(catalog);
   }
-  const issExpected = isSceneLayerEnabled(
-    session.derivedAppConfigRef.current.scene,
-    "orbitalTracks",
-  );
+  const { scene } = session.derivedAppConfigRef.current;
+  const issExpected = isSceneLayerEnabled(scene, "orbitalTracks");
   view.setAvailability(
     trackableTargetAvailabilityFromCatalog(catalog, issTrackable),
-    trackableTargetAvailabilityFromCatalog(catalog, issTrackable || issExpected),
+    {
+      ...trackableTargetAvailabilityFromCatalog(catalog, issTrackable || issExpected),
+      satellites: followableSatellites(scene),
+    },
     !session.clock.liveEnough,
   );
   const { target } = view.selection;
@@ -446,6 +470,16 @@ function followTrackedObject(
         ),
       ),
   );
+}
+
+/** Those that can be followed once their orbits are loaded. */
+function followableSatellites(scene: SceneConfig): ReadonlySet<string> {
+  if (!isSceneLayerEnabled(scene, "satellites")) return new Set();
+  const { tiangong, hubble } = satellitesPresentationFromScene(scene).groups;
+  return new Set([
+    ...(tiangong.shown ? [TIANGONG_CATALOGUE_NUMBER] : []),
+    ...(hubble.shown ? [HUBBLE_CATALOGUE_NUMBER] : []),
+  ]);
 }
 
 /** An aircraft's mark reaches further than a click, by so many times. */
@@ -469,6 +503,42 @@ function clickedAircraftAt(
   return aircraft === null ? null : (drawn.find((one) => one.aircraft === aircraft) ?? null);
 }
 
+/** Likewise the mark of a satellite, by the size that it has. */
+const MAIN_SATELLITE_REACH = 5;
+const SATELLITE_REACH = 3;
+
+/** The satellite that was clicked, for as long as it is on the map. */
+function clickedSatelliteAt(
+  session: AppSession,
+  place: MapPoint,
+  layers: readonly RenderableLayerState[],
+): { readonly drawn: DrawnSatellite; readonly among: SatellitesPayload } | null {
+  const among = layers.map(({ data }) => data).find(isSatellitesPayload);
+  if (among === undefined) return null;
+  let clicked = session.clickedSatellite;
+  if (clicked?.place !== place) {
+    let satellite: string | null = null;
+    let nearest = 1;
+    for (const one of among.satellites) {
+      const reachDeg = place.withinDeg * (one.isMain ? MAIN_SATELLITE_REACH : SATELLITE_REACH);
+      const away =
+        Math.hypot(
+          wrappedLongitudeDeltaDeg(place.lonDeg, one.place.lonDeg),
+          one.place.latDeg - place.latDeg,
+        ) / reachDeg;
+      if (away <= nearest) {
+        nearest = away;
+        satellite = one.satellite.id;
+      }
+    }
+    clicked = { place, satellite };
+    session.clickedSatellite = clicked;
+  }
+  const { satellite: id } = clicked;
+  const drawn = id !== null && among.satellites.find(({ satellite }) => satellite.id === id);
+  return drawn ? { drawn, among } : null;
+}
+
 function reportClickedPlace(
   session: AppSession,
   listener: AppFrameListener,
@@ -483,7 +553,9 @@ function reportClickedPlace(
     return;
   }
   const aircraft = clickedAircraftAt(session, clicked, layers, nowMs);
-  const clickedPlace = aircraft ? { ...clicked, ...aircraftPlaceAt(aircraft, nowMs) } : clicked;
+  const satellite = aircraft ? null : clickedSatelliteAt(session, clicked, layers);
+  const over = aircraft ? aircraftPlaceAt(aircraft, nowMs) : satellite?.drawn.place;
+  const clickedPlace = over ? { ...clicked, lonDeg: over.lonDeg, latDeg: over.latDeg } : clicked;
   const { scene, canvasCssWidth, canvasCssHeight } = layout;
   const at = scenePointOfMapPoint(clickedPlace, {
     widthPx: scene.width,
@@ -503,9 +575,20 @@ function reportClickedPlace(
       drawnStormAt(layers, clickedPlace),
       drawnFireAt(layers, clickedPlace),
       drawnEarthquakeAt(layers, clickedPlace, nowMs, scene.width),
+      satellite && satelliteTextOf(satellite.drawn, satellite.among, nowMs),
     ),
     at && { x: (scene.x + at.x) / canvasCssWidth, y: (scene.y + at.y) / canvasCssHeight },
   );
+}
+
+function satelliteTextOf(
+  { satellite, place }: DrawnSatellite,
+  { nearStations }: SatellitesPayload,
+  nowMs: number,
+): SatelliteText {
+  const ships =
+    satellite.id === TIANGONG_CATALOGUE_NUMBER ? shipsAt(place, nearStations, nowMs) : [];
+  return describeSatellite(satellite, place, nowMs, ships);
 }
 
 /** The mark of a storm reaches further than a click, by so many times. */

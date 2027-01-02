@@ -51,6 +51,7 @@
   margin: 0;
 }
 
+.map-point__satellite,
 .map-point__storm,
 .map-point__volcano,
 .map-point__earthquake,
@@ -67,6 +68,8 @@
   text-wrap: balance;
 }
 
+.map-point__satellite ~ .map-point__city,
+.map-point__satellite ~ .map-point__position,
 .map-point__storm ~ .map-point__city,
 .map-point__storm ~ .map-point__position,
 .map-point__volcano ~ .map-point__earthquake,

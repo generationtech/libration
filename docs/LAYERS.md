@@ -30,7 +30,7 @@ Features that belong to no single layer. Each is built once and then used by man
 
 | Feature | What it would do | Size |
 |---------|------------------|------|
-| **Details on click** | A small card for the thing clicked: what, where, when, how strong, source. Aircraft, earthquakes, storms, volcanoes, and fires have one, the last two with little in it; spacecraft do not | S |
+| **Details on click** | A small card for the thing clicked: what, where, when, how strong, source. Aircraft, satellites, earthquakes, storms, volcanoes, and fires have one, the last two with little in it; the ISS does not | S |
 | **Fading by age** | Older events grow fainter, so that the newest stand out. Earthquakes do it; fires next | S |
 | **Legends** | A small key on the map for every layer that uses a color scale or sizes | M |
 | **Alerts** | A notice on the map, with a sound if wanted, for what the user chose: a strong earthquake, a new eruption, a storm near a pin, an aurora likely at a pin, the ISS coming over. Quiet hours. Never offered as a safety warning | L |
@@ -240,20 +240,15 @@ Ammonia and pollen have no open world source that we found.
 
 ## In space
 
-**Built:** the ISS: where it is, its track before and after, name, symbol, colors, and sizes; the past back to 1998; the map can follow it.
+**Built:** the ISS: where it is, its track before and after, name, symbol, colors, and sizes; the area from which it is above the horizon; the past back to 1998; the map can follow it. Tiangong and Hubble, with the same area and the path of their next orbit; the map can follow them. Groups: brightest, navigation, weather, and amateur radio satellites. On click what it is, ships docked at Tiangong, height, speed, sunlight or shadow, and how far it can be seen; 3 days around now for low ones, 14 for high ones.
 
-Could still do: the circle from which it can be seen (S); height, speed, and whether it is in sunlight (S); its next passes over a pin, with those one can see (M); the view from its camera in a panel, where there is a stream (M; which stream and its rules are not checked).
+Could still do: a card for the ISS (S); the next passes over a pin, with those one can see (M); how many navigation satellites are overhead at a pin (S); a group of the user's choice (S); the view from the ISS camera in a panel, where there is a stream (M; which stream and its rules are not checked).
 
-All rows below but the last three use the same kind of data and the same source as the ISS: [CelesTrak](https://celestrak.org/usage-policy.php), open. It asks that each group be fetched at most once per two-hour update.
+The first four rows below use the same data as the satellites above: [CelesTrak](https://celestrak.org/usage-policy.php), open. It asks that each group be fetched at most once per two-hour update.
 
 | To add | What it would show | Finding | State |
 |--------|--------------------|---------|-------|
-| Tiangong | China's space station, as the ISS is shown | In the group of stations | Ready, S |
-| Hubble | The telescope, the same way | Number 20580 | Ready, S |
 | Spacecraft at the stations | Crew and cargo ships in flight | 18 objects in the group, with station parts to leave out | Ready, S |
-| Bright satellites | Those one can see without a telescope | 156 | Ready, S |
-| Navigation satellites | GPS, and the European, Russian, and Chinese ones, with how many are overhead | GPS 32 | Ready, S |
-| Weather satellites | The ones that take our own pictures, named | 74 | Ready, S |
 | Newly launched | What went up in the last 30 days | 211 | Ready, S |
 | Everything in orbit | Internet satellites and debris as a fine swarm, by group or height | Thousands: needs the drawing of the aircraft layer, and its own care for speed | Ready, M |
 | Any satellite by name | The user picks one and follows it | By number | Ready, M |
@@ -291,7 +286,6 @@ For those who listen or transmit by shortwave. A set of its own, off by default.
 | Stations in parks and on summits | Amateurs on the air outdoors, with frequency and park or peak | Parks: open, 211 at the time; no terms for programs found. Summits: a new interface whose terms must be read | Ask, M |
 | Locator grid | The letters and numbers that radio amateurs use for places | Computed | Ready, S |
 | Radio zones and call sign areas | The zones used in contests; the first letters of call signs by country | Outlines not checked | Check |
-| Amateur satellites | Satellites that relay amateur radio, with their circles | CelesTrak: 97 | Ready, S |
 | Own station and log | Lines to the stations in a log file that stays on the user's computer | The user's own file | Ready, M |
 | Gray line | Where the Sun rises and sets, when far shortwave is at its best | Computed: the twilight lines above | Ready, S |
 
@@ -307,14 +301,13 @@ For those who listen or transmit by shortwave. A set of its own, off by default.
 
 Most gain for the least work first. Each line is about one work item.
 
-1. **More spacecraft:** Tiangong, Hubble, and the groups, with the circle from which each can be seen.
-2. **The sea in color:** temperature, warmer or colder than usual, and ice. One build for three layers.
-3. **Fire danger, floods, droughts, resting volcanoes:** each small, from sources we have or that are clear.
-4. **The weather field:** the GRIB reader and the new kind of layer, first with temperature and pressure; then wind, jet stream, waves, and currents. The largest build, and the one that opens the most.
-5. **Clouds in true colors, and lightning.**
-6. **Alerts and setups that take turns,** for the wall screen.
-7. **Computed lines:** equinox and solstice, length of day, twilight lines, tide pull, locator grid.
-8. **Air quality,** at places first.
-9. **Radio,** blackouts first.
+1. **The sea in color:** temperature, warmer or colder than usual, and ice. One build for three layers.
+2. **Fire danger, floods, droughts, resting volcanoes:** each small, from sources we have or that are clear.
+3. **The weather field:** the GRIB reader and the new kind of layer, first with temperature and pressure; then wind, jet stream, waves, and currents. The largest build, and the one that opens the most.
+4. **Clouds in true colors, and lightning.**
+5. **Alerts and setups that take turns,** for the wall screen.
+6. **Computed lines:** equinox and solstice, length of day, twilight lines, tide pull, locator grid.
+7. **Air quality,** at places first.
+8. **Radio,** blackouts first.
 
 Everything marked **Ask** waits for the owner's word on its source, whatever its place here.

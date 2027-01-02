@@ -13,6 +13,8 @@
 
 import type { StormRuns } from "../core/stormRuns";
 import type { TropicalStormsView } from "../lifecycle/tropicalStormArchive";
+import type { SatelliteGroupId } from "../core/satellitesPresentation";
+import type { SatelliteOrbits } from "../lifecycle/satelliteArchive";
 import type { WildfiresView } from "../lifecycle/wildfireArchive";
 import type { LibrationConfigV2 } from "../config/v2/librationConfig";
 import type { AircraftSnapshot } from "../core/liveAircraft";
@@ -83,6 +85,7 @@ let preparedEquirectOverride: PreparedEquirectRasterView | null = null;
 let preparedScalarGridOverride: PreparedScalarGridView | null = null;
 let storms: VisualScenarioStorms | null = null;
 let wildfires: WildfiresView | null = null;
+let satellites: ((group: SatelliteGroupId) => SatelliteOrbits) | null = null;
 let watchedFlight: WatchedFlight | null = null;
 let aircraft: AircraftSnapshot | null = null;
 let cloudsSectorDebugTint: DevCloudsSectorDebugTintFn | null = null;
@@ -246,6 +249,20 @@ export function attachVisualScenarioPreparedScalarGrid(
     getPreparedScalarGrid: (sourceId) =>
       sourceId === override.sourceId ? override : attachment.getPreparedScalarGrid(sourceId),
   };
+}
+
+export function setVisualScenarioSatellites(
+  recorded: ((group: SatelliteGroupId) => SatelliteOrbits) | null,
+): void {
+  satellites = recorded;
+}
+
+/** DEV hatch: the recorded orbits of a visual scenario. Does nothing in production. */
+export function attachVisualScenarioSatellites(
+  attachment: DynamicDataLifecycleAttachment,
+): DynamicDataLifecycleAttachment {
+  const recorded = satellites;
+  return recorded === null ? attachment : { ...attachment, getPreparedSatellites: recorded };
 }
 
 export function setVisualScenarioWildfires(recorded: WildfiresView | null): void {

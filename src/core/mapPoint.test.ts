@@ -225,3 +225,13 @@ describe("a fire at the clicked place", () => {
     expect(text.pin).toMatchObject({ lonDeg: 15, latDeg: 38 });
   });
 });
+
+describe("a satellite over the clicked place", () => {
+  it("is described, but the pin stays where the click was, as it flies on", () => {
+    const click = { lonDeg: 15, latDeg: 38, decimals: 1, withinDeg: 0.5 };
+    const satellite = { name: "Hubble", details: ["480 km up"] };
+    const text = describeMapPoint(click, 0, false, null, [], [], null, null, null, null, satellite);
+    expect(text.satellite).toEqual(satellite);
+    expect(text.pin).toMatchObject({ lonDeg: 15, latDeg: 38 });
+  });
+});

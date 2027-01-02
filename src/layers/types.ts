@@ -59,6 +59,8 @@ export interface TimeContext {
   watchedFlight?: WatchedFlight;
   /** All aircraft as they were heard last, while they are asked for. */
   aircraftSnapshot?: AircraftSnapshot;
+  /** The catalogue number of the satellite the user clicked, while its card is open. */
+  clickedSatellite?: string;
 }
 
 export interface LayerState {
