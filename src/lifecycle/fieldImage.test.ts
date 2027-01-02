@@ -13,13 +13,15 @@
 
 import { describe, expect, it } from "vitest";
 import { airTemperatureColor } from "../core/airTemperature";
-import { paintAirTemperature } from "./airTemperatureImage";
+import { GAP } from "../core/numberField";
+import { waveHeightColor } from "../core/seaState";
 import { decodeCloudsPngRgba } from "./cloudsPng";
+import { AIR_TEMPERATURE_SHADES, paintField, WAVE_HEIGHT_SHADES, type Shades } from "./fieldImage";
 
-describe("paintAirTemperature", () => {
-  const pixels = (values: readonly number[]) =>
+describe("paintField", () => {
+  const pixels = (values: readonly number[], shades: Shades = AIR_TEMPERATURE_SHADES) =>
     decodeCloudsPngRgba(
-      paintAirTemperature({ width: 2, height: 3, step: 0.01, values: Int16Array.from(values) }),
+      paintField({ width: 2, height: values.length / 2, step: 0.01, values: Int16Array.from(values) }, shades),
     )!;
   const color = (celsius: number) => airTemperatureColor(celsius).slice(0, 3).map(Math.round);
 
@@ -36,5 +38,13 @@ describe("paintAirTemperature", () => {
     const { rgba } = pixels([-9000, -9000, -9000, -9000, 32_000, 32_000]);
     expect([...rgba.subarray(0, 3)]).toEqual(color(-60));
     expect([...rgba.subarray(8, 11)]).toEqual(color(60));
+  });
+
+  it("is clear where there are only gaps, and partly so next to them", () => {
+    const { rgba } = pixels([GAP, GAP, GAP, GAP, 300, 500, 300, 500], WAVE_HEIGHT_SHADES);
+    const waves = waveHeightColor(4).slice(0, 3).map(Math.round);
+    expect(rgba[3]).toBe(0);
+    expect([...rgba.subarray(8, 12)]).toEqual([...waves, 128]);
+    expect([...rgba.subarray(16, 20)]).toEqual([...waves, 255]);
   });
 });

@@ -1,10 +1,10 @@
-# Clouds, rain and snow, temperature, the sea, fire danger, drought, aurora, volcanoes, floods, tropical storms, wildfires, earthquakes, ISS, and satellites
+# Clouds, rain and snow, temperature, the sea, waves and currents, fire danger, drought, aurora, volcanoes, floods, tropical storms, wildfires, earthquakes, ISS, and satellites
 
 Feature checklist for [visual verification](../VISUAL_VERIFICATION.md). Scenario ids are defined in [`scenarios.md`](scenarios.md); `http://localhost:1420/?scenario=<id>` below is `./dev shot <id>` in the harness.
 
 ## Ordinary-mode live dynamic layers
 
-DEV `?scenario=` fixtures force Clouds, Rain and snow, Temperature, Air pressure, Wind, Jet stream, the three layers of the sea, Fire danger, Drought, Aurora, Volcanoes, Floods, Tropical storms, Wildfires, Earthquakes, ISS orbital track, Satellites, and cloud participation **off**, except the named presentation scenarios that turn their own overlay on (`clouds`, `precipitation`, `air-temperature`, `air-pressure`, `wind`, `jet-stream`, `sea-temperature`, `sea-warmer-colder`, `fire-danger`, `drought`, `aurora`, `volcanoes`, `volcanoes-resting`, `floods`, `tropical-storms`, `wildfires`, `earthquake-presentation`, `iss-presentation`, `satellites`). That isolation is intentional and applies only when a scenario is applied.
+DEV `?scenario=` fixtures force Clouds, Rain and snow, Temperature, Air pressure, Wind, Jet stream, the three maps of the sea, Waves, Daily sea currents, Fire danger, Drought, Aurora, Volcanoes, Floods, Tropical storms, Wildfires, Earthquakes, ISS orbital track, Satellites, and cloud participation **off**, except the named presentation scenarios that turn their own overlay on (`clouds`, `precipitation`, `air-temperature`, `air-pressure`, `wind`, `jet-stream`, `sea-temperature`, `sea-warmer-colder`, `waves`, `sea-currents`, `fire-danger`, `drought`, `aurora`, `volcanoes`, `volcanoes-resting`, `floods`, `tropical-storms`, `wildfires`, `earthquake-presentation`, `iss-presentation`, `satellites`). That isolation is intentional and applies only when a scenario is applied.
 
 To verify those overlays live, use **ordinary non-scenario** current-time mode with the network enabled (`./dev shot --online`, no scenario, enabling the overlay through `--do` steps or a `visual-run --online` script). Enable one Show or hide checkbox at a time, wait for acquisition, then confirm a visible map change without toggling unrelated controls. Classify each source as live-provider success, stale live, or unavailable. Production must never look live when the data is a fixture. Clouds status must use an observation-age range (for example `Clouds · observations 5–17 min old`), not “live · now”. Disable must remove the presentation; re-enable must show it again.
 
@@ -99,6 +99,18 @@ Scenarios `sea-temperature` and `sea-warmer-colder` have recorded maps. Live, in
 5. 1998-01-15 shows the temperature only; 1975 and 2031 show none and say why.
 6. At 1 day/s Sea ice changes every 4 days without a blank between the maps.
 7. Turn all off: no more requests to `gibs.earthdata.nasa.gov` for `GHRSST`.
+
+## Waves and sea currents
+
+Scenarios `waves` and `sea-currents` have recorded fields and hold the arrows still. Live, in ordinary current time with the network on:
+
+1. Config → Layers → Show or hide → Waves. The sea has colors within a few seconds, with arrows that run over them. Land and the ice around the poles have neither. Zoom in on a coast: no arrow reaches inland.
+2. Click the sea: the card says `Waves` with meters and feet, where they come from, and the seconds between them. On land it says nothing of them.
+3. Daily sea currents: the Gulf Stream along Florida and out into the Atlantic, the Kuroshio past Japan, the Agulhas around South Africa with eddies behind it, and bands along the equator. The card says `Sea current` and where it flows to.
+4. Layers → Sea: the number of arrows, moving or still, opacity, the key, and the status of each.
+5. Demo time 2005-08-29 12:00: waves above 9 m south of New Orleans, and currents "as the mean of that day".
+6. 2024-06-01: waves only; the status of the currents names the months that neither source has. 1953-02-01: high waves in the North Sea; currents "known from 1993 on" and no request for them.
+7. Turn both off: no more requests to `storage.googleapis.com` or `ogs-arco-ocean.s3.eu-south-1.amazonaws.com`.
 
 ## Fire danger and drought
 

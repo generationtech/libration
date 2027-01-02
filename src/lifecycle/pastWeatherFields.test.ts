@@ -12,7 +12,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { fieldValueAt } from "../core/numberField";
+import { fieldValueAt, GAP } from "../core/numberField";
 import {
   decodePastField,
   PAST_WEATHER_FROM_MS,
@@ -63,6 +63,14 @@ describe("a field of ERA5", () => {
     expect(fieldValueAt(field, 90, 0)).toBeCloseTo(6.4, 5);
     expect(fieldValueAt(field, -90, 0)).toBeCloseTo(26.4, 5);
     expect(field.values[0]).toBe(3000);
+  });
+
+  it("keeps its gaps where they are to be expected, as in the height of waves", () => {
+    const field = decodePastField(
+      packed((_, column) => (column === 0 ? NaN : 2.5)),
+      { step: 0.01, zeroInSource: 0, oneInSource: 1, inGaps: GAP },
+    );
+    expect([...field.values.subarray(WIDTH / 2 - 1, WIDTH / 2 + 2)]).toEqual([250, GAP, 250]);
   });
 
   it("is refused when it has gaps or another size", () => {

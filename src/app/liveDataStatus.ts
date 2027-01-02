@@ -244,6 +244,8 @@ export function resolveLiveDataStatus(
       : null,
     wind: flowStatus("wind"),
     jetStream: flowStatus("jetStream"),
+    waves: flowStatus("waves"),
+    seaCurrents: flowStatus("seaCurrents"),
   };
   const volcanoes = isSceneLayerEnabled(scene, "volcanoes")
     ? resolveVolcanoStatus(

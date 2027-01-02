@@ -18,7 +18,12 @@ import { overlayReadabilityHintsAt } from "./overlayReadabilityHintsAt";
 import type { Layer, LayerState, TimeContext } from "./types";
 import type { FlowPayload } from "./flowPayload";
 
-const NAMES: Readonly<Record<FlowKind, string>> = { wind: "Wind", jetStream: "Jet stream" };
+const NAMES: Readonly<Record<FlowKind, string>> = {
+  wind: "Wind",
+  jetStream: "Jet stream",
+  waves: "Waves",
+  seaCurrents: "Daily sea currents",
+};
 
 type FlowLayerOptions = {
   zIndex?: number;
@@ -26,7 +31,7 @@ type FlowLayerOptions = {
   presentation?: FlowPresentation;
 };
 
-/** Arrows that run with the wind, near the ground or at the height of the jet stream. */
+/** Arrows that run with the wind, the waves, or the currents of the sea. */
 function createLayerOf(kind: FlowKind, options: FlowLayerOptions): Layer {
   const { opacity = 1 } = options;
   const presentation = normalizeFlowPresentation(options.presentation);
@@ -44,6 +49,7 @@ function createLayerOf(kind: FlowKind, options: FlowLayerOptions): Layer {
         kind,
         flow: view.flow,
         gust: view.gust,
+        ...(view.waves && { waves: view.waves }),
         motionMs: presentation.isMoving ? (time.motionMs ?? null) : null,
         presentation,
         readability: overlayReadabilityHintsAt(time),
@@ -56,3 +62,6 @@ function createLayerOf(kind: FlowKind, options: FlowLayerOptions): Layer {
 export const createWindLayer = (options: FlowLayerOptions): Layer => createLayerOf("wind", options);
 export const createJetStreamLayer = (options: FlowLayerOptions): Layer =>
   createLayerOf("jetStream", options);
+export const createWavesLayer = (options: FlowLayerOptions): Layer => createLayerOf("waves", options);
+export const createSeaCurrentsLayer = (options: FlowLayerOptions): Layer =>
+  createLayerOf("seaCurrents", options);

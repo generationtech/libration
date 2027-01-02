@@ -52,10 +52,14 @@ type Look = Readonly<{
   headLength: number;
   /** Along the shaft, from the tail to the head, where it gets corners. */
   shaftAt: readonly number[];
+  /** How many times as many arrows there are along each side, where what moves is narrow. */
+  denser?: number;
 }>;
 const LOOKS: Readonly<Record<FlowKind, Look>> = {
   wind: { shaft: 0.035, head: 0.13, headLength: 0.34, shaftAt: [0.5, 1] },
   jetStream: { shaft: 0.06, head: 0.19, headLength: 0.5, shaftAt: [0.25, 0.5, 0.75, 1] },
+  waves: { shaft: 0.03, head: 0.12, headLength: 0.3, shaftAt: [1] },
+  seaCurrents: { shaft: 0.055, head: 0.18, headLength: 0.48, shaftAt: [0.33, 0.67, 1], denser: 1.5 },
 };
 const EDGE_WIDTH = 0.07;
 /** The tail, both sides of the shaft, both ends of the head, and its tip. */
@@ -76,7 +80,7 @@ export function buildFlowRenderPlan(options: MapOverlayOptions<FlowPayload>): Re
   if (!overlay) return { items: [] };
   const { kind, flow, motionMs, presentation } = options.payload;
   const { screen, w, h, opacity } = overlay;
-  const cells = CELLS[presentation.density];
+  const cells = CELLS[presentation.density] * (LOOKS[kind].denser ?? 1);
   const blockPx = Math.max(LEAST_BLOCK_PX, w / BLOCKS_ACROSS);
   const level = Math.max(1, Math.floor(Math.log2(screen.worldWidthPx / blockPx) + 0.3));
   const placed = blocksInView(kind, flow, level, cells, screen, w, h);

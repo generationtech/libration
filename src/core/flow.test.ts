@@ -38,4 +38,5 @@ it("has colors for ever faster ones, and those of the jet stream start where it 
     expect(speeds).toEqual([...speeds].sort((a, b) => a - b));
   }
   expect(FLOW_STEPS.jetStream[0]!.fromMs * 3.6).toBeCloseTo(110);
+  expect(FLOW_STEPS.seaCurrents[0]!.fromMs).toBeLessThan(FLOW_STEPS.wind[0]!.fromMs);
 });

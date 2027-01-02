@@ -156,6 +156,8 @@ export const VISUAL_SCENARIO_IDS = [
   "air-pressure",
   "wind",
   "jet-stream",
+  "waves",
+  "sea-currents",
   "wildfires",
   "satellites",
   "satellites-all",
@@ -225,6 +227,8 @@ export const VISUAL_SCENARIO_UTC = {
   "air-pressure": WEATHER_SCENARIO_UTC,
   wind: WEATHER_SCENARIO_UTC,
   "jet-stream": WEATHER_SCENARIO_UTC,
+  waves: WEATHER_SCENARIO_UTC,
+  "sea-currents": WEATHER_SCENARIO_UTC,
   wildfires: WILDFIRES_SCENARIO_UTC,
   satellites: SATELLITES_SCENARIO_UTC,
   "satellites-all": SATELLITES_SCENARIO_UTC,
@@ -432,6 +436,8 @@ function isolateFromLiveNetworkData(draft: LibrationConfigV2): void {
     airPressure: false,
     wind: false,
     jetStream: false,
+    waves: false,
+    seaCurrents: false,
     wildfires: false,
     satellites: false,
     earthquakes: false,
@@ -911,6 +917,34 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
           "jetStream",
           { isMoving: false },
         );
+      }),
+  },
+  waves: {
+    id: "waves",
+    startIsoUtc: VISUAL_SCENARIO_UTC.waves,
+    purpose: "Waves on 1 January 2027 at 18:00 UTC: up to 9 m in the North Pacific, high around Antarctica, and none under the ice.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC.waves, (draft) => {
+        draft.scene = applyLayerEnablementToScene(draft.scene, {
+          solarShading: true,
+          grid: false,
+          waves: true,
+          cityPins: false,
+        });
+      }),
+  },
+  "sea-currents": {
+    id: "sea-currents",
+    startIsoUtc: VISUAL_SCENARIO_UTC["sea-currents"],
+    purpose: "Currents of the sea on 1 January 2027 at 18:00 UTC: the Gulf Stream, the Kuroshio, the Agulhas with its eddies, and those along the equator.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC["sea-currents"], (draft) => {
+        draft.scene = applyLayerEnablementToScene(draft.scene, {
+          solarShading: true,
+          grid: false,
+          seaCurrents: true,
+          cityPins: false,
+        });
       }),
   },
   "fire-danger": {
@@ -1795,6 +1829,13 @@ export function resolveVisualScenarioSession(
  * Apply the current location query as the process-local visual-scenario session.
  * Call once at DEV bootstrap, before mounting `<App />`.
  */
+const FLOW_SCENARIOS: ReadonlySet<string> = new Set<VisualScenarioId>([
+  "wind",
+  "jet-stream",
+  "waves",
+  "sea-currents",
+]);
+
 export function applyVisualScenarioFromLocation(search: string): VisualScenarioRuntime {
   const session = resolveVisualScenarioSession({
     isDev: import.meta.env.DEV,
@@ -1835,7 +1876,7 @@ export function applyVisualScenarioFromLocation(search: string): VisualScenarioR
     session.kind === "applied" && session.id === "air-pressure" ? buildAirPressureScenario() : null,
   );
   setVisualScenarioFlow(
-    session.kind === "applied" && (session.id === "wind" || session.id === "jet-stream")
+    session.kind === "applied" && FLOW_SCENARIOS.has(session.id)
       ? buildFlowScenario
       : null,
   );

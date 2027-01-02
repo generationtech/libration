@@ -23,7 +23,7 @@ import { SeaSection } from "./SeaSection";
 afterEach(cleanup);
 
 describe("the Sea topic", () => {
-  it("has a key and an opacity for each of the three", () => {
+  it("has a key for each layer, and an opacity", () => {
     let config: LibrationConfigV2 = defaultLibrationConfigV2();
     const usual = layerOpacityFromScene(config.scene, "seaIce");
     render(
@@ -36,7 +36,7 @@ describe("the Sea topic", () => {
         }}
       />,
     );
-    expect(screen.getAllByRole("img", { name: /Color key/ })).toHaveLength(3);
+    expect(screen.getAllByRole("img", { name: /Color key/ })).toHaveLength(5);
     fireEvent.change(screen.getByLabelText("Sea ice opacity"), { target: { value: "0.4" } });
     expect(layerOpacityFromScene(config.scene, "seaIce")).toBe(0.4);
     expect(layerOpacityFromScene(config.scene, "seaTemperature")).toBe(usual);

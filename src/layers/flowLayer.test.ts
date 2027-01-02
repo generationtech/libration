@@ -21,14 +21,19 @@ import { buildFlowScenario, WEATHER_SCENARIO_UTC } from "../dev/weatherScenario"
 import type { DynamicDataLifecycleAttachment } from "../lifecycle";
 import { isFlowPayload } from "./flowPayload";
 
+const NAMES = ["Waves", "Wind", "Jet stream", "Daily sea currents"];
+/** In the order they are drawn. */
 const layersWith = (enabled: boolean, isMoving = true) => {
   const scene = FLOW_KINDS.reduce(
     (base, kind) => applyFlowPresentationToScene(base, kind, { isMoving }),
-    applyLayerEnablementToScene(DEFAULT_APP_CONFIG.scene, { wind: enabled, jetStream: enabled }),
+    applyLayerEnablementToScene(
+      DEFAULT_APP_CONFIG.scene,
+      Object.fromEntries(FLOW_KINDS.map((kind) => [kind, enabled])),
+    ),
   );
   return createLayerRegistryFromConfig({ ...DEFAULT_APP_CONFIG, scene })
     .getActiveLayers()
-    .filter(({ name }) => name === "Wind" || name === "Jet stream");
+    .filter(({ name }) => NAMES.includes(name));
 };
 const timeWith = (known: readonly FlowKind[], motionMs: number | null) =>
   createTimeContext(Date.parse(WEATHER_SCENARIO_UTC), 0, false, {
@@ -40,30 +45,39 @@ const timeWith = (known: readonly FlowKind[], motionMs: number | null) =>
 const payloadsAt = (...[layers, time]: [ReturnType<typeof layersWith>, ReturnType<typeof timeWith>]) =>
   layers.map((layer) => layer.getState(time).data).filter(isFlowPayload);
 
-describe("the layers of the wind", () => {
-  it("are off until they are turned on, and are drawn as overlays, the jet stream above", () => {
+describe("the layers of what flows", () => {
+  it("are off until they are turned on, and are drawn as overlays, the jet stream above the wind", () => {
     expect(layersWith(false)).toEqual([]);
-    const layers = layersWith(true);
+    const layers = layersWith(true).sort((a, b) => a.zIndex - b.zIndex);
     expect(layers.map(({ name, type }) => [name, type])).toEqual([
+      ["Waves", "vector"],
+      ["Daily sea currents", "vector"],
       ["Wind", "vector"],
       ["Jet stream", "vector"],
     ]);
-    expect(layers[1]!.zIndex).toBeGreaterThan(layers[0]!.zIndex);
   });
 
-  it("each show their own wind, once it is known", () => {
-    const shown = layersWith(true).map((layer) => layer.getState(timeWith(["jetStream"], 5)).visible);
-    expect(shown).toEqual([false, true]);
-    const [wind, jet] = payloadsAt(layersWith(true), timeWith(FLOW_KINDS, 5));
-    expect(wind).toMatchObject({ kind: "wind", motionMs: 5 });
-    expect(wind!.gust).not.toBeNull();
-    expect(jet!.flow).toBe(buildFlowScenario("jetStream").flow);
+  it("each show their own, once it is known", () => {
+    const shown = (...known: FlowKind[]) =>
+      layersWith(true)
+        .filter((layer) => layer.getState(timeWith(known, 5)).visible)
+        .map(({ name }) => name);
+    expect(shown()).toEqual([]);
+    expect(shown("jetStream")).toEqual(["Jet stream"]);
+    expect(shown("seaCurrents")).toEqual(["Daily sea currents"]);
+    const payloads = payloadsAt(layersWith(true), timeWith(FLOW_KINDS, 5));
+    const of = (kind: FlowKind) => payloads.find((payload) => payload.kind === kind)!;
+    expect(of("wind")).toMatchObject({ motionMs: 5 });
+    expect(of("wind").gust).not.toBeNull();
+    expect(of("wind")).not.toHaveProperty("waves");
+    expect(of("jetStream").flow).toBe(buildFlowScenario("jetStream").flow);
+    expect(of("waves").waves).toBe(buildFlowScenario("waves").waves);
   });
 
   it("stand still when they are set to, or when nothing is to move", () => {
     const motions = (layers: ReturnType<typeof layersWith>, motionMs: number | null) =>
       payloadsAt(layers, timeWith(FLOW_KINDS, motionMs)).map((payload) => payload.motionMs);
-    expect(motions(layersWith(true, false), 5)).toEqual([null, null]);
-    expect(motions(layersWith(true), null)).toEqual([null, null]);
+    expect(new Set(motions(layersWith(true, false), 5))).toEqual(new Set([null]));
+    expect(new Set(motions(layersWith(true), null))).toEqual(new Set([null]));
   });
 });

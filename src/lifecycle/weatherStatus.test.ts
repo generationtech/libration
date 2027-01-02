@@ -49,6 +49,25 @@ describe("what is said about the temperature", () => {
     expect(copy(null, "fast", VALID)).toMatch(/not shown at this speed/);
   });
 
+  it("speaks of waves and sea currents as the many they are", () => {
+    const say = (kind: "waves" | "seaCurrents", hint: "before" | "missing" | "future" | "fast" | null) =>
+      weatherStatusCopy(kind, resolveWeatherStatus(null, hint, VALID));
+    expect(say("waves", "before")).toBe("Waves are known from 1940 on.");
+    expect(say("waves", "missing")).toBe("Waves are not known for this time.");
+    expect(say("waves", "fast")).toBe("Waves are not shown at this speed.");
+    expect(say("seaCurrents", "before")).toBe("Sea currents are known from 1993 on.");
+    expect(say("seaCurrents", "future")).toMatch(/^Sea currents are forecast for the next nine days/);
+    expect(say("seaCurrents", "missing")).toMatch(/January 1 to November 12, 2024/);
+  });
+
+  it("says that a sea current of the past is the mean of its day", () => {
+    const view = { validTimeMs: Date.UTC(2005, 7, 29, 12), origin: "archive" };
+    const status = resolveWeatherStatus(view, "shown", view.validTimeMs + 9 * HOUR);
+    expect(weatherStatusCopy("seaCurrents", status)).toBe(
+      "Sea currents on August 29, 2005, as the mean of that day. From GLORYS12.",
+    );
+  });
+
   it("does not pass a recorded one off as new", () => {
     expect(copy({ ...VIEW, origin: "fixture" }, null, VALID)).toMatch(/recorded forecast/);
   });

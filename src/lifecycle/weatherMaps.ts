@@ -14,11 +14,12 @@
 /** Makes what the layers of the weather show out of its fields of numbers. */
 
 import type { Isobar, PressureCenter } from "../core/airPressure";
+import { waveFlowOf, type Waves } from "../core/seaState";
 import { thinField, type NumberField } from "../core/numberField";
 import type { FlowField, FlowKind } from "../core/flow";
 import { isobarsOf, pressureCentersOf } from "./airPressureMap";
-import { paintAirTemperature } from "./airTemperatureImage";
 import type { LoadInWorker } from "./archiveWorker";
+import { AIR_TEMPERATURE_SHADES, paintField, WAVE_HEIGHT_SHADES } from "./fieldImage";
 import type { LiveHttpFetchFn } from "./liveHttpAcquisitionTypes";
 import {
   createWeatherFieldLoader,
@@ -45,6 +46,8 @@ export type FlowMap = Readonly<{
   flow: FlowField;
   /** The strongest wind of the hours around the time; null where it is not known or was not asked for. */
   gust: NumberField | null;
+  /** Of waves alone: their height in color, and the numbers for a click. */
+  waves?: Waves & Readonly<{ png: Uint8Array }>;
 }>;
 
 /** With the start of the forecast it is from, or null when it is from none. */
@@ -55,13 +58,13 @@ export type WeatherMapRequest = Readonly<{
   kind: WeatherMapKind;
   atMs: number;
   wallMs: number;
-  /** For wind near the ground alone. */
-  hasGusts?: boolean;
+  /** With what only a click tells: the gusts of the wind, or the time between waves. */
+  hasDetails?: boolean;
 }>;
 
 export type LoadWeatherMap = LoadInWorker<WeatherMapRequest, WeatherMap>;
 
-/** The grid is finer than an arrow is long, or a click is exact. */
+/** The grid is finer than an arrow is long, or a click is exact. Currents of the sea are finer still. */
 const THINNING = 2;
 
 const NAMES: Readonly<Record<WeatherMapKind, readonly WeatherFieldName[]>> = {
@@ -69,34 +72,44 @@ const NAMES: Readonly<Record<WeatherMapKind, readonly WeatherFieldName[]>> = {
   airPressure: ["airPressure"],
   wind: ["windEast", "windNorth"],
   jetStream: ["jetEast", "jetNorth"],
+  waves: ["waveHeight", "waveDirection"],
+  seaCurrents: ["currentEast", "currentNorth"],
+};
+
+const DETAILS: Readonly<Partial<Record<WeatherMapKind, WeatherFieldName>>> = {
+  wind: "gust",
+  waves: "wavePeriod",
 };
 
 export function createWeatherMapLoader(
   fetchFn?: LiveHttpFetchFn,
   loadFields: LoadWeatherFields = createWeatherFieldLoader(fetchFn),
 ): LoadWeatherMap {
-  return async ({ kind, hasGusts, ...when }, signal) => {
-    const [loaded, gusts] = await Promise.all([
+  return async ({ kind, hasDetails = false, ...when }, signal) => {
+    const detail = hasDetails ? DETAILS[kind] : undefined;
+    const [loaded, details] = await Promise.all([
       loadFields({ names: NAMES[kind], ...when }, signal),
-      // The wind is worth showing without them.
-      hasGusts ? loadFields({ names: ["gust"], ...when }, signal).catch(() => null) : null,
+      // The map is worth showing without them.
+      detail ? loadFields({ names: [detail], ...when }, signal).catch(() => null) : null,
     ]);
     if (loaded === null) return null;
     signal.throwIfAborted();
     const { fields, runMs } = loaded;
-    return { ...drawn(kind, fields, gusts?.fields[0] ?? null), runMs };
+    return { ...drawn(kind, fields, details?.fields[0] ?? null), runMs };
   };
 }
 
 function drawn(
   kind: WeatherMapKind,
   [field, second]: readonly NumberField[],
-  gust: NumberField | null,
+  detail: NumberField | null,
 ): AirTemperatureMap | AirPressureMap | FlowMap {
+  if (kind === "seaCurrents") return { kind, flow: { east: field!, north: second! }, gust: null };
   const thinned = thinField(field!, THINNING);
+  const thinnedDetail = detail && thinField(detail, THINNING);
   switch (kind) {
     case "airTemperature":
-      return { kind, png: paintAirTemperature(field!), field: thinned };
+      return { kind, png: paintField(field!, AIR_TEMPERATURE_SHADES), field: thinned };
     case "airPressure":
       return {
         kind,
@@ -109,7 +122,18 @@ function drawn(
       return {
         kind,
         flow: { east: thinned, north: thinField(second!, THINNING) },
-        gust: gust && thinField(gust, THINNING),
+        gust: thinnedDetail,
+      };
+    case "waves":
+      return {
+        kind,
+        flow: waveFlowOf(thinned, thinField(second!, THINNING)),
+        gust: null,
+        waves: {
+          png: paintField(field!, WAVE_HEIGHT_SHADES),
+          height: thinned,
+          period: thinnedDetail,
+        },
       };
   }
 }
@@ -128,10 +152,11 @@ function arraysOf(map: WeatherMap): ArrayBufferView[] {
         map.field.values,
         ...map.isobars.flatMap(({ lines }) => lines.flatMap(({ lonLat }) => lonLat)),
       ];
-    case "wind":
-    case "jetStream":
-      return [map.flow.east, map.flow.north, ...(map.gust ? [map.gust] : [])].map(
-        ({ values }) => values,
-      );
+    default: {
+      const { flow, gust, waves } = map;
+      const fields = [flow.east, flow.north, gust, waves?.height, waves?.period];
+      const arrays: ArrayBufferView[] = fields.flatMap((field) => (field ? [field.values] : []));
+      return waves ? [...arrays, waves.png] : arrays;
+    }
   }
 }

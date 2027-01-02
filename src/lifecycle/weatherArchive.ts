@@ -19,22 +19,27 @@
 import type { Isobar, PressureCenter } from "../core/airPressure";
 import type { NumberField } from "../core/numberField";
 import type { FlowField, FlowKind } from "../core/flow";
+import type { Waves } from "../core/seaState";
 import { createArchiveWorkerClient } from "./archiveWorker";
 import type { PreparedEquirectRasterView } from "./dynamicEquirectMaterializer";
 import { AIR_TEMPERATURE_SOURCE_ID } from "./dynamicEquirectSourceCatalog";
 import type { LiveHttpFetchFn } from "./liveHttpAcquisitionTypes";
 import { regularSlots, type ArchiveSlot, type ArchiveSource } from "./productTimeArchive";
+import { PAST_CURRENTS_FROM_MS, PAST_CURRENTS_TO_MS } from "./pastSeaCurrents";
 import { PAST_WEATHER_FROM_MS } from "./pastWeatherFields";
-import { FORECASTS_FROM_MS, WEATHER_AHEAD_MS } from "./weatherFields";
+import { CURRENT_FORECASTS_FROM_MS, FORECASTS_FROM_MS, WEATHER_AHEAD_MS } from "./weatherFields";
 import { createWeatherMapLoader, type LoadWeatherMap } from "./weatherMaps";
 
 export const AIR_PRESSURE_SOURCE_ID = "ecmwf-air-pressure-v1";
 export const FLOW_SOURCE_IDS = {
   wind: "ecmwf-wind-v1",
   jetStream: "ecmwf-jet-stream-v1",
+  waves: "ecmwf-waves-v1",
+  seaCurrents: "ecmwf-sea-currents-v1",
 } as const satisfies Record<FlowKind, string>;
 
 const HOUR_MS = 3_600_000;
+const DAY_MS = 24 * HOUR_MS;
 /** How far apart the fields are that a forecast has. */
 const STEP_MS = 3 * HOUR_MS;
 
@@ -62,8 +67,10 @@ const loadInWorker: LoadWeatherMap = createArchiveWorkerClient(
   WORKER_IDLE_MS,
 );
 
+type Timing = Omit<ArchiveSource<unknown>, "load" | "discard">;
+
 /** When and how often what is shown of the weather is read. */
-const WEATHER_TIMING: Omit<ArchiveSource<unknown>, "load" | "discard"> = {
+const WEATHER_TIMING: Timing = {
   retain: 12,
   // At one day per second the next map may come late, and the last one is better than none.
   holdMs: 72 * HOUR_MS,
@@ -83,6 +90,32 @@ const WEATHER_TIMING: Omit<ArchiveSource<unknown>, "load" | "discard"> = {
   },
 };
 
+/**
+ * Currents change slowly, and their files are large. The past ones are the means of whole days, and
+ * between the last of those and the first forecast there is nothing.
+ */
+const CURRENTS_TIMING: Timing = {
+  ...WEATHER_TIMING,
+  retain: 6,
+  plan(time, wallMs) {
+    const { utcMs, speed } = time;
+    if (utcMs < PAST_CURRENTS_FROM_MS) return { none: "before" };
+    if (utcMs >= PAST_CURRENTS_TO_MS && utcMs < CURRENT_FORECASTS_FROM_MS) return { none: "missing" };
+    const plan = WEATHER_TIMING.plan(time, wallMs);
+    if ("none" in plan) return plan;
+    const { fromMs, toMs } = plan.slots[0]!;
+    const leastMs = utcMs < PAST_CURRENTS_TO_MS ? DAY_MS : STEP_MS;
+    const slots = regularSlots(utcMs, Math.max(toMs - fromMs, leastMs), Math.abs(speed) > 1 ? 1 : 0);
+    return {
+      slots: slots.filter(
+        (slot) =>
+          slot.fromMs <= wallMs + WEATHER_AHEAD_MS &&
+          (slot.toMs <= PAST_CURRENTS_TO_MS || slot.toMs > CURRENT_FORECASTS_FROM_MS),
+      ),
+    };
+  },
+};
+
 /** The time in a slot that it is shown by: its middle, or the last before that with a field of its own. */
 export function weatherTimeOf({ fromMs, toMs }: ArchiveSlot, wallMs: number): number {
   const middleMs = (fromMs + toMs) / 2;
@@ -99,13 +132,23 @@ const mapLoaderOf = ({ loadMap, fetchFn }: WeatherArchiveDeps): LoadWeatherMap =
     ? createWeatherMapLoader(fetchFn)
     : loadInWorker);
 
+function pictureUrls({
+  createObjectURL = (blob) => URL.createObjectURL(blob),
+  revokeObjectURL = (url) => URL.revokeObjectURL(url),
+}: WeatherArchiveDeps): { urlOf: (png: Uint8Array) => string; letGo: (url: string) => void } {
+  return {
+    urlOf: (png) =>
+      createObjectURL(new Blob([png as Uint8Array<ArrayBuffer>], { type: "image/png" })),
+    letGo: revokeObjectURL,
+  };
+}
+
 export function airTemperatureArchiveSource(
   deps: WeatherArchiveDeps = {},
 ): ArchiveSource<PreparedEquirectRasterView> {
   const nowMs = deps.nowMs ?? Date.now;
   const loadMap = mapLoaderOf(deps);
-  const createObjectURL = deps.createObjectURL ?? ((blob: Blob) => URL.createObjectURL(blob));
-  const revokeObjectURL = deps.revokeObjectURL ?? ((url: string) => URL.revokeObjectURL(url));
+  const { urlOf, letGo } = pictureUrls(deps);
   return {
     ...WEATHER_TIMING,
     async load(slot, signal) {
@@ -116,9 +159,7 @@ export function airTemperatureArchiveSource(
       return {
         sourceId: AIR_TEMPERATURE_SOURCE_ID,
         versionId: `airTemperature-${slot.key}-${map.runMs}`,
-        src: createObjectURL(
-          new Blob([map.png as Uint8Array<ArrayBuffer>], { type: "image/png" }),
-        ),
+        src: urlOf(map.png),
         validTimeMs: atMs,
         acquiredAtMs: wallMs,
         freshness: "ready",
@@ -128,7 +169,7 @@ export function airTemperatureArchiveSource(
         ...(map.runMs === null ? {} : { forecastRunMs: map.runMs }),
       };
     },
-    discard: ({ src }) => revokeObjectURL(src),
+    discard: ({ src }) => letGo(src),
   };
 }
 
@@ -172,6 +213,8 @@ export type FlowView = Readonly<{
   origin: "archive" | "fixture";
   flow: FlowField;
   gust: NumberField | null;
+  /** Of waves alone: a picture of their height, and the numbers for a click. */
+  waves?: Waves & Readonly<{ src: string }>;
 }>;
 
 export function flowArchiveSource(
@@ -180,23 +223,30 @@ export function flowArchiveSource(
 ): ArchiveSource<FlowView> {
   const nowMs = deps.nowMs ?? Date.now;
   const loadMap = mapLoaderOf(deps);
+  const { urlOf, letGo } = pictureUrls(deps);
   return {
-    ...WEATHER_TIMING,
+    ...(kind === "seaCurrents" ? CURRENTS_TIMING : WEATHER_TIMING),
     async load(slot, signal) {
       const wallMs = nowMs();
       const atMs = weatherTimeOf(slot, wallMs);
-      // They are almost half of it all, and only for a click, which needs the time to go slowly.
-      const hasGusts = kind === "wind" && slot.toMs - slot.fromMs <= HOUR_MS;
-      const map = await loadMap({ kind, atMs, wallMs, hasGusts }, signal);
+      // They are a third of it all or more, and only for a click, which needs the time to go slowly.
+      const hasDetails = slot.toMs - slot.fromMs <= HOUR_MS;
+      const map = await loadMap({ kind, atMs, wallMs, hasDetails }, signal);
       if (map?.kind !== kind) return null;
-      const { flow, gust, runMs } = map;
+      const { flow, gust, waves, runMs } = map;
       return {
         validTimeMs: atMs,
         ...(runMs === null ? {} : { forecastRunMs: runMs }),
         origin: "archive",
         flow,
         gust,
+        ...(waves && {
+          waves: { src: urlOf(waves.png), height: waves.height, period: waves.period },
+        }),
       };
+    },
+    discard({ waves }) {
+      if (waves) letGo(waves.src);
     },
   };
 }

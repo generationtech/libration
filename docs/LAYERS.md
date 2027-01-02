@@ -187,7 +187,7 @@ Could still do: the date line as it was before 1995 and 2011 (S); coming clock c
 
 ### Weather from one model
 
-Most of the weather can come from **one source**: the [open forecasts of ECMWF](https://www.ecmwf.int/en/forecasts/datasets/open-data), CC BY 4.0, already used for the possible paths of storms. It is open, covers the whole world every 0.25°, and lets one field be fetched alone (0.3 to 0.7 MB each). The reader for its GRIB files and the layer made from a field of numbers are built, for temperature, air pressure, wind, and the jet stream. The years before March 2024 come from [ERA5](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels), hourly since 1940, CC BY 4.0, 2.3 MB for each map; it has the other fields below as well. The moving arrows of the wind can also show waves and currents. The rows below are small.
+Most of the weather can come from **one source**: the [open forecasts of ECMWF](https://www.ecmwf.int/en/forecasts/datasets/open-data), CC BY 4.0, already used for the possible paths of storms. It is open, covers the whole world every 0.25°, and lets one field be fetched alone (0.3 to 0.7 MB each). The reader for its GRIB files and the layer made from a field of numbers are built, for temperature, air pressure, wind, the jet stream, waves, and sea currents. The years before March 2024 come from [ERA5](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels), hourly since 1940, CC BY 4.0, 2.3 MB for each map; it has the other fields below as well. The rows below are small.
 
 | To add | What it would show |
 |--------|--------------------|
@@ -225,14 +225,12 @@ Ammonia and pollen have no open world source that we found.
 
 ## Sea
 
-**Built:** sea temperature since 1981, where the sea is warmer or colder than usual, and sea ice, both since 2002: a map for each day, the newest one or two days old; opacity, color keys, and the values on click. Ocean currents, as a mean over the year, are under [Earth](#earth).
+**Built:** sea temperature since 1981, where the sea is warmer or colder than usual, and sea ice, both since 2002: a map for each day, the newest one or two days old; opacity, color keys, and the values on click. Waves from 1940 to nine days ahead: the sea colored by their height, arrows that run with them, and height, direction, and time between them on click. Daily sea currents with their eddies, each day from 1993 to 2023 and from November 2024 to nine days ahead: arrows colored by speed, with speed and direction on click. Ocean currents, as a mean over the year, are under [Earth](#earth).
 
-Could still do: marine heat waves marked as such (M); the ice of a day against the normal edge for that day (M; source not looked for).
+Could still do: swell apart from the waves of the local wind (S, if the same source has it); past sea currents for most of 2024 (source not found); marine heat waves marked as such (M); the ice of a day against the normal edge for that day (M; source not looked for).
 
 | To add | What it would show | Source and finding | State |
 |--------|--------------------|--------------------|-------|
-| Waves | Height, direction, and time between waves; swell crossing an ocean | ECMWF waves, open, CC BY 4.0; 0.4 MB for the height | Ready, after the weather field kind |
-| Currents today | The flow now, with its eddies, beside the yearly mean we have | NOAA [CoastWatch](https://coastwatch.noaa.gov/erddap/griddap/noaacwBLENDEDNRTcurrentsDaily.html), daily, free to use and pass on, relay; or ECMWF's surface currents | Ready, after the weather field kind |
 | Tides | High and low water moving around the oceans; the next ones at a pin | [EOT20](https://doi.org/10.17882/79489), CC BY 4.0: 17 tides on a grid of 0.125°, to be made small and put in the app. Good at sea, rough at a coast | Ready, M |
 | Sea level | Higher and lower water than the mean | ECMWF | Ready, after the weather field kind |
 | Life in the sea | The green of plankton | NASA GIBS `VIIRS_NOAA20_Chlorophyll_a`, open, with gaps | Ready, S |
@@ -301,11 +299,10 @@ For those who listen or transmit by shortwave. A set of its own, off by default.
 
 Most gain for the least work first. Each line is about one work item.
 
-1. **More from the weather field:** waves and currents. The readers, the colors, and the moving arrows are there, with temperature, pressure, and wind.
-2. **Clouds in true colors, and lightning.**
-3. **Alerts and setups that take turns,** for the wall screen.
-4. **Computed lines:** equinox and solstice, length of day, twilight lines, tide pull, locator grid.
-5. **Air quality,** at places first.
-6. **Radio,** blackouts first.
+1. **Clouds in true colors, and lightning.**
+2. **Alerts and setups that take turns,** for the wall screen.
+3. **Computed lines:** equinox and solstice, length of day, twilight lines, tide pull, locator grid.
+4. **Air quality,** at places first.
+5. **Radio,** blackouts first.
 
 Everything marked **Ask** waits for the owner's word on its source, whatever its place here.

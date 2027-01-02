@@ -71,6 +71,26 @@ describe("the arrows of the wind", () => {
     expect(totalOf(arrowsOf(payloadOf("jetStream")))).toBeLessThan(counts[1]! / 3);
   });
 
+  it("of the waves and the currents stay on the sea", () => {
+    for (const kind of ["waves", "seaCurrents"] as const) {
+      const payload = payloadOf(kind);
+      // In the middle of the Sahara, Siberia, and Brazil.
+      const inland = [[10, 23], [100, 62], [-52, -10]].map(([lon, lat]) => [
+        ((lon! + 180) / 360) * W,
+        ((90 - lat!) / 180) * H,
+      ]);
+      const shapes = arrowsOf(payload);
+      expect(totalOf(shapes)).toBeGreaterThan(1_000);
+      for (const { points } of shapes) {
+        for (let i = 0; i < points.length; i += 2) {
+          for (const [x, y] of inland) {
+            expect(Math.hypot(points[i]! - x!, points[i + 1]! - y!)).toBeGreaterThan(20);
+          }
+        }
+      }
+    }
+  });
+
   it("have real numbers for corners at any moment, also where they start and end", () => {
     for (const motionMs of [0, 1, 3_399, 1.8e12]) {
       for (const { points } of planOf(payloadOf("jetStream", { motionMs }))) {

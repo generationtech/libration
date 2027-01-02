@@ -261,6 +261,8 @@ export const LAYER_OPACITY_DEFAULTS: Readonly<Record<AdjustableOpacityLayerId, n
   airTemperature: DEFAULT_AIR_TEMPERATURE_LAYER_OPACITY,
   wind: DEFAULT_WIND_LAYER_OPACITY,
   jetStream: DEFAULT_WIND_LAYER_OPACITY,
+  waves: DEFAULT_SEA_LAYER_OPACITY,
+  seaCurrents: DEFAULT_WIND_LAYER_OPACITY,
 };
 
 /** Layers whose opacity is a setting of its own. */

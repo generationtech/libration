@@ -54,7 +54,7 @@ import {
 import { isEquirectangularRasterPayload } from "../layers/rasterPayload";
 import { isFloodsPayload } from "../layers/floodsPayload";
 import { isAirPressurePayload } from "../layers/airPressurePayload";
-import { isFlowPayload } from "../layers/flowPayload";
+import { isFlowPayload, type FlowPayload } from "../layers/flowPayload";
 import { isWildfiresPayload } from "../layers/wildfiresPayload";
 import { shownFires, type Fire } from "../core/wildfires";
 import { isVolcanoesPayload } from "../layers/volcanoesPayload";
@@ -100,6 +100,7 @@ import { describeEarthquake } from "../core/earthquakeDetails";
 import { describeFlood } from "../core/floods";
 import { airPressureText } from "../core/airPressure";
 import { windText } from "../core/wind";
+import { seaCurrentText, wavesText } from "../core/seaState";
 import { airTemperatureText } from "../core/airTemperature";
 import { fieldValueAt, type NumberField } from "../core/numberField";
 import { nearestWithin } from "../core/greatCircle";
@@ -628,13 +629,26 @@ function drawnColorMapGrids(layers: readonly RenderableLayerState[]): ColorMapGr
   );
 }
 
+function flowText({ kind, flow, gust, waves }: FlowPayload, { lonDeg, latDeg }: MapPoint): string | null {
+  switch (kind) {
+    case "wind":
+    case "jetStream":
+      return windText(kind, flow, gust, lonDeg, latDeg);
+    case "waves":
+      return waves ? wavesText(waves, flow, lonDeg, latDeg) : null;
+    case "seaCurrents":
+      return seaCurrentText(flow, lonDeg, latDeg);
+  }
+}
+
 /** What the drawn layers of the weather say about the place, a line for each. */
 function drawnWeatherAt(layers: readonly RenderableLayerState[], place: MapPoint): string[] {
   const at = (field: NumberField) => fieldValueAt(field, place.lonDeg, place.latDeg);
   return layers.flatMap(({ data }) => {
     if (isAirPressurePayload(data)) return [airPressureText(at(data.field))];
     if (isFlowPayload(data)) {
-      return [windText(data.kind, data.flow, data.gust, place.lonDeg, place.latDeg)];
+      const text = flowText(data, place);
+      return text === null ? [] : [text];
     }
     return isEquirectangularRasterPayload(data) && data.airTemperature
       ? [airTemperatureText(at(data.airTemperature))]

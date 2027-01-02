@@ -120,6 +120,31 @@ describe("the paths of the wind", () => {
     expect(block.stepEnds[steps.length - 1]).toBe(speeds.length);
   });
 
+  it("keep off land, where nothing flows, and are shorter next to it", () => {
+    // Land is all that is east of 30° east, and the last numbers of the sea are those at 25°.
+    const isLand = (lonDeg: number) => lonDeg >= 30;
+    const sea = { east: fieldOf((lon) => (isLand(lon) ? 0 : 2)), north: fieldOf(() => 0) };
+    const paths = pathsOf(streaksIn("seaCurrents", sea, AT));
+    expect(paths.length).toBeGreaterThan(30);
+    for (const path of paths) for (const [lon] of path) expect(lon).toBeLessThan(27.5);
+    const lengths = paths.map(lengthOf);
+    expect(Math.min(...lengths)).toBeLessThan(Math.max(...lengths) / 1.9);
+  });
+
+  it("run in the fastest part of each cell when it is the sea that flows", () => {
+    // A current some 5° wide along 10° north, in a sea that is almost still.
+    const sea = {
+      east: fieldOf((_, lat) => Math.max(0.01, 1.5 - Math.abs(lat - 10) * 0.3)),
+      north: fieldOf(() => 0),
+    };
+    const coarse = { level: 1, cells: 8, column: 1, row: 0 };
+    const paths = pathsOf(streaksIn("seaCurrents", sea, coarse));
+    expect(paths).toHaveLength(8);
+    for (const path of paths) {
+      expect(Math.abs(path[STREAK_STEPS / 2]![1] - 10)).toBeLessThan(blockSizeDeg(1) / 8 / 6);
+    }
+  });
+
   it("are missing where there is no wind, or no jet stream", () => {
     expect(streaksIn("wind", steady(0.5, 0), AT).phases).toHaveLength(0);
     expect(streaksIn("jetStream", steady(25, 0), AT).stepEnds).toEqual([0, 0, 0, 0, 0, 0]);

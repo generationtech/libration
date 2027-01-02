@@ -16,7 +16,9 @@ import type { LibrationConfigV2 } from "../../config/v2/librationConfig";
 import { isSceneLayerEnabled } from "../../config/v2/sceneConfig";
 import type { SeaKind } from "../../core/seaInColor";
 import { NO_COLOR_MAP_STATUSES, type ColorMapStatuses } from "../../lifecycle/colorMapStatus";
+import { NO_WEATHER_STATUSES, type WeatherStatuses } from "../../lifecycle/weatherStatus";
 import { ColorMapPart } from "./ColorMapPart";
+import { FlowPart } from "./FlowPart";
 import { SeaKey } from "./SeaKey";
 import type { UpdateConfig } from "./sceneEdit";
 
@@ -44,10 +46,12 @@ export function SeaSection({
   config,
   updateConfig,
   colorMapStatuses = NO_COLOR_MAP_STATUSES,
+  weatherStatuses = NO_WEATHER_STATUSES,
 }: {
   config: LibrationConfigV2;
   updateConfig?: UpdateConfig;
   colorMapStatuses?: ColorMapStatuses;
+  weatherStatuses?: WeatherStatuses;
 }): ReactElement {
   const isShown = (kind: SeaKind) =>
     isSceneLayerEnabled(config.scene, kind) && colorMapStatuses[kind]?.dayMs != null;
@@ -75,6 +79,15 @@ export function SeaSection({
         back to September 2002, and sea temperature to September 1981. Data from NASA JPL (GHRSST
         MUR), and before September 2002 from NOAA (AVHRR-OI), through NASA GIBS.
       </p>
+      {(["waves", "seaCurrents"] as const).map((kind) => (
+        <FlowPart
+          key={kind}
+          kind={kind}
+          config={config}
+          updateConfig={updateConfig}
+          statuses={weatherStatuses}
+        />
+      ))}
     </>
   );
 }

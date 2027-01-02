@@ -588,6 +588,8 @@ function resolveDerivedOverlaySpec(
       };
     case "wind":
     case "jetStream":
+    case "waves":
+    case "seaCurrents":
       return {
         kind: source.product,
         input: { zIndex, opacity, presentation: flowPresentationFromScene(config.scene, source.product) },

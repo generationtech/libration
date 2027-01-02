@@ -284,7 +284,7 @@ export function setVisualScenarioFlow(recorded: ((kind: FlowKind) => FlowView) |
   flow = recorded;
 }
 
-/** DEV hatch: the recorded wind of a visual scenario. Does nothing in production. */
+/** DEV hatch: the recorded wind, waves, or currents of a visual scenario. Does nothing in production. */
 export function attachVisualScenarioFlow(
   attachment: DynamicDataLifecycleAttachment,
 ): DynamicDataLifecycleAttachment {

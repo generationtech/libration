@@ -12,8 +12,10 @@
  */
 
 import { describe, expect, it } from "vitest";
+import { GAP } from "../core/numberField";
 import {
   createWeatherFieldLoader,
+  CURRENT_FORECASTS_FROM_MS,
   fieldTimesAround,
   forecastFileUrl,
   forecastRunsFor,
@@ -69,6 +71,13 @@ describe("which forecast is read", () => {
       "20250102/06z/ifs/0p25/scda/20250102060000-0h-scda-fc",
     );
     expect(url(Date.UTC(2026, 4, 12, 6), Date.UTC(2026, 4, 12, 9))).toContain("/oper/");
+  });
+
+  it("has files of their own for the waves", () => {
+    const file = (run: number) => forecastFileUrl(run, run + 3 * HOUR, true).split("/0p25/")[1];
+    expect(file(Date.UTC(2026, 11, 31, 12))).toBe("wave/20261231120000-3h-wave-fc");
+    expect(file(Date.UTC(2025, 0, 2, 6))).toBe("scwv/20250102060000-3h-scwv-fc");
+    expect(file(Date.UTC(2026, 4, 12, 6))).toBe("wave/20260512060000-3h-wave-fc");
   });
 });
 
@@ -201,6 +210,68 @@ describe("the loader", () => {
     ]);
     await load(jet, signal);
     expect(asked).toHaveLength(4);
+  });
+
+  it("reads the waves from files of their own, and the currents from that of the weather", async () => {
+    const { asked, load } = setup((url) =>
+      url.endsWith(".index") ? indexWith("mwd", "swh", "svn", "sve") : new Response("no grib", binary),
+    );
+    const names = [["waveHeight", "waveDirection"], ["currentEast", "currentNorth"]] as const;
+    for (const pair of names) {
+      await expect(load({ ...request, names: pair }, signal)).rejects.toThrow("not a GRIB2 message");
+    }
+    expect(asked).toEqual([
+      "20270101120000-6h-wave-fc.index",
+      "20270101120000-6h-wave-fc.grib2 bytes=5-9",
+      "20270101120000-6h-wave-fc.grib2 bytes=0-4",
+      "20270101120000-6h-oper-fc.index",
+      "20270101120000-6h-oper-fc.grib2 bytes=15-19",
+      "20270101120000-6h-oper-fc.grib2 bytes=10-14",
+    ]);
+  });
+
+  /** A whole field of the past with one number everywhere, as it is packed when it cannot be made smaller. */
+  const pastField = (value: number) => {
+    const numbers = new Uint8Array(new Float32Array(1440 * 721).fill(value).buffer);
+    const bytes = new Uint8Array(16 + numbers.length);
+    bytes.set([2, 1, 0b00100010, 4]);
+    [numbers.length, numbers.length, bytes.length].forEach((word, i) =>
+      new DataView(bytes.buffer).setUint32(4 + i * 4, word, true),
+    );
+    bytes.set(numbers, 16);
+    return new Response(bytes, binary);
+  };
+
+  it("reads the waves before the forecasts from ERA5, with gaps on land", async () => {
+    const { asked, load } = setup((url) => pastField(url.includes("direction") ? 270 : NaN));
+    const waves = { names: ["waveHeight", "waveDirection"], atMs: Date.UTC(1987, 9, 16, 3), wallMs: NOW } as const;
+    const found = await load(waves, signal);
+    expect(found!.fields.map(({ values }) => values[0])).toEqual([GAP, 2700]);
+    expect(found!.runMs).toBeNull();
+    expect(asked.map((url) => url.split("%2F")[2])).toEqual([
+      "significant_height_of_combined_wind_waves_and_swell",
+      "mean_wave_direction",
+    ]);
+  });
+
+  it("reads the currents before the forecasts once for a day, and has none in between", async () => {
+    const urls: string[] = [];
+    const load = createWeatherFieldLoader((url) => {
+      urls.push(url);
+      return Promise.resolve(pastField(url.includes("/uo/") ? 0.5 : -0.25));
+    });
+    const at = (atMs: number) =>
+      load({ names: ["currentEast", "currentNorth"], atMs, wallMs: NOW }, signal);
+    const found = await at(Date.UTC(2005, 7, 29, 12));
+    expect(found!.fields.map(({ step, values }) => step * values[0]!)).toEqual([0.5, -0.25]);
+    await at(Date.UTC(2005, 7, 29, 18));
+    expect(urls.map((url) => url.split("/0p25/").pop()!.split("res=0p25/").pop())).toEqual([
+      "uo/4623.0.0.0",
+      "vo/4623.0.0.0",
+    ]);
+    await expect(at(Date.UTC(2024, 0, 20))).resolves.toBeNull();
+    expect(urls).toHaveLength(2);
+    expect(CURRENT_FORECASTS_FROM_MS).toBeGreaterThan(FORECASTS_FROM_MS);
   });
 
   it("fails when the files cannot be reached", async () => {

@@ -1,17 +1,17 @@
 # Development state
 
 Updated: 2027-01-02
-Status: ACTIVE
+Status: IDLE
 
 ## Active work item
 
-[LIB-167](work/LIB-167-waves-and-sea-currents.md), waves and sea currents. Next action: build it as the work item describes, then its gate and live check.
+None. Next action: take the next item from the queue when the owner gives direction.
 
 ## Queue
 
 Candidates, not yet written up:
 
-- **Map layers, in the order of [`LAYERS.md`](LAYERS.md#suggested-order).** Next after LIB-167: the first one there that is not built.
+- **Map layers, in the order of [`LAYERS.md`](LAYERS.md#suggested-order).** Next: clouds in true colors, and lightning.
 - Aircraft over the oceans from airplanes.live, with the user's own key. First its map and terms must be checked: [Planned: airplanes.live](FUTURE_FEATURES.md#planned-airplaneslive).
 - Tell gas flares and volcanoes from fires in recent data, by a list of places that are always hot (LIB-160).
 - Notices for the Rust packages of the desktop shell, before any desktop release (LIB-155).
@@ -27,11 +27,13 @@ Candidates, not yet written up:
 
 ## Last completed
 
-[LIB-166](work/LIB-166-wind-and-jet-stream.md) — Wind and the jet stream: arrows that run with the air near the ground and ten kilometers up, from 1940 to nine days ahead, both off by default.
+[LIB-167](work/LIB-167-waves-and-sea-currents.md) — Waves and sea currents: the sea colored by the height of its waves, and arrows along the currents of each day with their eddies, in the past and nine days ahead, both off by default.
 
-Previous: [LIB-165](work/LIB-165-weather-field.md) — The weather field: the map in the colors of the air temperature, and the lines, highs, and lows of air pressure, from 1940 to nine days ahead, both off by default.
+Previous: [LIB-166](work/LIB-166-wind-and-jet-stream.md) — Wind and the jet stream: arrows that run with the air near the ground and ten kilometers up, from 1940 to nine days ahead, both off by default.
 
-Before that: [LIB-164](work/LIB-164-land-at-risk.md) — Fire danger, drought, floods, and resting volcanoes: where a fire would spread easily, where crops lack rain, where land is flooded, now and at past times, and 1,600 quiet volcanoes as small marks, all off by default.
+Before that: [LIB-165](work/LIB-165-weather-field.md) — The weather field: the map in the colors of the air temperature, and the lines, highs, and lows of air pressure, from 1940 to nine days ahead, both off by default.
+
+Then: [LIB-164](work/LIB-164-land-at-risk.md) — Fire danger, drought, floods, and resting volcanoes: where a fire would spread easily, where crops lack rain, where land is flooded, now and at past times, and 1,600 quiet volcanoes as small marks, all off by default.
 
 Then: [LIB-163](work/LIB-163-sea-in-color.md) — The sea in color: how warm it is, where it is warmer or colder than usual, and where it is ice, a map for each day, now and back to 1981, off by default.
 

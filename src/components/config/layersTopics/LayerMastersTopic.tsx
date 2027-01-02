@@ -104,6 +104,8 @@ const LAYER_GROUPS: readonly { title: string; keys: readonly SceneContentId[] }[
       "seaTemperature",
       "seaTemperatureAnomaly",
       "seaIce",
+      "waves",
+      "seaCurrents",
       "earthquakes",
       "volcanoes",
       "floods",
@@ -131,6 +133,8 @@ const LAYER_LABELS: Record<SceneContentId, string> = {
   seaTemperature: "Sea temperature",
   seaTemperatureAnomaly: "Warmer or colder sea",
   seaIce: "Sea ice",
+  waves: "Waves",
+  seaCurrents: "Daily sea currents",
   fireDanger: "Fire danger",
   drought: "Drought",
   tropicalStorms: "Tropical storms",
@@ -227,6 +231,10 @@ const LAYER_TITLES: Partial<Record<SceneContentId, string>> = {
     "Where drought is likely to harm crops, one map for every ten days since 2010. Its colors are explained under Fire danger and drought.",
   seaIce:
     "How much of the sea is covered by ice, one map a day since 2002. Its colors are explained under Sea.",
+  waves:
+    "How high the waves of the sea are and which way they run, from 1940 to nine days ahead. Click the sea to read it there. Its colors are explained under Sea.",
+  seaCurrents:
+    "How the sea flowed on that day, with its eddies, from 1993 to nine days ahead. Nothing is known of most of 2024. Its colors are explained under Sea.",
   tropicalStorms:
     "Hurricanes, typhoons, and cyclones: where they are, the way they came, and the ways they may go. Click one for its strength. Its look is set under Weather.",
   liveFlight:

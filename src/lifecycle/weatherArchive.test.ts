@@ -20,8 +20,9 @@ import {
   weatherTimeOf,
   flowArchiveSource,
 } from "./weatherArchive";
+import { PAST_CURRENTS_FROM_MS, PAST_CURRENTS_TO_MS } from "./pastSeaCurrents";
 import { PAST_WEATHER_FROM_MS } from "./pastWeatherFields";
-import { FORECASTS_FROM_MS, WEATHER_AHEAD_MS } from "./weatherFields";
+import { CURRENT_FORECASTS_FROM_MS, FORECASTS_FROM_MS, WEATHER_AHEAD_MS } from "./weatherFields";
 import type { WeatherMapRequest } from "./weatherMaps";
 
 const HOUR = 3_600_000;
@@ -182,11 +183,66 @@ describe("the wind handed on", () => {
     expect(asked.map(({ kind }) => kind)).toEqual(["wind", "jetStream"]);
   });
 
-  it("asks for gusts only near the ground, and not while time races", async () => {
+  it("asks for what only a click tells, such as gusts, but not while time races", async () => {
     const { asked, sourceOf } = setup();
     await sourceOf("wind").load(slotsOf(NOW, 1_800)[0]!, signal);
     await sourceOf("wind").load(slotsOf(NOW, 7_200)[0]!, signal);
-    await sourceOf("jetStream").load(slotsOf(NOW)[0]!, signal);
-    expect(asked.map(({ hasGusts }) => hasGusts)).toEqual([true, false, false]);
+    expect(asked.map(({ hasDetails }) => hasDetails)).toEqual([true, false]);
+  });
+});
+
+describe("the waves handed on", () => {
+  it("have a picture of their own, which is freed with them", async () => {
+    const revokeObjectURL = vi.fn();
+    const flow = { east: FIELD, north: FIELD };
+    const source = flowArchiveSource("waves", {
+      nowMs: () => NOW,
+      loadMap: () =>
+        Promise.resolve({
+          kind: "waves",
+          flow,
+          gust: null,
+          waves: { png: new Uint8Array([1]), height: FIELD, period: null },
+          runMs: null,
+        }),
+      createObjectURL: () => "blob:waves",
+      revokeObjectURL,
+    });
+    const view = await source.load(slotsOf(NOW)[0]!, signal);
+    expect(view).toMatchObject({ flow, waves: { src: "blob:waves", height: FIELD, period: null } });
+    expect(view!.waves).not.toHaveProperty("png");
+    source.discard?.(view!);
+    expect(revokeObjectURL).toHaveBeenCalledWith("blob:waves");
+  });
+});
+
+describe("which currents of the sea are wanted", () => {
+  const source = flowArchiveSource("seaCurrents");
+  const currentsAt = (utcMs: number, speed = 1) => source.plan({ utcMs, speed }, NOW);
+  const spans = (utcMs: number, speed?: number) => {
+    const plan = currentsAt(utcMs, speed);
+    if ("none" in plan) throw new Error(plan.none);
+    return plan.slots.map(({ fromMs, toMs }) => [new Date(fromMs).toISOString().slice(0, 13), (toMs - fromMs) / HOUR]);
+  };
+
+  it("is that of the day in the past, and of three hours since there are forecasts", () => {
+    expect(spans(Date.UTC(2005, 7, 29, 14))).toEqual([["2005-08-29T00", 24]]);
+    expect(spans(NOW)).toEqual([["2027-01-01T18", 3]]);
+    expect(spans(NOW, 1_800)).toEqual([["2027-01-01T18", 3], ["2027-01-01T21", 3]]);
+  });
+
+  it("is shown by the middle of the day, which its file is the mean of", () => {
+    const plan = currentsAt(Date.UTC(2005, 7, 29, 14));
+    if ("none" in plan) throw new Error(plan.none);
+    expect(weatherTimeOf(plan.slots[0]!, NOW)).toBe(Date.UTC(2005, 7, 29, 12));
+  });
+
+  it("is none before 1993, and between the past and the forecasts", () => {
+    expect(currentsAt(PAST_CURRENTS_FROM_MS - 1)).toEqual({ none: "before" });
+    expect(currentsAt(PAST_CURRENTS_TO_MS)).toEqual({ none: "missing" });
+    expect(currentsAt(CURRENT_FORECASTS_FROM_MS - 1)).toEqual({ none: "missing" });
+    expect(spans(CURRENT_FORECASTS_FROM_MS)).toHaveLength(1);
+    // The next day would be in the gap.
+    expect(spans(PAST_CURRENTS_TO_MS - HOUR, 86_400)).toEqual([["2023-12-31T00", 24]]);
   });
 });

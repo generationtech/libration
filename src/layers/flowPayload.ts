@@ -12,16 +12,19 @@
  */
 
 import type { NumberField } from "../core/numberField";
-import type { FlowField, FlowKind } from "../core/flow";
+import { FLOW_KINDS, type FlowField, type FlowKind } from "../core/flow";
 import type { FlowPresentation } from "../core/flowPresentation";
+import type { Waves } from "../core/seaState";
 import type { OverlayReadabilityHints } from "./overlayReadabilityHints";
 
-/** The wind near the ground, or the jet stream. */
+/** The wind near the ground, the jet stream, or the waves or currents of the sea. */
 export interface FlowPayload {
   kind: FlowKind;
   flow: FlowField;
   /** The strongest wind of the last few hours, where it is known. For a click on the map. */
   gust: NumberField | null;
+  /** Of waves alone: a picture of their height, to lie beneath the arrows, and the numbers for a click. */
+  waves?: Waves & Readonly<{ src: string }>;
   /** A clock for the movement alone; null when nothing is to move. */
   motionMs: number | null;
   presentation: FlowPresentation;
@@ -33,7 +36,7 @@ export function isFlowPayload(data: unknown): data is FlowPayload {
     data !== null &&
     typeof data === "object" &&
     "flow" in data &&
-    ((data as { kind?: unknown }).kind === "wind" ||
-      (data as { kind?: unknown }).kind === "jetStream")
+    "kind" in data &&
+    (FLOW_KINDS as readonly unknown[]).includes(data.kind)
   );
 }

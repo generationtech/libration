@@ -15,18 +15,33 @@ import type { ReactElement } from "react";
 import { KMH_PER_MS, MPH_PER_MS, FLOW_STEPS, type FlowKind } from "../../core/flow";
 import { ColorScaleKey } from "./ColorScaleKey";
 
+/** The sea flows so slowly that it takes a decimal. */
+const speedText = (speed: number): string => (speed < 10 ? speed.toFixed(1) : `${Math.round(speed)}`);
+
+type KeyKind = Exclude<FlowKind, "waves">;
+
+/** What the steps look like, for those who cannot see them. */
+const COLORS: Readonly<Record<KeyKind, readonly string[]>> = {
+  wind: ["almost white", "pale yellow", "yellow", "orange", "red", "pink"],
+  jetStream: ["almost white", "pale yellow", "yellow", "orange", "red", "pink"],
+  seaCurrents: ["gray blue", "turquoise", "green", "yellow", "orange", "red"],
+};
+
 /** What the colors of the arrows mean: a field for each step, and its first speed below where it starts. */
-export function FlowKey({ kind }: { kind: FlowKind }): ReactElement {
+export function FlowKey({ kind }: { kind: KeyKind }): ReactElement {
   const steps = FLOW_STEPS[kind];
   const marksIn = (perMs: number) =>
-    steps.map(({ fromMs }, i) => [i, `${Math.round(fromMs * perMs)}`] as const);
-  const speeds = steps.map(({ fromMs }) => Math.round(fromMs * KMH_PER_MS));
+    steps.map(({ fromMs }, i) => [i, speedText(fromMs * perMs)] as const);
+  const [first, ...others] = steps.map(({ fromMs }, i) => ({
+    color: COLORS[kind][i]!,
+    from: speedText(fromMs * KMH_PER_MS),
+  }));
   return (
     <ColorScaleKey
       scale={{
         from: 0,
         to: steps.length,
-        spoken: `almost white from ${speeds[0]} km/h, pale yellow from ${speeds[1]}, yellow from ${speeds[2]}, orange from ${speeds[3]}, red from ${speeds[4]}, and pink from ${speeds[5]}.`,
+        spoken: `${first!.color} from ${first!.from} km/h, ${others.map(({ color, from }, i) => `${i === others.length - 1 ? "and " : ""}${color} from ${from}`).join(", ")}.`,
         rows: [
           { unit: "km/h", marks: marksIn(KMH_PER_MS) },
           { unit: "mph", marks: marksIn(MPH_PER_MS) },

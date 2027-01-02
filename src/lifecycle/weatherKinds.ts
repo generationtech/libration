@@ -12,5 +12,12 @@
  */
 
 /** What the map can show of the weather field, each as a layer of its own. */
-export const WEATHER_MAP_KINDS = ["airTemperature", "airPressure", "wind", "jetStream"] as const;
+export const WEATHER_MAP_KINDS = [
+  "airTemperature",
+  "airPressure",
+  "wind",
+  "jetStream",
+  "waves",
+  "seaCurrents",
+] as const;
 export type WeatherMapKind = (typeof WEATHER_MAP_KINDS)[number];

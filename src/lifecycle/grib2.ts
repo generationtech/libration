@@ -26,24 +26,30 @@ export type FieldUnit = Readonly<{
   /** What stands for 0 in the message, and for 1 more. */
   zeroInSource: number;
   oneInSource: number;
+  /** What is kept where there is no number, as on land in a field of the sea. Without it, a field with gaps is refused. */
+  inGaps?: number;
 }>;
 
 const LONGITUDE_LATITUDE_GRID = 0;
 const CCSDS_PACKING = 42;
 const NO_BITMAP = 255;
+const BITMAP_FOLLOWS = 0;
 /** Numbers have their high byte first and are told as differences. May also say 3 bytes each. */
 const USUAL_FLAGS = 12;
 const THREE_BYTES_FLAG = 2;
 const MICRODEGREES = 1_000_000;
 
 /** Throws when the bytes are not such a message. */
-export function decodeGribField(bytes: Uint8Array, { step, zeroInSource, oneInSource }: FieldUnit): NumberField {
+export function decodeGribField(bytes: Uint8Array, unit: FieldUnit): NumberField {
+  const { step, zeroInSource, oneInSource, inGaps } = unit;
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const isGrib = bytes.length > 20 && view.getUint32(0) === 0x47524942 && view.getUint8(7) === 2;
   if (!isGrib) throw new Error("not a GRIB2 message");
 
   let grid: Readonly<{ width: number; height: number; westDeg: number }> | null = null;
   let packing: Packing | null = null;
+  /** One bit for each place of the grid, set where there is a number. Null when there are no gaps. */
+  let bitmap: Uint8Array | null = null;
   let at = 16;
   while (at + 5 <= bytes.length && view.getUint32(at) !== 0x37373737) {
     const length = view.getUint32(at);
@@ -57,24 +63,31 @@ export function decodeGribField(bytes: Uint8Array, { step, zeroInSource, oneInSo
         packing = readPacking(section);
         break;
       case 6:
-        if (section.getUint8(5) !== NO_BITMAP) throw new Error("fields with gaps are not supported");
+        if (section.getUint8(5) === NO_BITMAP) break;
+        if (inGaps === undefined || section.getUint8(5) !== BITMAP_FOLLOWS) {
+          throw new Error("fields with gaps are not supported");
+        }
+        bitmap = bytes.subarray(at + 6, at + length);
         break;
       case 7: {
         if (grid === null || packing === null) throw new Error("GRIB sections out of order");
         const { width, height, westDeg } = grid;
-        if (packing.count !== width * height) throw new Error("GRIB grid and numbers do not match");
+        const known = bitmap === null ? width * height : bitsSetIn(bitmap, width * height);
+        if (packing.count !== known) throw new Error("GRIB grid and numbers do not match");
         const raw = decodeAec(bytes.subarray(at + 5, at + length), packing.count, packing);
         const tens = 10 ** -packing.decimalScale;
         const first = (packing.reference * tens - zeroInSource) / oneInSource / step;
         const each = (2 ** packing.binaryScale * tens) / oneInSource / step;
-        const values = new Int16Array(raw.length);
+        const values = new Int16Array(width * height);
         // The first column is moved to 180° west, where a map starts.
         const shift = Math.round(((westDeg + 180) / 360) * width) % width;
+        let next = 0;
         for (let row = 0; row < height; row++) {
           const start = row * width;
           for (let i = 0; i < width; i++) {
             const column = i + shift < width ? i + shift : i + shift - width;
-            values[start + column] = Math.round(first + each * raw[start + i]!);
+            const hasNumber = bitmap === null || isSet(bitmap, start + i);
+            values[start + column] = hasNumber ? Math.round(first + each * raw[next++]!) : inGaps!;
           }
         }
         return { width, height, step, values };
@@ -83,6 +96,17 @@ export function decodeGribField(bytes: Uint8Array, { step, zeroInSource, oneInSo
     at += length;
   }
   throw new Error("GRIB message without numbers");
+}
+
+const isSet = (bitmap: Uint8Array, i: number): boolean =>
+  ((bitmap[i >> 3]! >> (7 - (i & 7))) & 1) === 1;
+
+/** -1 when it is too short for so many. */
+function bitsSetIn(bitmap: Uint8Array, count: number): number {
+  if (bitmap.length * 8 < count) return -1;
+  let set = 0;
+  for (let i = 0; i < count; i++) if (isSet(bitmap, i)) set++;
+  return set;
 }
 
 function readGrid(section: DataView): { width: number; height: number; westDeg: number } {

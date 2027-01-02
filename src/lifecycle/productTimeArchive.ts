@@ -40,7 +40,7 @@ export type ArchiveSlot = Readonly<{
 /** Slots to hold, most wanted first; the first contains the instant. */
 export type ArchivePlan =
   | Readonly<{ slots: readonly ArchiveSlot[] }>
-  | Readonly<{ none: "before" | "future" | "fast" }>;
+  | Readonly<{ none: "before" | "missing" | "future" | "fast" }>;
 
 export type ArchiveStatus =
   | "shown"

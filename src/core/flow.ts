@@ -19,11 +19,14 @@ import type { Rgba } from "./precipitationColor";
 export const KMH_PER_MS = 3.6;
 export const MPH_PER_MS = 2.2369;
 
-/** Eastward and northward, in meters per second, on the same grid. */
+/**
+ * Eastward and northward, in meters per second, on the same grid. For waves, their height in meters
+ * stands in for the speed. Both are exactly 0 on land where nothing flows there.
+ */
 export type FlowField = Readonly<{ east: NumberField; north: NumberField }>;
 
 /** Each a layer of its own. */
-export const FLOW_KINDS = ["wind", "jetStream"] as const;
+export const FLOW_KINDS = ["wind", "jetStream", "waves", "seaCurrents"] as const;
 export type FlowKind = (typeof FLOW_KINDS)[number];
 
 /** The colors by speed in meters per second, each up to the next. What is slower than the first is not drawn. */
@@ -45,6 +48,16 @@ export const FLOW_STEPS: Readonly<Record<FlowKind, FlowSteps>> = {
   wind: windSteps(4, 20, 40, 60, 80, 110),
   // Where there is less, it is not the jet stream.
   jetStream: windSteps(110, 150, 180, 220, 270, 330),
+  // Their height is told by the color beneath the arrows.
+  waves: [{ fromMs: 0.4, color: [236, 246, 252, 1] }],
+  seaCurrents: [
+    { fromMs: 0.15, color: [120, 190, 210, 1] },
+    { fromMs: 0.3, color: [110, 225, 215, 1] },
+    { fromMs: 0.5, color: [140, 245, 160, 1] },
+    { fromMs: 0.8, color: [235, 245, 110, 1] },
+    { fromMs: 1.2, color: [255, 180, 70, 1] },
+    { fromMs: 1.8, color: [255, 110, 110, 1] },
+  ],
 };
 
 /** Its speed, and where it goes in degrees clockwise from north. */

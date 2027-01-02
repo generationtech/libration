@@ -74,6 +74,8 @@ const COMPOSITION_ELIGIBLE_DERIVED_PRODUCTS = new Set<string>([
   "airPressure",
   "wind",
   "jetStream",
+  "waves",
+  "seaCurrents",
   "wildfires",
   "liveAircraft",
   "liveFlight",

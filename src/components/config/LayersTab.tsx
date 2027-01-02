@@ -217,6 +217,7 @@ function LayersTopicBody(props: LayersTabProps & { topic: LayersTopicId }): Reac
         <SeaSection
           config={config}
           updateConfig={updateConfig}
+          weatherStatuses={props.weatherStatuses}
           colorMapStatuses={props.colorMapStatuses}
         />
       );

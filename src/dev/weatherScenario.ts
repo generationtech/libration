@@ -13,14 +13,17 @@
 
 /** The weather of one hour, recorded from a forecast of ECMWF, for its scenarios. */
 
-import type { NumberField } from "../core/numberField";
+import { GAP, type NumberField } from "../core/numberField";
+import { waveFlowOf } from "../core/seaState";
 import { isobarsOf, pressureCentersOf } from "../lifecycle/airPressureMap";
-import { paintAirTemperature } from "../lifecycle/airTemperatureImage";
+import { AIR_TEMPERATURE_SHADES, paintField, WAVE_HEIGHT_SHADES } from "../lifecycle/fieldImage";
 import type { PreparedEquirectRasterView } from "../lifecycle/dynamicEquirectMaterializer";
 import { AIR_TEMPERATURE_SOURCE_ID } from "../lifecycle/dynamicEquirectSourceCatalog";
 import type { FlowKind } from "../core/flow";
 import type { AirPressureView, FlowView } from "../lifecycle/weatherArchive";
 import { bytesAsDataUrl, readPngDataUrl } from "./recordedPng";
+import recordedCurrents from "./seaCurrentsScenario.png?inline";
+import recordedWaves from "./wavesScenario.png?inline";
 import recorded from "./weatherScenario.png?inline";
 import recordedWind from "./windScenario.png?inline";
 
@@ -31,11 +34,13 @@ const VALID_MS = Date.parse(WEATHER_SCENARIO_UTC);
  * One pixel for each degree. Red holds the temperature in half degrees from −75 °C up. Green and
  * blue together hold the air pressure at sea level in tenths of a hectopascal.
  */
-function recordedField(
-  step: number,
-  valueOf: (red: number, green: number, blue: number) => number,
-): NumberField {
-  const { width, height, rgba } = readPngDataUrl(recorded);
+const recordedField = (step: number, valueOf: ValueOfPixel): NumberField =>
+  channelOf(recorded, step, valueOf);
+
+type ValueOfPixel = (red: number, green: number, blue: number) => number;
+
+function channelOf(png: string, step: number, valueOf: ValueOfPixel): NumberField {
+  const { width, height, rgba } = readPngDataUrl(png);
   const values = new Int16Array(width * height);
   for (let i = 0; i < values.length; i++) {
     values[i] = valueOf(rgba[i * 4]!, rgba[i * 4 + 1]!, rgba[i * 4 + 2]!);
@@ -59,7 +64,7 @@ export function buildAirTemperatureScenarioView(): PreparedEquirectRasterView {
   return {
     sourceId: AIR_TEMPERATURE_SOURCE_ID,
     versionId: "airTemperature-recorded",
-    src: bytesAsDataUrl(paintAirTemperature(airTemperature)),
+    src: bytesAsDataUrl(paintField(airTemperature, AIR_TEMPERATURE_SHADES)),
     validTimeMs: VALID_MS,
     acquiredAtMs: VALID_MS,
     freshness: "ready",
@@ -78,13 +83,48 @@ const WIND_HEIGHT = 181;
 const WIND_STEP = { wind: 0.5, jetStream: 1 } as const;
 
 export function buildFlowScenario(kind: FlowKind): FlowView {
-  return (windViews[kind] ??= readWind(kind));
+  return (flowViews[kind] ??= readFlow(kind));
 }
 
 /** The paths of the arrows are kept with the field, which must be the same in each frame. */
-const windViews: Partial<Record<FlowKind, FlowView>> = {};
+const flowViews: Partial<Record<FlowKind, FlowView>> = {};
 
-function readWind(kind: FlowKind): FlowView {
+function readFlow(kind: FlowKind): FlowView {
+  switch (kind) {
+    case "wind":
+    case "jetStream":
+      return readWind(kind);
+    case "waves":
+      return readWaves();
+    case "seaCurrents":
+      return readSeaCurrents();
+  }
+}
+
+/** One pixel for each half degree: the speed eastward in red and northward in green, as for the wind. */
+function readSeaCurrents(): FlowView {
+  const east = channelOf(recordedCurrents, 0.02, (red) => red - 128);
+  const north = channelOf(recordedCurrents, 0.02, (_, green) => green - 128);
+  return { validTimeMs: VALID_MS, origin: "fixture", flow: { east, north }, gust: null };
+}
+
+/** One pixel for each degree: the height in red, where from in green, and the period in blue. */
+function readWaves(): FlowView {
+  const known = (red: number, value: number) => (red === 255 ? GAP : value);
+  const height = channelOf(recordedWaves, 0.1, (red) => known(red, red));
+  const from = channelOf(recordedWaves, 1.5, (red, green) => known(red, green));
+  const period = channelOf(recordedWaves, 0.1, (red, _, blue) => known(red, blue));
+  const src = bytesAsDataUrl(paintField(height, WAVE_HEIGHT_SHADES));
+  return {
+    validTimeMs: VALID_MS,
+    origin: "fixture",
+    flow: waveFlowOf(height, from),
+    gust: null,
+    waves: { src, height, period },
+  };
+}
+
+function readWind(kind: "wind" | "jetStream"): FlowView {
   const { width, rgba } = readPngDataUrl(recordedWind);
   const first = kind === "wind" ? 0 : WIND_HEIGHT * width;
   const part = (channel: number, zero: number): NumberField => ({

@@ -41,7 +41,19 @@ export type StreakBlock = Readonly<{
 const LENGTHS: Readonly<Record<FlowKind, Readonly<{ base: number; perMs: number; most: number }>>> = {
   wind: { base: 0.9, perMs: 0.13, most: 4.5 },
   jetStream: { base: 0.8, perMs: 0.06, most: 6.5 },
+  waves: { base: 1, perMs: 0.35, most: 4 },
+  seaCurrents: { base: 1, perMs: 3.2, most: 6 },
 };
+
+/**
+ * Along each side of a cell, how many places are looked at for the fastest. The great currents of the
+ * sea are narrower than a cell of the whole world, and places by chance would miss them. They hardly
+ * move from day to day, so neither do their arrows.
+ */
+const LOOKED_AT: Readonly<Partial<Record<FlowKind, number>>> = { seaCurrents: 6 };
+
+/** What keeps off land, where its field is exactly 0. The wind is so only by chance, and blows on. */
+const AT_SEA: ReadonlySet<FlowKind> = new Set(["waves", "seaCurrents"]);
 
 /** How far a place may be off the middle of its cell, as a share of the cell. */
 const OFF_MIDDLE = 0.36;
@@ -86,6 +98,31 @@ function placeIn(level: number, cells: number, column: number, row: number): Pla
   };
 }
 
+/** The place where it flows fastest of some that are spread evenly over a cell. */
+function fastestIn(
+  flow: FlowField,
+  place: Place,
+  cellDeg: number,
+  column: number,
+  row: number,
+  across: number,
+): Place {
+  let fastest = place;
+  let fastestMs = 0;
+  for (let i = 0; i < across * across; i++) {
+    const lonDeg = (column + ((i % across) + 0.5) / across) * cellDeg - 180;
+    const latDeg = 90 - (row + (Math.floor(i / across) + 0.5) / across) * cellDeg;
+    const speedMs = Math.hypot(
+      fieldValueAt(flow.east, lonDeg, latDeg),
+      fieldValueAt(flow.north, lonDeg, latDeg),
+    );
+    if (speedMs <= fastestMs) continue;
+    fastest = { ...place, lonDeg, latDeg };
+    fastestMs = speedMs;
+  }
+  return fastest;
+}
+
 /** The paths of a block: `cells` by `cells` of them, fewer where it moves too slowly. */
 export function streaksIn(
   kind: FlowKind,
@@ -95,24 +132,26 @@ export function streaksIn(
   const { level, cells } = at;
   const steps = FLOW_STEPS[kind];
   const { base, perMs, most } = LENGTHS[kind];
+  const lookedAt = LOOKED_AT[kind];
   const cellDeg = blockSizeDeg(level) / cells;
-  const found: { place: Place; speedMs: number }[] = [];
+  const found: { place: Place; speedMs: number; path: Float32Array }[] = [];
   for (let row = at.row * cells; row < (at.row + 1) * cells; row++) {
     for (let column = at.column * cells; column < (at.column + 1) * cells; column++) {
-      const place = placeIn(level, cells, column, row);
+      const byChance = placeIn(level, cells, column, row);
+      const place = lookedAt ? fastestIn(flow, byChance, cellDeg, column, row, lookedAt) : byChance;
       if (Math.abs(place.latDeg) > LAST_LATITUDE_DEG) continue;
       const u = fieldValueAt(flow.east, place.lonDeg, place.latDeg);
       const v = fieldValueAt(flow.north, place.lonDeg, place.latDeg);
       const speedMs = Math.hypot(u, v);
-      if (speedMs >= steps[0]!.fromMs) found.push({ place, speedMs });
+      if (speedMs < steps[0]!.fromMs) continue;
+      const lengthDeg = Math.min(most, base + perMs * speedMs) * cellDeg;
+      const path = pathFrom(flow, place, lengthDeg, AT_SEA.has(kind));
+      if (path) found.push({ place, speedMs, path });
     }
   }
   found.sort((a, b) => a.speedMs - b.speedMs);
   const points = new Float32Array(found.length * STREAK_NUMBERS);
-  found.forEach(({ place, speedMs }, i) => {
-    const lengthDeg = Math.min(most, base + perMs * speedMs) * cellDeg;
-    trace(flow, place, lengthDeg, points.subarray(i * STREAK_NUMBERS, (i + 1) * STREAK_NUMBERS));
-  });
+  found.forEach(({ path }, i) => points.set(path, i * STREAK_NUMBERS));
   return {
     points,
     phases: Float32Array.from(found, ({ place }) => place.phase),
@@ -122,6 +161,29 @@ export function streaksIn(
       return end < 0 ? found.length : end;
     }),
   };
+}
+
+/** How often a path that ends on land is tried at half the length. */
+const SHORTENED = 3;
+
+/** The path through a place, shorter where it may not reach land but would. Null where there is no room for one. */
+function pathFrom(
+  flow: FlowField,
+  place: Place,
+  lengthDeg: number,
+  isAtSea: boolean,
+): Float32Array | null {
+  const path = new Float32Array(STREAK_NUMBERS);
+  if (!isAtSea) {
+    trace(flow, place, lengthDeg, path);
+    return path;
+  }
+  if (isLand(flow, place.lonDeg, place.latDeg)) return null;
+  for (let i = 0; i <= SHORTENED; i++) {
+    trace(flow, place, lengthDeg / 2 ** i, path);
+    if (!touchesLand(flow, path)) return path;
+  }
+  return null;
 }
 
 /** Follows the flow half the length back and half forward, in steps that are equally long on the map. */
@@ -144,6 +206,20 @@ function trace(flow: FlowField, { lonDeg, latDeg }: Place, lengthDeg: number, ou
       out[(middle + way * i) * 2 + 1] = lat;
     }
   }
+}
+
+function touchesLand(flow: FlowField, path: Float32Array): boolean {
+  for (let i = 0; i < STREAK_NUMBERS; i += 2) if (isLand(flow, path[i]!, path[i + 1]!)) return true;
+  return false;
+}
+
+/** Whether nothing flows at the nearest place of the grid. */
+function isLand({ east, north }: FlowField, lonDeg: number, latDeg: number): boolean {
+  const { width, height } = east;
+  const column = Math.round(((lonDeg + 180) / 360) * width);
+  const row = Math.max(0, Math.min(height - 1, Math.round(((90 - latDeg) / 180) * (height - 1))));
+  const at = row * width + (((column % width) + width) % width);
+  return east.values[at] === 0 && north.values[at] === 0;
 }
 
 /** Where it goes on the map, which shows a degree east as long as one north everywhere. */

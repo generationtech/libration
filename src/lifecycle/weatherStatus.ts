@@ -34,6 +34,8 @@ export const NO_WEATHER_STATUSES: WeatherStatuses = {
   airPressure: null,
   wind: null,
   jetStream: null,
+  waves: null,
+  seaCurrents: null,
 };
 
 type WeatherView = Readonly<{ validTimeMs: number; forecastRunMs?: number; origin?: string }>;
@@ -58,11 +60,16 @@ export function resolveWeatherStatus(
   };
 }
 
+/** Of those, the ones that there are many of. */
+const MANY: ReadonlySet<WeatherMapKind> = new Set(["waves", "seaCurrents"]);
+
 const NAMES: Readonly<Record<WeatherMapKind, string>> = {
   airTemperature: "air temperature",
   airPressure: "air pressure",
   wind: "wind",
   jetStream: "jet stream",
+  waves: "waves",
+  seaCurrents: "sea currents",
 };
 
 const timeFormat = new Intl.DateTimeFormat("en-GB", {
@@ -82,11 +89,15 @@ export function weatherStatusCopy(kind: WeatherMapKind, status: WeatherStatus): 
   const { hint, timeMs, runMs, hoursBehind } = status;
   const name = NAMES[kind];
   const Name = `${name[0]!.toUpperCase()}${name.slice(1)}`;
+  const isOrAre = MANY.has(kind) ? "are" : "is";
   switch (hint) {
     case "shown": {
       const hours = Math.abs(hoursBehind);
       const apart =
         hours < NEAR_HOURS ? "" : `, ${hours} hours ${hoursBehind > 0 ? "before" : "after"} the time shown`;
+      if (kind === "seaCurrents" && runMs === null) {
+        return `${Name} on ${dayFormat.format(timeMs ?? 0)}, as the mean of that day. From GLORYS12.`;
+      }
       const run = runMs === null ? " From ERA5." : ` From the forecast of ${at(runMs)}.`;
       return `${Name} at ${at(timeMs ?? 0)}${apart}.${run}`;
     }
@@ -97,12 +108,17 @@ export function weatherStatusCopy(kind: WeatherMapKind, status: WeatherStatus): 
     case "error":
       return `The ${name} could not be read. Trying again shortly.`;
     case "missing":
-      return `There is no ${name} for this time.`;
+      if (kind === "seaCurrents") {
+        return `${Name} are not known for this time. Neither of their two sources has January 1 to November 12, 2024.`;
+      }
+      return MANY.has(kind)
+        ? `${Name} are not known for this time.`
+        : `There is no ${name} for this time.`;
     case "before":
-      return `${Name} is known from 1940 on.`;
+      return `${Name} ${isOrAre} known from ${kind === "seaCurrents" ? 1993 : 1940} on.`;
     case "future":
-      return `${Name} is forecast for the next nine days, and no further.`;
+      return `${Name} ${isOrAre} forecast for the next nine days, and no further.`;
     case "fast":
-      return `${Name} is not shown at this speed.`;
+      return `${Name} ${isOrAre} not shown at this speed.`;
   }
 }

@@ -77,20 +77,24 @@ export function decodePastField(bytes: Uint8Array, unit: FieldUnit): NumberField
   return fieldOf(decodeBlosc(bytes), unit);
 }
 
-function fieldOf(
+/** The numbers of a field that start at 0° east, in rows from the North Pole down, or from the South Pole up. */
+export function fieldOf(
   unpacked: Uint8Array,
-  { step, zeroInSource, oneInSource }: FieldUnit,
+  { step, zeroInSource, oneInSource, inGaps }: FieldUnit,
+  { isFromSouth = false } = {},
 ): NumberField {
-  if (unpacked.length !== FIELD_BYTES) throw new Error("ERA5 field of another size");
+  if (unpacked.length !== FIELD_BYTES) throw new Error("past field of another size");
   const numbers = new DataView(unpacked.buffer, unpacked.byteOffset, unpacked.byteLength);
   const values = new Int16Array(WIDTH * HEIGHT);
   for (let i = 0; i < values.length; i++) {
     const number = numbers.getFloat32(i * 4, true);
-    if (Number.isNaN(number)) throw new Error("ERA5 field with gaps");
+    if (Number.isNaN(number) && inGaps === undefined) throw new Error("past field with gaps");
+    const row = Math.floor(i / WIDTH);
     // Its rows start at 0°, those of a map at 180° west.
-    const column = i % WIDTH;
-    const east = column < WIDTH / 2 ? WIDTH / 2 : -WIDTH / 2;
-    values[i + east] = Math.round((number - zeroInSource) / oneInSource / step);
+    const column = (i + WIDTH / 2) % WIDTH;
+    values[(isFromSouth ? HEIGHT - 1 - row : row) * WIDTH + column] = Number.isNaN(number)
+      ? inGaps!
+      : Math.round((number - zeroInSource) / oneInSource / step);
   }
   return { width: WIDTH, height: HEIGHT, step, values };
 }

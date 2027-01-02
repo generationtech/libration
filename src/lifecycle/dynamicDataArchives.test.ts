@@ -213,6 +213,8 @@ describe("live data and the archive", () => {
     ["air pressure", "airPressure", AIR_PRESSURE_SOURCE_ID],
     ["wind", "wind", FLOW_SOURCE_IDS.wind],
     ["jet stream", "jetStream", FLOW_SOURCE_IDS.jetStream],
+    ["waves", "waves", FLOW_SOURCE_IDS.waves],
+    ["sea currents", "seaCurrents", FLOW_SOURCE_IDS.seaCurrents],
   ] as const)("reads the %s from the forecasts, and only while it is on", async (_, kind, sourceId) => {
     const urls: string[] = [];
     const host = createDynamicDataLifecycleHost({

@@ -13,7 +13,8 @@
 
 /**
  * The weather at any time as fields of numbers, from the forecasts that ECMWF gives away, and
- * before those from ERA5 (`pastWeatherFields.ts`).
+ * before those from ERA5 (`pastWeatherFields.ts`), or for currents of the sea from GLORYS12
+ * (`pastSeaCurrents.ts`).
  *
  * A new forecast starts every six hours, and has a field every three hours from its start. The one
  * with the latest start before the time asked about is used, so that what is told of the past is
@@ -21,10 +22,11 @@
  * 100 MB of them; an index says where in it each is, and only that part is read.
  */
 
-import { mixFields, type NumberField } from "../core/numberField";
+import { GAP, mixFields, type NumberField } from "../core/numberField";
 import { decodeGribField, type FieldUnit } from "./grib2";
 import { fetchLiveHttpBytes } from "./liveHttpAcquisition";
 import type { LiveHttpFetchFn } from "./liveHttpAcquisitionTypes";
+import { decodePastCurrent, pastCurrentUrl, type PastCurrentName } from "./pastSeaCurrents";
 import {
   decodePastField,
   PAST_HEIGHTS_HEAD,
@@ -65,13 +67,30 @@ export type WeatherFieldName =
   | "windNorth"
   | "gust"
   | "jetEast"
-  | "jetNorth";
+  | "jetNorth"
+  | "waveHeight"
+  | "waveDirection"
+  | "wavePeriod"
+  | "currentEast"
+  | "currentNorth";
+
+/** The first forecast with the currents of the sea starts then. */
+export const CURRENT_FORECASTS_FROM_MS = Date.UTC(2024, 10, 12, 6);
 
 /** The height of the jet stream, by the pressure of the air there: some ten kilometers up. */
 const JET_HPA = 250;
 
 /** Kept to a hundredth of a meter per second. */
 const WIND_UNIT: FieldUnit = { step: 0.01, zeroInSource: 0, oneInSource: 1 };
+
+/** In meters, and in seconds. */
+const WAVE_UNIT: FieldUnit = { step: 0.01, zeroInSource: 0, oneInSource: 1, inGaps: GAP };
+
+/** The direction waves come from, in degrees. */
+const WAVE_DIRECTION_UNIT: FieldUnit = { ...WAVE_UNIT, step: 0.1 };
+
+/** In meters per second. Nothing flows on land, so that what is next to it can still be mixed. */
+const CURRENT_UNIT: FieldUnit = { step: 0.001, zeroInSource: 0, oneInSource: 1, inGaps: 0 };
 
 /** The names of a field in the files and in ERA5, and how it is kept: in °C to a hundredth, and in hPa to a tenth. */
 const FIELDS: Readonly<
@@ -80,9 +99,13 @@ const FIELDS: Readonly<
     Readonly<{
       /** Any of these, in an index as `readForecastIndex` reads it. */
       params: readonly string[];
-      /** Null when it is not read from ERA5. */
-      past: Readonly<{ name: string; hPa?: number }> | null;
+      /** From ERA5, or a current from GLORYS12. Null when it is read from neither. */
+      past: Readonly<{ name: string; hPa?: number }> | Readonly<{ current: PastCurrentName }> | null;
       unit: FieldUnit;
+      /** Set when it is a direction. */
+      isAngle?: true;
+      /** Set when it is in the files of the waves. */
+      isOfWaves?: true;
       /** Set when it tells of the hours up to its time, and not of that time alone. */
       isOfHoursBefore?: true;
     }>
@@ -112,6 +135,28 @@ const FIELDS: Readonly<
     past: { name: "v_component_of_wind", hPa: JET_HPA },
     unit: WIND_UNIT,
   },
+  waveHeight: {
+    params: ["swh"],
+    past: { name: "significant_height_of_combined_wind_waves_and_swell" },
+    unit: WAVE_UNIT,
+    isOfWaves: true,
+  },
+  waveDirection: {
+    params: ["mwd"],
+    past: { name: "mean_wave_direction" },
+    unit: WAVE_DIRECTION_UNIT,
+    isAngle: true,
+    isOfWaves: true,
+  },
+  wavePeriod: {
+    params: ["mwp"],
+    past: { name: "mean_wave_period" },
+    unit: WAVE_UNIT,
+    isOfWaves: true,
+  },
+  // In the files since November 2024.
+  currentEast: { params: ["sve"], past: { current: "uo" }, unit: CURRENT_UNIT },
+  currentNorth: { params: ["svn"], past: { current: "vo" }, unit: CURRENT_UNIT },
 };
 
 export type WeatherFields = Readonly<{
@@ -122,7 +167,7 @@ export type WeatherFields = Readonly<{
 }>;
 
 export type WeatherFieldsRequest = Readonly<{
-  /** All of them from the same forecast. */
+  /** All of them from the same forecast, and all of them of waves or none. */
   names: readonly WeatherFieldName[];
   atMs: number;
   wallMs: number;
@@ -164,12 +209,13 @@ export function fieldTimesAround(atMs: number, wallMs: number): readonly [number
   return null;
 }
 
-/** Without its ending. */
-export function forecastFileUrl(runMs: number, validMs: number): string {
+/** Without its ending. Waves have files of their own. */
+export function forecastFileUrl(runMs: number, validMs: number, isOfWaves = false): string {
   const iso = new Date(runMs).toISOString();
   const day = iso.slice(0, 10).replace(/-/g, "");
   const hour = iso.slice(11, 13);
-  const stream = isMainRun(runMs) || runMs >= SHORT_RUNS_MOVED_MS ? "oper" : "scda";
+  const isFiledAsMain = isMainRun(runMs) || runMs >= SHORT_RUNS_MOVED_MS;
+  const stream = isOfWaves ? (isFiledAsMain ? "wave" : "scwv") : isFiledAsMain ? "oper" : "scda";
   const step = (validMs - runMs) / HOUR_MS;
   return `${FILES_URL}${day}/${hour}z/ifs/0p25/${stream}/${day}${hour}0000-${step}h-${stream}-fc`;
 }
@@ -248,7 +294,7 @@ export function createWeatherFieldLoader(fetchFn?: LiveHttpFetchFn): LoadWeather
     signal: AbortSignal,
   ): Promise<WeatherFields | null> => {
     for (const runMs of runs) {
-      const url = forecastFileUrl(runMs, validMs);
+      const url = forecastFileUrl(runMs, validMs, FIELDS[names[0]!].isOfWaves);
       const index = await indexOf(url, signal);
       const parts = names.map((name) =>
         FIELDS[name].params.map((param) => index?.get(param)).find((part) => part !== undefined),
@@ -267,7 +313,7 @@ export function createWeatherFieldLoader(fetchFn?: LiveHttpFetchFn): LoadWeather
     return null;
   };
 
-  /** ERA5 has every hour, so nothing is mixed. */
+  /** ERA5 has every hour and GLORYS12 every day, so nothing is mixed. */
   const pastFieldAt = async (
     name: WeatherFieldName,
     validMs: number,
@@ -275,6 +321,14 @@ export function createWeatherFieldLoader(fetchFn?: LiveHttpFetchFn): LoadWeather
   ): Promise<NumberField | null> => {
     const { past, unit } = FIELDS[name];
     if (past === null) return null;
+    if ("current" in past) {
+      const currentUrl = pastCurrentUrl(past.current, validMs);
+      if (currentUrl === null) return null;
+      return keptField(currentUrl, async () => {
+        const bytes = await read(currentUrl, signal);
+        return bytes && decodePastCurrent(bytes, unit);
+      });
+    }
     const url = pastFieldUrl(past.name, validMs, past.hPa);
     const { hPa } = past;
     return keptField(hPa === undefined ? url : `${url}#${hPa}`, async () => {
@@ -313,7 +367,9 @@ export function createWeatherFieldLoader(fetchFn?: LiveHttpFetchFn): LoadWeather
     if (after === undefined) return before;
     const share = (atMs - beforeMs) / (afterMs - beforeMs);
     return {
-      fields: before.fields.map((field, i) => mixFields(field, after.fields[i]!, share)),
+      fields: before.fields.map((field, i) =>
+        mixFields(field, after.fields[i]!, share, FIELDS[names[i]!].isAngle && 360 / field.step),
+      ),
       runMs: after.runMs,
     };
   };

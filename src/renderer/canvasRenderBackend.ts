@@ -737,7 +737,7 @@ export class CanvasRenderBackend implements RenderBackend {
       });
     }
     if (isFlowPayload(layer.data)) {
-      return buildFlowRenderPlan({
+      const arrows = buildFlowRenderPlan({
         viewportWidthPx: w,
         viewportHeightPx: h,
         camera,
@@ -745,6 +745,16 @@ export class CanvasRenderBackend implements RenderBackend {
         layerOpacity: layer.opacity,
         payload: layer.data,
       });
+      if (!layer.data.waves) return arrows;
+      const picture = buildBaseRasterMapRenderPlan({
+        src: this.generatedRasters.srcToDraw(layer.id, layer.data.waves.src),
+        viewportWidthPx: w,
+        viewportHeightPx: h,
+        camera,
+        frame,
+        presentation: { ...DEFAULT_BASE_MAP_PRESENTATION },
+      });
+      return { items: [...picture.items, ...arrows.items] };
     }
     if (isWildfiresPayload(layer.data)) {
       return buildWildfiresRenderPlan({

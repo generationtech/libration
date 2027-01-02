@@ -380,12 +380,16 @@ const FLOODS: SceneLayerInstance = {
 
 export const DEFAULT_WIND_LAYER_OPACITY = 0.9;
 
-const windRow = (kind: FlowKind, order: number): SceneLayerInstance => ({
+const flowRow = (
+  kind: FlowKind,
+  order: number,
+  opacity = DEFAULT_WIND_LAYER_OPACITY,
+): SceneLayerInstance => ({
   id: kind,
   family: "reference",
   type: "referenceGrid",
   enabled: false,
-  opacity: DEFAULT_WIND_LAYER_OPACITY,
+  opacity,
   order,
   source: {
     kind: "derived",
@@ -395,8 +399,12 @@ const windRow = (kind: FlowKind, order: number): SceneLayerInstance => ({
 });
 
 /** Under the air pressure, whose numbers stay readable. */
-const WIND = windRow("wind", 2.71);
-const JET_STREAM = windRow("jetStream", 2.72);
+const WIND = flowRow("wind", 2.71);
+const JET_STREAM = flowRow("jetStream", 2.72);
+
+/** With the other maps that take the place of the sea, below the shading of night. */
+const WAVES = flowRow("waves", -0.15, DEFAULT_SEA_LAYER_OPACITY);
+const SEA_CURRENTS = flowRow("seaCurrents", 2.705);
 
 /** Over the lines of the map itself, under all that marks a place. */
 const AIR_PRESSURE: SceneLayerInstance = {
@@ -765,6 +773,7 @@ const DEFAULT_STACK: readonly SceneLayerInstance[] = [
   FIRE_DANGER,
   SEA_TEMPERATURE,
   SEA_TEMPERATURE_ANOMALY,
+  WAVES,
   SEA_ICE,
   SOLAR,
   GRID,
@@ -788,6 +797,7 @@ const DEFAULT_STACK: readonly SceneLayerInstance[] = [
   LUNAR_HORIZON,
   SOLAR_ECLIPSE_ROW,
   LUNAR_ECLIPSE_ROW,
+  SEA_CURRENTS,
   WIND,
   JET_STREAM,
   AIR_PRESSURE,
@@ -814,6 +824,8 @@ const OWN_OPACITY: ReadonlySet<string> = new Set<SceneLayerInstance["id"]>([
   "airTemperature",
   "wind",
   "jetStream",
+  "waves",
+  "seaCurrents",
   "drought",
   "fireDanger",
   "seaTemperature",

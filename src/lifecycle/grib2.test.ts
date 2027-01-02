@@ -12,7 +12,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { fieldValueAt } from "../core/numberField";
+import { fieldValueAt, GAP } from "../core/numberField";
 import { decodeAec } from "./aecDecode";
 import PACKED from "./aecDecode.fixture.json";
 import { decodeGribField } from "./grib2";
@@ -24,8 +24,11 @@ const HEIGHT = 50;
 const KELVIN = { step: 0.01, zeroInSource: 273.15, oneInSource: 1 };
 
 type Change = Partial<
-  Record<"edition" | "gridTemplate" | "west" | "scan" | "packing" | "flags" | "count" | "bitmap", number>
->;
+  Record<
+    "edition" | "gridTemplate" | "west" | "scan" | "packing" | "flags" | "count" | "bitmap" | "height",
+    number
+  >
+> & { has?: (index: number) => boolean };
 
 function section(number: number, length: number, write: (view: DataView) => void): Uint8Array {
   const view = new DataView(new ArrayBuffer(length));
@@ -35,17 +38,29 @@ function section(number: number, length: number, write: (view: DataView) => void
   return new Uint8Array(view.buffer);
 }
 
+/** Says which places of the grid have a number, or that all of them do. */
+function bitmapOf({ has, bitmap }: Change, places: number): Uint8Array {
+  if (!has) return section(6, 6, (view) => view.setUint8(5, bitmap ?? 255));
+  return section(6, 6 + Math.ceil(places / 8), (view) => {
+    for (let i = 0; i < places; i++) {
+      const at = 6 + (i >> 3);
+      if (has(i)) view.setUint8(at, view.getUint8(at) | (128 >> (i & 7)));
+    }
+  });
+}
+
 /** A message as ECMWF writes it, of a field that is 250 K + number / 4. */
 function message(change: Change = {}): Uint8Array {
+  const height = change.height ?? HEIGHT;
   const grid = section(3, 72, (view) => {
     view.setUint16(12, change.gridTemplate ?? 0);
     view.setUint32(30, WIDTH);
-    view.setUint32(34, HEIGHT);
+    view.setUint32(34, height);
     view.setUint32(46, 90e6);
     view.setUint32(50, change.west ?? 180e6);
     view.setUint32(55, 0x80000000 + 90e6);
     view.setUint32(63, Math.round(360e6 / WIDTH));
-    view.setUint32(67, Math.round(180e6 / (HEIGHT - 1)));
+    view.setUint32(67, Math.round(180e6 / (height - 1)));
     view.setUint8(71, change.scan ?? 0);
   });
   const packing = section(5, 25, (view) => {
@@ -64,7 +79,7 @@ function message(change: Change = {}): Uint8Array {
     head,
     grid,
     packing,
-    section(6, 6, (view) => view.setUint8(5, change.bitmap ?? 255)),
+    bitmapOf(change, WIDTH * height),
     section(7, 5 + PACKED_BYTES.length, (view) =>
       new Uint8Array(view.buffer).set(PACKED_BYTES, 5),
     ),
@@ -97,10 +112,33 @@ describe("decodeGribField", () => {
     ["another order of rows", { scan: 64 }, "unsupported GRIB grid"],
     ["another packing", { packing: 0 }, "unsupported GRIB packing"],
     ["other flags", { flags: 8 }, "unsupported GRIB packing"],
-    ["gaps", { bitmap: 0 }, "fields with gaps are not supported"],
+    ["gaps", { has: () => true }, "gaps"],
+    ["another kind of gaps", { bitmap: 254 }, "gaps"],
     ["too few numbers", { count: 4999 }, "GRIB grid and numbers do not match"],
   ])("refuses %s", (_name, change, error) => {
     expect(() => decodeGribField(message(change), KELVIN)).toThrow(error);
+  });
+
+  describe("with gaps, as on land in a field of the sea", () => {
+    const WITH_GAPS = { ...KELVIN, inGaps: GAP };
+    /** Twice as many rows as there are numbers for: every other place has one. */
+    const everyOther = { height: HEIGHT * 2, has: (index: number) => index % 2 === 1 };
+
+    it("puts each number in its place, and marks the places without one", () => {
+      const field = decodeGribField(message(everyOther), WITH_GAPS);
+      expect(field).toMatchObject({ width: WIDTH, height: HEIGHT * 2 });
+      for (const place of [1, 57, 1235, count * 2 - 1]) {
+        expect(field.values[place]! * field.step).toBeCloseTo(celsius((place - 1) / 2), 2);
+        expect(field.values[place - 1]).toBe(GAP);
+      }
+      const moved = decodeGribField(message({ ...everyOther, west: 0 }), WITH_GAPS);
+      expect(moved.values[1]! * moved.step).toBeCloseTo(celsius(WIDTH / 4), 2);
+    });
+
+    it("refuses another count of numbers than it says there are", () => {
+      const oneMore = { ...everyOther, has: (index: number) => index % 2 === 1 || index === 0 };
+      expect(() => decodeGribField(message(oneMore), WITH_GAPS)).toThrow("do not match");
+    });
   });
 
   it("refuses what is cut off or is no message", () => {

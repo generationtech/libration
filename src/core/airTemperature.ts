@@ -13,12 +13,11 @@
 
 /** The color of the air near the ground by how warm it is, and its number in words. */
 
+import { colorBetween, type ColorStop } from "./colorStops";
 import type { Rgba } from "./precipitationColor";
 
-type Stop = readonly [celsius: number, color: Rgba];
-
 /** Palest where water freezes. Darker both ways from there: violet when cold, red when hot. */
-export const AIR_TEMPERATURE_STOPS: readonly Stop[] = [
+export const AIR_TEMPERATURE_STOPS: readonly ColorStop[] = [
   [-50, [58, 20, 92, 1]],
   [-35, [62, 52, 168, 1]],
   [-20, [52, 110, 214, 1]],
@@ -31,17 +30,8 @@ export const AIR_TEMPERATURE_STOPS: readonly Stop[] = [
   [50, [84, 6, 40, 1]],
 ];
 
-export function airTemperatureColor(celsius: number): Rgba {
-  const stops = AIR_TEMPERATURE_STOPS;
-  const above = stops.findIndex(([at]) => celsius < at);
-  if (above === 0) return stops[0]![1];
-  if (above < 0) return stops[stops.length - 1]![1];
-  const [lowAt, low] = stops[above - 1]!;
-  const [highAt, high] = stops[above]!;
-  const part = (celsius - lowAt) / (highAt - lowAt);
-  const mix = (i: 0 | 1 | 2 | 3) => low[i] + (high[i] - low[i]) * part;
-  return [mix(0), mix(1), mix(2), mix(3)];
-}
+export const airTemperatureColor = (celsius: number): Rgba =>
+  colorBetween(AIR_TEMPERATURE_STOPS, celsius);
 
 export function airTemperatureText(celsius: number): string {
   return `Air ${wholeDegrees(celsius)} °C (${wholeDegrees(celsius * 1.8 + 32)} °F)`;
