@@ -316,7 +316,6 @@ The owner opened weather and other new feeds on 2027-01-01 ([`ROADMAP.md`](ROADM
 - Inherent IR Clouds limits after [LIB-079](work/LIB-079-weather-5-5-1-ring-canonical-identity-grayscale.md) identity grayscale: warm/low-cloud ambiguity, cold-surface / polar ice, GIBS false-color convective cores versus ring gray, residual provider texture. These are not a missing black-point and do not automatically justify blending, polar special cases, or another corrective calibration LIB.
 - GEO limb-saturation filtering on a selected source’s own disk (quality authority no longer selects the MSG western rim over GOES-East)
 - scientific Cloud-top temperature layer (retired MODIS CTT rainbow is not the default Clouds path)
-- GeoColor / visible-light / terminator-blended cloud modes (WEATHER-6)
 - physical cloud optical-depth / transmittance participation in illumination (requires a real mask/OD product, not display cloud confidence)
 - Weather Event Playback or lower-left weather alerts (do not reuse the astronomy event sequencer)
 

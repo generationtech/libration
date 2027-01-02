@@ -26,6 +26,7 @@ import {
   COLOR_MAP_SOURCE_IDS,
   GLOBAL_CLOUDS_IR_SOURCE_ID,
   PRECIPITATION_SOURCE_ID,
+  TRUE_COLOR_CLOUDS_SOURCE_ID,
 } from "./dynamicEquirectSourceCatalog";
 import {
   armDynamicLifecycleConsumers,
@@ -206,6 +207,36 @@ describe("live data and the archive", () => {
     expect(view().getPreparedEquirectRaster(PRECIPITATION_SOURCE_ID)).toBeNull();
     host.dispose();
     createObjectURL.mockRestore();
+  });
+
+  it("asks for the clouds in true colors only while they are on", async () => {
+    const urls: string[] = [];
+    const host = createDynamicDataLifecycleHost({
+      trueColorCloudsFetchFn: (url) => {
+        urls.push(url);
+        return Promise.resolve(new Response(null, { status: 404 }));
+      },
+    });
+    const arm = (trueColorClouds: boolean) =>
+      armDynamicLifecycleConsumers(host, {
+        cloudsIrOverlay: false,
+        cloudParticipationOn: false,
+        earthquakes: false,
+        orbitalTracks: false,
+        trueColorClouds,
+        productTimeLiveEnough: true,
+        followedTime: () => ({ utcMs: NOW, speed: 1 }),
+      });
+    arm(false);
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(urls).toEqual([]);
+    arm(true);
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(urls.length).toBeGreaterThan(0);
+    const attachment = host.attachForProductInstant(NOW, { wallClockUtcMs: Date.now() });
+    expect(attachment.getPreparedEquirectRaster(TRUE_COLOR_CLOUDS_SOURCE_ID)).toBeNull();
+    expect(attachment.getArchiveStatus?.(TRUE_COLOR_CLOUDS_SOURCE_ID)).toBe("missing");
+    host.dispose();
   });
 
   it.each([

@@ -176,7 +176,8 @@ Could still do: the date line as it was before 1995 and 2011 (S); coming clock c
 
 | Layer | Does now | Could still do |
 |-------|----------|----------------|
-| Clouds | Infrared from four satellites and a world mosaic, now and back to June 2021; opacity | **True colors by day, city lights and cloud by night** (M): NASA GIBS `GOES-East_ABI_GeoColor` and `GOES-West_ABI_GeoColor`, and EUMETSAT `mtg_fd:rgb_geocolour` came back as pictures. Together they reach from the western Pacific to western Asia; for the rest the same kind of picture was not found. Height of the cloud tops in color (S). A loop of the last hours (S) |
+| Clouds | Infrared from four satellites and a world mosaic, now and back to June 2021; opacity | Height of the cloud tops in color (S). A loop of the last hours (S) |
+| Clouds in true colors | Land, sea, and clouds as seen from space by day, and the clouds of the night, from five satellites every 10 minutes for three months; one picture a day back to 2000; opacity | East Asia and Australia in color for more than the last days (the source keeps five). A fade from one picture to the next (S) |
 | Rain and snow | Half-hourly from satellites, 5 to 8 hours old, back to 1998; opacity | Radar for what falls now (below). Totals over a day or week (M) |
 | Temperature | The air near the ground in colors, from 1940 to nine days ahead; opacity, color key, and the number on click | Numbers at cities and pins (S) |
 | Air pressure | Lines every 4 hPa with their values, highs and lows, for the same times as temperature; color, thickness, and the number on click | Fronts (below). Following a low from hour to hour (M) |
@@ -299,7 +300,7 @@ For those who listen or transmit by shortwave. A set of its own, off by default.
 
 Most gain for the least work first. Each line is about one work item.
 
-1. **Clouds in true colors, and lightning.**
+1. **Lightning.**
 2. **Alerts and setups that take turns,** for the wall screen.
 3. **Computed lines:** equinox and solstice, length of day, twilight lines, tide pull, locator grid.
 4. **Air quality,** at places first.

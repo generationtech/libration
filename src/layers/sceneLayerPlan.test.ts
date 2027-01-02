@@ -623,6 +623,21 @@ describe("layer plan", () => {
     expect(plan.map((spec) => spec.kind)).toEqual(["baseMap", "solarShading", "latLonGrid"]);
   });
 
+  it("lays the clouds of the night over its shading, and those of the day under it", () => {
+    const config = normalizeLibrationConfig(appConfigToV2(factoryAppConfig()));
+    const scene = applyLayerEnablementToScene(config.scene, { trueColorClouds: true, solarShading: true });
+    const specs = planSceneLayers({ ...factoryAppConfig(), scene });
+    const clouds = specs.flatMap((spec) =>
+      spec.kind === "dynamicEquirectRaster" && spec.input.sceneLayerId === "trueColorClouds" ? [spec] : [],
+    );
+    const shading = specs.find(({ kind }) => kind === "solarShading")!;
+    expect(clouds.map(({ input }) => input.part)).toEqual([undefined, "night"]);
+    const zOf = (spec: (typeof specs)[number]) => createLayerFromSpec(spec)!.zIndex;
+    expect(zOf(clouds[0]!)).toBeLessThan(zOf(shading));
+    expect(zOf(clouds[1]!)).toBeGreaterThan(zOf(shading));
+    expect(new Set(clouds.map((spec) => createLayerFromSpec(spec)!.id)).size).toBe(2);
+  });
+
   it("is plain data, so comparing it cannot miss an input", () => {
     const everythingOn = Object.fromEntries(
       Object.keys(PLAN_TEST_LAYER_FLAGS).map((key) => [key, true]),

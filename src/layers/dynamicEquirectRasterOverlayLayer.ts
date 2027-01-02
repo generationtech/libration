@@ -48,6 +48,8 @@ export type CreateDynamicEquirectRasterOverlayLayerOptions = {
   zIndex?: number;
   opacity?: number;
   name?: string;
+  /** Draws what the source has for above the shading of the night (`nightSrc`). */
+  part?: "night";
 };
 
 /**
@@ -59,8 +61,9 @@ export function createDynamicEquirectRasterOverlayLayer(
 ): Layer {
   const opacity = options.opacity ?? 1;
   const zIndex = options.zIndex ?? SCENE_LAYER_Z_INDEX_WHEN_UNSCOPED;
-  const id = runtimeIdForDynamicEquirectSceneLayer(options.sceneLayerId);
-  const { sourceId } = options;
+  const { sourceId, part } = options;
+  const id =
+    runtimeIdForDynamicEquirectSceneLayer(options.sceneLayerId) + (part === undefined ? "" : `.${part}`);
 
   return {
     id,
@@ -72,7 +75,8 @@ export function createDynamicEquirectRasterOverlayLayer(
     getState(time: TimeContext): LayerState {
       const attachment = getDynamicDataLifecycleAttachment(time);
       const prepared = attachment?.getPreparedEquirectRaster(sourceId) ?? null;
-      if (prepared === null) {
+      const src = part === "night" ? prepared?.nightSrc : prepared?.src;
+      if (prepared === null || src === undefined) {
         return {
           visible: false,
           opacity,
@@ -117,7 +121,7 @@ export function createDynamicEquirectRasterOverlayLayer(
       const frame = getOverlayReadabilityFrameOrCompute(time);
       const data: EquirectangularRasterPayload = {
         kind: EQUIRECTANGULAR_RASTER_KIND,
-        src: prepared.src,
+        src,
         readability: {
           nightVeil01: frame.globalReadabilityVeil01,
           overlayReadabilityLiftScale01: frame.substrateOverlayReadabilityLiftScale01,

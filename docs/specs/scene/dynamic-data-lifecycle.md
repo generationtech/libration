@@ -107,6 +107,7 @@ Four layers are wired today. Clouds use a best-current GEO IR composition (GIBS 
 | Scene / config surface | Durable `sourceId` | Kind | Live feed | Default refresh |
 |------------------------|--------------------|------|-----------|-----------------|
 | Layer `globalCloudsIr` (user-facing **Clouds**) | `global-clouds-ir-v1` | `equirectRaster` | Best-current GEO IR composite: GIBS GOES-East/West + Himawari Band13, EUMETView `msg_fes:ir108`, ring `mumi:worldcloudmap_ir108` backstop; explicit per-sector `TIME` | 8 min |
+| Layer `trueColorClouds` (**Clouds in true colors**) | `satellites-true-color-clouds-v1` | `equirectRaster` | None. Archive only, also for the present: GIBS GeoColor of GOES-East and GOES-West, EUMETView `mtg_fd:rgb_geocolour`, `msg_iodc:rgb_natural` and `ir108`, Himawari from JMA and GIBS, and GIBS daily true color for the rest | 10 min |
 | Layer `precipitation` (**Rain and snow**) | `nasa-imerg-precipitation-v1` | `equirectRaster` | None. Archive only, also for the present: GIBS `IMERG_Precipitation_Rate_30min` | 10 min |
 | Layer `seaTemperature` | `nasa-sea-temperature-v1` | `equirectRaster` | None. Archive only, also for the present: GIBS `GHRSST_L4_MUR_Sea_Surface_Temperature`, and its coarser versions | 1 h |
 | Layer `seaTemperatureAnomaly` (**Warmer or colder sea**) | `nasa-sea-temperature-anomaly-v1` | `equirectRaster` | The same, `_Anomalies` | 1 h |

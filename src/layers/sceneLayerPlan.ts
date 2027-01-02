@@ -81,6 +81,7 @@ import { REFERENCE_CITIES } from "../data/referenceCities";
 
 const EQUIRECT_LAYER_NAMES: Readonly<Record<string, string>> = {
   globalCloudsIr: "Clouds",
+  trueColorClouds: "Clouds in true colors",
   precipitation: "Rain and snow",
   seaTemperature: "Sea temperature",
   seaTemperatureAnomaly: "Warmer or colder sea",
@@ -127,6 +128,13 @@ export function planSceneLayers(config: AppConfig): SceneLayerPlan {
     const spec = inst ? resolveSceneOverlaySpec(inst, part, config) : null;
     if (spec) {
       specs.push(spec);
+    }
+    if (part.layerId === "trueColorClouds" && spec?.kind === "dynamicEquirectRaster") {
+      // By day the light of the sun falls on the picture, so the shading goes over it. At night the
+      // satellites show how cold the clouds are, and the shading would hide that.
+      const shading = overlays.find(({ layerId }) => layerId === "solarShading");
+      const zIndex = Math.max(part.zIndex, shading?.zIndex ?? part.zIndex) + 0.5;
+      specs.push({ ...spec, input: { ...spec.input, zIndex, part: "night" } });
     }
   }
   return specs;

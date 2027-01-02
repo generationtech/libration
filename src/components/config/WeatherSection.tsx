@@ -23,6 +23,10 @@ import {
 } from "../../lifecycle/cloudProvenance";
 import { auroraStatusCopy, type AuroraStatus } from "../../lifecycle/auroraStatus";
 import { precipitationStatusCopy, type PrecipitationStatus } from "../../lifecycle/precipitationStatus";
+import {
+  trueColorCloudsStatusCopy,
+  type TrueColorCloudsStatus,
+} from "../../lifecycle/trueColorCloudsStatus";
 import { weatherStatusCopy, type WeatherStatuses } from "../../lifecycle/weatherStatus";
 import { AirPressurePart } from "./AirPressurePart";
 import { AirTemperatureKey } from "./AirTemperatureKey";
@@ -39,6 +43,7 @@ export function WeatherSection(props: {
   productTimeLiveEnough?: boolean;
   auroraStatus?: AuroraStatus | null;
   precipitationStatus?: PrecipitationStatus | null;
+  trueColorCloudsStatus?: TrueColorCloudsStatus | null;
   weatherStatuses?: WeatherStatuses;
   archiveStatuses?: ArchiveStatuses;
 }): ReactElement {
@@ -50,6 +55,7 @@ export function WeatherSection(props: {
     productTimeLiveEnough,
     auroraStatus,
     precipitationStatus,
+    trueColorCloudsStatus,
     weatherStatuses,
     archiveStatuses,
   } = props;
@@ -102,6 +108,27 @@ export function WeatherSection(props: {
       <p className="config-section__hint">
         Contains modified EUMETSAT Meteosat FES IR 10.8 µm and Geostationary Ring
         IR 10.8 µm data. NASA GIBS GOES-East, GOES-West, and Himawari Band 13.
+      </p>
+      <h3 className="config-section__title config-section__title--sub">Clouds in true colors</h3>
+      <LayerOpacityRow
+        layerId="trueColorClouds"
+        label="Clouds in true colors opacity"
+        title="How solid the picture from space looks."
+        config={config}
+        updateConfig={updateConfig}
+      />
+      <p className="config-section__hint" data-testid="trueColorClouds-topic-status">
+        {trueColorCloudsStatus
+          ? trueColorCloudsStatusCopy(trueColorCloudsStatus)
+          : "Turn on Clouds in true colors under Show or hide to load the newest pictures."}
+      </p>
+      <p className="config-section__hint">
+        What five weather satellites see, every ten to fifteen minutes. By day it covers the map with
+        land, sea, and clouds as the eye would see them, so it is best without other maps in color. At
+        night it shows only the clouds, the colder the brighter. Near the poles, and for times more
+        than three months back, each place is as a satellite saw it once that day, by daylight. Such
+        pictures reach back to 2000. Imagery from NOAA and NASA, through NASA GIBS. Contains modified
+        EUMETSAT Meteosat data. Edited from images of the Japan Meteorological Agency.
       </p>
       <h3 className="config-section__title config-section__title--sub">Rain and snow</h3>
       <LayerOpacityRow

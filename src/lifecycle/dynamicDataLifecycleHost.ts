@@ -46,6 +46,7 @@ import {
   GLOBAL_CLOUDS_IR_SOURCE_ID,
   AIR_TEMPERATURE_SOURCE_ID,
   PRECIPITATION_SOURCE_ID,
+  TRUE_COLOR_CLOUDS_SOURCE_ID,
   COLOR_MAP_SOURCE_IDS,
 } from "./dynamicEquirectSourceCatalog";
 import {
@@ -92,6 +93,7 @@ import {
 import { cloudsArchiveSource } from "./cloudsArchive";
 import { issArchiveSource } from "./issArchive";
 import { precipitationArchiveSource } from "./precipitationArchive";
+import { trueColorCloudsArchiveSource } from "./trueColorCloudsArchive";
 import { COLOR_MAP_KINDS } from "../core/colorMaps";
 import { colorMapArchiveSource } from "./colorMapArchive";
 import { STORM_RUNS_SOURCE_ID, stormRunArchiveSource } from "./stormRunArchive";
@@ -123,6 +125,7 @@ const AURORA_SNAPSHOT_RETENTION = 8;
 /** Sources with no live feed: their archive serves the present too. */
 const ALWAYS_FROM_ARCHIVE: ReadonlySet<DynamicSourceId> = new Set([
   PRECIPITATION_SOURCE_ID,
+  TRUE_COLOR_CLOUDS_SOURCE_ID,
   AIR_TEMPERATURE_SOURCE_ID,
   AIR_PRESSURE_SOURCE_ID,
   ...Object.values(FLOW_SOURCE_IDS),
@@ -209,6 +212,10 @@ export function createDynamicDataLifecycleHost(
     precipitationArchiveSource({ nowMs: deps.nowMs, fetchFn: deps.precipitationFetchFn }),
     deps,
   );
+  const trueColorCloudsArchive = createProductTimeArchive(
+    trueColorCloudsArchiveSource({ nowMs: deps.nowMs, fetchFn: deps.trueColorCloudsFetchFn }),
+    deps,
+  );
   const colorMapArchives = new Map(
     COLOR_MAP_KINDS.map((kind) => [
       COLOR_MAP_SOURCE_IDS[kind],
@@ -269,6 +276,7 @@ export function createDynamicDataLifecycleHost(
   const equirectArchives = new Map([
     ...colorMapArchives,
     [PRECIPITATION_SOURCE_ID, precipitationArchive],
+    [TRUE_COLOR_CLOUDS_SOURCE_ID, trueColorCloudsArchive],
     [AIR_TEMPERATURE_SOURCE_ID, airTemperatureArchive],
   ]);
   const archives = new Map<DynamicSourceId, ProductTimeArchive<unknown>>([
@@ -841,6 +849,7 @@ export function armDynamicLifecycleConsumers(
       [
         ...(liveEnough ? [] : past),
         ...(flags.precipitation ? [PRECIPITATION_SOURCE_ID] : []),
+        ...(flags.trueColorClouds ? [TRUE_COLOR_CLOUDS_SOURCE_ID] : []),
         ...(flags.colorMapKinds ?? []).map((kind) => COLOR_MAP_SOURCE_IDS[kind]),
         ...(flags.airTemperature ? [AIR_TEMPERATURE_SOURCE_ID] : []),
         ...(flags.airPressure ? [AIR_PRESSURE_SOURCE_ID] : []),

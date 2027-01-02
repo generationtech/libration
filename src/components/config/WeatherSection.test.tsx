@@ -83,6 +83,26 @@ describe("rain and snow in the Weather topic", () => {
   });
 });
 
+describe("the clouds in true colors in the Weather topic", () => {
+  it("have an opacity of their own, and say from when they are", () => {
+    const config = defaultLibrationConfigV2();
+    const { rerender } = render(<WeatherSection config={config} />);
+    expect(screen.getByLabelText("Clouds in true colors opacity")).toBeTruthy();
+    const text = () => screen.getByTestId("trueColorClouds-topic-status").textContent;
+    expect(text()).toMatch(/Turn on Clouds in true colors/);
+    const trueColorCloudsStatus = {
+      hint: "shown" as const,
+      fromMs: null,
+      toMs: null,
+      dayMs: Date.UTC(2015, 8, 2),
+      hoursBehind: 0,
+      partly: false,
+    };
+    rerender(<WeatherSection config={config} trueColorCloudsStatus={trueColorCloudsStatus} />);
+    expect(text()).toMatch(/September 2, 2015/);
+  });
+});
+
 describe("the temperature in the Weather topic", () => {
   it("has a key in both scales, an opacity of its own, and the forecast it is from", () => {
     const config = defaultLibrationConfigV2();

@@ -13,6 +13,7 @@
 
 import type { AuroraStatus } from "../../lifecycle/auroraStatus";
 import type { PrecipitationStatus } from "../../lifecycle/precipitationStatus";
+import type { TrueColorCloudsStatus } from "../../lifecycle/trueColorCloudsStatus";
 import type { WeatherStatuses } from "../../lifecycle/weatherStatus";
 import type { TropicalStormStatus } from "../../lifecycle/tropicalStormStatus";
 import type { SatelliteStatus } from "../../lifecycle/satelliteStatus";
@@ -88,6 +89,7 @@ export type LayersTabProps = {
   cloudsProvenance?: CloudsProvenance | null;
   auroraStatus?: AuroraStatus | null;
   precipitationStatus?: PrecipitationStatus | null;
+  trueColorCloudsStatus?: TrueColorCloudsStatus | null;
   weatherStatuses?: WeatherStatuses;
   colorMapStatuses?: ColorMapStatuses;
   volcanoStatus?: VolcanoStatus | null;
@@ -143,6 +145,7 @@ function LayersTopicBody(props: LayersTabProps & { topic: LayersTopicId }): Reac
           cloudsProvenance={props.cloudsProvenance}
           auroraStatus={props.auroraStatus}
           precipitationStatus={props.precipitationStatus}
+          trueColorCloudsStatus={props.trueColorCloudsStatus}
           weatherStatuses={props.weatherStatuses}
           colorMapStatuses={props.colorMapStatuses}
           volcanoStatus={props.volcanoStatus}
@@ -239,6 +242,7 @@ function LayersTopicBody(props: LayersTabProps & { topic: LayersTopicId }): Reac
             cloudsProvenance={props.cloudsProvenance}
             auroraStatus={props.auroraStatus}
             precipitationStatus={props.precipitationStatus}
+            trueColorCloudsStatus={props.trueColorCloudsStatus}
             weatherStatuses={props.weatherStatuses}
             productTimeLiveEnough={productTimeLiveEnough}
             archiveStatuses={props.archiveStatuses}

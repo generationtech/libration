@@ -26,6 +26,7 @@ export const LIVE_DATA_ORIGINS: readonly string[] = [
   "https://storage.googleapis.com",
   "https://view.eumetsat.int",
   "https://www.gdacs.org",
+  "https://www.jma.go.jp",
 ];
 
 const LIVE = LIVE_DATA_ORIGINS.join(" ");

@@ -24,7 +24,7 @@ The registry is **rebuilt, not mutated**, when composition-relevant configuratio
 `SCENE_STACK_LAYER_IDS` in `src/config/v2/scene/sceneTypes.ts` defines the known overlay ids, in canonical order:
 
 ```
-seaTemperature, seaTemperatureAnomaly, seaIce, drought, fireDanger, airTemperature, solarShading, grid, staticEquirectOverlay, globalCloudsIr, precipitation, aurora, milkyWay, timeZones, cityLabels, routes, opposites,
+airTemperature, drought, fireDanger, seaTemperature, seaTemperatureAnomaly, seaIce, trueColorClouds, solarShading, grid, staticEquirectOverlay, globalCloudsIr, precipitation, aurora, milkyWay, timeZones, cityLabels, routes, opposites,
 shippingLanes, flightRoutes, civilDates, solarMeridians, climateBands, oceanCurrents, tectonicPlates, countryBorders, lunarHorizon, solarEclipse, lunarEclipse,
 airPressure, wind, jetStream, waves, seaCurrents, wildfires, floods, volcanoes, tropicalStorms, liveAircraft, liveFlight, earthquakes, orbitalTracks, satellites, planetaryObjects, cityPins, subsolarMarker, lunarGroundTrack, lunarLocus,
 sublunarMarker, solarAnalemma
@@ -55,6 +55,7 @@ The base map is separate; it is the foundational part of the composition, not an
 | Opposite points | `oppositesLayer.ts` | A ring at the place straight through the Earth from every pin that is switched on, whether or not the pins layer is. |
 | Shipping lanes | `shippingLanesLayer.ts` | Shortest ways by sea between 42 ports, from `shipping-lanes.bin`, in three widths by how many of the listed trades go along them. Names of straits and canals always, of ports from closer in. |
 | Flight routes | `flightRoutesLayer.ts` | Great circles between airports that had flights between them in 2019, from `flight-routes.bin`, which has only their ends: `withGreatCircles` bends them once, when the map loads (about 0.1 s). Airports are in order of worth, so each choice of how many is the first 55, 110, or 180 and the routes among them. City labels, when on, name the cities instead. Credited on the map. |
+| Clouds in true colors | `dynamicEquirectRasterOverlayLayer.ts` | Row `trueColorClouds`, twice: the picture of the day under day and night, and that of the clouds of the night just above it (`part: "night"`), so that the shading does not hide them ([dynamic data](dynamic-data.md#other-times)). By day it covers the base map and the layers in color. Default off. |
 | Rain and snow | `dynamicEquirectRasterOverlayLayer.ts` | Row `precipitation`: the picture of the world for the shown time, painted before it gets here ([dynamic data](dynamic-data.md#other-times)). Rain is blue to yellow and orange, snow violet to white; the heavier, the lighter and the more solid. Drawn above the clouds. Default off. |
 | Sea temperature, Warmer or colder sea, Sea ice | `dynamicEquirectRasterOverlayLayer.ts` | Rows `seaTemperature`, `seaTemperatureAnomaly`, `seaIce`: the map of the sea for the shown day, painted before it gets here ([dynamic data](dynamic-data.md#other-times)). Under day and night, so that night darkens them. The view carries the values as `colorMapGrid`, for the click card. Default off. |
 | Drought, Fire danger | `dynamicEquirectRasterOverlayLayer.ts` | Rows `drought` and `fireDanger`: the same for dry land, in classes, with fire danger on top ([ADR 0065](../decisions/0065-copernicus-maps-of-fire-danger-and-drought.md)). Default off. |

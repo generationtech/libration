@@ -233,6 +233,23 @@ const STATIC_EQUIRECT: SceneLayerInstance = {
  */
 export const DEFAULT_CLOUDS_LAYER_OPACITY = 0.42;
 
+export const DEFAULT_TRUE_COLOR_CLOUDS_LAYER_OPACITY = 1;
+
+/**
+ * Clouds and the sunlit ground as satellites see them. Beneath the shading of the night, which
+ * darkens it like the base map; `sceneLayerPlan` puts the clouds of the night above it. Fetched only
+ * while it is on.
+ */
+const TRUE_COLOR_CLOUDS: SceneLayerInstance = {
+  id: "trueColorClouds",
+  family: "environment",
+  type: "environmentRaster",
+  enabled: false,
+  order: -0.1,
+  opacity: DEFAULT_TRUE_COLOR_CLOUDS_LAYER_OPACITY,
+  source: { kind: "dynamicEquirectRaster", sourceId: "satellites-true-color-clouds-v1" },
+};
+
 const GLOBAL_CLOUDS_IR: SceneLayerInstance = {
   id: "globalCloudsIr",
   family: "environment",
@@ -775,6 +792,7 @@ const DEFAULT_STACK: readonly SceneLayerInstance[] = [
   SEA_TEMPERATURE_ANOMALY,
   WAVES,
   SEA_ICE,
+  TRUE_COLOR_CLOUDS,
   SOLAR,
   GRID,
   STATIC_EQUIRECT,
@@ -831,6 +849,7 @@ const OWN_OPACITY: ReadonlySet<string> = new Set<SceneLayerInstance["id"]>([
   "seaTemperature",
   "seaTemperatureAnomaly",
   "seaIce",
+  "trueColorClouds",
   "globalCloudsIr",
   "precipitation",
   "aurora",

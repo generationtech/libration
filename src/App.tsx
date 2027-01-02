@@ -315,6 +315,7 @@ export default function App() {
       orbitalTracks: isSceneLayerEnabled(scene, "orbitalTracks"),
       aurora: isSceneLayerEnabled(scene, "aurora"),
       precipitation: isSceneLayerEnabled(scene, "precipitation"),
+      trueColorClouds: isSceneLayerEnabled(scene, "trueColorClouds"),
       airTemperature: isSceneLayerEnabled(scene, "airTemperature"),
       airPressure: isSceneLayerEnabled(scene, "airPressure"),
       flowKinds: FLOW_KINDS.filter((kind) => isSceneLayerEnabled(scene, kind)),
@@ -911,6 +912,7 @@ export default function App() {
             cloudsProvenance={liveDataStatus.cloudsProvenance}
             auroraStatus={liveDataStatus.aurora}
             precipitationStatus={liveDataStatus.precipitation}
+            trueColorCloudsStatus={liveDataStatus.trueColorClouds}
             weatherStatuses={liveDataStatus.weather}
             colorMapStatuses={liveDataStatus.colorMaps}
             volcanoStatus={liveDataStatus.volcanoes}

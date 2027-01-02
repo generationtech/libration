@@ -147,6 +147,7 @@ import {
   DEFAULT_AURORA_LAYER_OPACITY,
   DEFAULT_CLOUDS_LAYER_OPACITY,
   DEFAULT_PRECIPITATION_LAYER_OPACITY,
+  DEFAULT_TRUE_COLOR_CLOUDS_LAYER_OPACITY,
   DEFAULT_AIR_TEMPERATURE_LAYER_OPACITY,
   DEFAULT_WIND_LAYER_OPACITY,
   DEFAULT_LAND_RISK_LAYER_OPACITY,
@@ -251,6 +252,7 @@ export function applyEarthquakePresentationToScene(
 
 export const LAYER_OPACITY_DEFAULTS: Readonly<Record<AdjustableOpacityLayerId, number>> = {
   globalCloudsIr: DEFAULT_CLOUDS_LAYER_OPACITY,
+  trueColorClouds: DEFAULT_TRUE_COLOR_CLOUDS_LAYER_OPACITY,
   precipitation: DEFAULT_PRECIPITATION_LAYER_OPACITY,
   aurora: DEFAULT_AURORA_LAYER_OPACITY,
   seaTemperature: DEFAULT_SEA_LAYER_OPACITY,
@@ -268,6 +270,7 @@ export const LAYER_OPACITY_DEFAULTS: Readonly<Record<AdjustableOpacityLayerId, n
 /** Layers whose opacity is a setting of its own. */
 export type AdjustableOpacityLayerId =
   | "globalCloudsIr"
+  | "trueColorClouds"
   | "precipitation"
   | "aurora"
   | "airTemperature"

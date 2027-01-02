@@ -1,10 +1,10 @@
-# Clouds, rain and snow, temperature, the sea, waves and currents, fire danger, drought, aurora, volcanoes, floods, tropical storms, wildfires, earthquakes, ISS, and satellites
+# Clouds, clouds in true colors, rain and snow, temperature, the sea, waves and currents, fire danger, drought, aurora, volcanoes, floods, tropical storms, wildfires, earthquakes, ISS, and satellites
 
 Feature checklist for [visual verification](../VISUAL_VERIFICATION.md). Scenario ids are defined in [`scenarios.md`](scenarios.md); `http://localhost:1420/?scenario=<id>` below is `./dev shot <id>` in the harness.
 
 ## Ordinary-mode live dynamic layers
 
-DEV `?scenario=` fixtures force Clouds, Rain and snow, Temperature, Air pressure, Wind, Jet stream, the three maps of the sea, Waves, Daily sea currents, Fire danger, Drought, Aurora, Volcanoes, Floods, Tropical storms, Wildfires, Earthquakes, ISS orbital track, Satellites, and cloud participation **off**, except the named presentation scenarios that turn their own overlay on (`clouds`, `precipitation`, `air-temperature`, `air-pressure`, `wind`, `jet-stream`, `sea-temperature`, `sea-warmer-colder`, `waves`, `sea-currents`, `fire-danger`, `drought`, `aurora`, `volcanoes`, `volcanoes-resting`, `floods`, `tropical-storms`, `wildfires`, `earthquake-presentation`, `iss-presentation`, `satellites`). That isolation is intentional and applies only when a scenario is applied.
+DEV `?scenario=` fixtures force Clouds, Clouds in true colors, Rain and snow, Temperature, Air pressure, Wind, Jet stream, the three maps of the sea, Waves, Daily sea currents, Fire danger, Drought, Aurora, Volcanoes, Floods, Tropical storms, Wildfires, Earthquakes, ISS orbital track, Satellites, and cloud participation **off**, except the named presentation scenarios that turn their own overlay on (`clouds`, `true-color-clouds`, `precipitation`, `air-temperature`, `air-pressure`, `wind`, `jet-stream`, `sea-temperature`, `sea-warmer-colder`, `waves`, `sea-currents`, `fire-danger`, `drought`, `aurora`, `volcanoes`, `volcanoes-resting`, `floods`, `tropical-storms`, `wildfires`, `earthquake-presentation`, `iss-presentation`, `satellites`). That isolation is intentional and applies only when a scenario is applied.
 
 To verify those overlays live, use **ordinary non-scenario** current-time mode with the network enabled (`./dev shot --online`, no scenario, enabling the overlay through `--do` steps or a `visual-run --online` script). Enable one Show or hide checkbox at a time, wait for acquisition, then confirm a visible map change without toggling unrelated controls. Classify each source as live-provider success, stale live, or unavailable. Production must never look live when the data is a fixture. Clouds status must use an observation-age range (for example `Clouds · observations 5–17 min old`), not “live · now”. Disable must remove the presentation; re-enable must show it again.
 
@@ -42,6 +42,17 @@ Ordinary non-scenario current time, **new process** (`http://localhost:1420/` wi
 6. Historical Demo (for example 2017-08-21) with ISS still checked: “The ISS at the time shown, from archived orbital data.”, and the ISS off Brazil at 22:00 UTC. 1990 and 2031 show none and say why. A tracked ISS stays the target throughout. Return to current: acquisition/reuse starts without re-checking the box.
 
 Every harness run is a fresh process and a fresh page load, so React StrictMode remount is always included.
+
+## Clouds in true colors
+
+Scenario `true-color-clouds` has two recorded pictures. Live, in ordinary current time with the network on:
+
+1. Config → Layers → Show or hide → Clouds in true colors. Within some 15 seconds the day side shows land, sea, and clouds from space, and the night side clouds in gray with city lights between them. The status reads like "Clouds from 04:20 to 05:00 UTC. Near the poles, those of December 31, 2026."
+2. Look along 106° W, 38° W, 47° E, 93° E, and 177° W, where one satellite follows another: colors may change a little, without a hard line. Nothing is black.
+3. Layers → Weather has the opacity and the same status.
+4. A time of yesterday: a picture within about 10 seconds, then a finer one. A time half a year ago, and 2005-08-28: a picture of the whole day, with stripes near the equator. 1999 and a future time show none and say why.
+5. Play at 10 min/s and 1 h/s: pictures follow each other without a blank between them. At 1 day/s the status says that they are not shown.
+6. Turn it off: no more requests to `www.jma.go.jp`, and none to `gibs.earthdata.nasa.gov` for `GeoColor`.
 
 ## Rain and snow
 

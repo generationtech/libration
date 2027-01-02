@@ -28,6 +28,7 @@ import {
   PRECIPITATION_SCENARIO_UTC,
   buildPrecipitationScenarioView,
 } from "./precipitationScenario";
+import { TRUE_COLOR_CLOUDS_SCENARIO_UTC, buildTrueColorCloudsScenarioView } from "./trueColorCloudsScenario";
 import { LAND_RISK_SCENARIO_UTC, buildLandRiskScenarioView } from "./landRiskScenario";
 import {
   WEATHER_SCENARIO_UTC,
@@ -142,6 +143,7 @@ export const VISUAL_SCENARIO_IDS = [
   "earthquake-presentation",
   "earthquakes-month",
   "clouds",
+  "true-color-clouds",
   "precipitation",
   "air-temperature",
   "sea-temperature",
@@ -213,6 +215,7 @@ export const VISUAL_SCENARIO_UTC = {
   "earthquake-presentation": EARTHQUAKE_PRESENTATION_SCENARIO_UTC,
   "earthquakes-month": EARTHQUAKES_MONTH_SCENARIO_UTC,
   clouds: CLOUDS_PRESENTATION_SCENARIO_UTC,
+  "true-color-clouds": TRUE_COLOR_CLOUDS_SCENARIO_UTC,
   precipitation: PRECIPITATION_SCENARIO_UTC,
   "air-temperature": WEATHER_SCENARIO_UTC,
   "sea-temperature": SEA_SCENARIO_UTC,
@@ -402,6 +405,8 @@ function recordedEquirects(id: string): readonly PreparedEquirectRasterView[] {
   switch (id) {
     case "clouds":
       return [buildCloudsPresentationPreparedEquirectView()];
+    case "true-color-clouds":
+      return [buildTrueColorCloudsScenarioView()];
     case "precipitation":
       return [buildPrecipitationScenarioView()];
     case "air-temperature":
@@ -422,6 +427,7 @@ function recordedEquirects(id: string): readonly PreparedEquirectRasterView[] {
 function isolateFromLiveNetworkData(draft: LibrationConfigV2): void {
   draft.scene = applyLayerEnablementToScene(draft.scene, {
     globalCloudsIr: false,
+    trueColorClouds: false,
     precipitation: false,
     airTemperature: false,
     seaTemperature: false,
@@ -844,6 +850,20 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
     purpose:
       "DEV-only Clouds overlay from a recorded IR-derived PNG at a frozen mosaic TIME so Layers → Weather can be exercised without GIBS. Fixture origin; never labeled live.",
     buildConfig: () => withDemoAt(VISUAL_SCENARIO_UTC.clouds, applyCloudsPresentationScene),
+  },
+  "true-color-clouds": {
+    id: "true-color-clouds",
+    startIsoUtc: VISUAL_SCENARIO_UTC["true-color-clouds"],
+    purpose: "The Earth as five satellites saw it on 30 December 2026 at 14:00 UTC, by day and by night.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC["true-color-clouds"], (draft) => {
+        draft.scene = applyLayerEnablementToScene(draft.scene, {
+          solarShading: true,
+          grid: false,
+          trueColorClouds: true,
+          cityPins: false,
+        });
+      }),
   },
   precipitation: {
     id: "precipitation",

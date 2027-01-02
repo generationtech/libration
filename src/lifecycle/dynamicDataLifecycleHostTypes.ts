@@ -233,6 +233,7 @@ export type DynamicLifecycleConsumerFlags = Readonly<{
   orbitalTracks: boolean;
   aurora?: boolean;
   precipitation?: boolean;
+  trueColorClouds?: boolean;
   /** Those that are shown. */
   colorMapKinds?: readonly ColorMapKind[];
   airTemperature?: boolean;
@@ -285,6 +286,8 @@ export type DynamicDataLifecycleHostDeps = Readonly<{
   auroraLiveFetchFn?: LiveHttpFetchFn;
   /** Likewise for rain and snow. */
   precipitationFetchFn?: LiveHttpFetchFn;
+  /** Likewise for the clouds in true colors. */
+  trueColorCloudsFetchFn?: LiveHttpFetchFn;
   /** Likewise for the sea in color, fire danger, and drought. */
   colorMapFetchFn?: LiveHttpFetchFn;
   /** Likewise for the forecasts of the weather. */

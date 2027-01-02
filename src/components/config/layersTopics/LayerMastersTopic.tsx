@@ -43,6 +43,10 @@ import {
   precipitationStatusCopy,
   type PrecipitationStatus,
 } from "../../../lifecycle/precipitationStatus";
+import {
+  trueColorCloudsStatusCopy,
+  type TrueColorCloudsStatus,
+} from "../../../lifecycle/trueColorCloudsStatus";
 import { WEATHER_MAP_KINDS } from "../../../lifecycle/weatherKinds";
 import {
   NO_WEATHER_STATUSES,
@@ -94,6 +98,7 @@ const LAYER_GROUPS: readonly { title: string; keys: readonly SceneContentId[] }[
   { title: "Time", keys: ["timeZones", "civilDates", "solarMeridians"] },
   { title: "Live data", keys: [
       "globalCloudsIr",
+      "trueColorClouds",
       "precipitation",
       "airTemperature",
       "airPressure",
@@ -125,6 +130,7 @@ const LAYER_LABELS: Record<SceneContentId, string> = {
   grid: "Grid",
   staticEquirectOverlay: "Map image overlay",
   globalCloudsIr: "Clouds",
+  trueColorClouds: "Clouds in true colors",
   precipitation: "Rain and snow",
   airTemperature: "Temperature",
   airPressure: "Air pressure",
@@ -211,6 +217,8 @@ const LAYER_TITLES: Partial<Record<SceneContentId, string>> = {
     "Earth's shadow on the Moon, and where the eclipse can be seen. Nothing is drawn unless an eclipse is near.",
   globalCloudsIr:
     "Clouds from weather satellites. Neighboring areas can be from different times, and the poles are not covered. Its look is set under Weather.",
+  trueColorClouds:
+    "Clouds, land, and sea as seen from space at the time shown, half an hour old at best, and back to 2000. By day it covers the other maps in color. Its look is set under Weather.",
   precipitation:
     "Where it rains and snows, measured by satellites. The newest image is a few hours old. Its colors are explained under Weather.",
   airTemperature:
@@ -267,6 +275,7 @@ export type LayerMastersTopicProps = {
   cloudsProvenance?: CloudsProvenance | null;
   auroraStatus?: AuroraStatus | null;
   precipitationStatus?: PrecipitationStatus | null;
+  trueColorCloudsStatus?: TrueColorCloudsStatus | null;
   weatherStatuses?: WeatherStatuses;
   colorMapStatuses?: ColorMapStatuses;
   volcanoStatus?: VolcanoStatus | null;
@@ -289,6 +298,7 @@ export function LayerMastersTopic({
   cloudsProvenance,
   auroraStatus,
   precipitationStatus,
+  trueColorCloudsStatus,
   weatherStatuses = NO_WEATHER_STATUSES,
   colorMapStatuses = NO_COLOR_MAP_STATUSES,
   volcanoStatus,
@@ -303,6 +313,7 @@ export function LayerMastersTopic({
     productTimeLiveEnough === false &&
     pastLayers.length === 0 &&
     !precipitationStatus &&
+    !trueColorCloudsStatus &&
     WEATHER_MAP_KINDS.every((kind) => weatherStatuses[kind] === null) &&
     COLOR_MAP_KINDS.every((kind) => colorMapStatuses[kind] === null) &&
     !volcanoStatus &&
@@ -373,6 +384,11 @@ export function LayerMastersTopic({
             cloudsConfigStatusHint,
             cloudsProvenance ?? null,
           )}
+        </p>
+      ) : null}
+      {trueColorCloudsStatus ? (
+        <p className="config-section__hint" data-testid="trueColorClouds-status-hint">
+          {trueColorCloudsStatusCopy(trueColorCloudsStatus)}
         </p>
       ) : null}
       {precipitationStatus ? (

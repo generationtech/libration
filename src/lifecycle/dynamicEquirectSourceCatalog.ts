@@ -99,6 +99,21 @@ const PRECIPITATION_ENTRY: DynamicEquirectSourceCatalogEntry = {
   coverageKind: "global",
 };
 
+export const TRUE_COLOR_CLOUDS_SOURCE_ID: DynamicSourceId = "satellites-true-color-clouds-v1";
+
+/** Likewise read through its archive at every time (`trueColorCloudsArchive.ts`). */
+const TRUE_COLOR_CLOUDS_ENTRY: DynamicEquirectSourceCatalogEntry = {
+  sourceId: TRUE_COLOR_CLOUDS_SOURCE_ID,
+  label: "Clouds in true colors",
+  kind: "equirectRaster",
+  attribution: "NOAA and NASA, through NASA GIBS; EUMETSAT; Japan Meteorological Agency",
+  defaultRefreshIntervalMs: 10 * 60 * 1000,
+  spatialNote:
+    "Full-world equirectangular −180…+180° longitude, −90…+90° latitude. Five weather satellites up to about 70° from the equator, and a picture of the last whole day elsewhere, by daylight only.",
+  nominalCadenceMs: 10 * 60 * 1000,
+  coverageKind: "global",
+};
+
 export const COLOR_MAP_SOURCE_IDS: Readonly<Record<ColorMapKind, DynamicSourceId>> = {
   seaTemperature: "nasa-sea-temperature-v1",
   seaTemperatureAnomaly: "nasa-sea-temperature-anomaly-v1",
@@ -170,6 +185,7 @@ const AIR_TEMPERATURE_ENTRY: DynamicEquirectSourceCatalogEntry = {
 const BY_ID = new Map<DynamicSourceId, DynamicEquirectSourceCatalogEntry>([
   [GLOBAL_CLOUDS_IR_SOURCE_ID, GLOBAL_CLOUDS_IR_ENTRY],
   [PRECIPITATION_SOURCE_ID, PRECIPITATION_ENTRY],
+  [TRUE_COLOR_CLOUDS_SOURCE_ID, TRUE_COLOR_CLOUDS_ENTRY],
   [AIR_TEMPERATURE_SOURCE_ID, AIR_TEMPERATURE_ENTRY],
   ...COLOR_MAP_ENTRIES.map((entry) => [entry.sourceId, entry] as const),
 ]);

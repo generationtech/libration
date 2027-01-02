@@ -13,6 +13,7 @@
 
 import type { AuroraStatus } from "../../lifecycle/auroraStatus";
 import type { PrecipitationStatus } from "../../lifecycle/precipitationStatus";
+import type { TrueColorCloudsStatus } from "../../lifecycle/trueColorCloudsStatus";
 import type { WeatherStatuses } from "../../lifecycle/weatherStatus";
 import type { ColorMapStatuses } from "../../lifecycle/colorMapStatus";
 import type { TropicalStormStatus } from "../../lifecycle/tropicalStormStatus";
@@ -100,6 +101,7 @@ export type ConfigShellProps = {
   cloudsProvenance?: CloudsProvenance | null;
   auroraStatus?: AuroraStatus | null;
   precipitationStatus?: PrecipitationStatus | null;
+  trueColorCloudsStatus?: TrueColorCloudsStatus | null;
   weatherStatuses?: WeatherStatuses;
   colorMapStatuses?: ColorMapStatuses;
   volcanoStatus?: VolcanoStatus | null;
@@ -147,6 +149,7 @@ function renderTab(
           cloudsProvenance={props.cloudsProvenance}
           auroraStatus={props.auroraStatus}
           precipitationStatus={props.precipitationStatus}
+          trueColorCloudsStatus={props.trueColorCloudsStatus}
           weatherStatuses={props.weatherStatuses}
           colorMapStatuses={props.colorMapStatuses}
           volcanoStatus={props.volcanoStatus}

@@ -164,6 +164,7 @@ export const SCENE_STACK_LAYER_IDS = [
   "seaTemperature",
   "seaTemperatureAnomaly",
   "seaIce",
+  "trueColorClouds",
   "solarShading",
   "grid",
   "staticEquirectOverlay",

@@ -44,11 +44,17 @@ import {
   AIR_TEMPERATURE_SOURCE_ID,
   COLOR_MAP_SOURCE_IDS,
   PRECIPITATION_SOURCE_ID,
+  TRUE_COLOR_CLOUDS_SOURCE_ID,
 } from "../lifecycle/dynamicEquirectSourceCatalog";
 import {
   resolvePrecipitationStatus,
   type PrecipitationStatus,
 } from "../lifecycle/precipitationStatus";
+import {
+  TRUE_COLOR_CLOUDS_STATUS_FIELDS,
+  resolveTrueColorCloudsStatus,
+  type TrueColorCloudsStatus,
+} from "../lifecycle/trueColorCloudsStatus";
 import { FLOODS_SOURCE_ID, VOLCANOES_SOURCE_ID } from "../lifecycle/dynamicPointFeaturesSourceCatalog";
 import {
   resolveTropicalStormStatus,
@@ -88,6 +94,7 @@ export type LiveDataStatus = {
   aurora: AuroraStatus | null;
   /** Null while the layer is off. */
   precipitation: PrecipitationStatus | null;
+  trueColorClouds: TrueColorCloudsStatus | null;
   colorMaps: ColorMapStatuses;
   weather: WeatherStatuses;
   /** Likewise. */
@@ -112,6 +119,7 @@ export const NO_LIVE_DATA_STATUS: LiveDataStatus = {
   cloudsProvenance: null,
   aurora: null,
   precipitation: null,
+  trueColorClouds: null,
   colorMaps: NO_COLOR_MAP_STATUSES,
   weather: NO_WEATHER_STATUSES,
   volcanoes: null,
@@ -200,6 +208,13 @@ export function resolveLiveDataStatus(
     ? resolvePrecipitationStatus(
         data?.getPreparedEquirectRaster(PRECIPITATION_SOURCE_ID) ?? null,
         archiveStatus(PRECIPITATION_SOURCE_ID),
+        time.now,
+      )
+    : null;
+  const trueColorClouds = isSceneLayerEnabled(scene, "trueColorClouds")
+    ? resolveTrueColorCloudsStatus(
+        data?.getPreparedEquirectRaster(TRUE_COLOR_CLOUDS_SOURCE_ID) ?? null,
+        archiveStatus(TRUE_COLOR_CLOUDS_SOURCE_ID),
         time.now,
       )
     : null;
@@ -304,6 +319,7 @@ export function resolveLiveDataStatus(
     cloudsProvenance,
     aurora: liveEnough || aurora?.forecastTimeMs != null ? aurora : null,
     precipitation,
+    trueColorClouds,
     colorMaps,
     weather,
     volcanoes,
@@ -328,6 +344,7 @@ export function sameLiveDataStatus(a: LiveDataStatus, b: LiveDataStatus): boolea
     a.cloudsHint === b.cloudsHint &&
     sameFields(a.aurora, b.aurora, ["hint", "forecastTimeMs"]) &&
     sameFields(a.precipitation, b.precipitation, ["hint", "imageTimeMs", "hoursBehind", "newest"]) &&
+    sameFields(a.trueColorClouds, b.trueColorClouds, TRUE_COLOR_CLOUDS_STATUS_FIELDS) &&
     COLOR_MAP_KINDS.every((kind) =>
       sameFields(a.colorMaps[kind], b.colorMaps[kind], ["hint", "dayMs", "daysBehind"]),
     ) &&
