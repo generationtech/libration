@@ -16,6 +16,8 @@
  * the present is read from the same archive as any other time.
  */
 
+import type { Isobar, PressureCenter } from "../core/airPressure";
+import type { NumberField } from "../core/numberField";
 import { createArchiveWorkerClient } from "./archiveWorker";
 import type { PreparedEquirectRasterView } from "./dynamicEquirectMaterializer";
 import { AIR_TEMPERATURE_SOURCE_ID } from "./dynamicEquirectSourceCatalog";
@@ -23,6 +25,8 @@ import type { LiveHttpFetchFn } from "./liveHttpAcquisitionTypes";
 import { regularSlots, type ArchiveSlot, type ArchiveSource } from "./productTimeArchive";
 import { WEATHER_AHEAD_MS, WEATHER_FROM_MS } from "./weatherFields";
 import { createWeatherMapLoader, type LoadWeatherMap } from "./weatherMaps";
+
+export const AIR_PRESSURE_SOURCE_ID = "ecmwf-air-pressure-v1";
 
 const HOUR_MS = 3_600_000;
 /** How far apart the fields are that a forecast has. */
@@ -81,17 +85,18 @@ export function weatherTimeOf({ fromMs, toMs }: ArchiveSlot, wallMs: number): nu
   return Math.min(atMs, latestMs);
 }
 
+// A function cannot be sent to a worker, so a given one is used here.
+const mapLoaderOf = ({ loadMap, fetchFn }: WeatherArchiveDeps): LoadWeatherMap =>
+  loadMap ??
+  (fetchFn !== undefined || typeof Worker === "undefined"
+    ? createWeatherMapLoader(fetchFn)
+    : loadInWorker);
+
 export function airTemperatureArchiveSource(
   deps: WeatherArchiveDeps = {},
 ): ArchiveSource<PreparedEquirectRasterView> {
   const nowMs = deps.nowMs ?? Date.now;
-  const { fetchFn } = deps;
-  const loadMap =
-    deps.loadMap ??
-    // A function cannot be sent to a worker, so a given one is used here.
-    (fetchFn !== undefined || typeof Worker === "undefined"
-      ? createWeatherMapLoader(fetchFn)
-      : loadInWorker);
+  const loadMap = mapLoaderOf(deps);
   const createObjectURL = deps.createObjectURL ?? ((blob: Blob) => URL.createObjectURL(blob));
   const revokeObjectURL = deps.revokeObjectURL ?? ((url: string) => URL.revokeObjectURL(url));
   return {
@@ -100,7 +105,7 @@ export function airTemperatureArchiveSource(
       const wallMs = nowMs();
       const atMs = weatherTimeOf(slot, wallMs);
       const map = await loadMap({ kind: "airTemperature", atMs, wallMs }, signal);
-      if (map === null) return null;
+      if (map?.kind !== "airTemperature") return null;
       return {
         sourceId: AIR_TEMPERATURE_SOURCE_ID,
         versionId: `airTemperature-${slot.key}-${map.runMs}`,
@@ -117,5 +122,32 @@ export function airTemperatureArchiveSource(
       };
     },
     discard: ({ src }) => revokeObjectURL(src),
+  };
+}
+
+export type AirPressureView = Readonly<{
+  validTimeMs: number;
+  forecastRunMs?: number;
+  origin: "archive" | "fixture";
+  isobars: readonly Isobar[];
+  centers: readonly PressureCenter[];
+  field: NumberField;
+}>;
+
+export function airPressureArchiveSource(
+  deps: WeatherArchiveDeps = {},
+): ArchiveSource<AirPressureView> {
+  const nowMs = deps.nowMs ?? Date.now;
+  const loadMap = mapLoaderOf(deps);
+  return {
+    ...WEATHER_TIMING,
+    async load(slot, signal) {
+      const wallMs = nowMs();
+      const atMs = weatherTimeOf(slot, wallMs);
+      const map = await loadMap({ kind: "airPressure", atMs, wallMs }, signal);
+      if (map?.kind !== "airPressure") return null;
+      const { isobars, centers, field, runMs } = map;
+      return { validTimeMs: atMs, forecastRunMs: runMs, origin: "archive", isobars, centers, field };
+    },
   };
 }

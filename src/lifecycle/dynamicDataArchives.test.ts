@@ -34,6 +34,7 @@ import { FLOODS_SOURCE_ID, USGS_EARTHQUAKES_SOURCE_ID, VOLCANOES_SOURCE_ID } fro
 import { ISS_ORBITAL_TRACK_SOURCE_ID } from "./dynamicTracksSourceCatalog";
 import { ISS_ORIGIN_PROPERTY } from "./issOrbitalTrackAcquisition";
 import { satelliteOrbitsUrl } from "./satelliteArchive";
+import { AIR_PRESSURE_SOURCE_ID } from "./weatherArchive";
 
 const HOUR = 3_600_000;
 const NOW = Date.UTC(2026, 5, 15, 12);
@@ -206,7 +207,10 @@ describe("live data and the archive", () => {
     createObjectURL.mockRestore();
   });
 
-  it("reads the temperature from the forecasts, and only while it is on", async () => {
+  it.each([
+    ["temperature", "airTemperature", AIR_TEMPERATURE_SOURCE_ID],
+    ["air pressure", "airPressure", AIR_PRESSURE_SOURCE_ID],
+  ] as const)("reads the %s from the forecasts, and only while it is on", async (_, flag, sourceId) => {
     const urls: string[] = [];
     const host = createDynamicDataLifecycleHost({
       weatherFetchFn: (url) => {
@@ -214,13 +218,13 @@ describe("live data and the archive", () => {
         return Promise.resolve(new Response(null, { status: 404 }));
       },
     });
-    const arm = (airTemperature: boolean) =>
+    const arm = (isOn: boolean) =>
       armDynamicLifecycleConsumers(host, {
         cloudsIrOverlay: false,
         cloudParticipationOn: false,
         earthquakes: false,
         orbitalTracks: false,
-        airTemperature,
+        [flag]: isOn,
         productTimeLiveEnough: true,
         followedTime: () => ({ utcMs: NOW, speed: 1 }),
       });
@@ -231,7 +235,7 @@ describe("live data and the archive", () => {
     await vi.advanceTimersByTimeAsync(5_000);
     expect(new Set(urls.map((url) => new URL(url).host))).toEqual(new Set(["storage.googleapis.com"]));
     const shown = host.attachForProductInstant(NOW, { wallClockUtcMs: Date.now() });
-    expect(shown.getArchiveStatus?.(AIR_TEMPERATURE_SOURCE_ID)).toBe("missing");
+    expect(shown.getArchiveStatus?.(sourceId)).toBe("missing");
     host.dispose();
   });
 

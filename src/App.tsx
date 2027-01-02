@@ -311,6 +311,7 @@ export default function App() {
       aurora: isSceneLayerEnabled(scene, "aurora"),
       precipitation: isSceneLayerEnabled(scene, "precipitation"),
       airTemperature: isSceneLayerEnabled(scene, "airTemperature"),
+      airPressure: isSceneLayerEnabled(scene, "airPressure"),
       colorMapKinds: COLOR_MAP_KINDS.filter((kind) => isSceneLayerEnabled(scene, kind)),
       volcanoes: isSceneLayerEnabled(scene, "volcanoes"),
       floods: isSceneLayerEnabled(scene, "floods"),

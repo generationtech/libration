@@ -39,6 +39,7 @@ import { normalizeRoutesPresentation } from "../../../core/routesPresentation";
 import { normalizeOppositesPresentation } from "../../../core/oppositesPresentation";
 import { normalizeTropicalStormsPresentation } from "../../../core/tropicalStormsPresentation";
 import { normalizeSatellitesPresentation } from "../../../core/satellitesPresentation";
+import { normalizeAirPressurePresentation } from "../../../core/airPressurePresentation";
 import { normalizeWildfiresPresentation } from "../../../core/wildfiresPresentation";
 import { normalizeFloodsPresentation } from "../../../core/floodsPresentation";
 import { normalizeVolcanoesPresentation } from "../../../core/volcanoesPresentation";
@@ -112,6 +113,7 @@ const DERIVED_PARAMETER_NORMALIZERS: ReadonlyMap<string, (p: Parameters) => Para
   ["shippingLanes", (p) => ({ ...p, ...normalizeShippingLanesPresentation(p) })],
   ["tropicalStorms", (p) => ({ ...p, ...normalizeTropicalStormsPresentation(p) })],
   ["satellites", (p) => ({ ...p, ...normalizeSatellitesPresentation(p) })],
+  ["airPressure", (p) => ({ ...p, ...normalizeAirPressurePresentation(p) })],
   ["wildfires", (p) => ({ ...p, ...normalizeWildfiresPresentation(p) })],
   ["flightRoutes", (p) => ({ ...p, ...normalizeFlightRoutesPresentation(p) })],
   ["timeZones", (p) => ({ ...p, ...normalizeTimeZonesPresentation(p) })],

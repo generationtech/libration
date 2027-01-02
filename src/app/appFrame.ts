@@ -53,6 +53,7 @@ import {
 } from "../core/satellites";
 import { isEquirectangularRasterPayload } from "../layers/rasterPayload";
 import { isFloodsPayload } from "../layers/floodsPayload";
+import { isAirPressurePayload } from "../layers/airPressurePayload";
 import { isWildfiresPayload } from "../layers/wildfiresPayload";
 import { shownFires, type Fire } from "../core/wildfires";
 import { isVolcanoesPayload } from "../layers/volcanoesPayload";
@@ -81,6 +82,7 @@ import {
   attachVisualScenarioPreparedPointFeatures,
   attachVisualScenarioStorms,
   attachVisualScenarioSatellites,
+  attachVisualScenarioAirPressure,
   attachVisualScenarioWildfires,
   attachVisualScenarioPreparedScalarGrid,
   attachVisualScenarioPreparedTracks,
@@ -94,8 +96,9 @@ import { isDynamicPointFeaturesPayload } from "../layers/dynamicPointFeaturesPay
 import type { CardText } from "../core/cardText";
 import { describeEarthquake } from "../core/earthquakeDetails";
 import { describeFlood } from "../core/floods";
+import { airPressureText } from "../core/airPressure";
 import { airTemperatureText } from "../core/airTemperature";
-import { fieldValueAt } from "../core/numberField";
+import { fieldValueAt, type NumberField } from "../core/numberField";
 import { nearestWithin } from "../core/greatCircle";
 import { earthquakeNear } from "../core/earthquakeMarkerHover";
 import { applyEarthquakePointerHoverToPayload } from "../layers/earthquakeHoverAnnotation";
@@ -418,14 +421,16 @@ function buildFrameTime(
     ...(clickedSatellite ? { clickedSatellite } : {}),
     dynamicDataLifecycle: attachVisualScenarioSatellites(
       attachVisualScenarioWildfires(
-        attachVisualScenarioStorms(
-          attachVisualScenarioPreparedEquirect(
-            attachVisualScenarioPreparedPointFeatures(
-              attachVisualScenarioPreparedTracks(
-                attachVisualScenarioPreparedScalarGrid(
-                  lifecycleHostRef.current.attachForProductInstant(nowMs, {
-                    wallClockUtcMs: realNowMs,
-                  }),
+        attachVisualScenarioAirPressure(
+          attachVisualScenarioStorms(
+            attachVisualScenarioPreparedEquirect(
+              attachVisualScenarioPreparedPointFeatures(
+                attachVisualScenarioPreparedTracks(
+                  attachVisualScenarioPreparedScalarGrid(
+                    lifecycleHostRef.current.attachForProductInstant(nowMs, {
+                      wallClockUtcMs: realNowMs,
+                    }),
+                  ),
                 ),
               ),
             ),
@@ -615,11 +620,13 @@ function drawnColorMapGrids(layers: readonly RenderableLayerState[]): ColorMapGr
 
 /** What the drawn layers of the weather say about the place, a line for each. */
 function drawnWeatherAt(layers: readonly RenderableLayerState[], place: MapPoint): string[] {
-  return layers.flatMap(({ data }) =>
-    isEquirectangularRasterPayload(data) && data.airTemperature
-      ? [airTemperatureText(fieldValueAt(data.airTemperature, place.lonDeg, place.latDeg))]
-      : [],
-  );
+  const at = (field: NumberField) => fieldValueAt(field, place.lonDeg, place.latDeg);
+  return layers.flatMap(({ data }) => {
+    if (isAirPressurePayload(data)) return [airPressureText(at(data.field))];
+    return isEquirectangularRasterPayload(data) && data.airTemperature
+      ? [airTemperatureText(at(data.airTemperature))]
+      : [];
+  });
 }
 
 /** The mark of a storm reaches further than a click, by so many times. */

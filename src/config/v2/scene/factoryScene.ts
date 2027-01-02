@@ -75,6 +75,7 @@ import { normalizeRoutesPresentation } from "../../../core/routesPresentation";
 import { normalizeOppositesPresentation } from "../../../core/oppositesPresentation";
 import { normalizeTropicalStormsPresentation } from "../../../core/tropicalStormsPresentation";
 import { normalizeSatellitesPresentation } from "../../../core/satellitesPresentation";
+import { normalizeAirPressurePresentation } from "../../../core/airPressurePresentation";
 import { normalizeWildfiresPresentation } from "../../../core/wildfiresPresentation";
 import { normalizeFloodsPresentation } from "../../../core/floodsPresentation";
 import { normalizeVolcanoesPresentation } from "../../../core/volcanoesPresentation";
@@ -372,6 +373,20 @@ const FLOODS: SceneLayerInstance = {
     kind: "dynamicPointFeatures",
     sourceId: "gdacs-floods-v1",
     parameters: { ...normalizeFloodsPresentation(undefined) },
+  },
+};
+
+/** Over the lines of the map itself, under all that marks a place. */
+const AIR_PRESSURE: SceneLayerInstance = {
+  id: "airPressure",
+  family: "reference",
+  type: "referenceGrid",
+  enabled: false,
+  order: 2.74,
+  source: {
+    kind: "derived",
+    product: "airPressure",
+    parameters: { ...normalizeAirPressurePresentation(undefined) },
   },
 };
 
@@ -751,6 +766,7 @@ const DEFAULT_STACK: readonly SceneLayerInstance[] = [
   LUNAR_HORIZON,
   SOLAR_ECLIPSE_ROW,
   LUNAR_ECLIPSE_ROW,
+  AIR_PRESSURE,
   CITY,
   WILDFIRES,
   FLOODS,

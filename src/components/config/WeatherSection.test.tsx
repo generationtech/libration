@@ -16,7 +16,11 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { defaultLibrationConfigV2, type LibrationConfigV2 } from "../../config/v2/librationConfig";
-import { applyLayerEnablementToScene, layerOpacityFromScene } from "../../config/v2/sceneConfig";
+import {
+  airPressurePresentationFromScene,
+  applyLayerEnablementToScene,
+  layerOpacityFromScene,
+} from "../../config/v2/sceneConfig";
 import { WeatherSection } from "./WeatherSection";
 
 afterEach(cleanup);
@@ -87,7 +91,42 @@ describe("the temperature in the Weather topic", () => {
     const text = () => screen.getByTestId("airTemperature-topic-status").textContent;
     expect(text()).toMatch(/Turn on Temperature/);
     const airTemperature = { hint: "future" as const, timeMs: null, runMs: null, hoursBehind: 0 };
-    rerender(<WeatherSection config={config} weatherStatuses={{ airTemperature }} />);
+    rerender(<WeatherSection config={config} weatherStatuses={{ airTemperature, airPressure: null }} />);
     expect(text()).toMatch(/forecast for the next nine days/);
+  });
+});
+
+describe("the air pressure in the Weather topic", () => {
+  it("sets the look of the lines and what is written on the map", () => {
+    let config = defaultLibrationConfigV2();
+    render(
+      <WeatherSection
+        config={config}
+        updateConfig={(edit) => {
+          const draft = structuredClone(config);
+          edit(draft);
+          config = draft;
+        }}
+      />,
+    );
+    fireEvent.click(screen.getByLabelText("Highs and lows"));
+    fireEvent.click(screen.getByLabelText("Values on the lines"));
+    fireEvent.change(screen.getByLabelText("Pressure line thickness"), { target: { value: "thick" } });
+    expect(airPressurePresentationFromScene(config.scene)).toEqual({
+      color: "#eaf1ff",
+      strokeThickness: "thick",
+      showCenters: false,
+      showValues: false,
+    });
+  });
+
+  it("names the forecast it is from", () => {
+    const timeMs = Date.UTC(2027, 0, 1, 20, 30);
+    const airPressure = { hint: "shown" as const, timeMs, runMs: null, hoursBehind: 0 };
+    const config = defaultLibrationConfigV2();
+    render(<WeatherSection config={config} weatherStatuses={{ airTemperature: null, airPressure }} />);
+    expect(screen.getByTestId("airPressure-topic-status").textContent).toBe(
+      "Air pressure at 20:30 UTC on January 1, 2027.",
+    );
   });
 });

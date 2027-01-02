@@ -29,7 +29,7 @@ export type WeatherStatus = Readonly<{
 /** Null where the layer is off. */
 export type WeatherStatuses = Readonly<Record<WeatherFieldKind, WeatherStatus | null>>;
 
-export const NO_WEATHER_STATUSES: WeatherStatuses = { airTemperature: null };
+export const NO_WEATHER_STATUSES: WeatherStatuses = { airTemperature: null, airPressure: null };
 
 type WeatherView = Readonly<{ validTimeMs: number; forecastRunMs?: number; origin?: string }>;
 
@@ -53,7 +53,10 @@ export function resolveWeatherStatus(
   };
 }
 
-const NAMES: Readonly<Record<WeatherFieldKind, string>> = { airTemperature: "air temperature" };
+const NAMES: Readonly<Record<WeatherFieldKind, string>> = {
+  airTemperature: "air temperature",
+  airPressure: "air pressure",
+};
 
 const timeFormat = new Intl.DateTimeFormat("en-GB", {
   hour: "2-digit",

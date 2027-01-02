@@ -15,6 +15,7 @@ import type { StormRuns } from "../core/stormRuns";
 import type { TropicalStormsView } from "../lifecycle/tropicalStormArchive";
 import type { SatelliteGroupId } from "../core/satellitesPresentation";
 import type { SatelliteOrbits } from "../lifecycle/satelliteArchive";
+import type { AirPressureView } from "../lifecycle/weatherArchive";
 import type { WildfiresView } from "../lifecycle/wildfireArchive";
 import type { LibrationConfigV2 } from "../config/v2/librationConfig";
 import type { AircraftSnapshot } from "../core/liveAircraft";
@@ -84,6 +85,7 @@ let preparedPointFeaturesOverride: PreparedPointFeaturesView | null = null;
 let preparedEquirectOverrides: readonly PreparedEquirectRasterView[] = [];
 let preparedScalarGridOverride: PreparedScalarGridView | null = null;
 let storms: VisualScenarioStorms | null = null;
+let airPressure: AirPressureView | null = null;
 let wildfires: WildfiresView | null = null;
 let satellites: ((group: SatelliteGroupId) => SatelliteOrbits) | null = null;
 let watchedFlight: WatchedFlight | null = null;
@@ -260,6 +262,20 @@ export function attachVisualScenarioSatellites(
 ): DynamicDataLifecycleAttachment {
   const recorded = satellites;
   return recorded === null ? attachment : { ...attachment, getPreparedSatellites: recorded };
+}
+
+export function setVisualScenarioAirPressure(recorded: AirPressureView | null): void {
+  airPressure = recorded;
+}
+
+/** DEV hatch: the recorded air pressure of a visual scenario. Does nothing in production. */
+export function attachVisualScenarioAirPressure(
+  attachment: DynamicDataLifecycleAttachment,
+): DynamicDataLifecycleAttachment {
+  const recorded = airPressure;
+  return recorded === null
+    ? attachment
+    : { ...attachment, getPreparedAirPressure: () => recorded };
 }
 
 export function setVisualScenarioWildfires(recorded: WildfiresView | null): void {

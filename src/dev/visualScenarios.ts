@@ -29,7 +29,11 @@ import {
   buildPrecipitationScenarioView,
 } from "./precipitationScenario";
 import { LAND_RISK_SCENARIO_UTC, buildLandRiskScenarioView } from "./landRiskScenario";
-import { WEATHER_SCENARIO_UTC, buildAirTemperatureScenarioView } from "./weatherScenario";
+import {
+  WEATHER_SCENARIO_UTC,
+  buildAirPressureScenario,
+  buildAirTemperatureScenarioView,
+} from "./weatherScenario";
 import { SEA_SCENARIO_UTC, buildSeaScenarioViews } from "./seaScenario";
 import {
   applyEarthquakePresentationToScene,
@@ -79,6 +83,7 @@ import {
   setVisualScenarioPreparedPointFeatures,
   setVisualScenarioStorms,
   setVisualScenarioSatellites,
+  setVisualScenarioAirPressure,
   setVisualScenarioWildfires,
   setVisualScenarioPreparedScalarGrid,
   setVisualScenarioAircraft,
@@ -145,6 +150,7 @@ export const VISUAL_SCENARIO_IDS = [
   "volcanoes-resting",
   "floods",
   "tropical-storms",
+  "air-pressure",
   "wildfires",
   "satellites",
   "satellites-all",
@@ -211,6 +217,7 @@ export const VISUAL_SCENARIO_UTC = {
   "volcanoes-resting": VOLCANOES_SCENARIO_UTC,
   floods: FLOODS_SCENARIO_UTC,
   "tropical-storms": TROPICAL_STORMS_SCENARIO_UTC,
+  "air-pressure": WEATHER_SCENARIO_UTC,
   wildfires: WILDFIRES_SCENARIO_UTC,
   satellites: SATELLITES_SCENARIO_UTC,
   "satellites-all": SATELLITES_SCENARIO_UTC,
@@ -415,6 +422,7 @@ function isolateFromLiveNetworkData(draft: LibrationConfigV2): void {
     volcanoes: false,
     floods: false,
     tropicalStorms: false,
+    airPressure: false,
     wildfires: false,
     satellites: false,
     earthquakes: false,
@@ -847,6 +855,20 @@ export const VISUAL_SCENARIOS: Record<VisualScenarioId, VisualScenarioDefinition
           grid: false,
           airTemperature: true,
           cityPins: false,
+        });
+      }),
+  },
+  "air-pressure": {
+    id: "air-pressure",
+    startIsoUtc: VISUAL_SCENARIO_UTC["air-pressure"],
+    purpose: "Air pressure on 1 January 2027 at 18:00 UTC: lines, highs, and lows, with deep lows in the North Pacific and around Antarctica.",
+    buildConfig: () =>
+      withDemoAt(VISUAL_SCENARIO_UTC["air-pressure"], (draft) => {
+        draft.scene = applyLayerEnablementToScene(draft.scene, {
+          solarShading: true,
+          grid: false,
+          airPressure: true,
+          cityPins: true,
         });
       }),
   },
@@ -1767,6 +1789,9 @@ export function applyVisualScenarioFromLocation(search: string): VisualScenarioR
     session.kind === "applied" && session.id.startsWith("satellites")
       ? buildSatellitesScenario
       : null,
+  );
+  setVisualScenarioAirPressure(
+    session.kind === "applied" && session.id === "air-pressure" ? buildAirPressureScenario() : null,
   );
   setVisualScenarioWildfires(
     session.kind === "applied" && session.id === "wildfires" ? buildWildfiresScenario() : null,

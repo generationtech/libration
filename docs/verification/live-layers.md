@@ -4,7 +4,7 @@ Feature checklist for [visual verification](../VISUAL_VERIFICATION.md). Scenario
 
 ## Ordinary-mode live dynamic layers
 
-DEV `?scenario=` fixtures force Clouds, Rain and snow, Temperature, the three layers of the sea, Fire danger, Drought, Aurora, Volcanoes, Floods, Tropical storms, Wildfires, Earthquakes, ISS orbital track, Satellites, and cloud participation **off**, except the named presentation scenarios that turn their own overlay on (`clouds`, `precipitation`, `air-temperature`, `sea-temperature`, `sea-warmer-colder`, `fire-danger`, `drought`, `aurora`, `volcanoes`, `volcanoes-resting`, `floods`, `tropical-storms`, `wildfires`, `earthquake-presentation`, `iss-presentation`, `satellites`). That isolation is intentional and applies only when a scenario is applied.
+DEV `?scenario=` fixtures force Clouds, Rain and snow, Temperature, Air pressure, the three layers of the sea, Fire danger, Drought, Aurora, Volcanoes, Floods, Tropical storms, Wildfires, Earthquakes, ISS orbital track, Satellites, and cloud participation **off**, except the named presentation scenarios that turn their own overlay on (`clouds`, `precipitation`, `air-temperature`, `air-pressure`, `sea-temperature`, `sea-warmer-colder`, `fire-danger`, `drought`, `aurora`, `volcanoes`, `volcanoes-resting`, `floods`, `tropical-storms`, `wildfires`, `earthquake-presentation`, `iss-presentation`, `satellites`). That isolation is intentional and applies only when a scenario is applied.
 
 To verify those overlays live, use **ordinary non-scenario** current-time mode with the network enabled (`./dev shot --online`, no scenario, enabling the overlay through `--do` steps or a `visual-run --online` script). Enable one Show or hide checkbox at a time, wait for acquisition, then confirm a visible map change without toggling unrelated controls. Classify each source as live-provider success, stale live, or unavailable. Production must never look live when the data is a fixture. Clouds status must use an observation-age range (for example `Clouds · observations 5–17 min old`), not “live · now”. Disable must remove the presentation; re-enable must show it again.
 
@@ -62,6 +62,16 @@ Scenario `air-temperature` has a recorded field. Live, in ordinary current time 
 3. Demo time eight days ahead: another map. A month ahead, and before March 2024: no colors, no requests, and the status says why.
 4. Playback at 1 h/s: the heat of the afternoon moves westward over the land.
 5. Turn it off: no more requests to `storage.googleapis.com/ecmwf-open-data`.
+
+## Air pressure
+
+Scenario `air-pressure` has a recorded field. Live, in ordinary current time with the network on:
+
+1. Config → Layers → Show or hide → Air pressure. Lines come within a few seconds, with H and L and their pressures. Compare the largest highs and lows with a published weather map for the same hour.
+2. Layers → Weather → Air pressure names the time and the forecast. Highs and lows, Values on the lines, color, and thickness each change the map at once.
+3. Click between two lines: the card says `Air pressure` in hPa and inHg, between their values.
+4. Turn on Temperature as well: both show the same time.
+5. Playback at 1 h/s: lows travel mostly eastward outside the tropics, without a blank between maps.
 
 ## The sea
 

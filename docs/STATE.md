@@ -5,7 +5,7 @@ Status: ACTIVE
 
 ## Active work item
 
-[LIB-165](work/LIB-165-weather-field.md), the weather field. The reader and the Temperature layer are built and committed. Next action: the lines of air pressure with highs and lows, then the years before 2024 from ERA5.
+[LIB-165](work/LIB-165-weather-field.md), the weather field. The reader, the Temperature layer, and the Air pressure layer are built and committed. Next action: the years before 2024 from ERA5, for both.
 
 [LIB-162](work/LIB-162-more-spacecraft.md), more spacecraft, is built and committed. It waits only for its live check with CelesTrak, not before 02:05 UTC on 2027-01-02.
 

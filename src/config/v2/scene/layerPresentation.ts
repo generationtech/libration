@@ -91,6 +91,10 @@ import {
   type SatellitesPresentation,
 } from "../../../core/satellitesPresentation";
 import {
+  type AirPressurePresentation,
+  normalizeAirPressurePresentation,
+} from "../../../core/airPressurePresentation";
+import {
   normalizeWildfiresPresentation,
   type WildfiresPresentation,
 } from "../../../core/wildfiresPresentation";
@@ -600,6 +604,21 @@ export function applySatellitesPresentationToScene(
     ...patch,
   });
   return mergeLayerParameters(scene, "satellites", "derived", { ...next });
+}
+
+export function airPressurePresentationFromScene(scene: SceneConfig): AirPressurePresentation {
+  return normalizeAirPressurePresentation(layerParameters(scene, "airPressure", "derived"));
+}
+
+export function applyAirPressurePresentationToScene(
+  scene: SceneConfig,
+  patch: { [K in keyof AirPressurePresentation]?: unknown },
+): SceneConfig {
+  const next = normalizeAirPressurePresentation({
+    ...airPressurePresentationFromScene(scene),
+    ...patch,
+  });
+  return mergeLayerParameters(scene, "airPressure", "derived", { ...next });
 }
 
 export function wildfiresPresentationFromScene(scene: SceneConfig): WildfiresPresentation {

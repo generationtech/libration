@@ -14,7 +14,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { NumberField } from "../core/numberField";
 import type { ArchiveSlot } from "./productTimeArchive";
-import { airTemperatureArchiveSource, weatherTimeOf } from "./weatherArchive";
+import { airPressureArchiveSource, airTemperatureArchiveSource, weatherTimeOf } from "./weatherArchive";
 import { WEATHER_AHEAD_MS, WEATHER_FROM_MS, type WeatherFieldRequest } from "./weatherFields";
 
 const HOUR = 3_600_000;
@@ -77,7 +77,7 @@ describe("the temperature handed on", () => {
       nowMs: () => NOW,
       loadMap: (request) => {
         asked.push(request);
-        const map = { png: new Uint8Array([1]), field: FIELD, runMs: NOW - 8 * HOUR };
+        const map = { kind: "airTemperature" as const, png: new Uint8Array([1]), field: FIELD, runMs: NOW - 8 * HOUR };
         return Promise.resolve(answer === "map" ? map : null);
       },
       createObjectURL: () => "blob:air",
@@ -104,5 +104,31 @@ describe("the temperature handed on", () => {
 
   it("is nothing when there is no forecast", async () => {
     await expect(setup("none").source.load(slotsOf(NOW)[0]!, signal)).resolves.toBeNull();
+  });
+});
+
+describe("the air pressure handed on", () => {
+  it("has its time, its lines, and its forecast", async () => {
+    const asked: WeatherFieldRequest[] = [];
+    const center = { kind: "low" as const, lonDeg: 5, latDeg: 51, hPa: 973 };
+    const source = airPressureArchiveSource({
+      nowMs: () => NOW,
+      loadMap: (request) => {
+        asked.push(request);
+        const drawn = { kind: "airPressure" as const, isobars: [], centers: [center] };
+        return Promise.resolve({ ...drawn, field: FIELD, runMs: NOW - 8 * HOUR });
+      },
+    });
+    const view = await source.load(slotsOf(NOW)[0]!, signal);
+    const atMs = Date.UTC(2027, 0, 1, 20, 30);
+    expect(asked).toEqual([{ kind: "airPressure", atMs, wallMs: NOW }]);
+    expect(view).toEqual({
+      validTimeMs: atMs,
+      forecastRunMs: NOW - 8 * HOUR,
+      origin: "archive",
+      isobars: [],
+      centers: [center],
+      field: FIELD,
+    });
   });
 });

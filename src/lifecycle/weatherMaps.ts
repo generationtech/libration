@@ -13,18 +13,27 @@
 
 /** Makes what the layers of the weather show out of its fields of numbers. */
 
+import type { Isobar, PressureCenter } from "../core/airPressure";
 import { thinField, type NumberField } from "../core/numberField";
+import { isobarsOf, pressureCentersOf } from "./airPressureMap";
 import { paintAirTemperature } from "./airTemperatureImage";
 import type { LoadInWorker } from "./archiveWorker";
 import type { LiveHttpFetchFn } from "./liveHttpAcquisitionTypes";
-import { createWeatherFieldLoader, type WeatherFieldRequest } from "./weatherFields";
+import { createWeatherFieldLoader, type WeatherFieldKind, type WeatherFieldRequest } from "./weatherFields";
 
-export type WeatherMap = Readonly<{
-  png: Uint8Array;
-  /** Fewer numbers than the picture is made of, for a click on it. */
-  field: NumberField;
-  runMs: number;
+export type AirTemperatureMap = Readonly<{ kind: "airTemperature"; png: Uint8Array }>;
+export type AirPressureMap = Readonly<{
+  kind: "airPressure";
+  isobars: readonly Isobar[];
+  centers: readonly PressureCenter[];
 }>;
+
+export type WeatherMap = (AirTemperatureMap | AirPressureMap) &
+  Readonly<{
+    /** Fewer numbers than the map is made of, for a click on it. */
+    field: NumberField;
+    runMs: number;
+  }>;
 
 export type LoadWeatherMap = LoadInWorker<WeatherFieldRequest, WeatherMap>;
 
@@ -36,10 +45,22 @@ export function createWeatherMapLoader(fetchFn?: LiveHttpFetchFn): LoadWeatherMa
     const loaded = await loadField(request, signal);
     if (loaded === null) return null;
     signal.throwIfAborted();
-    return {
-      png: paintAirTemperature(loaded.field),
-      field: thinField(loaded.field, CLICK_GRID_THINNING),
-      runMs: loaded.runMs,
-    };
+    const { field, runMs } = loaded;
+    return { ...drawn(request.kind, field), field: thinField(field, CLICK_GRID_THINNING), runMs };
   };
+}
+
+function drawn(kind: WeatherFieldKind, field: NumberField): AirTemperatureMap | AirPressureMap {
+  return kind === "airTemperature"
+    ? { kind, png: paintAirTemperature(field) }
+    : { kind, isobars: isobarsOf(field), centers: pressureCentersOf(field) };
+}
+
+/** The memory a map takes, to be handed from one thread to the other. */
+export function buffersOf(map: WeatherMap): ArrayBuffer[] {
+  const own =
+    map.kind === "airTemperature"
+      ? [map.png]
+      : map.isobars.flatMap(({ lines }) => lines.flatMap(({ lonLat }) => lonLat));
+  return [map.field.values, ...own].map(({ buffer }) => buffer as ArrayBuffer);
 }

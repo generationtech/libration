@@ -96,6 +96,7 @@ const LAYER_GROUPS: readonly { title: string; keys: readonly SceneContentId[] }[
       "globalCloudsIr",
       "precipitation",
       "airTemperature",
+      "airPressure",
       "tropicalStorms",
       "aurora",
       "seaTemperature",
@@ -122,6 +123,7 @@ const LAYER_LABELS: Record<SceneContentId, string> = {
   globalCloudsIr: "Clouds",
   precipitation: "Rain and snow",
   airTemperature: "Temperature",
+  airPressure: "Air pressure",
   seaTemperature: "Sea temperature",
   seaTemperatureAnomaly: "Warmer or colder sea",
   seaIce: "Sea ice",
@@ -205,6 +207,8 @@ const LAYER_TITLES: Partial<Record<SceneContentId, string>> = {
     "Where it rains and snows, measured by satellites. The newest image is a few hours old. Its colors are explained under Weather.",
   airTemperature:
     "How warm the air is near the ground, from March 2024 to nine days ahead. Click the map to read it there. Its colors are explained under Weather.",
+  airPressure:
+    "Lines of equal air pressure with highs and lows, as on a weather map, from March 2024 to nine days ahead. Click the map to read it there. Its look is set under Weather.",
   seaTemperature:
     "How warm the surface of the sea is, one map a day since 1981. Click the sea to read it there. Its colors are explained under Sea.",
   seaTemperatureAnomaly:

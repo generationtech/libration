@@ -14,9 +14,11 @@
 /** The weather of one hour, recorded from a forecast of ECMWF, for its scenarios. */
 
 import type { NumberField } from "../core/numberField";
+import { isobarsOf, pressureCentersOf } from "../lifecycle/airPressureMap";
 import { paintAirTemperature } from "../lifecycle/airTemperatureImage";
 import type { PreparedEquirectRasterView } from "../lifecycle/dynamicEquirectMaterializer";
 import { AIR_TEMPERATURE_SOURCE_ID } from "../lifecycle/dynamicEquirectSourceCatalog";
+import type { AirPressureView } from "../lifecycle/weatherArchive";
 import { bytesAsDataUrl, readPngDataUrl } from "./recordedPng";
 import recorded from "./weatherScenario.png?inline";
 
@@ -27,15 +29,31 @@ const VALID_MS = Date.parse(WEATHER_SCENARIO_UTC);
  * One pixel for each degree. Red holds the temperature in half degrees from −75 °C up. Green and
  * blue together hold the air pressure at sea level in tenths of a hectopascal.
  */
-function recordedAirTemperature(): NumberField {
+function recordedField(
+  step: number,
+  valueOf: (red: number, green: number, blue: number) => number,
+): NumberField {
   const { width, height, rgba } = readPngDataUrl(recorded);
   const values = new Int16Array(width * height);
-  for (let i = 0; i < values.length; i++) values[i] = rgba[i * 4]! - 150;
-  return { width, height, step: 0.5, values };
+  for (let i = 0; i < values.length; i++) {
+    values[i] = valueOf(rgba[i * 4]!, rgba[i * 4 + 1]!, rgba[i * 4 + 2]!);
+  }
+  return { width, height, step, values };
+}
+
+export function buildAirPressureScenario(): AirPressureView {
+  const field = recordedField(0.1, (_, green, blue) => green * 256 + blue);
+  return {
+    validTimeMs: VALID_MS,
+    origin: "fixture",
+    isobars: isobarsOf(field),
+    centers: pressureCentersOf(field),
+    field,
+  };
 }
 
 export function buildAirTemperatureScenarioView(): PreparedEquirectRasterView {
-  const airTemperature = recordedAirTemperature();
+  const airTemperature = recordedField(0.5, (red) => red - 150);
   return {
     sourceId: AIR_TEMPERATURE_SOURCE_ID,
     versionId: "airTemperature-recorded",

@@ -57,6 +57,7 @@ import {
 import { SATELLITE_SOURCE_IDS } from "../lifecycle/satelliteArchive";
 import { resolveSatelliteStatus, type SatelliteStatus } from "../lifecycle/satelliteStatus";
 import { shownSatelliteGroups } from "../core/satellitesPresentation";
+import { AIR_PRESSURE_SOURCE_ID } from "../lifecycle/weatherArchive";
 import { WILDFIRES_SOURCE_ID } from "../lifecycle/wildfireArchive";
 import { resolveWildfireStatus, type WildfireStatus } from "../lifecycle/wildfireStatus";
 import { TROPICAL_STORMS_SOURCE_ID } from "../lifecycle/tropicalStormArchive";
@@ -222,6 +223,13 @@ export function resolveLiveDataStatus(
       ? resolveWeatherStatus(
           data?.getPreparedEquirectRaster(AIR_TEMPERATURE_SOURCE_ID) ?? null,
           archiveStatus(AIR_TEMPERATURE_SOURCE_ID),
+          time.now,
+        )
+      : null,
+    airPressure: isSceneLayerEnabled(scene, "airPressure")
+      ? resolveWeatherStatus(
+          data?.getPreparedAirPressure?.() ?? null,
+          archiveStatus(AIR_PRESSURE_SOURCE_ID),
           time.now,
         )
       : null,

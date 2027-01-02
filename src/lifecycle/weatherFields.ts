@@ -49,12 +49,13 @@ const TIMEOUT_MS = 45_000;
 const KEPT_FIELDS = 8;
 const KEPT_INDEXES = 16;
 
-export const WEATHER_FIELD_KINDS = ["airTemperature"] as const;
+export const WEATHER_FIELD_KINDS = ["airTemperature", "airPressure"] as const;
 export type WeatherFieldKind = (typeof WEATHER_FIELD_KINDS)[number];
 
-/** The name of a field in the files, and how it is kept: in °C to a hundredth. */
+/** The name of a field in the files, and how it is kept: in °C to a hundredth, and in hPa to a tenth. */
 const FIELDS: Readonly<Record<WeatherFieldKind, Readonly<{ param: string; unit: FieldUnit }>>> = {
   airTemperature: { param: "2t", unit: { step: 0.01, zeroInSource: 273.15, oneInSource: 1 } },
+  airPressure: { param: "msl", unit: { step: 0.1, zeroInSource: 0, oneInSource: 100 } },
 };
 
 export type WeatherField = Readonly<{

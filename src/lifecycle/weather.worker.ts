@@ -14,9 +14,6 @@
 /** Reads and paints the weather away from the thread that draws the map. */
 
 import { serveArchiveJobs } from "./archiveWorker";
-import { createWeatherMapLoader } from "./weatherMaps";
+import { buffersOf, createWeatherMapLoader } from "./weatherMaps";
 
-serveArchiveJobs(createWeatherMapLoader(), ({ png, field }) => [
-  png.buffer as ArrayBuffer,
-  field.values.buffer as ArrayBuffer,
-]);
+serveArchiveJobs(createWeatherMapLoader(), buffersOf);

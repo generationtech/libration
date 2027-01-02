@@ -24,6 +24,7 @@ import {
 import { auroraStatusCopy, type AuroraStatus } from "../../lifecycle/auroraStatus";
 import { precipitationStatusCopy, type PrecipitationStatus } from "../../lifecycle/precipitationStatus";
 import { weatherStatusCopy, type WeatherStatuses } from "../../lifecycle/weatherStatus";
+import { AirPressurePart } from "./AirPressurePart";
 import { AirTemperatureKey } from "./AirTemperatureKey";
 import { LayerOpacityRow } from "./LayerOpacityRow";
 import { PrecipitationKey } from "./PrecipitationKey";
@@ -139,6 +140,11 @@ export function WeatherSection(props: {
         without Sea temperature. Night darkens its colors; turn off Solar shading to see them all.
         Contains modified ECMWF open data, CC BY 4.0.
       </p>
+      <AirPressurePart
+        config={config}
+        updateConfig={updateConfig}
+        status={weatherStatuses?.airPressure}
+      />
       <h3 className="config-section__title config-section__title--sub">Aurora</h3>
       <LayerOpacityRow
         layerId="aurora"

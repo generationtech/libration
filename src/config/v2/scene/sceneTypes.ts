@@ -189,6 +189,7 @@ export const SCENE_STACK_LAYER_IDS = [
   "floods",
   "volcanoes",
   "tropicalStorms",
+  "airPressure",
   "wildfires",
   "liveAircraft",
   "liveFlight",
